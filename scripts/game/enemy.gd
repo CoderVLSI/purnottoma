@@ -8,7 +8,7 @@ const KINDS := {
 	"asura_brute": {"hit": 0.76, "hp": 150.0, "speed": 2.2, "damage": 20.0, "reach": 3.2, "wind": 0.9, "rest": 1.8, "body": 1.3, "h": 2.9, "color": "#a05aff"},
 	"asura_seer": {"hit": 0.62, "hp": 38.0, "speed": 2.6, "damage": 10.0, "reach": 13.0, "wind": 0.8, "rest": 2.2, "body": 0.6, "h": 2.1, "color": "#6f7bff", "ranged": true},
 	"kshudhasura": {"hit": 0.95, "hp": 1300.0, "speed": 2.5, "damage": 18.0, "reach": 5.0, "wind": 1.0, "rest": 1.5, "body": 2.2, "h": 5.5, "color": "#ffb02a", "boss": true},
-	"tamoraja": {"hit": 0.82, "hp": 1500.0, "speed": 3.2, "damage": 19.0, "reach": 5.2, "wind": 0.85, "rest": 1.2, "body": 1.9, "h": 5.0, "color": "#9a7bff", "boss": true},
+	"tamoraja": {"hit": 0.82, "hp": 1500.0, "speed": 3.2, "damage": 19.0, "reach": 5.2, "wind": 0.95, "rest": 1.7, "body": 1.9, "h": 5.0, "color": "#9a7bff", "boss": true},
 }
 
 var world: World
@@ -76,6 +76,9 @@ func _process(real_dt: float) -> void:
 	_flash -= real_dt
 	if _flash <= 0.0 and _meshes.size() > 0 and _meshes[0].material_overlay:
 		_overlay(null)
+	var cam := get_viewport().get_camera_3d()       # never let a big foe fill the screen
+	if cam:
+		_model.visible = cam.global_position.distance_to(middle()) > body + 1.6
 	if not alive:
 		return
 	var dt := real_dt * world.foe_speed
@@ -191,6 +194,10 @@ func _overlay(m: Material) -> void:
 func hurt(v: float, dir: Vector3, push := 0.0, stun := 0.0) -> void:
 	if not alive:
 		return
+	if boss and hp > max_hp * 0.5 and hp - v <= max_hp * 0.5:
+		world.player.heal(Player.MAX_HP * 0.5)      # half his stolen light breaks free
+		Fx.pillar(world, world.player.position, Color("#ffe2a0"), 1.2, 7.0, 1.0)
+		Game.sfx("heal")
 	hp -= v
 	_overlay(_flash_mat)
 	_flash = 0.07

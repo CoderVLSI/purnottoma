@@ -53,7 +53,11 @@ static func pillar(parent: Node, pos: Vector3, c: Color, radius: float, height :
 	cm.height = height
 	cm.cap_top = false
 	cm.cap_bottom = false
-	var n := mesh(parent, cm, glow(c, 1.0, 0.32), pos + Vector3.UP * height * 0.5)
+	var m := glow(c, 1.0, 0.32)
+	m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA     # gone before it reaches the camera
+	m.distance_fade_min_distance = 3.5
+	m.distance_fade_max_distance = 9.0
+	var n := mesh(parent, cm, m, pos + Vector3.UP * height * 0.5)
 	n.scale = Vector3(0.05, 1.0, 0.05)
 	n.create_tween().tween_property(n, "scale", Vector3.ONE, time * 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 	fade(n, time * 0.65, time * 0.35)
