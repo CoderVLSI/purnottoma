@@ -1,0 +1,1320 @@
+{
+ "_about": "Cutscene scripts for scripts/cutscene/cutscene_player.gd. Metres and degrees; models face +Z at yaw 0. A time is seconds in the shot, 'end-1', or 'L1' / 'L1e+0.3' (start / end of line 1). Voice files: assets/audio/voice/<line id>.ogg.",
+ "cutscenes": {
+  "opening": {
+   "shots": [
+    {
+     "set": "milk_ocean",
+     "music": "vaikuntha",
+     "dur": 8.0,
+     "fade_in": 2.5,
+     "cam": {"from": [0, 1.1, 30], "to": [0, 1.9, 4], "look_from": [0, 3, -60], "look_to": [0, 9, -60], "fov": [50, 46], "ease": "linear"},
+     "lines": [
+      {"id": "op_01", "speaker": "narrator", "text": "Beyond the last star lies an ocean, white and still. No storm has ever learned its name.", "at": 1.6}
+     ],
+     "fx": [
+      {"type": "motes", "at": 0, "count": 160, "area": [40, 9, 40], "pos": [0, 0, -8], "size": 0.06, "color": "#fff0c8"}
+     ]
+    },
+    {
+     "set": "milk_ocean",
+     "dur": 9.0,
+     "cam": {"from": [-14, 1.5, -60], "to": [-4, 9, -74], "look_from": [0, 14, -170], "look_to": [0, 24, -170], "fov": [48, 44]},
+     "actors": [
+      {"model": "vk_palace", "at": [0, -26, -170], "yaw": 0, "to": [0, 7, -170], "move": [0, 8.5], "ease": "outsoft", "scale": 1.25, "rim": 0.2},
+      {"model": "vk_terrace", "at": [0, -23.5, -128], "yaw": 0, "to": [0, 9.5, -128], "move": [0, 8.5], "ease": "outsoft", "scale": 1.0, "rim": 0},
+      {"model": "vk_isle", "at": [-52, -16, -150], "yaw": 0, "to": [-52, 16, -150], "move": [0.3, 9], "ease": "outsoft", "scale": 1.7, "rim": 0},
+      {"model": "vk_isle", "at": [50, -20, -165], "yaw": 120, "to": [50, 10, -165], "move": [0.6, 9.4], "ease": "outsoft", "scale": 2.0, "rim": 0},
+      {"model": "vk_isle", "at": [27, -14, -118], "yaw": 60, "to": [27, 5, -118], "move": [0.8, 9.4], "ease": "outsoft", "scale": 1.0, "rim": 0},
+      {"model": "vk_isle", "at": [-28, -14, -122], "yaw": 200, "to": [-28, 7, -122], "move": [0.8, 9.4], "ease": "outsoft", "scale": 1.1, "rim": 0}
+     ],
+     "lines": [
+      {"id": "op_02", "speaker": "narrator", "text": "Above it shines Vaikuntha, the home without sorrow, where Purushottama watches over all that breathes.", "at": 0.7}
+     ],
+     "title": {"text": "VAIKUNTHA", "place": "top", "at": 3.6, "dur": 4.6},
+     "fx": [
+      {"type": "halo", "at": 1.0, "pos": [0, 34, -195], "size": 62, "amount": 0.75, "rise": 6, "color": "#ffd48a", "ray": 0.9},
+      {"type": "motes", "at": 0, "count": 160, "area": [60, 30, 60], "pos": [0, 0, -95], "size": 0.13, "color": "#ffe8b8", "speed": 0.9},
+      {"type": "sfx", "at": 0.4, "name": "amb_vaikuntha", "db": -8}
+     ]
+    },
+    {
+     "set": "vk_court",
+     "dur": 6.0,
+     "fade_in": 0.7,
+     "fade_in_color": "#fff0d0",
+     "cam": {"from": [2.6, 0.7, -1.5], "to": [0.7, 1.6, -6.6], "look_from": [0, 3.4, -14], "look_to": [0, 2.7, -14], "fov": [46, 38]},
+     "actors": [
+      {"model": "purushottama", "at": [0, 1.3, -14], "yaw": 0, "clip": "bless", "sit": 1, "fan": 0, "rim": 0.5}
+     ],
+     "lines": [
+      {"id": "op_03", "speaker": "narrator", "text": "He does not sleep. He listens.", "at": 2.2}
+     ],
+     "fx": [
+      {"type": "petals", "at": 0, "count": 70, "area": [14, 8, 12], "pos": [0, 0, -10], "color": "#ffc0c8", "color2": "#fff0e0"},
+      {"type": "motes", "at": 0, "count": 80, "area": [14, 7, 12], "pos": [0, 0, -12]},
+      {"type": "halo", "at": 0, "pos": [0, 4.2, -16.8], "size": 5.5, "amount": 0.5, "rise": 1}
+     ]
+    },
+    {
+     "set": "vk_court",
+     "dur": 8.0,
+     "cam": {"from": [-3.6, 1.25, 0.6], "to": [-2.5, 1.5, -0.9], "look_from": [0.4, 1.7, -12], "look_to": [0.5, 1.8, -12], "fov": [42, 38]},
+     "actors": [
+      {"model": "purushottama", "at": [0, 1.3, -14], "yaw": 0, "clip": "bless", "sit": 1, "fan": 0, "rim": 0.6},
+      {"model": "bhumi", "at": [-0.9, 0, -4.6], "yaw": 172, "clip": "bless", "rim": 0.6},
+      {"model": "deva_king", "at": [0.9, 0, -4.0], "yaw": 188, "rim": 0.6}
+     ],
+     "lines": [
+      {"id": "op_04", "speaker": "bhumi", "text": "Lord, my forests weep, and my rivers carry ash. The asuras are drinking the life from my soil.", "at": 0.8}
+     ],
+     "fx": [
+      {"type": "petals", "at": 0, "count": 50, "area": [14, 8, 12], "pos": [0, 0, -8], "color": "#ffc0c8", "color2": "#fff0e0"},
+      {"type": "halo", "at": 0, "pos": [0, 4.2, -16.8], "size": 5.5, "amount": 0.45, "rise": 0}
+     ]
+    },
+    {
+     "set": "vk_court",
+     "dur": 6.5,
+     "cam": {"from": [-0.6, 1.5, -6.9], "to": [0.1, 1.6, -6.4], "look_from": [1.05, 1.55, -4.4], "look_to": [1.05, 1.6, -4.4], "fov": [36, 33]},
+     "actors": [
+      {"model": "bhumi", "at": [-0.9, 0, -4.6], "yaw": 172, "clip": "idle", "rim": 0.5},
+      {"model": "deva_king", "at": [1.4, 0, -4.2], "yaw": 190, "clip": "bless", "rim": 0.5}
+     ],
+     "lines": [
+      {"id": "op_05", "speaker": "deva_king", "text": "Svarga falls dark. Tamoraja sits upon my throne, and no flame of ours can touch him.", "at": 0.4}
+     ],
+     "fx": [
+      {"type": "motes", "at": 0, "count": 60, "area": [10, 6, 10], "pos": [0, 0, -2]}
+     ]
+    },
+    {
+     "set": "vk_court",
+     "dur": 8.2,
+     "cam": {"from": [1.7, 2.35, -9.6], "to": [1.5, 2.0, -8.4], "look_from": [0, 2.45, -14], "look_to": [0, 2.95, -14], "fov": [34, 42]},
+     "actors": [
+      {"model": "purushottama", "at": [0, 1.3, -14], "yaw": 0, "clip": "bless", "sit": 1, "fan": 0, "rim": 0.5}
+     ],
+     "lines": [
+      {"id": "op_06", "speaker": "purushottama", "text": "Your tears reached me before your words did.", "at": 0.5},
+      {"id": "op_07", "speaker": "purushottama", "text": "Take heart. What I love, I do not leave.", "at": 4.4}
+     ],
+     "fx": [
+      {"type": "sit", "at": "L1e+0.2", "dur": 2.6, "from": 1, "to": 0},
+      {"type": "motes", "at": 0, "count": 80, "area": [10, 7, 10], "pos": [0, 0, -13]},
+      {"type": "halo", "at": 0, "pos": [0, 4.0, -16.6], "size": 5.5, "amount": 0.5, "rise": 0}
+     ]
+    },
+    {
+     "set": "vk_court",
+     "dur": 7.2,
+     "music": "awakening",
+     "cam": {"from": [0.9, 0.55, -3.7], "to": [-0.5, 0.75, -2.9], "look_from": [0, 2.2, -8], "look_to": [0, 1.75, -8], "fov": [42, 46]},
+     "actors": [
+      {"model": "purushottama", "at": [0, 0, -8], "yaw": 0, "clip": "idle", "fan": 0, "rim": 0.55}
+     ],
+     "lines": [
+      {"id": "op_08", "speaker": "narrator", "text": "Eight hands he opened, and in every hand a shelter for the worlds.", "at": 1.2}
+     ],
+     "fx": [
+      {"type": "env", "at": 0, "dur": 2.2, "param": "tonemap_exposure", "from": 0.88, "to": 0.52},
+      {"type": "sky", "at": 0, "dur": 2.2, "param": "dark", "from": 0, "to": 0.5},
+      {"type": "sfx", "at": 0.8, "name": "awaken"},
+      {"type": "light", "at": 0.7, "dur": 6, "pos": [0, 2.2, -9.2], "color": "#ffd48a", "energy": 6, "range": 9, "rise": 1.6, "fall": 2},
+      {"type": "fan", "at": 1.2, "dur": 4.6, "from": 0, "to": 1},
+      {"type": "glow", "at": 0.8, "dur": 1.6, "actor": "purushottama", "from": 0, "to": 0.42},
+      {"type": "glow", "at": 3.0, "dur": 2.8, "actor": "purushottama", "from": 0.42, "to": 0},
+      {"type": "halo", "at": 0.6, "pos": [0, 2.0, -9.4], "size": 5.2, "amount": 0.85, "rise": 3, "fall": 0, "grow": [0.5, 1.15]},
+      {"type": "gather", "at": 0.1, "dur": 3.4, "pos": [0, 1.7, -8], "area": [7, 5, 7], "count": 200},
+      {"type": "burst", "at": 5.0, "dur": 2.6, "pos": [0, 1.8, -8], "area": [6, 4, 6], "count": 160},
+      {"type": "motes", "at": 0, "count": 100, "area": [16, 8, 14], "pos": [0, 0, -8]}
+     ]
+    },
+    {
+     "set": "vk_court",
+     "dur": 8.6,
+     "exposure": 0.68,
+     "cam": {"from": [7.4, 0.45, 3.6], "to": [8.8, 0.75, 1.4], "look_from": [2, 2.15, 2], "look_to": [2, 1.72, 2], "fov": [40, 42]},
+     "actors": [
+      {"model": "purushottama", "at": [2, 0, 2], "yaw": 90, "clip": "bless", "rim": 0.6}
+     ],
+     "lines": [
+      {"id": "op_09", "speaker": "purushottama", "text": "The darkness wears many faces. So shall I: twenty-four forms, until Earth is green and Svarga is bright.", "at": 0.5}
+     ],
+     "fx": [
+      {"type": "sky", "at": 0, "dur": 0.1, "param": "dark", "from": 0.62, "to": 0.62},
+      {"type": "orbs", "at": 0.9, "dur": 6.2, "amount": 1.3, "pos": [1.3, 1.72, 2], "yaw": 90, "radius": 2.15, "size": 0.6, "vertical": true, "form_colors": true, "turn": 0.1},
+      {"type": "halo", "at": 0, "pos": [1.2, 1.8, 2], "size": 3.4, "amount": 0.5, "rise": 0.2, "fall": 0},
+      {"type": "light", "at": 0, "pos": [4.6, 2.2, 3.6], "color": "#ffe0b0", "energy": 2.5, "range": 8, "rise": 0.2, "fall": 0},
+      {"type": "motes", "at": 0, "count": 110, "area": [14, 8, 14], "pos": [2, 0, 2]}
+     ]
+    },
+    {
+     "set": "vk_court",
+     "dur": 9.4,
+     "fade_out": 1.6,
+     "fade_out_color": "#fff2d6",
+     "cam": {"from": [1.2, 0.7, 2.0], "to": [0.15, 1.9, 7.4], "look_from": [0, 2.5, 21], "look_to": [0, 3.0, 21], "fov": [44, 42]},
+     "actors": [
+      {"model": "purushottama", "at": [0, 0, 7.2], "yaw": 0, "to": [0, 0, 18.0], "move": [0.5, 11], "clip": "run", "speed": 0.62, "rim": 0.9}
+     ],
+     "lines": [
+      {"id": "op_10", "speaker": "narrator", "text": "So the gate was opened, and the Protector walked down into the world.", "at": 0.9}
+     ],
+     "title": {"text": "PURUSHOTTAMA", "sub": "The Twenty-Four Forms", "at": 5.2, "dur": 5.6},
+     "fx": [
+      {"type": "sfx", "at": 0.2, "name": "gate_open"},
+      {"type": "portal", "at": 0.2, "dur": 4.6, "pos": [0, 0.02, 21], "size": [3.6, 5.0]},
+      {"type": "light", "at": 0.4, "pos": [0, 2.4, 20], "color": "#ffe0a0", "energy": 9, "range": 16, "rise": 4, "fall": 0},
+      {"type": "halo", "at": 0.8, "pos": [0, 2.7, 21.6], "size": 9, "amount": 0.9, "rise": 4.5, "fall": 0, "ray": 1.0},
+      {"type": "motes", "at": 0, "count": 120, "area": [12, 7, 16], "pos": [0, 0, 14]},
+      {"type": "petals", "at": 0, "count": 60, "area": [14, 8, 16], "pos": [0, 0, 12], "color": "#ffc0c8", "color2": "#fff0e0"}
+     ]
+    }
+   ]
+  },
+  "stage_1": {
+   "stage": 1,
+   "shots": [
+    {
+     "set": "earth_forest",
+     "music": "earth",
+     "dur": 8.0,
+     "fade_in": 1.0,
+     "title": {"text": "{stage.name}", "note": "EARTH  ·  {stage.index}", "at": 0.8, "dur": 4.4},
+     "lines": [
+      {"id": "stage_1_intro", "speaker": "narrator", "text": "The groves are being eaten from the root.", "at": 2.6}
+     ],
+     "cam": {"from": [7, 3.4, 24], "to": [2.2, 1.5, 10.5], "look_from": [-1, 3.0, 0], "look_to": [0, 1.9, 0], "fov": [50, 44], "snap": true},
+     "fx": [
+      {"type": "petals", "at": 0, "count": 80, "area": [26, 10, 26], "pos": [0, 0, 4], "color": "#b88a3a", "color2": "#8a6a30", "size": 0.08},
+      {"type": "motes", "at": 0, "count": 140, "area": [22, 7, 24], "pos": [0, 0, 4], "color": "#ffe8a0"},
+      {"type": "sfx", "at": 0, "name": "amb_forest", "db": -6}
+     ]
+    },
+    {
+     "set": "earth_forest",
+     "dur": 6.4,
+     "fade_out": 0.8,
+     "lines": [
+      {"id": "stage_1_vow", "speaker": "purushottama", "text": "I am here, little roots. Drink from my shade, and be brave.", "at": 1.2}
+     ],
+     "cam": {"from": [3.6, 0.75, -13.5], "to": [2.4, 0.9, -11.0], "look_from": [-0.6, 1.6, -2], "look_to": [-0.2, 1.5, -1], "fov": [42, 38], "snap": true},
+     "actors": [
+      {"name": "foe", "models": ["asura_grunt", "asura_runner"], "crowd": {"count": 8, "area": [-7.5, -11.5, 1.4, -7.4], "face": [-1, 0], "move": [0, 0, 2.2], "seed": 8, "gap": 1.9}, "move": [0.2, 6.4], "clip": "run", "rim": 0.9, "rim_color": "#ffd08a", "snap": true, "speed": 0.7},
+      {"model": "purushottama", "at": [-1.3, 0, -2.7], "yaw": 180, "clip": "idle", "rim": 0.6, "snap": true}
+     ],
+     "fx": [
+      {"type": "smoke", "at": 0, "count": 46, "area": [16, 2.6, 8], "pos": [0, 0, -9], "size": 1.5, "amount": 0.8, "color": "#1a1420", "color2": "#3a2838"},
+      {"type": "motes", "at": 0, "count": 60, "area": [10, 5, 10], "color": "#b0ffb0"},
+      {"type": "sfx", "at": 0.3, "name": "foe_spawn"},
+      {"type": "halo", "at": 0, "pos": [-1.3, 1.7, -2.0], "size": 3.0, "amount": 0.55, "rise": 0.5}
+     ]
+    }
+   ]
+  },
+  "stage_2": {
+   "stage": 2,
+   "shots": [
+    {
+     "set": "earth_shore",
+     "music": "earth",
+     "dur": 8.0,
+     "fade_in": 1.0,
+     "title": {"text": "{stage.name}", "note": "EARTH  ·  {stage.index}", "at": 0.8, "dur": 4.4},
+     "lines": [
+      {"id": "stage_2_intro", "speaker": "narrator", "text": "The tide carries ash instead of foam.", "at": 2.6}
+     ],
+     "cam": {"from": [-13, 2.0, 8.5], "to": [-4.5, 1.5, 8.0], "look_from": [2, 1.4, -14], "look_to": [1.6, 1.5, -14], "fov": [52, 46], "snap": true},
+     "fx": [
+      {"type": "motes", "at": 0, "count": 130, "area": [34, 8, 24], "pos": [0, 0, -2], "color": "#ff9a60", "size": 0.035, "speed": 0.7},
+      {"type": "petals", "at": 0, "count": 90, "area": [34, 10, 24], "pos": [0, 0, -2], "color": "#6a6460", "color2": "#3a3838", "size": 0.05},
+      {"type": "sfx", "at": 0, "name": "amb_shore", "db": -5}
+     ]
+    },
+    {
+     "set": "earth_shore",
+     "dur": 6.4,
+     "fade_out": 0.8,
+     "lines": [
+      {"id": "stage_2_vow", "speaker": "purushottama", "text": "Sea, you carried the first dawn to me. Now let me carry you.", "at": 1.2}
+     ],
+     "cam": {"from": [-2.2, 0.95, 8.6], "to": [-1.5, 1.05, 7.2], "look_from": [3.4, 1.5, -12], "look_to": [4.0, 1.5, -12], "fov": [40, 38], "snap": true},
+     "actors": [
+      {"name": "foe", "models": ["asura_grunt", "asura_runner", "asura_grunt", "asura_brute", "asura_seer"], "crowd": {"count": 9, "area": [-7.5, -19, 8, -12.5], "face": [0, 8], "move": [0, 0.35, 6.0], "seed": 12, "gap": 2.1}, "move": [0, 6.4], "clip": "run", "rim": 0.9, "rim_color": "#ff9a5a", "speed": 0.7},
+      {"model": "purushottama", "at": [1.2, 0, 2.2], "yaw": 180, "clip": "idle", "rim": 0.8, "snap": true}
+     ],
+     "fx": [
+      {"type": "smoke", "at": 0, "count": 50, "area": [22, 2.4, 8], "pos": [0, -0.4, -14], "size": 1.6, "amount": 0.7, "color": "#1a1420", "color2": "#3a2838"},
+      {"type": "motes", "at": 0, "count": 80, "area": [20, 7, 16], "pos": [0, 0, -6], "color": "#ff9a60", "size": 0.035},
+      {"type": "sfx", "at": 0.3, "name": "foe_spawn"}
+     ]
+    }
+   ]
+  },
+  "stage_3": {
+   "stage": 3,
+   "shots": [
+    {
+     "set": "earth_fields",
+     "music": "earth",
+     "dur": 8.0,
+     "fade_in": 1.0,
+     "title": {"text": "{stage.name}", "note": "EARTH  ·  {stage.index}", "at": 0.8, "dur": 4.4},
+     "lines": [
+      {"id": "stage_3_intro", "speaker": "narrator", "text": "Nothing has sprouted here for seven seasons.", "at": 2.6}
+     ],
+     "cam": {"from": [-8, 0.9, 15], "to": [4.5, 1.7, 13], "look_from": [0, 2.4, -10], "look_to": [0, 2.0, -10], "fov": [48, 44], "snap": true},
+     "fx": [
+      {"type": "motes", "at": 0, "count": 140, "area": [30, 6, 26], "pos": [0, 0, 0], "color": "#ffd08a", "size": 0.035, "speed": 0.5},
+      {"type": "sfx", "at": 0, "name": "amb_wind", "db": -6}
+     ]
+    },
+    {
+     "set": "earth_fields",
+     "dur": 6.4,
+     "fade_out": 0.8,
+     "lines": [
+      {"id": "stage_3_vow", "speaker": "purushottama", "text": "An empty field is a promise. I have come to help you keep it.", "at": 1.2}
+     ],
+     "cam": {"from": [4.0, 0.6, 1.6], "to": [3.3, 0.75, 0.4], "look_from": [-2.0, 1.8, -16], "look_to": [-1.8, 1.8, -16], "fov": [40, 36], "snap": true},
+     "actors": [
+      {"name": "foe", "models": ["asura_grunt", "asura_runner", "asura_grunt", "asura_brute", "asura_seer"], "crowd": {"count": 11, "area": [-11, -25, 4, -16], "face": [0, 0], "move": [0, 0, 4.5], "seed": 3, "gap": 1.7}, "move": [0, 6.4], "clip": "run", "rim": 0.9, "rim_color": "#ff9a5a", "snap": true, "speed": 0.8},
+      {"model": "purushottama", "at": [0.2, 0, -5.4], "yaw": 180, "clip": "idle", "rim": 0.9, "snap": true}
+     ],
+     "fx": [
+      {"type": "smoke", "at": 0, "count": 50, "area": [24, 3, 10], "pos": [0, 0, -19], "size": 1.7, "amount": 0.6, "color": "#3a2420", "color2": "#5a3a30"},
+      {"type": "motes", "at": 0, "count": 80, "area": [16, 5, 14], "pos": [0, 0, -4], "color": "#ffd08a", "size": 0.035},
+      {"type": "sfx", "at": 0.3, "name": "foe_spawn"}
+     ]
+    }
+   ]
+  },
+  "stage_4": {
+   "stage": 4,
+   "shots": [
+    {
+     "set": "earth_mountain",
+     "music": "earth",
+     "dur": 8.0,
+     "fade_in": 1.0,
+     "title": {"text": "{stage.name}", "note": "EARTH  ·  {stage.index}", "at": 0.8, "dur": 4.4},
+     "lines": [
+      {"id": "stage_4_intro", "speaker": "narrator", "text": "Kshudhasura, the Hunger, sits upon the summit.", "at": 2.6}
+     ],
+     "cam": {"from": [9, 2.0, 24], "to": [4, 3.2, 19], "look_from": [-3, 6, -30], "look_to": [-4, 13, -40], "fov": [52, 48], "snap": true},
+     "fx": [
+      {"type": "motes", "at": 0, "count": 100, "area": [30, 9, 24], "pos": [0, 0, 8], "color": "#e0d8ff", "size": 0.035},
+      {"type": "petals", "at": 0, "count": 120, "area": [34, 12, 26], "pos": [0, 0, 8], "color": "#d8d4e8", "color2": "#a8a4c0", "size": 0.035, "speed": 1.4},
+      {"type": "sfx", "at": 0, "name": "amb_wind", "db": -4}
+     ]
+    },
+    {
+     "set": "earth_mountain",
+     "dur": 6.4,
+     "fade_out": 0.8,
+     "lines": [
+      {"id": "stage_4_vow", "speaker": "purushottama", "text": "Mountain, you have borne this weight alone. Let me stand beside you.", "at": 1.2}
+     ],
+     "cam": {"from": [-2.4, 0.7, 8.8], "to": [-1.7, 0.8, 7.6], "look_from": [2.8, 2.6, -10], "look_to": [3.2, 2.8, -10], "fov": [42, 40], "snap": true},
+     "actors": [
+      {"name": "foe", "models": ["asura_grunt", "asura_runner", "asura_grunt", "asura_brute", "asura_seer"], "crowd": {"count": 10, "area": [-9, -16, 9, -8], "face": [0, 6], "move": [0, 0, 3.0], "seed": 14, "gap": 1.9}, "move": [0, 6.4], "clip": "run", "rim": 0.9, "rim_color": "#ffb0a0", "snap": true, "speed": 0.7},
+      {"model": "purushottama", "at": [1.2, 0, 2.4], "yaw": 180, "clip": "idle", "rim": 0.8, "snap": true}
+     ],
+     "fx": [
+      {"type": "smoke", "at": 0, "count": 50, "area": [22, 3, 8], "pos": [0, 0, -11], "size": 1.6, "amount": 0.7, "color": "#1a1420", "color2": "#3a2838"},
+      {"type": "petals", "at": 0, "count": 70, "area": [20, 9, 16], "pos": [0, 0, -2], "color": "#d8d4e8", "color2": "#a8a4c0", "size": 0.035, "speed": 1.4},
+      {"type": "sfx", "at": 0.3, "name": "foe_spawn"},
+      {"type": "sfx", "at": 2.6, "name": "boss_roar", "db": -14, "pitch": 0.75}
+     ]
+    }
+   ]
+  },
+  "stage_5": {
+   "stage": 5,
+   "shots": [
+    {
+     "set": "svarga_garden",
+     "music": "svarga",
+     "dur": 8.0,
+     "fade_in": 1.0,
+     "title": {"text": "{stage.name}", "note": "SVARGA  ·  {stage.index}", "at": 0.8, "dur": 4.4},
+     "lines": [
+      {"id": "stage_5_intro", "speaker": "narrator", "text": "Even in heaven, the flowers are closing.", "at": 2.6}
+     ],
+     "cam": {"from": [-6, 1.0, 19], "to": [2.0, 1.8, 12], "look_from": [0, 3.2, -6], "look_to": [0, 2.6, -6], "fov": [50, 44], "snap": true},
+     "fx": [
+      {"type": "petals", "at": 0, "count": 150, "area": [26, 10, 24], "pos": [0, 0, 2], "color": "#c8a0b8", "color2": "#8a7890"},
+      {"type": "motes", "at": 0, "count": 80, "area": [20, 7, 20], "color": "#f0e0ff"},
+      {"type": "sfx", "at": 0, "name": "amb_wind", "db": -8}
+     ]
+    },
+    {
+     "set": "svarga_garden",
+     "dur": 6.4,
+     "fade_out": 0.8,
+     "lines": [
+      {"id": "stage_5_vow", "speaker": "purushottama", "text": "Do not close, little flowers. The morning knows your names.", "at": 1.2}
+     ],
+     "cam": {"from": [2.4, 0.6, 8.4], "to": [1.7, 0.8, 7.2], "look_from": [-2.8, 2.0, -9], "look_to": [-3.2, 2.0, -9], "fov": [42, 38], "snap": true},
+     "actors": [
+      {"name": "foe", "models": ["asura_seer", "asura_grunt", "asura_runner", "asura_brute"], "crowd": {"count": 9, "area": [-7, -13, 7, -6.5], "face": [0, 6], "move": [0, 0, 2.4], "seed": 21, "gap": 1.9}, "move": [0, 6.4], "clip": "run", "rim": 0.9, "rim_color": "#e0b0ff", "snap": true, "speed": 0.65},
+      {"model": "purushottama", "at": [-1.2, 0, 2.4], "yaw": 180, "clip": "idle", "rim": 0.7, "snap": true}
+     ],
+     "fx": [
+      {"type": "smoke", "at": 0, "count": 46, "area": [18, 2.6, 8], "pos": [0, 0, -9], "size": 1.5, "amount": 0.7, "color": "#1a1420", "color2": "#3a2838"},
+      {"type": "petals", "at": 0, "count": 90, "area": [16, 8, 14], "pos": [0, 0, -2], "color": "#c8a0b8", "color2": "#8a7890"},
+      {"type": "sfx", "at": 0.3, "name": "foe_spawn"}
+     ]
+    }
+   ]
+  },
+  "stage_6": {
+   "stage": 6,
+   "shots": [
+    {
+     "set": "svarga_gates",
+     "music": "svarga",
+     "dur": 8.0,
+     "fade_in": 1.0,
+     "title": {"text": "{stage.name}", "note": "SVARGA  ·  {stage.index}", "at": 0.8, "dur": 4.4},
+     "lines": [
+      {"id": "stage_6_intro", "speaker": "narrator", "text": "The gatekeepers have fallen asleep in chains.", "at": 2.6}
+     ],
+     "cam": {"from": [-9, 1.0, 15.5], "to": [-1.8, 2.4, 14], "look_from": [0, 5.0, -14], "look_to": [0, 4.6, -14], "fov": [52, 48]},
+     "actors": [
+      {"model": "deva", "at": [-5.5, 0.05, -8], "yaw": 0, "rim": 0.3, "speed": 0.3, "name": "d1"},
+      {"model": "deva", "at": [5.5, 0.05, -8], "yaw": 0, "rim": 0.3, "speed": 0.3, "name": "d2"}
+     ],
+     "fx": [
+      {"type": "motes", "at": 0, "count": 120, "area": [26, 10, 24], "color": "#ffe0b8"},
+      {"type": "halo", "at": 0, "pos": [0, 6, -22], "size": 11, "amount": 0.55, "rise": 1}
+     ]
+    },
+    {
+     "set": "svarga_gates",
+     "dur": 6.4,
+     "fade_out": 0.8,
+     "lines": [
+      {"id": "stage_6_vow", "speaker": "purushottama", "text": "Sleep no more, keepers of the gate. The dawn is knocking.", "at": 1.2}
+     ],
+     "cam": {"from": [-8.6, 0.9, -3.4], "to": [-7.8, 1.1, -2.4], "look_from": [0.0, 1.9, -10.5], "look_to": [0.6, 2.0, -10.5], "fov": [44, 40]},
+     "actors": [
+      {"model": "deva", "at": [-5.5, 0.05, -8], "yaw": 20, "rim": 0.4, "speed": 0.3, "name": "d1"},
+      {"model": "deva", "at": [5.5, 0.05, -8], "yaw": 0, "rim": 0.3, "speed": 0.3, "name": "d2"},
+      {"name": "foe", "models": ["asura_grunt", "asura_runner", "asura_grunt", "asura_brute", "asura_seer"], "crowd": {"count": 8, "area": [-3.4, -14.5, 4, -8.5], "face": [-1, 8], "move": [0, 0, 2.8], "seed": 9, "gap": 1.9}, "move": [0, 6.4], "clip": "run", "rim": 0.9, "rim_color": "#ff9a5a", "speed": 0.65}
+     ],
+     "fx": [
+      {"type": "smoke", "at": 0, "count": 50, "area": [16, 3, 8], "pos": [0, 0, -12], "size": 1.5, "amount": 0.7, "color": "#1a1420", "color2": "#3a2838"},
+      {"type": "motes", "at": 0, "count": 60, "area": [16, 7, 12], "pos": [0, 0, -6], "color": "#ffe0b8"},
+      {"type": "halo", "at": 0, "pos": [0, 6, -22], "size": 11, "amount": 0.55, "rise": 0},
+      {"type": "sfx", "at": 0.3, "name": "foe_spawn"}
+     ]
+    }
+   ]
+  },
+  "stage_7": {
+   "stage": 7,
+   "shots": [
+    {
+     "set": "svarga_bridge",
+     "music": "svarga",
+     "dur": 8.0,
+     "fade_in": 1.0,
+     "title": {"text": "{stage.name}", "note": "SVARGA  ·  {stage.index}", "at": 0.8, "dur": 4.4},
+     "lines": [
+      {"id": "stage_7_intro", "speaker": "narrator", "text": "The winds have forgotten which way to blow.", "at": 2.6}
+     ],
+     "cam": {"from": [15, 8.5, 22], "to": [7, 3.6, 17], "look_from": [0, 0, -14], "look_to": [-0.5, 2, -14], "fov": [52, 46]},
+     "actors": [
+      {"model": "garuda", "at": [-26, 9, -26], "yaw": 52, "to": [16, 7.5, 6], "move": [0.2, 8], "clip": "glide", "clips": [ [2.5, "flap"], [5.0, "glide"] ], "rim": 0.4}
+     ],
+     "fx": [
+      {"type": "motes", "at": 0, "count": 100, "area": [30, 12, 30], "color": "#ffffff", "speed": 0.8},
+      {"type": "sfx", "at": 2.5, "name": "wing_flap"},
+      {"type": "sfx", "at": 0, "name": "amb_wind", "db": -3}
+     ]
+    },
+    {
+     "set": "svarga_bridge",
+     "dur": 6.4,
+     "fade_out": 0.8,
+     "lines": [
+      {"id": "stage_7_vow", "speaker": "purushottama", "text": "Come, old winds. Take my hand, and I will show you the way home.", "at": 1.2}
+     ],
+     "cam": {"from": [-2.4, 0.75, 9.0], "to": [-1.6, 0.95, 7.8], "look_from": [2.6, 2.0, -12], "look_to": [3.0, 2.1, -12], "fov": [40, 36]},
+     "actors": [
+      {"name": "foe", "models": ["asura_runner", "asura_seer", "asura_grunt", "asura_runner"], "crowd": {"count": 8, "area": [-3.2, -19, 3.2, -9], "face": [0, 8], "move": [0, 0, 3.4], "seed": 17, "gap": 1.6}, "move": [0, 6.4], "clip": "run", "rim": 0.9, "rim_color": "#ff9a5a", "speed": 0.8},
+      {"model": "purushottama", "at": [1.2, 0, 2.8], "yaw": 180, "clip": "idle", "rim": 0.7}
+     ],
+     "fx": [
+      {"type": "smoke", "at": 0, "count": 44, "area": [8, 2.6, 12], "pos": [0, 0, -13], "size": 1.3, "amount": 0.6, "color": "#3a3048", "color2": "#5a4a68"},
+      {"type": "motes", "at": 0, "count": 70, "area": [14, 7, 16], "color": "#ffffff", "speed": 0.8},
+      {"type": "sfx", "at": 0.3, "name": "foe_spawn"}
+     ]
+    }
+   ]
+  },
+  "stage_8": {
+   "stage": 8,
+   "shots": [
+    {
+     "set": "svarga_court",
+     "music": "svarga",
+     "dur": 8.0,
+     "fade_in": 1.0,
+     "title": {"text": "{stage.name}", "note": "SVARGA  ·  {stage.index}", "at": 0.8, "dur": 4.4},
+     "lines": [
+      {"id": "stage_8_intro", "speaker": "narrator", "text": "Tamoraja, the Lightless King, holds the throne of the devas.", "at": 2.6}
+     ],
+     "cam": {"from": [7, 0.7, 15], "to": [2.2, 1.5, 9.5], "look_from": [0, 3.6, -12], "look_to": [0, 3.0, -12], "fov": [50, 42]},
+     "actors": [
+      {"model": "tamoraja", "at": [0, 0.0, -9.5], "yaw": 0, "rim": 1.0, "rim_color": "#c08aff", "speed": 0.5}
+     ],
+     "fx": [
+      {"type": "smoke", "at": 0, "count": 60, "area": [24, 3, 20], "pos": [0, 0, -6], "size": 1.8, "amount": 0.7, "color": "#140c22", "color2": "#2a1c44"},
+      {"type": "motes", "at": 0, "count": 80, "area": [20, 8, 20], "color": "#a070ff", "speed": 0.5},
+      {"type": "flash", "at": 3.2, "dur": 0.7, "color": "#b090ff", "amount": 0.35},
+      {"type": "sfx", "at": 3.2, "name": "thunder", "db": -6}
+     ]
+    },
+    {
+     "set": "svarga_court",
+     "dur": 6.4,
+     "fade_out": 0.8,
+     "lines": [
+      {"id": "stage_8_vow", "speaker": "purushottama", "text": "I see you in the dark, Tamoraja. I have always seen you.", "at": 1.2}
+     ],
+     "cam": {"from": [2.4, 0.6, 8.6], "to": [1.7, 0.8, 7.4], "look_from": [-2.4, 2.1, -10], "look_to": [-2.8, 2.2, -10], "fov": [42, 38]},
+     "actors": [
+      {"name": "foe", "models": ["asura_grunt", "asura_runner", "asura_grunt", "asura_brute", "asura_seer"], "crowd": {"count": 10, "area": [-8, -12, 8, -5], "face": [0, 6], "move": [0, 0, 2.4], "seed": 27, "gap": 1.9}, "move": [0, 6.4], "clip": "run", "rim": 0.9, "rim_color": "#c08aff", "speed": 0.6},
+      {"model": "purushottama", "at": [-1.2, 0, 2.5], "yaw": 180, "clip": "idle", "rim": 0.9}
+     ],
+     "fx": [
+      {"type": "smoke", "at": 0, "count": 60, "area": [22, 3, 10], "pos": [0, 0, -8], "size": 1.7, "amount": 0.7, "color": "#140c22", "color2": "#2a1c44"},
+      {"type": "halo", "at": 0, "pos": [-1.2, 1.7, 1.9], "size": 3.0, "amount": 0.55, "rise": 0.5},
+      {"type": "sfx", "at": 0.3, "name": "foe_spawn"}
+     ]
+    }
+   ]
+  },
+  "boss_kshudhasura": {
+   "shots": [
+    {
+     "set": "mountain_boss",
+     "music": "boss",
+     "dur": 5.6,
+     "fade_in": 0.7,
+     "cam": {"from": [3.0, 0.45, 6.6], "to": [1.8, 0.5, 4.4], "look_from": [0, 1.6, -3], "look_to": [0, 3.0250000000000004, -3], "fov": [46, 52], "snap": true},
+     "actors": [
+      {"model": "kshudhasura", "at": [0, 0, -3], "yaw": 0, "rim": 1.0, "rim_color": "#ff8a3a", "snap": true, "speed": 0.6, "clips": [ [3.2, "attack"] ]}
+     ],
+     "lines": [
+      {"id": "boss_kshudhasura_01", "speaker": "kshudhasura", "text": "I have swallowed forests, and still I starve. Now I will feast on you.", "at": 1.0}
+     ],
+     "tail": 2.7,
+     "title": {"text": "KSHUDHASURA", "sub": "The Hunger", "at": "L1e+0.35", "dur": 2.5, "place": "low"},
+     "fx": [
+      {"type": "smoke", "at": 0, "count": 70, "area": [14, 5, 10], "pos": [0, 0, -4.5], "size": 1.9, "amount": 0.5, "snap": true, "color": "#1c1210", "color2": "#4a2418"},
+      {"type": "motes", "at": 0, "count": 90, "area": [12, 7, 10], "pos": [0, 0, -2], "color": "#ff8a3a", "size": 0.05, "speed": 0.9},
+      {"type": "light", "at": 0.4, "pos": [0, 1.0, -0.7999999999999998], "color": "#ff8a3a", "energy": 4, "range": 10, "rise": 2, "fall": 0.2},
+      {"type": "light", "at": 0, "pos": [0, 4.4, -6], "color": "#ff8a3a", "energy": 7, "range": 13, "rise": 1, "fall": 0.2},
+      {"type": "shake", "at": 0.5, "dur": 1.2, "amount": 0.1},
+      {"type": "sfx", "at": 0.6, "name": "boss_roar"},
+      {"type": "shake", "at": "L1e-0.4", "dur": 1.4, "amount": 0.16}
+     ]
+    },
+    {
+     "set": "mountain_boss",
+     "dur": 6.2,
+     "fade_out": 0.8,
+     "cam": {"from": [-1.5, 1.35, 6.4], "to": [-0.8, 1.5, 5.0], "look_from": [0.5, 1.75, 1.7999999999999998], "look_to": [0.25, 1.75, 1.7999999999999998], "fov": [42, 38], "snap": true},
+     "actors": [
+      {"model": "purushottama", "at": [0.3, 0, 1.5999999999999996], "yaw": 14, "clip": "idle", "rim": 0.55, "snap": true},
+      {"model": "kshudhasura", "at": [-1.7, 0, -5.5], "yaw": 10, "rim": 1.0, "rim_color": "#ff8a3a", "snap": true, "speed": 0.6}
+     ],
+     "lines": [
+      {"id": "boss_kshudhasura_02", "speaker": "purushottama", "text": "You were never hungry for the Earth. You were hungry to be whole. Come.", "at": 0.6}
+     ],
+     "fx": [
+      {"type": "smoke", "at": 0, "count": 50, "area": [16, 4, 8], "pos": [0, 0, -6], "size": 1.8, "amount": 0.7, "snap": true, "color": "#1c1210", "color2": "#4a2418"},
+      {"type": "halo", "at": 0.4, "pos": [0.3, 1.8, 1.0], "size": 3.4, "amount": 0.7, "rise": 2, "snap": true},
+      {"type": "light", "at": 0.4, "pos": [0.4, 2.4, 3.4000000000000004], "color": "#ffe0b0", "energy": 1.1, "range": 7, "rise": 2},
+      {"type": "motes", "at": 0, "count": 80, "area": [8, 5, 8], "pos": [0, 0, 1]}
+     ]
+    }
+   ]
+  },
+  "boss_tamoraja": {
+   "shots": [
+    {
+     "set": "court_boss",
+     "music": "boss",
+     "dur": 5.6,
+     "fade_in": 0.7,
+     "cam": {"from": [3.0, 0.45, 3.5999999999999996], "to": [1.8, 0.5, 1.4000000000000004], "look_from": [0, 1.6, -6], "look_to": [0, 3.0250000000000004, -6], "fov": [46, 52], "snap": true},
+     "actors": [
+      {"model": "tamoraja", "at": [0, 0, -6], "yaw": 0, "rim": 1.0, "rim_color": "#a060ff", "snap": true, "speed": 0.6, "clips": [ [3.2, "attack"] ]}
+     ],
+     "lines": [
+      {"id": "boss_tamoraja_01", "speaker": "tamoraja", "text": "Every lamp ends. I am what waits when it does. Kneel, little dawn.", "at": 1.0}
+     ],
+     "tail": 2.7,
+     "title": {"text": "TAMORAJA", "sub": "The Lightless King", "at": "L1e+0.35", "dur": 2.5, "place": "low"},
+     "fx": [
+      {"type": "smoke", "at": 0, "count": 70, "area": [14, 5, 10], "pos": [0, 0, -7.5], "size": 1.9, "amount": 0.5, "snap": true, "color": "#0c0818", "color2": "#2c1a4c"},
+      {"type": "motes", "at": 0, "count": 90, "area": [12, 7, 10], "pos": [0, 0, -5], "color": "#a060ff", "size": 0.05, "speed": 0.9},
+      {"type": "light", "at": 0.4, "pos": [0, 1.0, -3.8], "color": "#a060ff", "energy": 4, "range": 10, "rise": 2, "fall": 0.2},
+      {"type": "light", "at": 0, "pos": [0, 4.4, -9], "color": "#a060ff", "energy": 7, "range": 13, "rise": 1, "fall": 0.2},
+      {"type": "shake", "at": 0.5, "dur": 1.2, "amount": 0.1},
+      {"type": "sfx", "at": 0.6, "name": "boss_roar"},
+      {"type": "shake", "at": "L1e-0.4", "dur": 1.4, "amount": 0.16}
+     ]
+    },
+    {
+     "set": "court_boss",
+     "dur": 6.2,
+     "fade_out": 0.8,
+     "cam": {"from": [-1.5, 1.35, 3.4000000000000004], "to": [-0.8, 1.5, 2.0], "look_from": [0.5, 1.75, -1.2000000000000002], "look_to": [0.25, 1.75, -1.2000000000000002], "fov": [42, 38], "snap": true},
+     "actors": [
+      {"model": "purushottama", "at": [0.3, 0, -1.4000000000000004], "yaw": 14, "clip": "idle", "rim": 0.55, "snap": true},
+      {"model": "tamoraja", "at": [-1.7, 0, -8.5], "yaw": 10, "rim": 1.0, "rim_color": "#a060ff", "snap": true, "speed": 0.6}
+     ],
+     "lines": [
+      {"id": "boss_tamoraja_02", "speaker": "purushottama", "text": "No night is so long that it forgets the morning. Look up.", "at": 0.6}
+     ],
+     "fx": [
+      {"type": "smoke", "at": 0, "count": 50, "area": [16, 4, 8], "pos": [0, 0, -9], "size": 1.8, "amount": 0.7, "snap": true, "color": "#0c0818", "color2": "#2c1a4c"},
+      {"type": "halo", "at": 0.4, "pos": [0.3, 1.8, -2.0], "size": 3.4, "amount": 0.7, "rise": 2, "snap": true},
+      {"type": "light", "at": 0.4, "pos": [0.4, 2.4, 0.40000000000000036], "color": "#ffe0b0", "energy": 1.1, "range": 7, "rise": 2},
+      {"type": "motes", "at": 0, "count": 80, "area": [8, 5, 8], "pos": [0, 0, -2]}
+     ]
+    }
+   ]
+  },
+  "awaken": {
+   "shots": [
+    {
+     "set": "dawn_void",
+     "music": "awakening",
+     "dur": 3.3,
+     "fade_in": 0.35,
+     "cam": {"from": [1.1, 0.7, 5.6], "to": [0.3, 1.3, 4.0], "look_from": [0, 1.5, 0], "look_to": [0, 1.5, 0], "fov": [44, 42], "ease": "in"},
+     "actors": [
+      {"model": "purushottama", "at": [0, 0, 0], "yaw": 0, "clip": "cast", "rim": 0.7, "rim_color": "{form.light}", "glow_color": "{form.light}"}
+     ],
+     "fx": [
+      {"type": "sfx", "at": 0.1, "name": "awaken"},
+      {"type": "gather", "at": 0, "dur": 3.2, "pos": [0, 1.3, 0], "area": [8, 5, 8], "count": 320, "color": "{form.light}", "color2": "#fff4d8", "size": 0.085},
+      {"type": "glow", "at": 0.7, "dur": 2.3, "from": 0, "to": 1, "ease": "in"},
+      {"type": "halo", "at": 0.4, "pos": [0, 1.5, -0.6], "size": 4.2, "amount": 1.0, "rise": 2.6, "fall": 0, "color": "{form.light}", "grow": [0.5, 1.0]},
+      {"type": "light", "at": 0.2, "pos": [0, 1.4, 1.4], "color": "{form.light}", "energy": 7, "range": 9, "rise": 3, "fall": 0},
+      {"type": "shake", "at": 2.2, "dur": 1.1, "amount": 0.03},
+      {"type": "flash", "at": 3.0, "dur": 0.6, "amount": 1.0, "color": "#fff6e0"}
+     ]
+    },
+    {
+     "set": "dawn_void",
+     "dur": 6.2,
+     "fade_out": 0.6,
+     "cam": {"orbit": {"center": [0, 0, 0], "radius": [3.4, 4.9], "deg": [-52, 22], "height": [0.75, 1.45]}, "look_from": [0, 1.5, 0], "look_to": [0, 1.25, 0], "shift": [1.05, 0], "fov": [40, 40], "ease": "out"},
+     "actors": [
+      {"model": "{form.id}", "at": [0, 0, 0], "yaw": 0, "clip": "bless", "rim": 0.45, "rim_color": "{form.light}", "glow_color": "#fff4dc", "solid": 1}
+     ],
+     "title": {"text": "{form.name}", "sub": "{form.meaning}", "note": "{form.power}", "at": 0.9, "dur": 4.8, "place": "right"},
+     "lines": [
+      {"id": "awaken_{form.id}", "speaker": "purushottama", "text": "{form.line}", "at": 1.0}
+     ],
+     "tail": 1.2,
+     "fx": [
+      {"type": "glow", "at": 0.25, "dur": 1.7, "from": 1, "to": 0, "ease": "out"},
+      {"type": "burst", "at": 0, "dur": 2.6, "pos": [0, 1.3, 0], "area": [7, 5, 7], "count": 320, "color": "{form.light}", "color2": "{form.sash}", "size": 0.12},
+      {"type": "flash", "at": -0.12, "dur": 0.9, "amount": 1.0, "color": "#fff6e0"},
+      {"type": "halo", "at": 0, "pos": [0, 1.6, -0.9], "size": 4.4, "amount": 0.5, "rise": 0, "fall": 0.5, "color": "{form.light}", "ring": 0.35},
+      {"type": "shake", "at": 0, "dur": 0.9, "amount": 0.05},
+      {"type": "motes", "at": 0, "count": 130, "area": [9, 5, 9], "color": "{form.light}", "color2": "#fff4d8"},
+      {"type": "petals", "at": 0.3, "count": 60, "area": [9, 6, 9], "color": "{form.sash}", "color2": "{form.cloth}", "rise": 1.5},
+      {"type": "sfx", "at": 0, "name": "form_change", "db": -4}
+     ]
+    }
+   ]
+  },
+  "defeat": {
+   "shots": [
+    {
+     "set": "milk_ocean",
+     "dur": 6.0,
+     "exposure": 0.62,
+     "fade_in": 0.8,
+     "fade_out": 0.9,
+     "music": "title",
+     "cam": {"from": [0, 0.9, 7.2], "to": [0, 1.4, 5.4], "look_from": [0, 1.0, 0], "look_to": [0, 1.7, 0], "fov": [40, 40]},
+     "actors": [
+      {"model": "purushottama", "at": [0, 0.12, 0], "yaw": 180, "clip": "bless", "hidden": true, "solid": 1, "rim": 0.8}
+     ],
+     "lines": [
+      {"id": "defeat_01", "speaker": "narrator", "text": "Light does not die. It gathers, and it rises again.", "at": 1.0}
+     ],
+     "fx": [
+      {"type": "gather", "at": 0, "dur": 4.6, "pos": [0, 1.4, 0], "area": [7, 5, 7], "count": 260},
+      {"type": "show", "at": 2.4, "actor": "purushottama"},
+      {"type": "glow", "at": 2.4, "dur": 3.2, "from": 1, "to": 0.12},
+      {"type": "halo", "at": 0.6, "pos": [0, 1.6, -1.6], "size": 3.6, "amount": 0.6, "rise": 3, "fall": 0},
+      {"type": "light", "at": 0.5, "pos": [0, 1.8, 2], "energy": 4, "range": 9, "rise": 3, "fall": 0},
+      {"type": "motes", "at": 0, "count": 90, "area": [14, 6, 12]},
+      {"type": "sfx", "at": 0.6, "name": "heal", "db": -4}
+     ]
+    }
+   ]
+  },
+  "ending": {
+   "shots": [
+    {
+     "set": "court_boss",
+     "music": "ending",
+     "dur": 10.5,
+     "fade_in": 1.0,
+     "fade_out": 0.6,
+     "fade_out_color": "#fff4dc",
+     "cam": {"from": [2.6, 0.7, 0.6], "to": [1.6, 1.7, 1.4], "look_from": [-1.0, 2.2, -6], "look_to": [-1.2, 2.4, -6], "fov": [46, 45]},
+     "actors": [
+      {"model": "tamoraja", "at": [0, 0, -6], "yaw": 0, "rim": 1.0, "rim_color": "#ffd0a0", "glow_color": "#ffe8c0", "speed": 0.4},
+      {"model": "purushottama", "at": [-0.75, 0, -2.3], "yaw": 165, "rim": 0.6, "clip": "bless"}
+     ],
+     "lines": [
+      {"id": "end_01", "speaker": "tamoraja", "text": "What is this warmth?", "at": 0.8},
+      {"id": "end_02", "speaker": "purushottama", "text": "It is only you, as you were before the dark. Go free.", "at": 3.4}
+     ],
+     "fx": [
+      {"type": "smoke", "at": 0, "count": 50, "area": [18, 3, 14], "pos": [0, 0, -7], "size": 1.8, "amount": 0.55, "color": "#140c22", "color2": "#2a1c44", "fall": 3, "fade": true},
+      {"type": "glow", "at": "L2", "dur": 3.6, "actor": "tamoraja", "from": 0, "to": 1},
+      {"type": "souls", "at": "L2+0.8", "dur": 6.5, "pos": [0, 0, -6], "area": [3.4, 5, 3], "count": 380, "color": "#ffe0a0", "color2": "#fff4d8", "size": 0.12},
+      {"type": "hide", "at": "L2e-0.1", "actor": "tamoraja"},
+      {"type": "burst", "at": "L2e-0.2", "dur": 2.8, "pos": [0, 2.2, -6], "area": [8, 6, 8], "count": 300},
+      {"type": "flash", "at": "L2e-0.4", "dur": 1.2, "amount": 0.8},
+      {"type": "halo", "at": "L2", "pos": [0, 2.4, -6.8], "size": 7, "amount": 1.0, "rise": 3.4, "fall": 0},
+      {"type": "light", "at": "L2", "pos": [0, 2.6, -5], "energy": 9, "range": 20, "rise": 3.4, "fall": 0},
+      {"type": "sfx", "at": "L2e-0.4", "name": "foe_dissolve"}
+     ]
+    },
+    {
+     "set": "svarga_bright",
+     "dur": 8.2,
+     "fade_in": 0.8,
+     "fade_in_color": "#fff4dc",
+     "cam": {"from": [-6, 0.9, 9.5], "to": [-1.6, 2.2, 7.0], "look_from": [0, 3.2, -14], "look_to": [0, 3.0, -14], "fov": [50, 44]},
+     "actors": [
+      {"model": "deva_king", "at": [0, 0.02, -9.6], "yaw": 0, "clip": "bless", "rim": 0.35},
+      {"model": "deva", "at": [-3.4, 0, -7.5], "yaw": 24, "rim": 0.35, "name": "d1"},
+      {"model": "deva", "at": [3.4, 0, -7.5], "yaw": -24, "rim": 0.35, "name": "d2", "offset": 0.7},
+      {"model": "deva", "at": [-6.0, 0, -4.5], "yaw": 40, "rim": 0.35, "name": "d3", "offset": 1.1},
+      {"model": "deva", "at": [6.0, 0, -4.5], "yaw": -40, "rim": 0.35, "name": "d4", "offset": 0.4},
+      {"model": "garuda", "at": [-22, 13, -34], "yaw": 62, "to": [20, 10, -18], "move": [0, 8.2], "clip": "glide", "rim": 0.3}
+     ],
+     "lines": [
+      {"id": "end_03", "speaker": "narrator", "text": "The chains fell, the flowers opened, and in Svarga every lamp was lit again.", "at": 0.9}
+     ],
+     "fx": [
+      {"type": "petals", "at": 0, "count": 170, "area": [26, 11, 24], "pos": [0, 0, -3], "color": "#ffd0d8", "color2": "#fff4e0"},
+      {"type": "motes", "at": 0, "count": 90, "area": [20, 8, 20]},
+      {"type": "sfx", "at": 3.5, "name": "wing_flap", "db": -10}
+     ]
+    },
+    {
+     "set": "earth_green",
+     "dur": 9.6,
+     "cam": {"from": [4.6, 0.75, 7.0], "to": [2.0, 1.45, 4.2], "look_from": [0, 1.8, -5], "look_to": [-0.2, 1.55, -3], "fov": [48, 42], "snap": true},
+     "actors": [
+      {"model": "bhumi", "at": [0, 0, -0.6], "yaw": 24, "clip": "bless", "rim": 0.4, "snap": true}
+     ],
+     "lines": [
+      {"id": "end_04", "speaker": "narrator", "text": "On Earth the rain came, and after the rain, green.", "at": 0.5},
+      {"id": "end_05", "speaker": "bhumi", "text": "Listen. The seeds are dreaming again.", "at": 4.6}
+     ],
+     "fx": [
+      {"type": "rain", "at": 0, "count": 240, "area": [24, 12, 22], "pos": [0, 0, -6], "dur": 4.0, "rise": 0.1, "fall": 2.0, "color": "#e0f0ff"},
+      {"type": "petals", "at": 3.5, "count": 120, "area": [18, 9, 16], "pos": [0, 0, -2], "color": "#ffd0e0", "color2": "#fff0b8", "rise": 2},
+      {"type": "motes", "at": 3, "count": 110, "area": [16, 6, 16], "pos": [0, 0, -2], "color": "#fff0a0", "rise": 2},
+      {"type": "sfx", "at": 0, "name": "amb_forest", "db": -6},
+      {"type": "sfx", "at": 4.4, "name": "heal", "db": -8}
+     ]
+    },
+    {
+     "set": "vk_circle",
+     "dur": 9.0,
+     "cam": {"from": [0, 14, 25], "via": [-3, 8, 20], "to": [-5.5, 2.4, 14.5], "look_from": [0, 0.5, -2], "look_to": [0, 2.2, -4], "fov": [46, 44]},
+     "actors": [
+      {"name": "ring", "forms": true, "ring": {"radius": 9.0, "at": [0, 0, 0]}, "clip": "idle", "rim": 0.35},
+      {"model": "purushottama", "at": [0, 0, 0], "yaw": 0, "clip": "idle", "rim": 0.5}
+     ],
+     "lines": [
+      {"id": "end_06", "speaker": "narrator", "text": "Twenty-four had gone out into the dark. Twenty-four came home.", "at": 1.0}
+     ],
+     "fx": [
+      {"type": "halo", "at": 0, "pos": [0, 1.8, -0.8], "size": 5, "amount": 0.6, "rise": 1},
+      {"type": "motes", "at": 0, "count": 140, "area": [24, 8, 24]},
+      {"type": "petals", "at": 0, "count": 110, "area": [26, 10, 24], "color": "#ffc0c8", "color2": "#fff0e0"}
+     ]
+    },
+    {
+     "set": "vk_circle",
+     "dur": 9.0,
+     "fade_out": 0.5,
+     "fade_out_color": "#fff4dc",
+     "cam": {"orbit": {"center": [0, 0, 0], "radius": [15, 12.6], "deg": [14, -10], "height": [1.0, 3.2]}, "look_from": [0, 1.9, 0], "look_to": [0, 1.9, 0], "fov": [42, 40], "ease": "inout"},
+     "actors": [
+      {"name": "ring", "forms": true, "ring": {"radius": 9.0, "to_radius": 1.0, "at": [0, 0, 0]}, "clip": "bless", "rim": 0.35, "move": [2.2, 7.6], "ease": "in"},
+      {"model": "purushottama", "at": [0, 0, 0], "yaw": 0, "clip": "cast", "rim": 0.6}
+     ],
+     "lines": [
+      {"id": "end_07", "speaker": "narrator", "text": "And they were one, as they had always been.", "at": 3.2}
+     ],
+     "fx": [
+      {"type": "glow", "at": 0.3, "dur": 3.6, "actor": "ring", "stagger": 0.05, "from": 0, "to": 1},
+      {"type": "hide", "at": 7.5, "actor": "ring"},
+      {"type": "glow", "at": 5.6, "dur": 2.0, "actor": "purushottama", "from": 0, "to": 0.9},
+      {"type": "gather", "at": 2.0, "dur": 6.0, "pos": [0, 1.6, 0], "area": [11, 5, 11], "count": 380},
+      {"type": "orbs", "at": 2.2, "dur": 5.4, "radius": 9, "y": 1.6, "size": 1.1, "form_colors": true, "converge": 1, "lift": 0.8, "rise": 1.4, "fall": 0.1},
+      {"type": "halo", "at": 2.0, "pos": [0, 1.8, -0.6], "size": 7, "amount": 1.0, "rise": 5, "fall": 0},
+      {"type": "burst", "at": 7.5, "dur": 2.4, "pos": [0, 1.8, 0], "area": [12, 8, 12], "count": 300},
+      {"type": "flash", "at": 7.35, "dur": 1.6, "amount": 1.0},
+      {"type": "light", "at": 2, "pos": [0, 2.4, 2], "energy": 8, "range": 22, "rise": 5, "fall": 0},
+      {"type": "sfx", "at": 2.0, "name": "awaken"},
+      {"type": "sfx", "at": 7.3, "name": "pow_dawn", "db": -3}
+     ]
+    },
+    {
+     "set": "vk_court",
+     "dur": 11.5,
+     "fade_in": 0.6,
+     "fade_in_color": "#fff4dc",
+     "cam": {"from": [0.4, 1.35, -1.3], "to": [-0.15, 1.75, -3.6], "look_from": [0, 1.85, -8], "look_to": [0, 1.95, -8], "fov": [42, 38]},
+     "actors": [
+      {"model": "purushottama", "at": [0, 0, -8], "yaw": 0, "clip": "bless", "rim": 0.5, "fan": 0}
+     ],
+     "lines": [
+      {"id": "end_08", "speaker": "purushottama", "text": "When the light grows thin, call, and I will come. In what form? You will know me by the kindness of the hands.", "at": 2.2}
+     ],
+     "tail": 1.6,
+     "fx": [
+      {"type": "glow", "at": 0, "dur": 2.2, "from": 0.9, "to": 0},
+      {"type": "fan", "at": 0.4, "dur": 4.6, "from": 0, "to": 1},
+      {"type": "halo", "at": 0, "pos": [0, 2.0, -9.4], "size": 5.6, "amount": 0.8, "rise": 0.4},
+      {"type": "petals", "at": 0, "count": 110, "area": [14, 8, 12], "pos": [0, 0, -7], "color": "#ffc0c8", "color2": "#fff0e0"},
+      {"type": "motes", "at": 0, "count": 110, "area": [14, 7, 12], "pos": [0, 0, -8]}
+     ]
+    },
+    {
+     "set": "milk_dawn",
+     "dur": 9.0,
+     "fade_in": 1.0,
+     "fade_in_color": "#fff4dc",
+     "fade_out": 2.2,
+     "cam": {"from": [0, 1.6, -40], "to": [0, 7, -10], "look_from": [0, 20, -170], "look_to": [0, 31, -170], "fov": [44, 44], "ease": "out"},
+     "actors": [
+      {"model": "vk_palace", "at": [0, 7, -170], "yaw": 0, "scale": 1.25, "rim": 0.1},
+      {"model": "vk_terrace", "at": [0, 9.5, -128], "yaw": 0, "rim": 0},
+      {"model": "vk_isle", "at": [-52, 16, -150], "yaw": 0, "scale": 1.7, "rim": 0},
+      {"model": "vk_isle", "at": [50, 10, -165], "yaw": 120, "scale": 2.0, "rim": 0},
+      {"model": "vk_isle", "at": [27, 5, -118], "yaw": 60, "rim": 0},
+      {"model": "vk_isle", "at": [-28, 7, -122], "yaw": 200, "scale": 1.1, "rim": 0},
+      {"model": "garuda", "at": [-40, 26, -110], "yaw": 64, "to": [34, 34, -70], "move": [0, 9], "clip": "glide", "clips": [ [3, "flap"], [5.5, "glide"] ], "rim": 0.2}
+     ],
+     "title": {"text": "PURUSHOTTAMA", "sub": "Wherever a lamp is lit, he is already there.", "place": "top", "at": 1.4, "dur": 5.8},
+     "fx": [
+      {"type": "motes", "at": 0, "count": 150, "area": [50, 24, 50], "pos": [0, 0, -50], "size": 0.1, "speed": 0.8},
+      {"type": "halo", "at": 0, "pos": [0, 34, -195], "size": 60, "amount": 0.4, "rise": 1, "ray": 0.9}
+     ]
+    }
+   ]
+  }
+ },
+ "sets": {
+  "milk_ocean": {
+   "sky": {"top": "#0c1238", "mid": "#4a3f86", "horizon": "#f2b48c", "below": "#c9a8b8", "sun": "#ffd592", "cloud": "#f6cfc0", "cloud_dark": "#5a4a8a", "sun_dir": [0, 0.09, -1], "sun_size": 0, "glow": 0.75, "rays": 0.75, "stars": 1.0, "clouds": 0.35},
+   "sun": {"dir": [-0.35, 0.5, 0.6], "color": "#ffd9a8", "energy": 1.25, "shadow": false},
+   "fill": {"dir": [0.2, 0.5, -1], "color": "#ffb870", "energy": 1.3},
+   "ambient": "#8a7ec0",
+   "ambient_energy": 0.6,
+   "glow": 0.8,
+   "fog": {"color": "#d9a8a8", "density": 0.0016},
+   "water": {"at": [0, 0, 0], "deep": "#f2eaf0", "low": "#ffd9b0", "high": "#6a62a8", "sun": "#ffe0a8", "wave": 0.32, "glitter": 0.9, "ripple": 0.8}
+  },
+  "milk_dawn": {
+   "sky": {"top": "#2444a4", "mid": "#d88aa4", "horizon": "#ffd488", "below": "#f0d0b8", "sun": "#ffe6b0", "cloud": "#fff0e0", "cloud_dark": "#c890b0", "sun_dir": [0, 0.1, -1], "sun_size": 0.045, "glow": 0.8, "rays": 0.8, "stars": 0.15, "clouds": 0.55},
+   "sun": {"dir": [-0.4, 0.6, 0.6], "color": "#ffe4b8", "energy": 1.6, "shadow": false},
+   "fill": {"dir": [0.2, 0.4, -1], "color": "#ffc880", "energy": 1.3},
+   "ambient": "#b8a8c8",
+   "ambient_energy": 0.65,
+   "glow": 0.8,
+   "fog": {"color": "#f6cdb4", "density": 0.0014},
+   "water": {"at": [0, 0, 0], "deep": "#f4e6e2", "low": "#ffcf90", "high": "#8c84d0", "sun": "#ffe8b0", "wave": 0.3, "glitter": 1.0, "ripple": 0.8}
+  },
+  "vk_court": {
+   "sky": {"top": "#2a3c86", "mid": "#c98fb0", "horizon": "#ffd9a0", "below": "#e8b8b0", "sun": "#ffe0a0", "cloud": "#fff0dc", "cloud_dark": "#b98cb8", "sun_dir": [0.0, 0.42, -1], "sun_size": 0, "glow": 0.55, "rays": 0.55, "stars": 0.25, "clouds": 0.45},
+   "sun": {"dir": [0.55, 0.75, 0.75], "color": "#ffe0b4", "energy": 1.05},
+   "fill": {"dir": [-0.4, 0.6, -1], "color": "#ffb878", "energy": 0.8},
+   "ambient": "#9a90d0",
+   "ambient_energy": 0.42,
+   "glow": 0.7,
+   "exposure": 0.88,
+   "fog": {"color": "#e8b8b0", "density": 0.0018},
+   "clouds": [
+    {"at": [0, -13, 0], "light": "#fff2e2", "shade": "#b99ac8", "amp": 8, "scale": 0.03, "hollow": 0}
+   ],
+   "props": [
+    {"model": "vk_terrace", "at": [0, 0, 0]},
+    {"model": "vk_palace", "at": [0, -2.2, -53]},
+    {"model": "vk_serpent_throne", "at": [0, 0, -14]},
+    {"model": "vk_pillar", "circle": 12, "radius": 23.2, "arc": [-140, -40]},
+    {"model": "vk_pillar", "circle": 12, "radius": 23.2, "arc": [40, 140]},
+    {"model": "vk_lotus", "places": [ [ [-7, 0, -15], 0, 1.3 ], [ [7, 0, -15], 30, 1.3 ], [ [-10, 0, -10], 10, 0.9 ], [ [10, 0, -10], 50, 0.9 ], [ [-4.2, 0, 16.5], 0, 1.0 ], [ [4.2, 0, 16.5], 40, 1.0 ] ]},
+    {"model": "vk_gate", "at": [0, 0, 21], "yaw": 180},
+    {
+     "model": "vk_isle",
+     "places": [
+      [
+       [-58, -6, -60],
+       20,
+       1.5
+      ],
+      [
+       [66, 2, -74],
+       120,
+       2.0
+      ],
+      [
+       [-80, 12, 10],
+       200,
+       1.8
+      ],
+      [
+       [74, -4, 34],
+       70,
+       1.6
+      ],
+      [
+       [-40, -3, 70],
+       10,
+       1.4
+      ],
+      [
+       [36, 8, 90],
+       250,
+       1.7
+      ]
+     ]
+    }
+   ],
+   "shafts": [
+    {"at": [-9, 10, -24], "size": [9, 24], "roll": -14, "amount": 0.32},
+    {"at": [8, 11, -26], "size": [11, 26], "roll": 12, "amount": 0.28},
+    {"at": [0, 12, -28], "size": [8, 28], "amount": 0.25}
+   ]
+  },
+  "vk_circle": {
+   "sky": {"top": "#2a3c86", "mid": "#c98fb0", "horizon": "#ffd9a0", "below": "#e8b8b0", "sun": "#ffe0a0", "cloud": "#fff0dc", "cloud_dark": "#b98cb8", "sun_dir": [0.0, 0.42, -1], "sun_size": 0, "glow": 0.55, "rays": 0.55, "stars": 0.25, "clouds": 0.45},
+   "sun": {"dir": [0.55, 0.75, 0.75], "color": "#ffe0b4", "energy": 1.05},
+   "fill": {"dir": [-0.4, 0.6, -1], "color": "#ffb878", "energy": 0.8},
+   "ambient": "#9a90d0",
+   "ambient_energy": 0.42,
+   "glow": 0.7,
+   "exposure": 0.88,
+   "fog": {"color": "#e8b8b0", "density": 0.0018},
+   "clouds": [
+    {"at": [0, -13, 0], "light": "#fff2e2", "shade": "#b99ac8", "amp": 8, "scale": 0.03, "hollow": 0}
+   ],
+   "props": [
+    {"model": "vk_terrace", "at": [0, 0, 0]},
+    {"model": "vk_palace", "at": [0, -2.2, -53]},
+    {"model": "vk_pillar", "circle": 24, "radius": 23.2},
+    {"model": "vk_shrine", "circle": 24, "radius": 19.5},
+    {
+     "model": "vk_isle",
+     "places": [
+      [
+       [-58, -6, -60],
+       20,
+       1.5
+      ],
+      [
+       [66, 2, -74],
+       120,
+       2.0
+      ],
+      [
+       [-80, 12, 10],
+       200,
+       1.8
+      ],
+      [
+       [74, -4, 34],
+       70,
+       1.6
+      ],
+      [
+       [-40, -3, 70],
+       10,
+       1.4
+      ],
+      [
+       [36, 8, 90],
+       250,
+       1.7
+      ]
+     ]
+    }
+   ],
+   "shafts": [
+    {"at": [-9, 10, -24], "size": [9, 24], "roll": -14, "amount": 0.32},
+    {"at": [8, 11, -26], "size": [11, 26], "roll": 12, "amount": 0.28},
+    {"at": [0, 12, -28], "size": [8, 28], "amount": 0.25}
+   ]
+  },
+  "earth_forest": {
+   "ambient": "#8a90a8",
+   "ambient_energy": 0.55,
+   "saturation": 1.05,
+   "sky": {"top": "#30465e", "mid": "#8a9a80", "horizon": "#f0c884", "below": "#5a5a44", "sun": "#ffd890", "cloud": "#e8d8b0", "cloud_dark": "#6a7870", "sun_dir": [-0.25, 0.28, -1], "sun_size": 0.0, "glow": 0.6, "rays": 0.4, "clouds": 0.5},
+   "sun": {"dir": [-0.35, 0.55, -0.75], "color": "#ffd9a0", "energy": 2.0},
+   "fill": {"dir": [0.4, 0.6, 1], "color": "#7a9ac0", "energy": 0.55},
+   "fog": {"color": "#b8b088", "density": 0.016},
+   "ground": {"a": "#46562c", "b": "#6b5a34", "c": "#4e463c", "amp": 1.8, "freq": 0.035, "flat": 7, "seed": 4, "size": 170},
+   "ridges": [
+    {"dist": 230, "height": 46, "base": -6, "top": "#7f8a74", "bottom": "#c8b484", "seed": 2},
+    {"dist": 150, "height": 26, "base": -6, "top": "#5f6e58", "bottom": "#a89c70", "seed": 6}
+   ],
+   "props": [
+    {"models": ["ea_tree", "ea_tree2", "ea_deadtree"], "count": 46, "ring": [13, 60], "scale": [1.0, 1.7], "seed": 3, "sink": 0.1, "clear": [ [4, 30, 1, -4, 5] ]},
+    {"models": ["ea_deadtree"], "places": [ [ [-7.5, 0, -3], 40, 1.2 ], [ [8, 0, -5], 200, 1.4 ] ]},
+    {"models": ["ea_grass"], "count": 170, "ring": [2.5, 24], "scale": [0.8, 1.5], "seed": 9},
+    {"model": "ea_rock", "count": 16, "ring": [6, 30], "scale": [0.5, 1.5], "seed": 5, "sink": 0.15, "clear": [ [4, 30, 1, -4, 3] ]},
+    {"model": "ea_flower", "count": 26, "ring": [1.8, 8], "scale": [0.7, 1.1], "seed": 2},
+    {"model": "earth_heart", "at": [0, 0, 0]}
+   ],
+   "lights": [
+    {"at": [0, 1.8, 0], "color": "#9affa0", "energy": 3, "range": 9}
+   ],
+   "shafts": [
+    {"at": [-6, 8, -10], "size": [6, 20], "roll": -22, "amount": 0.4},
+    {"at": [1, 9, -14], "size": [8, 22], "roll": -18, "amount": 0.34},
+    {"at": [8, 8, -9], "size": [5, 20], "roll": -20, "amount": 0.34}
+   ]
+  },
+  "earth_shore": {
+   "ambient": "#8a90a8",
+   "ambient_energy": 0.55,
+   "saturation": 1.05,
+   "sky": {"top": "#3c4a5e", "mid": "#8a8488", "horizon": "#e8a878", "below": "#6a5a58", "sun": "#ffbf88", "cloud": "#d8b8a8", "cloud_dark": "#4e4a58", "sun_dir": [0.3, 0.12, -1], "sun_size": 0.05, "glow": 0.6, "rays": 0.4, "clouds": 0.75},
+   "sun": {"dir": [0.4, 0.42, -0.8], "color": "#ffc898", "energy": 1.7},
+   "fill": {"dir": [-0.5, 0.6, 1], "color": "#8098c0", "energy": 0.6},
+   "fog": {"color": "#b0928a", "density": 0.006},
+   "ground": {"a": "#8a7a62", "b": "#7a6a58", "c": "#5e564e", "amp": 0.7, "freq": 0.05, "flat": 5, "seed": 8, "size": 170, "center": [0, 0, 40], "slope": [0, -1.2, 0.12], "y": 0, "wet_z": -9},
+   "water": {"at": [0, -0.35, -150], "size": 300, "deep": "#2c4048", "low": "#d89a78", "high": "#5a6478", "sun": "#ffc088", "foam": "#8a8078", "wave": 0.22, "glitter": 0.8, "foam_z": -9},
+   "ridges": [
+    {"dist": 300, "height": 34, "base": -4, "top": "#6e6470", "bottom": "#b88a7c", "seed": 12, "arc": [-85, -12]},
+    {"dist": 260, "height": 22, "base": -4, "top": "#6a5c64", "bottom": "#a87c70", "seed": 3, "arc": [25, 85]}
+   ],
+   "props": [
+    {"model": "ea_boat", "places": [ [ [-5.5, 0.0, -3.5], 65, 1.2 ], [ [6.5, -0.1, -6.5], -30, 1.2 ], [ [-13, 0.1, 1], 120, 1.1 ] ]},
+    {"model": "ea_rock", "count": 22, "area": [-34, -12, 34, 8], "scale": [0.5, 1.3], "seed": 11, "sink": 0.2, "clear": [ [0, 14, 0, -14, 4], [-11, 9, 0, -12, 4.5] ]},
+    {"model": "ea_deadtree", "places": [ [ [-11, 0, -1], 10, 1.2 ], [ [13, 0, 2], 80, 1.3 ] ]},
+    {"model": "ea_hut", "places": [ [ [-16, 0, 9], 110, 1.1 ], [ [17, 0, 11], 220, 1.1 ] ]},
+    {"model": "ea_grass", "count": 50, "area": [-26, 4, 26, 20], "scale": [0.7, 1.2], "seed": 4, "clear": [ [0, 20, 0, 0, 3] ]},
+    {"model": "earth_heart", "at": [0, 0, 0]}
+   ],
+   "lights": [
+    {"at": [0, 1.8, 0], "color": "#9affc0", "energy": 3, "range": 9}
+   ]
+  },
+  "earth_fields": {
+   "ambient": "#8a90a8",
+   "ambient_energy": 0.55,
+   "saturation": 1.05,
+   "sky": {"top": "#5a5a72", "mid": "#c08a6a", "horizon": "#ffc06a", "below": "#7a5a48", "sun": "#ffb060", "cloud": "#e8b088", "cloud_dark": "#7a5a60", "sun_dir": [-0.15, 0.1, -1], "sun_size": 0.075, "glow": 0.65, "rays": 0.35, "clouds": 0.35},
+   "sun": {"dir": [-0.25, 0.4, -0.85], "color": "#ffc080", "energy": 1.9},
+   "fill": {"dir": [0.5, 0.6, 1], "color": "#8a90c0", "energy": 0.55},
+   "fog": {"color": "#d09868", "density": 0.007},
+   "ground": {"a": "#8a6a44", "b": "#a07c50", "c": "#6a5240", "amp": 1.3, "freq": 0.03, "flat": 11, "seed": 14, "size": 190, "cracks": 0.8, "furrows": 0.5},
+   "ridges": [
+    {"dist": 260, "height": 30, "base": -6, "top": "#9a6e5c", "bottom": "#e0a468", "seed": 9},
+    {"dist": 170, "height": 14, "base": -5, "top": "#80584a", "bottom": "#b88458", "seed": 21}
+   ],
+   "props": [
+    {"model": "ea_crop", "count": 150, "area": [-20, -22, 20, 8], "scale": [0.6, 1.0], "seed": 6, "clear": [ [0, 10, 0, -24, 2.4] ]},
+    {"model": "ea_hut", "places": [ [ [-11, 0, -9], 60, 1.15 ], [ [13, 0, -15], -50, 1.1 ], [ [-19, 0, -20], 100, 1.1 ] ]},
+    {"model": "ea_deadtree", "places": [ [ [6.5, 0, -6], 0, 1.5 ], [ [-7, 0, -20], 70, 1.4 ], [ [20, 0, -6], 30, 1.3 ] ]},
+    {"model": "ea_rock", "count": 14, "ring": [8, 34], "scale": [0.4, 1.2], "seed": 8, "sink": 0.1},
+    {"model": "earth_heart", "at": [0, 0, 0]}
+   ],
+   "lights": [
+    {"at": [0, 1.8, 0], "color": "#b0ff9a", "energy": 3, "range": 9}
+   ]
+  },
+  "earth_mountain": {
+   "ambient": "#8a90a8",
+   "ambient_energy": 0.55,
+   "saturation": 1.05,
+   "sky": {"top": "#26305a", "mid": "#7a6e96", "horizon": "#e0a89a", "below": "#5a5068", "sun": "#ffc8a0", "cloud": "#c8b0c0", "cloud_dark": "#443c5c", "sun_dir": [0.35, 0.22, -1], "sun_size": 0.03, "glow": 0.6, "rays": 0.45, "clouds": 0.6},
+   "sun": {"dir": [0.5, 0.5, -0.7], "color": "#ffcba8", "energy": 1.8},
+   "fill": {"dir": [-0.5, 0.6, 1], "color": "#7a8cd0", "energy": 0.7},
+   "fog": {"color": "#9a88a4", "density": 0.0055},
+   "ground": {"a": "#6a6266", "b": "#7c7270", "c": "#524c56", "amp": 3.2, "freq": 0.04, "flat": 8, "flat_edge": 18, "seed": 31, "size": 230, "cells": 120, "peak": {"at": [-6, 0, -85], "radius": 70, "height": 58}},
+   "clouds": [
+    {"at": [0, -14, 0], "size": 900, "light": "#d8bcc4", "shade": "#6a5c86", "sun": "#ffb890", "amp": 8, "scale": 0.022}
+   ],
+   "ridges": [
+    {"dist": 330, "height": 120, "base": -24, "top": "#564e74", "bottom": "#a88a9c", "seed": 17, "freq": 0.008},
+    {"dist": 240, "height": 70, "base": -24, "top": "#443e60", "bottom": "#86708c", "seed": 5}
+   ],
+   "props": [
+    {"model": "ea_cliff", "places": [ [ [-15, -0.5, -13], 20, 1.3 ], [ [17, -0.5, -10], 200, 1.4 ], [ [-20, -0.5, 3], 90, 1.2 ] ]},
+    {"model": "ea_rock", "count": 44, "ring": [8, 46], "scale": [0.6, 2.6], "seed": 13, "sink": 0.25, "clear": [ [4, 34, 0, 0, 4] ]},
+    {"model": "ea_deadtree", "count": 9, "ring": [11, 30], "scale": [0.8, 1.2], "seed": 23, "clear": [ [4, 34, 0, 0, 4] ]},
+    {"model": "earth_heart", "at": [0, 0, 0]}
+   ],
+   "lights": [
+    {"at": [0, 1.8, 0], "color": "#9affc0", "energy": 3, "range": 9}
+   ]
+  },
+  "svarga_garden": {
+   "sky": {"top": "#28407e", "mid": "#8a86c0", "horizon": "#f0c8d0", "below": "#a08cb8", "sun": "#ffe0c0", "cloud": "#f0dce8", "cloud_dark": "#7a70a8", "sun_dir": [-0.3, 0.3, -1], "sun_size": 0.03, "glow": 0.5, "rays": 0.5, "stars": 0.3, "clouds": 0.5},
+   "sun": {"dir": [-0.4, 0.6, -0.6], "color": "#ffe4d0", "energy": 1.6},
+   "fill": {"dir": [0.4, 0.6, 1], "color": "#90a0e8", "energy": 0.75},
+   "ambient": "#8886c4",
+   "ambient_energy": 0.42,
+   "saturation": 1.0,
+   "exposure": 0.86,
+   "fog": {"color": "#a898c4", "density": 0.0045},
+   "ground": {"a": "#6c7a78", "b": "#8a80a0", "c": "#7a7490", "amp": 1.0, "freq": 0.04, "flat": 9, "seed": 41, "size": 90},
+   "clouds": [
+    {"at": [0, -9, 0], "light": "#f4e4f0", "shade": "#8c84ba", "amp": 8, "scale": 0.03}
+   ],
+   "props": [
+    {"model": "sv_tree", "count": 13, "ring": [11, 30], "scale": [0.9, 1.4], "seed": 6, "clear": [ [3, 30, 0, 0, 4] ]},
+    {"model": "sv_pillar", "circle": 8, "radius": 15.5, "arc": [-70, 70]},
+    {"model": "sv_arch", "places": [ [ [0, 0, -19], 0, 1.0 ] ]},
+    {"model": "ea_flower", "count": 60, "ring": [3, 16], "scale": [0.8, 1.4], "seed": 16},
+    {"model": "ea_grass", "count": 60, "ring": [3, 20], "scale": [0.6, 1.0], "seed": 17},
+    {"model": "sv_cloud", "count": 9, "ring": [42, 70], "scale": [2, 4], "seed": 3, "snap": false},
+    {"model": "sv_tower", "places": [ [ [-34, -6, -58], 0, 1.3 ], [ [40, -6, -66], 0, 1.6 ] ], "snap": false},
+    {"model": "deva_flame", "at": [0, 0, 0]}
+   ],
+   "lights": [
+    {"at": [0, 2.0, 0], "color": "#ffd890", "energy": 3.5, "range": 10}
+   ],
+   "shafts": [
+    {"at": [-7, 9, -13], "size": [7, 22], "roll": -20, "amount": 0.3, "color": "#ffe8e0"},
+    {"at": [3, 9, -15], "size": [8, 22], "roll": -16, "amount": 0.26, "color": "#ffe8e0"}
+   ]
+  },
+  "svarga_gates": {
+   "sky": {"top": "#1c2c66", "mid": "#6a72b8", "horizon": "#f4c0a0", "below": "#9080b0", "sun": "#ffd8a8", "cloud": "#f0d4d0", "cloud_dark": "#5a5898", "sun_dir": [0.0, 0.16, -1], "sun_size": 0.0, "glow": 0.75, "rays": 0.8, "stars": 0.5, "clouds": 0.45},
+   "sun": {"dir": [0.5, 0.6, 0.35], "color": "#ffe0c0", "energy": 0.95},
+   "fill": {"dir": [0.0, 0.5, -1], "color": "#ffb070", "energy": 0.8},
+   "ambient": "#7c86cc",
+   "ambient_energy": 0.36,
+   "exposure": 0.8,
+   "fog": {"color": "#b49cc0", "density": 0.004},
+   "floors": [
+    {"at": [0, 0, 0], "radius": 17, "a": "#a8a4c4", "b": "#7c7ab0", "inlay": "#8ad0ff", "glow": 0.7}
+   ],
+   "clouds": [
+    {"at": [0, -9, 0], "light": "#ffe8dc", "shade": "#8480c0", "amp": 8, "scale": 0.03}
+   ],
+   "props": [
+    {"model": "sv_arch", "places": [ [ [0, 0, -15], 0, 1.5 ] ]},
+    {"model": "sv_tower", "places": [ [ [-13, -1, -19], 0, 1.1 ], [ [13, -1, -19], 0, 1.1 ], [ [-30, -6, -44], 0, 1.5 ], [ [30, -6, -44], 0, 1.5 ] ]},
+    {"model": "sv_pillar", "circle": 5, "radius": 15.2, "arc": [-105, -45]},
+    {"model": "sv_pillar", "circle": 5, "radius": 15.2, "arc": [45, 105]},
+    {"model": "seal", "places": [ [ [-5.5, 0.02, -8], 0, 1.0 ], [ [5.5, 0.02, -8], 0, 1.0 ] ]},
+    {"model": "sv_cloud", "count": 12, "ring": [24, 60], "scale": [1.6, 3.6], "seed": 8},
+    {"model": "deva_flame", "at": [0, 0, 0]}
+   ],
+   "lights": [
+    {"at": [0, 2.0, 0], "color": "#ffd890", "energy": 3.5, "range": 10}
+   ]
+  },
+  "svarga_bridge": {
+   "sky": {"top": "#1c4a96", "mid": "#6a98d4", "horizon": "#ffd0a0", "below": "#a8a8d4", "sun": "#fff0d0", "cloud": "#ffffff", "cloud_dark": "#8ea0cc", "sun_dir": [0.4, 0.25, -1], "sun_size": 0.035, "glow": 0.6, "rays": 0.5, "clouds": 0.65},
+   "sun": {"dir": [0.5, 0.6, -0.4], "color": "#ffe8c4", "energy": 1.15},
+   "fill": {"dir": [-0.4, 0.5, 1], "color": "#90acf0", "energy": 0.5},
+   "ambient": "#8ca4e0",
+   "ambient_energy": 0.42,
+   "exposure": 0.86,
+   "fog": {"color": "#a8bce4", "density": 0.0028},
+   "floors": [
+    {"at": [0, 0, 0], "radius": 9, "a": "#d8dce8", "b": "#b8c4dc", "inlay": "#ffd890", "glow": 0.4},
+    {"at": [0, -0.4, -20], "radius": 7, "a": "#d8dce8", "b": "#b8c4dc", "inlay": "#ffd890", "glow": 0.4},
+    {"at": [0, -0.2, 20], "radius": 7, "a": "#d8dce8", "b": "#b8c4dc", "inlay": "#ffd890", "glow": 0.4},
+    {"at": [0, 0.4, -38], "radius": 8, "a": "#d8dce8", "b": "#b8c4dc", "inlay": "#ffd890", "glow": 0.4}
+   ],
+   "clouds": [
+    {"at": [0, -10, 0], "light": "#f6f2f4", "shade": "#7488cc", "amp": 9, "scale": 0.028, "speed": 0.05}
+   ],
+   "props": [
+    {"model": "sv_cloud", "count": 14, "area": [-3.5, -13, 3.5, -8], "scale": [0.55, 0.9], "at": [0, -1.5, 0], "seed": 2},
+    {"model": "sv_cloud", "count": 12, "area": [-3.5, -33, 3.5, -26], "scale": [0.55, 0.9], "at": [0, -1.7, 0], "seed": 5},
+    {"model": "sv_cloud", "count": 12, "area": [-3.5, 9, 3.5, 14], "scale": [0.55, 0.9], "at": [0, -1.6, 0], "seed": 7},
+    {"model": "sv_arch", "places": [ [ [0, -0.4, -24], 0, 1.0 ], [ [0, 0.4, -42], 0, 1.3 ] ]},
+    {"model": "sv_pillar", "places": [ [ [-7.6, 0, -3.5], 0, 0.8 ], [ [7.6, 0, -3.5], 0, 0.8 ], [ [-7.6, 0, 3.5], 0, 0.8 ], [ [7.6, 0, 3.5], 0, 0.8 ] ]},
+    {"model": "sv_tower", "places": [ [ [-26, -9, -60], 0, 1.5 ], [ [24, -9, -72], 0, 1.9 ], [ [-44, -12, -20], 0, 1.3 ], [ [48, -12, -30], 0, 1.4 ] ]},
+    {"model": "sv_cloud", "count": 18, "ring": [22, 70], "scale": [1.5, 4], "seed": 12, "at": [0, -4, 0]},
+    {"model": "deva_flame", "at": [0, 0, 0]}
+   ],
+   "lights": [
+    {"at": [0, 2.0, 0], "color": "#ffd890", "energy": 3, "range": 9}
+   ]
+  },
+  "svarga_court": {
+   "sky": {"top": "#04040c", "mid": "#120c26", "horizon": "#3a1c50", "below": "#0c0818", "sun": "#9a6aff", "cloud": "#3a2a5a", "cloud_dark": "#120c22", "sun_dir": [0, 0.32, -1], "sun_size": 0.0, "glow": 0.35, "rays": 0.5, "stars": 0.35, "clouds": 0.7},
+   "sun": {"dir": [0.5, 0.7, 0.5], "color": "#a89ae8", "energy": 0.75},
+   "fill": {"dir": [0, 0.55, -1], "color": "#a878f0", "energy": 0.9},
+   "ambient": "#4c4690",
+   "ambient_energy": 0.42,
+   "glow": 0.9,
+   "exposure": 0.85,
+   "fog": {"color": "#2a1c48", "density": 0.011},
+   "floors": [
+    {"at": [0, 0, 0], "radius": 24, "a": "#3c3858", "b": "#262340", "inlay": "#a070ff", "glow": 0.5, "rough": 0.2}
+   ],
+   "clouds": [
+    {"at": [0, -10, 0], "light": "#30245a", "shade": "#080614", "sun": "#7a4ad0", "amp": 8, "scale": 0.03}
+   ],
+   "props": [
+    {"model": "sv_throne", "at": [0, 0, -14], "scale": 1.15},
+    {"model": "sv_pillar", "circle": 9, "radius": 19, "arc": [-150, -25]},
+    {"model": "sv_pillar", "circle": 9, "radius": 19, "arc": [25, 150]},
+    {"model": "sv_arch", "places": [ [ [0, 0, -21], 0, 1.5 ] ]},
+    {"model": "deva_flame", "at": [0, 0, 0]}
+   ],
+   "lights": [
+    {"at": [0, 2.0, 0], "color": "#ffc070", "energy": 3.0, "range": 9},
+    {"at": [0, 5, -17], "color": "#a060ff", "energy": 5, "range": 14}
+   ]
+  },
+  "svarga_bright": {
+   "sky": {"top": "#1c4cb0", "mid": "#8098e4", "horizon": "#ffe2b8", "below": "#d8c0dc", "sun": "#ffeac0", "cloud": "#fff6ec", "cloud_dark": "#b0a0d8", "sun_dir": [0.15, 0.3, -1], "sun_size": 0.0, "glow": 0.7, "rays": 0.75, "stars": 0, "clouds": 0.5},
+   "sun": {"dir": [0.5, 0.75, 0.5], "color": "#ffe6c0", "energy": 1.05},
+   "fill": {"dir": [0, 0.5, -1], "color": "#ffc888", "energy": 0.7},
+   "ambient": "#98a0dc",
+   "ambient_energy": 0.4,
+   "saturation": 1.12,
+   "exposure": 0.85,
+   "fog": {"color": "#f0d4cc", "density": 0.003},
+   "floors": [
+    {"at": [0, 0, 0], "radius": 24, "a": "#cfc4cc", "b": "#a49ccc", "inlay": "#ffb840", "glow": 0.35, "rough": 0.25}
+   ],
+   "clouds": [
+    {"at": [0, -10, 0], "light": "#fff8f0", "shade": "#a89cd4", "amp": 8, "scale": 0.03}
+   ],
+   "props": [
+    {"model": "sv_throne", "at": [0, 0, -14], "scale": 1.15},
+    {"model": "sv_pillar", "circle": 9, "radius": 19, "arc": [-150, -25]},
+    {"model": "sv_pillar", "circle": 9, "radius": 19, "arc": [25, 150]},
+    {"model": "sv_arch", "places": [ [ [0, 0, -21], 0, 1.5 ] ]},
+    {"model": "sv_tree", "places": [ [ [-10, 0, -11], 0, 0.9 ], [ [10, 0, -11], 90, 0.9 ], [ [-13, 0, -2], 0, 0.8 ], [ [13, 0, -2], 40, 0.8 ] ]},
+    {"model": "ea_flower", "count": 60, "ring": [8, 16], "arc": [-120, 120], "scale": [0.9, 1.5], "seed": 3},
+    {"model": "deva_flame", "at": [0, 0, 0]},
+    {"model": "sv_tower", "places": [ [ [-36, -8, -50], 0, 1.6 ], [ [36, -8, -50], 0, 1.6 ] ]}
+   ],
+   "lights": [
+    {"at": [0, 2.0, 0], "color": "#ffd890", "energy": 2.5, "range": 9}
+   ],
+   "shafts": [
+    {"at": [-6, 10, -17], "size": [8, 24], "roll": 14, "amount": 0.3},
+    {"at": [5, 10, -18], "size": [9, 24], "roll": 10, "amount": 0.26}
+   ]
+  },
+  "earth_green": {
+   "ambient": "#a0b4b0",
+   "ambient_energy": 0.6,
+   "saturation": 1.18,
+   "sky": {"top": "#2f6ab8", "mid": "#a8c8d8", "horizon": "#ffe4a8", "below": "#88a070", "sun": "#ffeeb8", "cloud": "#ffffff", "cloud_dark": "#a8b0cc", "sun_dir": [-0.35, 0.25, -1], "sun_size": 0.04, "glow": 0.65, "rays": 0.6, "clouds": 0.5},
+   "sun": {"dir": [-0.5, 0.6, -0.3], "color": "#ffeac0", "energy": 1.9},
+   "fill": {"dir": [0.4, 0.6, 1], "color": "#a8c0f0", "energy": 0.7},
+   "fog": {"color": "#d8dcb0", "density": 0.004},
+   "ground": {"a": "#5a9038", "b": "#86a844", "c": "#7a7a50", "amp": 1.9, "freq": 0.03, "flat": 6, "seed": 14, "size": 190},
+   "ridges": [
+    {"dist": 280, "height": 60, "base": -6, "top": "#7a9ab0", "bottom": "#d8dcb8", "seed": 9},
+    {"dist": 180, "height": 26, "base": -5, "top": "#6a9468", "bottom": "#b8c888", "seed": 21}
+   ],
+   "props": [
+    {"models": ["ea_tree", "ea_tree2"], "count": 34, "ring": [16, 60], "scale": [1.0, 1.7], "seed": 3, "sink": 0.1, "clear": [ [0, 30, 0, -60, 7] ]},
+    {"model": "ea_crop", "count": 110, "area": [-16, -22, 16, -6], "scale": [0.8, 1.2], "seed": 6, "clear": [ [0, 0, 0, -24, 1.5] ]},
+    {"model": "ea_hut", "places": [ [ [-12, 0, -14], 60, 1.15 ], [ [13, 0, -17], -50, 1.1 ] ]},
+    {"model": "ea_grass", "count": 200, "ring": [2.5, 24], "scale": [0.8, 1.4], "seed": 9},
+    {"model": "ea_flower", "count": 130, "ring": [1.8, 15], "scale": [0.8, 1.5], "seed": 2},
+    {"model": "earth_heart", "at": [0, 0, -4]}
+   ],
+   "lights": [
+    {"at": [0, 1.8, -4], "color": "#a0ffa0", "energy": 2.5, "range": 9}
+   ]
+  },
+  "dawn_void": {
+   "sky": {"top": "{form.deep}", "mid": "{form.mid}", "horizon": "{form.dusk}", "below": "{form.deep}", "sun": "{form.light}", "cloud": "{form.dusk}", "cloud_dark": "{form.deep}", "sun_dir": [0, 0.05, -1], "sun_size": 0, "glow": 0.35, "rays": 0.35, "stars": 1.0, "clouds": 0.12},
+   "sun": {"dir": [0.6, 0.75, 0.7], "color": "#ffecd0", "energy": 1.25},
+   "fill": {"dir": [-0.5, 0.5, -0.9], "color": "{form.light}", "energy": 1.2},
+   "ambient": "#8c84b8",
+   "ambient_energy": 0.42,
+   "glow": 0.9,
+   "floors": [
+    {"at": [0, 0, 0], "radius": 14, "a": "#322e50", "b": "#242040", "inlay": "{form.light}", "glow": 0.8, "fade": 0.35, "rough": 0.15}
+   ],
+   "clouds": [
+    {"at": [0, -7, 0], "light": "{form.mid}", "shade": "{form.deep}", "sun": "{form.dusk}", "amp": 6, "scale": 0.035}
+   ],
+   "props": [
+    {"model": "vk_pillar", "circle": 12, "radius": 12.5}
+   ]
+  },
+  "mountain_boss": {
+   "ambient": "#8a90a8",
+   "ambient_energy": 0.55,
+   "saturation": 1.05,
+   "sky": {"top": "#26305a", "mid": "#7a6e96", "horizon": "#e0a89a", "below": "#5a5068", "sun": "#ffc8a0", "cloud": "#c8b0c0", "cloud_dark": "#443c5c", "sun_dir": [0.35, 0.22, -1], "sun_size": 0.03, "glow": 0.6, "rays": 0.45, "clouds": 0.6},
+   "sun": {"dir": [0.5, 0.5, -0.7], "color": "#ffcba8", "energy": 1.8},
+   "fill": {"dir": [-0.5, 0.6, 1], "color": "#7a8cd0", "energy": 0.7},
+   "fog": {"color": "#9a88a4", "density": 0.0055},
+   "ground": {"a": "#6a6266", "b": "#7c7270", "c": "#524c56", "amp": 3.2, "freq": 0.04, "flat": 8, "flat_edge": 18, "seed": 31, "size": 230, "cells": 120, "peak": {"at": [-6, 0, -85], "radius": 70, "height": 58}},
+   "clouds": [
+    {"at": [0, -14, 0], "size": 900, "light": "#d8bcc4", "shade": "#6a5c86", "sun": "#ffb890", "amp": 8, "scale": 0.022}
+   ],
+   "ridges": [
+    {"dist": 330, "height": 120, "base": -24, "top": "#564e74", "bottom": "#a88a9c", "seed": 17, "freq": 0.008},
+    {"dist": 240, "height": 70, "base": -24, "top": "#443e60", "bottom": "#86708c", "seed": 5}
+   ],
+   "props": [
+    {"model": "ea_cliff", "places": [ [ [-15, -0.5, -13], 20, 1.3 ], [ [17, -0.5, -10], 200, 1.4 ], [ [-20, -0.5, 3], 90, 1.2 ] ]},
+    {"model": "ea_rock", "count": 44, "ring": [8, 46], "scale": [0.6, 2.6], "seed": 13, "sink": 0.25, "clear": [ [4, 34, 0, 0, 4] ]},
+    {"model": "ea_deadtree", "count": 9, "ring": [11, 30], "scale": [0.8, 1.2], "seed": 23, "clear": [ [4, 34, 0, 0, 4] ]}
+   ],
+   "lights": []
+  },
+  "court_boss": {
+   "sky": {"top": "#04040c", "mid": "#120c26", "horizon": "#3a1c50", "below": "#0c0818", "sun": "#9a6aff", "cloud": "#3a2a5a", "cloud_dark": "#120c22", "sun_dir": [0, 0.32, -1], "sun_size": 0.0, "glow": 0.35, "rays": 0.5, "stars": 0.35, "clouds": 0.7},
+   "sun": {"dir": [0.5, 0.7, 0.5], "color": "#a89ae8", "energy": 0.75},
+   "fill": {"dir": [0, 0.55, -1], "color": "#a878f0", "energy": 0.9},
+   "ambient": "#4c4690",
+   "ambient_energy": 0.42,
+   "glow": 0.9,
+   "exposure": 0.85,
+   "fog": {"color": "#2a1c48", "density": 0.011},
+   "floors": [
+    {"at": [0, 0, 0], "radius": 24, "a": "#3c3858", "b": "#262340", "inlay": "#a070ff", "glow": 0.5, "rough": 0.2}
+   ],
+   "clouds": [
+    {"at": [0, -10, 0], "light": "#30245a", "shade": "#080614", "sun": "#7a4ad0", "amp": 8, "scale": 0.03}
+   ],
+   "props": [
+    {"model": "sv_throne", "at": [0, 0, -14], "scale": 1.15},
+    {"model": "sv_pillar", "circle": 9, "radius": 19, "arc": [-150, -25]},
+    {"model": "sv_pillar", "circle": 9, "radius": 19, "arc": [25, 150]},
+    {"model": "sv_arch", "places": [ [ [0, 0, -21], 0, 1.5 ] ]}
+   ],
+   "lights": [
+    {"at": [0, 5, -17], "color": "#a060ff", "energy": 5, "range": 14}
+   ]
+  }
+ }
+}
