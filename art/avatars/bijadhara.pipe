@@ -1,0 +1,36 @@
+# Bijadhara, Keeper of Seeds: an opening seed-pod crown with a sprout, a woven basket of seedlings, a great glowing seed in hand.
+skin_c = "#7b5a3c"
+cloth_c = "#d7c48a"
+sash_c = "#b5832a"
+hair_c = "#241a12"
+lip_c = "#6a3a2a"
+eye_c = "#ffe28a"
+hair_len = 0
+crown_n = 0
+bulk = 1.0
+#--- parts
+def lf(l, w) = sphere(0.5,segs=6,rings=6) | scale(w,w*0.20,l) | move(0,0,l*0.47)
+def held(m) = m | rot(0,-26,0) | rot(12,0,0) | move(0.622,-0.050,0.940) | bind(p, "weapon_l")
+def sprout(m) = mat(m, "sprout", color="#7cc24a", roughness=0.55)
+def life(m, e) = mat(m, "seedlight", color="#ffe08a", emissive="#ffb52e", emission=e)
+def husk(m) = mat(m, "husk", color="#8a5a2a", roughness=0.7)
+hair = sphere(0.113,segs=24,rings=14) | scale(0.89,0.97,1.06) | move(0,0.014,1.748) | cut(box(0.4,0.2,0.26,at=(0,-0.150,1.655))) | hd() | mat("hair", color=hair_c, roughness=0.45)
+# seed-pod crown: husks parting round a bright kernel
+def hk(h, w, o) = sheet(rows=[[(w*x*max(0.05,sin(pi*(0.16+0.84*v)))**0.8, -o*sin(pi*v*0.92)*(1-0.35*x*x)+0.012*v, h*v) for x in (-1,-0.5,0,0.5,1)] for v in linspace(0,1,8)], t=0.009)
+crown_husk = join([hk(0.30-0.03*(k%2),0.066,0.062) | move(0,-0.080,0) | rot(0,0,60*k) | move(0,0.006,1.800) for k in range(6)]) | hd() | husk()
+crown_husk_in = join([hk(0.20,0.050,0.070) | move(0,-0.086,0) | rot(0,0,60*k+30) | move(0,0.006,1.800) for k in range(6)]) | hd() | mat("husk_pale", color="#c79a4c", roughness=0.7)
+crown_seed = sphere(0.072,segs=14,rings=10) | scale(1,1,1.7) | move(0,0.006,1.985) | hd() | life(1.7)
+crown_sprout = join(tube(spline([(0,0.006,2.09),(0.012,0.006,2.16),(0,0.006,2.23)],3),0.009,segs=6), both(lf(0.20,0.085) | rot(0,52,0) | move(0,0.006,2.225)), lf(0.085,0.035) | move(0,0.006,2.22)) | hd() | sprout()
+crown_band = join(torus(0.099,0.013,segs=30,rings=7) | scale(0.93,1,1) | move(0,0.004,1.803), [sphere(0.013,segs=8,rings=6,at=(0.098*sin(radians(a)),0.004-0.108*cos(radians(a)),1.803)) for a in (-60,-30,0,30,60)]) | hd() | gold()
+# basket of seedlings on the back
+basket = join(revolve([(0,1.02),(0.125,1.02),(0.150,1.12),(0.178,1.28),(0.190,1.42),(0.172,1.42),(0.16,1.36),(0,1.36)],segs=18) | move(0,0.285,0)) | bind(p, "chest") | mat("wicker", color="#b98a48", roughness=0.85)
+weave = join([torus(q[0],0.012,segs=20,rings=5) | move(0,0.285,q[1]) for q in ((0.128,1.03),(0.156,1.14),(0.176,1.25),(0.187,1.35),(0.190,1.42))] + [tube([(0.128*cos(a),0.285+0.128*sin(a),1.03),(0.180*cos(a),0.285+0.180*sin(a),1.28),(0.192*cos(a),0.285+0.192*sin(a),1.42)],0.008,segs=5) for a in [2*pi*i/10 for i in range(10)]] + [both(tube(spline([(0.12,0.13,1.10),(0.150,-0.02,1.16),(0.130,-0.125,1.30),(0.105,-0.03,1.505),(0.10,0.13,1.42)],3),0.013,segs=6))]) | bind(p, "chest") | mat("wicker_dark", color="#7d5426", roughness=0.85)
+_sd = [(0.10,0.26,0.28),(-0.09,0.25,0.36),(0.02,0.36,0.44),(-0.12,0.35,0.22),(0.12,0.36,0.32),(0.0,0.23,0.20)]
+seedlings = join([join(tube([(q[0],q[1],1.34),(q[0]*1.15,q[1],1.36+0.5*q[2]),(q[0]*1.35,q[1]+0.01,1.36+q[2])],0.008,segs=5), [lf(0.15,0.065) | rot(0,s*50,0) | rot(0,0,40*q[1]*10) | move(q[0]*1.35,q[1]+0.01,1.35+q[2]) for s in (-1,1)], [lf(0.10,0.045) | rot(0,s*62,0) | rot(0,0,70+40*q[1]*10) | move(q[0]*1.15,q[1],1.36+0.52*q[2]) for s in (-1,1)]) for q in _sd]) | bind(p, "chest") | sprout()
+basket_seeds = join([sphere(0.030,segs=8,rings=6) | scale(1,1,1.4) | move(0.115*cos(a),0.285+0.115*sin(a),1.395) for a in [2*pi*i/7 for i in range(7)]]) | bind(p, "chest") | life(1.2)
+# seeds strung across the body
+sling = join([sphere(0.017,segs=7,rings=5) | scale(1,0.8,1.35) | move(-0.120+0.024*i,-0.108-0.018*sin(pi*i/10),1.13+0.030*i) for i in range(10)]) | bind(p, ["chest","spine"]) | husk()
+# the great seed
+seed_husk = join([hk(0.165,0.055,0.085) | rot(180,0,0) | move(0,0.058,-0.03) | rot(0,0,90*k) for k in range(4)] + [tube([(0,0,0.02),(0,0,-0.06)],0.012,segs=6)]) | held() | husk()
+seed = sphere(0.108,segs=16,rings=11) | scale(1,1,1.35) | move(0,0,-0.195) | held() | life(2.4)
+seed_leaves = join([lf(0.20,0.085) | rot(98,0,0) | rot(0,0,120*k+20) | move(0,0,-0.055) for k in range(3)] + [tube([(0.02,0,-0.325),(0.035,0.01,-0.38),(0.01,0.02,-0.44)],[0.012,0.008,0.002],segs=6), tube([(-0.02,0,-0.325),(-0.04,0.0,-0.37),(-0.035,-0.02,-0.41)],[0.011,0.007,0.002],segs=6)]) | held() | sprout()

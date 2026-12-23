@@ -1,0 +1,33 @@
+# Himavarman, the Ice-Armoured: a crown of ice, icicle pauldrons, a frost-furred mantle and a glacier spear.
+skin_c = "#8fb6dc"
+cloth_c = "#dcebfa"
+sash_c = "#2f68b0"
+gold_c = "#a9bdd6"
+hair_c = "#f2f8ff"
+lip_c = "#5a7fae"
+eye_c = "#c8f4ff"
+bulk = 1.12
+hair_len = 0.45
+crown_n = 0
+#--- parts
+def ice(m) = flat(m) | mat("ice", color="#a6d8ff", emissive="#3f94e0", emission=0.35, metallic=0.1, roughness=0.12)
+def spike(r, h, n=5) = loft([[(r*cos(2*pi*i/n),r*sin(2*pi*i/n),-0.02) for i in range(n)],[(r*0.8*cos(2*pi*i/n+0.25),r*0.8*sin(2*pi*i/n+0.25),h*0.35) for i in range(n)],[(0.006,0,h)]])
+def snow(m) = mat(m, "snow", color="#f6fbff", roughness=0.9)
+_band = torus(0.101,0.017,segs=32,rings=8) | scale(0.92,1,1) | move(0,0.004,1.798)
+band = _band | hd() | gold()
+ice_crown = join([spike(0.026,0.13+0.15*(0.5+0.5*cos(a))**2*(1 if i%2==0 else 0.55),5) | rot(0,0,40*i) | rot(9,0,0) | move(0,-0.088,0) | rot(0,0,degrees(a)) | scale(0.94,1,1) | move(0,0.004,1.805) for (i,a) in [(i,2*pi*i/13) for i in range(13)]] + [both(spike(0.020,0.24) | rot(0,58,0) | rot(0,0,18) | move(0.080,0.01,1.80)), both(spike(0.016,0.17) | rot(0,84,0) | rot(0,0,18) | move(0.084,0.01,1.775))]) | hd() | ice()
+# pauldrons: a frosted cap, shards rising from it, icicles hanging below
+_ps = [(0.066,0.30,34,-6),(0.052,0.26,62,14),(0.052,0.25,58,-32),(0.044,0.20,14,16),(0.042,0.19,88,-8)]
+pauldrons = both(join([spike(q[0],q[1]) | rot(0,q[2],0) | rot(0,0,q[3]) | move(0.205,0.0,1.475) for q in _ps] + [spike(0.020,l) | rot(180,0,0) | move(x,y,1.445) for (x,y,l) in [(0.27,-0.07,0.16),(0.31,-0.03,0.20),(0.33,0.03,0.17),(0.28,0.075,0.14)]])) | bind(p, ["shoulder_l","shoulder_r"]) | ice()
+plates = both(join(cyl(1,1,segs=6) | scale(0.058,0.058,0.16) | rot(0,-39,0) | move(0.500,-0.007,1.135), spike(0.030,0.17) | rot(0,20,0) | move(0.505,0.02,1.16))) | bind(p, ["forearm_l","forearm_r"]) | ice()
+breast = loft([[(rx*cos(pi*i/6),ry*sin(pi*i/6),z) for i in range(12)] for (z,rx,ry) in [(1.13,0.186,0.136),(1.25,0.204,0.146),(1.36,0.228,0.160),(1.43,0.204,0.140)]]) | bind(p, "chest") | mat("plate", color="#4f86c6", metallic=0.45, roughness=0.3)
+breast_ice = join([spike(0.030,l) | scale(1,0.5,1) | rot(180,0,0) | move(x,-0.156,z) for (x,z,l) in [(0,1.38,0.24),(0.06,1.39,0.18),(-0.06,1.39,0.18),(0.115,1.40,0.12),(-0.115,1.40,0.12)]]) | bind(p, "chest") | ice()
+# snow-fur collar and a long mantle
+fur = join([sphere(0.058+0.010*(i%3),segs=9,rings=6,at=(0.175*sin(a),0.02-0.125*cos(a),1.485+0.012*(i%2)-0.02*abs(sin(a)))) for (i,a) in [(i,radians(50+20*i)) for i in range(14)]]) | bind(p, "chest") | snow()
+_rows = [[((0.17+0.15*v)*u, 0.150+0.16*v+0.030*cos(u*7.9)*(0.3+v)-0.05*u*u, 1.46-1.18*v-0.05*(1-cos(u*12.6))*v*v) for u in [-1+i/8 for i in range(17)]] for v in [j/10 for j in range(11)]]
+mantle = sheet(rows=_rows, t=0.012) | bind(p, ["chest","spine","hips"]) | cloth("#2f68b0")
+mantle_hem = join([sphere(0.034+0.006*(i%3),segs=8,rings=6,at=(_rows[10][i][0],_rows[10][i][1],_rows[10][i][2])) for i in range(17)]) | bind(p, "hips") | snow()
+# spear
+def inl(m) = m | rot(20,0,0) | rot(0,-31,0) | move(0.625,-0.090,0.95) | bind(p, "weapon_l")
+spear_shaft = join(cyl(0.015,1.55,segs=10) | move(0,0,0.10), torus(0.022,0.009,segs=12,rings=6,at=[(0,0,0.80),(0,0,0.74),(0,0,0.18),(0,0,-0.18)])) | inl() | gold()
+spear_head = join(spike(0.060,0.44,6) | scale(1,0.55,1) | move(0,0,0.86), [spike(0.032,0.22) | rot(0,a,0) | move(0,0,0.85) for a in (-48,48)], [spike(0.022,0.15) | rot(0,a,0) | move(0,0,0.83) for a in (-105,105)], spike(0.022,0.14) | rot(180,0,0) | move(0,0,-0.66)) | inl() | ice()

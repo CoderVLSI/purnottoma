@@ -1,0 +1,35 @@
+# Halayogi, the Ploughman Sage: a high coiled topknot in a crown of grain, a grey beard, an ox-yoke with bells, an ember-tined tiller.
+skin_c = "#a5683f"
+cloth_c = "#e8d3a0"
+sash_c = "#7c8a2e"
+gold_c = "#d9a441"
+hair_c = "#8d8478"
+lip_c = "#7c3f2c"
+eye_c = "#ffdf9a"
+hair_len = 0
+crown_n = 0
+bulk = 1.08
+#--- parts
+def held(m) = m | rot(0,-26,0) | rot(12,0,0) | move(0.622,-0.055,0.945) | bind(p, "weapon_l")
+def timber(m) = mat(m, "timber", color="#6e4424", roughness=0.7)
+def ember(m) = mat(m, "ember", color="#ffb04a", emissive="#ff6a1c", emission=2.4)
+def ear(l) = join(tube([(0,0,0),(0,0,l*0.5)],0.004,segs=5), [cone(0.017-0.0015*k,0.003,0.055,segs=5) | rot(0,0,36*k) | move(0,0,l*0.42+0.024*k) for k in range(6)], cone(0.004,0.0005,0.09,segs=4) | move(0,0,l*0.42+0.18))
+# hair, topknot, beard
+_cap = sphere(0.113,segs=24,rings=14) | scale(0.89,0.97,1.06) | move(0,0.014,1.748) | cut(box(0.4,0.2,0.26,at=(0,-0.150,1.655)))
+topknot = join([_cap] + [sphere(0.088-0.012*k,segs=18,rings=8) | scale(1,1,0.50) | rot(9*(-1)**k,7*(-1)**(k//2),0) | move(0,0.030,1.885+0.042*k) for k in range(4)] + [sphere(0.040,segs=12,rings=8,at=(0,0.03,2.045)), torus(0.050,0.010,segs=14,rings=6,at=(0,0.03,2.020))]) | hd() | mat("hair", color=hair_c, roughness=0.6)
+_bd = [tube(spline([(0.052*x,-0.078-0.020*(1-x*x),1.665-0.012*(1-x*x)+0.020*x*x),(0.050*x,-0.105-0.012*(1-x*x),1.60),(0.034*x,-0.128,1.52),(0.010*x,-0.142,1.42+0.07*abs(x))],3),[0.014,0.017,0.019,0.019,0.018,0.017,0.015,0.012,0.008,0.002],segs=6) for x in (-1.25,-0.8,-0.4,0,0.4,0.8,1.25)]
+beard = join(_bd + [both(tube([(0.004,-0.112,1.690),(0.024,-0.106,1.686),(0.044,-0.090,1.664)],[0.006,0.008,0.003],segs=6))]) | hd() | mat("hair", color=hair_c, roughness=0.6)
+# crown of grain
+grain = join([ear(0.20-0.05*abs(sin(radians(a/2.0)))) | rot(14,0,0) | rot(0,0,a) | move(0.086*sin(radians(a)),0.004-0.094*cos(radians(a)),1.800) for a in range(-120,121,24)]) | hd() | mat("grain", color="#efc65a", roughness=0.55)
+grain_band = join(torus(0.099,0.012,segs=30,rings=7) | scale(0.93,1,1) | move(0,0.004,1.803), torus(0.098,0.006,segs=30,rings=5) | scale(0.93,1,1) | move(0,0.004,1.824)) | hd() | gold()
+# yoke across the shoulders
+_yk = spline([(0,0.095,1.545),(0.16,0.100,1.555),(0.34,0.105,1.60),(0.54,0.105,1.565)],3)
+yoke = join(both(tube(_yk,[0.036,0.036,0.036,0.036,0.038,0.040,0.040,0.036,0.030,0.026],segs=9)), both(tube([(0.40,0.105,1.70),(0.40,0.105,1.50)],0.012,segs=6))) | bind(p, "chest") | timber()
+yoke_gold = both(join(sphere(0.036,segs=12,rings=8,at=(0.552,0.105,1.562)), torus(0.040,0.009,segs=14,rings=6) | rot(0,90,0) | move(0.30,0.104,1.592), torus(0.036,0.009,segs=14,rings=6) | rot(0,90,0) | move(0.48,0.105,1.58), sphere(0.017,segs=8,rings=6,at=(0.40,0.105,1.705)),
+  tube([(0.50,0.105,1.55),(0.50,0.105,1.45)],0.005,segs=5), revolve([(0,0),(0.020,-0.008),(0.028,-0.045),(0.042,-0.080),(0.034,-0.080),(0,-0.04)],segs=12) | move(0.50,0.105,1.455))) | bind(p, "chest") | gold()
+yoke_ties = join(sphere(0.022,segs=10,rings=7,at=(0,-0.142,1.295)), [tube([(0,-0.142,1.29),(0.018*s,-0.146,1.22)],[0.008,0.012],segs=6) for s in (-1,1)]) | add(both(tube(spline([(0.075,0.120,1.55),(0.105,0.02,1.565),(0.105,-0.085,1.47),(0.055,-0.135,1.36),(0,-0.140,1.30)],3),0.010,segs=6))) | bind(p, ["chest","spine"]) | mat("rope", color="#e3cf9e", roughness=0.9)
+# tiller: a long staff whose head is a small curved share with three ember tines
+tiller = join(cyl(0.017,1.58,segs=9) | move(0,0,-0.02), tube(spline([(0,0,0.70),(0,0.02,0.87),(0,0.0,1.01),(0,-0.13,1.08)],3),linspace(0.022,0.030,10),segs=8)) | held() | timber()
+def tine(x) = tube(spline([(0.25*x,-0.11,1.08),(0.8*x,-0.18,1.085),(1.1*x,-0.26,1.03),(1.1*x,-0.285,0.92)],3),linspace(0.026,0.003,10),segs=6)
+tines = join([tine(x) for x in (-0.13,0,0.13)]) | held() | ember()
+tiller_gold = join(torus(0.024,0.009,segs=12,rings=6) | move(0,0,0.72), torus(0.021,0.008,segs=12,rings=6) | move(0,0,0.10), sphere(0.045,segs=12,rings=8,at=(0,-0.11,1.08)), sphere(0.026,segs=10,rings=7,at=(0,0,-0.81))) | held() | gold()

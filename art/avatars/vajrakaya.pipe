@@ -1,0 +1,38 @@
+# Vajrakaya, the Adamant-Bodied: broad, clad in cut crystal, with a great faceted mirror-shield.
+skin_c = "#a9d8e8"
+cloth_c = "#eef9fc"
+sash_c = "#4aa3c7"
+gold_c = "#dfe9f2"
+hair_c = "#d8eef8"
+lip_c = "#5b93b0"
+eye_c = "#7fe8ff"
+bulk = 1.28
+hair_len = 0
+crown_n = 0
+#--- parts
+def gem(m) = flat(m) | mat("gem", color="#c4f0fb", emissive="#4cc3e6", emission=0.18, metallic=0.25, roughness=0.12)
+def gem2(m) = flat(m) | mat("gem_deep", color="#58bfe2", emissive="#1f8fc0", emission=0.25, metallic=0.25, roughness=0.12)
+# a crystal: six-sided, pointed, standing on z=0
+def cr(r, h) = loft([[(r*0.75*cos(pi*i/3),r*0.75*sin(pi*i/3),0) for i in range(6)],[(r*cos(pi*i/3),r*sin(pi*i/3),h*0.62) for i in range(6)],[(0,0,h)]])
+# helm: a cut dome and a ridge of crystals
+_helm = loft([[(rx*cos(pi*i/5+pi/10),0.012+rx*1.08*sin(pi*i/5+pi/10),z) for i in range(10)] for (z,rx) in [(1.785,0.106),(1.825,0.110),(1.870,0.082),(1.895,0.030)]])
+helm = join(_helm, both(cr(0.030,0.15) | rot(10,0,0) | rot(0,28,0) | move(0.070,0.0,1.80)), both(cr(0.026,0.12) | rot(0,55,0) | move(0.085,0.02,1.80)), cr(0.026,0.12) | rot(-40,0,0) | move(0,0.07,1.83)) | hd() | gem()
+helm_top = join(cr(0.042,0.25) | move(0,0,1.85), both(cr(0.032,0.19) | rot(0,15,0) | move(0.038,0.0,1.85)), cr(0.022,0.05) | rot(75,0,0) | move(0,-0.085,1.83)) | hd() | gem2()
+back_helm = _helm | scale(0.93,0.70,1) | move(0,0.030,-0.11) | hd() | gem()
+# breastplate and faceted pieces on the limbs
+def oct(z, rx, ry) = [(rx*cos(pi*i/6),ry*sin(pi*i/6),z) for i in range(12)]
+plate = loft([oct(1.10,0.172,0.128),oct(1.22,0.208,0.150),oct(1.34,0.246,0.176),oct(1.43,0.210,0.150)]) | bind(p, "chest") | gem()
+_keel = loft([[(0,-0.150,1.16)],[(0.06,-0.150,1.27),(0,-0.202,1.29),(-0.06,-0.150,1.27),(0,-0.10,1.27)],[(0,-0.146,1.41)]])
+plate_gem = _keel | bind(p, "chest") | gem2()
+shoulders = both(join(cr(0.062,0.22) | rot(0,62,0) | move(0.19,0.0,1.475), cr(0.050,0.19) | rot(-25,0,0) | rot(0,38,0) | move(0.17,0.04,1.48), cr(0.050,0.19) | rot(25,0,0) | rot(0,38,0) | move(0.17,-0.03,1.48))) | bind(p, ["shoulder_l","shoulder_r"]) | gem()
+_guard = cyl(1,1,segs=6)
+arms = both(_guard | scale(0.062,0.062,0.15) | rot(0,-39,0) | move(0.500,-0.007,1.135)) | bind(p, ["forearm_l","forearm_r"]) | gem()
+greaves = both(loft([[(0.102+r*cos(pi*i/3),0.004+r*sin(pi*i/3),z) for i in range(6)] for (z,r) in [(0.17,0.105),(0.30,0.150),(0.44,0.162),(0.51,0.140)]])) | bind(p, ["shin_l","shin_r"]) | gem()
+# shards standing out from the back
+shards = join([cr(0.050,l) | rot(-12,0,0) | rot(0,a,0) | move(0.06*sin(radians(a)),0.15,1.36) for (a,l) in [(-128,0.38),(-92,0.50),(-56,0.56),(56,0.56),(92,0.50),(128,0.38)]]) | bind(p, "chest") | gem2()
+# the shield
+def inl(m) = m | rot(20,0,0) | rot(0,-31,0) | rot(0,0,38) | move(0.655,-0.120,1.00) | bind(p, "weapon_l")
+def hexr(r, y, k=1.28) = [(r*sin(pi*i/4+pi/8),y,r*k*cos(pi*i/4+pi/8)) for i in range(8)]
+shield = loft([hexr(0.30,0.015),hexr(0.345,-0.010),hexr(0.26,-0.050),hexr(0.12,-0.075),[(0,-0.080,0)]]) | inl() | gem()
+shield_boss = loft([hexr(0.13,-0.060),hexr(0.105,-0.100),[(0,-0.135,0)]]) | inl() | gem2()
+shield_rim = tube(hexr(0.345,-0.008)+[hexr(0.345,-0.008)[0]],0.014,segs=6) | inl() | gold()

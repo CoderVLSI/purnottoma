@@ -1,0 +1,52 @@
+# Indrachapa, the Rainbow Archer: a bow of seven nested colours, an arc over the brow, seven arrows at the back.
+skin_c = "#d99a7a"
+cloth_c = "#fbf3e6"
+sash_c = "#e14f8a"
+hair_c = "#4a2340"
+lip_c = "#b5485a"
+eye_c = "#7fd0ff"
+hair_len = 0.7
+bulk = 0.92
+crown_n = 0
+#--- parts
+_c7 = ["#ff3b3b","#ff8a1f","#ffd92e","#35d05a","#2fc4ee","#3a5cf0","#a03be0"]
+def hue(m, k) = mat(m, "hue"+str(k), color=_c7[k], emissive=_c7[k], emission=0.65, roughness=0.35)
+def inl(m) = m | rot(0,0,180) | rot(20,0,0) | rot(0,-31,0) | rot(0,0,-25) | move(0,0,0.12) | move(0.625,-0.085,0.95) | bind(p, "weapon_l")
+# bow limb k: seven bands side by side, thick at the grip and closing to one at the tips
+def limb(k) = tube([(0.30*(1-(z/0.80)**2)*(1.0)+(k-3)*0.0165*cos(z/0.80*pi/2)-0.30+0.06*(z/0.80)**6,0,z) for z in [0.80*(-1+i/9) for i in range(19)]],[0.0055+0.0065*cos((-1+i/9)*pi/2) for i in range(19)],segs=5)
+# head arc k: a small rainbow standing on the brow band, and arrow fletchings
+def brow(k) = arc_tube((0,0,1.835),0.105+0.017*k,0.105+0.017*k,start=0,end=180,r=0.0095,segs=16) | move(0,0.0,0)
+_v = sheet(rows=[[(0,0,z),(w,0,z-0.02)] for (z,w) in [(0,0.004),(0.03,0.032),(0.11,0.034),(0.15,0.006)]], t=0.005)
+def fletch(k) = join([_v | rot(0,0,a) for a in (0,120,240)]+[sphere(0.012,segs=8,rings=6,at=(0,0,0.15)), cyl(0.006,0.32,segs=6,z0=-0.21)]) | move(0,0,0.23) | rot(0,(k-3)*7,0) | move(0.010*(k-3),0,0.10) | rot(-8,24,0) | move(-0.02,0.205,1.24)
+bow_0 = limb(0) | inl() | hue(0)
+bow_1 = limb(1) | inl() | hue(1)
+bow_2 = limb(2) | inl() | hue(2)
+bow_3 = limb(3) | inl() | hue(3)
+bow_4 = limb(4) | inl() | hue(4)
+bow_5 = limb(5) | inl() | hue(5)
+bow_6 = limb(6) | inl() | hue(6)
+head_0 = brow(6) | hd() | hue(0)
+arrow_0 = fletch(0) | bind(p, "chest") | hue(0)
+head_1 = brow(5) | hd() | hue(1)
+arrow_1 = fletch(1) | bind(p, "chest") | hue(1)
+head_2 = brow(4) | hd() | hue(2)
+arrow_2 = fletch(2) | bind(p, "chest") | hue(2)
+head_3 = brow(3) | hd() | hue(3)
+arrow_3 = fletch(3) | bind(p, "chest") | hue(3)
+head_4 = brow(2) | hd() | hue(4)
+arrow_4 = fletch(4) | bind(p, "chest") | hue(4)
+head_5 = brow(1) | hd() | hue(5)
+arrow_5 = fletch(5) | bind(p, "chest") | hue(5)
+head_6 = brow(0) | hd() | hue(6)
+arrow_6 = fletch(6) | bind(p, "chest") | hue(6)
+bow_grip = join(cyl(0.026,0.13,segs=12) | scale(2.4,1,1)| move(0,0,-0.12), sphere(0.020,segs=10,rings=6,at=[(-0.24,0,0.80),(-0.24,0,-0.80)])) | inl() | gold()
+bow_string = tube([(-0.24,0,-0.80),(-0.24,0,0.80)],0.004,segs=5) | inl() | mat("string", color="#fff6e0", emissive="#fff0c8", emission=1.2)
+_band = torus(0.101,0.015,segs=32,rings=8) | scale(0.92,1,1) | move(0,0.004,1.800)
+_foot2 = both(sphere(0.026,segs=10,rings=8) | scale(2.6,0.8,0.8) | move(0.155,0,1.835))
+band = join(_band,_foot2) | hd() | gold()
+jewel2 = sphere(0.017,segs=12,rings=8) | scale(1,0.7,1.5) | move(0,-0.108,1.815) | hd() | mat("jewel", color=sash_c, emissive=sash_c, emission=1.2)
+# quiver and its strap
+quiver = join(cone(0.050,0.068,0.42,segs=16) | move(0,0,0)) | rot(-8,24,0) | move(-0.02,0.205,1.24) | bind(p, "chest") | mat("quiver", color="#8a3a5c", roughness=0.6)
+quiver_trim = join(torus(0.070,0.010,segs=20,rings=6,at=(0,0,0.205)), torus(0.053,0.010,segs=20,rings=6,at=(0,0,-0.205)), torus(0.061,0.007,segs=20,rings=6,at=(0,0,0))) | rot(-8,24,0) | move(-0.02,0.205,1.24) | bind(p, "chest") | gold()
+_st = [(0.19*cos(a),0.012-0.122*sin(a),1.275+0.20*cos(a)*0.9) for a in [2*pi*i/24 for i in range(25)]]
+strap = tube(_st,0.012,segs=6) | bind(p, "chest") | mat("quiver", color="#8a3a5c", roughness=0.6)

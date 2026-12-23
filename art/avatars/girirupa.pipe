@@ -1,0 +1,47 @@
+# Girirupa, the Mountain-Formed: a snow-capped range for a crown, crag shoulders with pines, fists and feet of stone, veins of blue crystal.
+skin_c = "#7d7a80"
+cloth_c = "#a59c90"
+sash_c = "#5b6f86"
+gold_c = "#c9b48a"
+hair_c = "#3a3b44"
+lip_c = "#5a5560"
+eye_c = "#bfeaff"
+hair_len = 0
+crown_n = 0
+bulk = 1.32
+#--- parts
+def rock(m) = mat(m, "stone", color="#6b6870", roughness=0.95) | flat()
+def rock2(m) = mat(m, "stone_dark", color="#5d5b66", roughness=0.95) | flat()
+def snow(m) = mat(m, "snow", color="#f4f8ff", roughness=0.8) | flat()
+def ice(m) = mat(m, "crystal", color="#bdeaff", emissive="#4fc4ff", emission=1.9, roughness=0.1)
+def pk(r, h, a) = cone(r,r*0.03,h,segs=6) | scale(1,0.85,1) | rot(0,0,a) | move(0,0,h/2)
+def sn(r, h, a) = cone(r*0.42,r*0.02,h*0.42,segs=6) | scale(1,0.85,1) | rot(0,0,a) | move(0,0,h*0.80)
+def bl(r, i) = icosphere(r,1) | scale(1+0.25*rand(i),0.85+0.25*rand(i+7),0.85+0.2*rand(i+13)) | rot(70*rand(i+3),90*rand(i+5),0)
+def pine(h) = join(cone(h*0.30,h*0.05,h*0.5,segs=6) | move(0,0,h*0.35), cone(h*0.22,0.002,h*0.5,segs=6) | move(0,0,h*0.70))
+# the range he wears
+_pk = [(0.01,0.02,0.170,0.40,10),(0.105,0.01,0.110,0.23,40),(-0.105,0.015,0.120,0.28,25),(0.055,-0.060,0.080,0.150,5),(-0.050,-0.062,0.075,0.120,33),(0.060,0.090,0.105,0.25,50),(-0.060,0.095,0.100,0.21,12)]
+head_rock = join([pk(q[2],q[3],q[4]) | move(q[0],q[1],1.815) for q in _pk] + [cyl(0.112,0.075,segs=9) | scale(0.96,1,1) | move(0,0.010,1.825)]) | hd() | rock()
+head_snow = join([sn(q[2],q[3],q[4]) | move(q[0],q[1],1.819) for q in _pk]) | hd() | snow()
+nape = sphere(0.113,segs=12,rings=8) | scale(0.89,0.97,1.06) | move(0,0.018,1.735) | cut(box(0.4,0.2,0.40,at=(0,-0.130,1.655))) | hd() | rock2()
+brow_ice = join([cone(0.013,0.001,0.075-0.02*abs(k),segs=5) | rot(0,18*k,0) | move(0.032*k,-0.130+0.010*abs(k),1.822) for k in (-2,-1,0,1,2)]) | hd() | ice()
+# crag shoulders
+_sh = join(bl(0.135,2) | move(0.245,0.005,1.505), bl(0.095,5) | move(0.335,0.01,1.415), bl(0.090,9) | move(0.175,0.09,1.50), pk(0.080,0.21,20) | rot(0,12,0) | move(0.235,0.02,1.56), pk(0.055,0.14,50) | rot(0,26,0) | move(0.315,0.0,1.49))
+_sb = ["shoulder_l","arm_l","shoulder_r","arm_r"]
+crags = both(_sh) | bind(p, _sb) | rock()
+crag_snow = both(join(sn(0.080,0.21,20) | rot(0,12,0) | move(0.236,0.02,1.563), sn(0.055,0.14,50) | rot(0,26,0) | move(0.316,0,1.493))) | bind(p, _sb) | snow()
+pines = both(join(pine(0.12) | rot(0,10,0) | move(0.175,-0.045,1.585), pine(0.09) | rot(0,20,0) | move(0.265,-0.075,1.575), pine(0.10) | rot(0,22,0) | move(0.330,0.055,1.49))) | bind(p, _sb) | mat("pine", color="#3d6b4a", roughness=0.9) | flat()
+# a ridge down the back
+_rg = [(0,1.46,0.15,0.30),(0.13,1.38,0.13,0.24),(-0.13,1.37,0.13,0.26),(0,1.26,0.14,0.24),(0.09,1.14,0.10,0.17),(-0.09,1.14,0.10,0.17)]
+ridge = join([pk(_rg[i][2],_rg[i][3],30*i) | rot(-48,0,0) | move(_rg[i][0],0.070,_rg[i][1]-0.04) for i in range(6)]) | bind(p, ["chest","spine"]) | rock2()
+ridge_snow = join([sn(_rg[i][2],_rg[i][3],30*i) | rot(-48,0,0) | move(_rg[i][0],0.072,_rg[i][1]-0.037) for i in range(4)]) | bind(p, ["chest","spine"]) | snow()
+# fists, forearms, feet
+_fa = join(bl(0.080,21) | move(0.500,-0.008,1.140), bl(0.088,24) | move(0.550,-0.015,1.070))
+fore_rock = both(_fa) | bind(p, ["forearm_l","forearm_r"]) | rock2()
+_fi = join(bl(0.108,31) | move(0.618,-0.030,0.975), [bl(0.046,40+k) | move(0.655,-0.090+0.052*k,0.905) for k in (0,1,2)], bl(0.040,47) | move(0.600,-0.120,0.955))
+fists = both(_fi) | bind(p, ["hand_l","hand_r"]) | rock()
+_ft = join(bl(0.085,51) | scale(1,1.1,0.8) | move(0.104,-0.010,0.070), bl(0.070,54) | scale(1,1.2,0.7) | move(0.106,-0.115,0.048))
+feet_rock = both(_ft) | bind(p, ["foot_l","foot_r"]) | rock()
+shin_rock = both(join(bl(0.104,61) | scale(1,1,1.0) | move(0.103,0.0,0.235))) | bind(p, ["shin_l","shin_r"]) | rock2()
+veins = both(join([cone(0.018,0.001,0.09,segs=5) | rot(0,20+30*k,30*k) | move(0.280+0.035*k,-0.085+0.03*k,1.51-0.035*k) for k in (0,1,2)])) | bind(p, _sb) | ice()
+fist_ice = both(join([cone(0.016,0.001,0.075,segs=5) | rot(20*k,55,0) | move(0.700,-0.030+0.035*k,0.985) for k in (-1,0,1)])) | bind(p, ["hand_l","hand_r"]) | ice()
+heart_ice = join(sphere(0.040,segs=6,rings=5) | scale(1,0.55,1.5) | move(0,-0.152,1.30), [sphere(0.024,segs=6,rings=4) | scale(1,0.55,1.5) | move(0.062*s,-0.147,1.325) for s in (-1,1)]) | bind(p, ["chest"]) | ice() | flat()

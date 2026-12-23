@@ -527,8 +527,8 @@ class Song:
         self.m.add("big", self.v.swell(dur).astype(F), self.at(bar) - dur, gain, .2)
         self.m.add("big", self.v.swell(2.2, False).astype(F), self.at(bar), gain * .8, -.2)
 
-    def done(self, target=-18.0, lead=.6):
-        gains = {"flute": lead, "lead": lead}
+    def done(self, target=-18.0, lead=.6, big=1.0):
+        gains = {"flute": lead, "lead": lead, "big": big}
         x = master(self.m.render(gains, self.name), target, self.m.loop)
         if not self.m.loop:
             n = int(1.5 * SR)
@@ -667,7 +667,7 @@ def battle():
     for b in (0, 4, 12, 20, 28):
         s.swell(b, 1.8, .13)
         s.bell(b, 0, "S", .08, 1, .3, 4)
-    return s.done(-17.0, .55)
+    return s.done(-17.0, .58, .8)
 
 def boss():
     s = Song("boss", 130.81, 84, 24, 4, scale="SrGmPdN", rt=3.2)
@@ -700,7 +700,7 @@ def boss():
         s.bell(b, 0, "r,", .05, 1, .3, 5)
     for b in (0, 4, 16):
         s.swell(b, 2.6, .14)
-    return s.done(-17.0, .8)
+    return s.done(-17.0, 1.0, .8)
 
 def awakening():
     s = Song("awakening", 146.83, 60, 13, 1, loop=False, tail=5.0, rt=4.2)

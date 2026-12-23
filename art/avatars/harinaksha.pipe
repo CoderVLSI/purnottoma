@@ -1,0 +1,36 @@
+# Harinaksha, the Deer-Eyed: tall antlers, soft ears, a spotted shawl, a dawn-tipped javelin.
+skin_c = "#c79a63"
+cloth_c = "#efe0bd"
+sash_c = "#8a5a2c"
+hair_c = "#4a2c17"
+lip_c = "#8c4b3a"
+eye_c = "#5a2f12"
+hair_len = 0.6
+crown_n = 0
+bulk = 0.94
+#--- parts
+def br(pts, a, b2) = tube(spline(pts,3), linspace(a,b2,(len(pts)-1)*3+1), segs=8)
+def lf(l, w) = sphere(0.5,segs=8,rings=6) | scale(w,w*0.35,l) | move(0,0,l*0.47)
+def fr(m) = m | rot(105,0,0) | move(-0.625,-0.055,0.955) | bind(p, "weapon_r")
+_sb = ["chest","shoulder_l","arm_l","shoulder_r","arm_r"]
+# antlers
+_ant = join(br([(0.050,0.01,1.845),(0.105,0.05,1.93),(0.215,0.07,2.04),(0.265,0.03,2.20),(0.215,-0.02,2.37)],0.021,0.006), br([(0.095,0.045,1.92),(0.115,-0.03,1.985),(0.105,-0.075,2.07)],0.014,0.004),
+  br([(0.20,0.07,2.02),(0.305,0.05,2.07),(0.355,0.02,2.17)],0.015,0.004), br([(0.262,0.035,2.17),(0.335,0.03,2.26),(0.345,0.01,2.35)],0.012,0.004), br([(0.175,0.065,1.99),(0.155,0.05,2.10),(0.125,0.03,2.19)],0.012,0.004))
+antlers = both(_ant) | hd() | mat("horn", color="#e9d2a2", roughness=0.45)
+ears = both(lf(0.165,0.075) | rot(0,72,0) | rot(0,0,14) | move(0.078,0.020,1.788)) | hd() | mat("hide", color="#9a6a38", roughness=0.8)
+ears_in = both(lf(0.125,0.045) | rot(0,72,0) | rot(0,0,14) | move(0.092,0.004,1.794)) | hd() | mat("ear_in", color="#f3d9bd", roughness=0.8)
+circlet = join(torus(0.099,0.009,segs=32,rings=6) | scale(0.93,1,1) | move(0,0.004,1.808), [cone(0.010,0.002,0.055) | move(0,0,0.045) | rot(0,a,0) | move(0,-0.098,1.822) for a in (-70,-35,0,35,70)]) | hd() | gold()
+brow_sun = sphere(0.024,segs=12,rings=8) | scale(1,0.4,1) | move(0,-0.103,1.822) | hd() | mat("dawn", color="#ffd27a", emissive="#ff9d3a", emission=1.8)
+# spotted shawl: a short cape and a long panel behind
+def sh(u, v) = ((0.085+0.255*v**0.8)*sin(u), 0.012-(0.078+0.082*v**0.7)*cos(u), 1.545-0.025*v-0.15*v**3)
+shawl = sheet(rows=[[sh(2*pi*i/24,v) for i in range(24)] for v in (0,0.2,0.4,0.6,0.8,1)], t=0.012, wrap_u=true) | bind(p, _sb) | cloth("#9a6a38")
+def pn(x, v) = (x*(0.17+0.05*v), 0.150+0.05*v-0.03*x*x, 1.45-0.50*v)
+panel = sheet(rows=[[pn(x,v) for x in (-1,-0.5,0,0.5,1)] for v in linspace(0,1,9)], t=0.012) | bind(p, ["chest","spine","hips"]) | cloth("#9a6a38")
+def dot(q, r) = sphere(r,segs=8,rings=4) | scale(1,1,0.9) | move(q[0],q[1],q[2])
+spots = join([dot(sh(0.42*i+0.2*(k%2),v),0.017) for k in (0,1) for v in ([0.55,0.86][k],) for i in range(15)]) | bind(p, _sb) | mat("spot", color="#f7ecd2", roughness=0.8)
+panel_spots = join([dot(pn(x+0.2*(k%2),0.13+0.115*k) ,0.019) for k in range(8) for x in (-0.75,-0.25,0.25,0.62)]) | bind(p, ["chest","spine","hips"]) | mat("spot", color="#f7ecd2", roughness=0.8)
+tail = lf(0.24,0.13) | rot(-150,0,0) | move(0,0.125,0.955) | bind(p, "hips") | mat("spot", color="#f7ecd2", roughness=0.8)
+# javelin with a rising sun held between two small antler tines
+jav = cyl(0.012,1.30,segs=8) | move(0,0,0.10) | fr() | mat("horn", color="#7a4d26", roughness=0.6)
+jav_gold = join(both(br([(0,0,0.72),(0.075,0,0.80),(0.080,0,0.92),(0.030,0,1.02)],0.013,0.004)), cyl(0.019,0.05,segs=10) | move(0,0,0.72), cyl(0.018,0.03,segs=10) | move(0,0,-0.50)) | fr() | gold()
+jav_sun = join(sphere(0.040,segs=12,rings=8) | scale(1,0.5,1) | move(0,0,0.86), cone(0.020,0.001,0.20) | scale(1,0.5,1) | move(0,0,0.99)) | fr() | mat("dawn", color="#ffd27a", emissive="#ff9d3a", emission=2.2)

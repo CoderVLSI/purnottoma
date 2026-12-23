@@ -1,0 +1,34 @@
+# Darpanatma, the Mirror-Self: a fan of round mirrors behind him, a mirror crown, mirror shoulders, a hand mirror.
+skin_c = "#c9ced6"
+cloth_c = "#e4e7ee"
+sash_c = "#66779c"
+gold_c = "#8791ad"
+hair_c = "#3c4560"
+lip_c = "#8a6f86"
+eye_c = "#ffffff"
+hair_len = 0.6
+bulk = 0.92
+crown_n = 0
+#--- parts
+def glassy(m) = mat(m, "mirror", color="#eaf4ff", emissive="#9fc4ee", emission=0.35, metallic=0.55, roughness=0.08)
+# a mirror facing -y at the origin: a shallow dome of glass in a beaded frame
+def pane(r, n=20) = revolve([(0,0.016),(r*0.55,0.012),(r*0.96,0),(0,-0.004)],segs=n) | rot(90,0,0)
+def frame(r, w=0.012, n=20) = join(torus(r,w,segs=n,rings=5) | rot(90,0,0), cyl(r,0.008,segs=n) | rot(90,0,0) | move(0,0.010,0))
+_m = [(0,0.54,0.165),(-47,0.53,0.155),(47,0.53,0.155),(-88,0.52,0.130),(88,0.52,0.130),(-122,0.50,0.105),(122,0.50,0.105)]
+def fan(m, q) = m | move(0,0,q[1]) | rot(0,q[0],0) | move(0,0.23,1.47)
+mirrors = join([pane(0.090) | rot(0,0,180) | move(0,0.258,1.47)], [pane(q[2]) | fan(q) for q in _m] + [pane(q[2]) | rot(0,0,180) | move(0,0.020,0) | fan(q) for q in _m]) | bind(p, "chest") | glassy()
+frames = join([frame(q[2]) | fan(q) for q in _m] + [tube([(0,0.012,0.06),(0,0.012,q[1]-q[2])],0.008,segs=6) | rot(0,q[0],0) | move(0,0.23,1.47) for q in _m] + [frame(0.090,0.010,24) | rot(0,0,180) | move(0,0.245,1.47), arc_tube((0,0.25,1.47),0.30,0.30,start=-40,end=220,r=0.009,segs=30)]) | bind(p, "chest") | gold()
+# crown: one round mirror on the brow, smaller ones stepping down to the temples
+_h = [(0,0.155,0.078,-0.055),(-52,0.140,0.050,-0.035),(52,0.140,0.050,-0.035),(-92,0.128,0.034,-0.010),(92,0.128,0.034,-0.010)]
+_band = torus(0.100,0.014,segs=32,rings=8) | scale(0.92,1,1) | move(0,0.004,1.800)
+crown_frames = join([_band]+[frame(q[2],0.009,20) | move(0,0,q[1]) | rot(0,q[0],0) | move(0,q[3],1.82) for q in _h]+[cone(0.010,0.002,0.07,segs=8) | move(0,-0.055,2.09)]) | hd() | gold()
+crown_mirrors = join([pane(0.090) | rot(0,0,180) | move(0,0.258,1.47)], [pane(q[2],20) | move(0,0,q[1]) | rot(0,q[0],0) | move(0,q[3],1.82) for q in _h]) | hd() | glassy()
+# shoulders, belt and breast
+_dome = revolve([(0,0.045),(0.045,0.036),(0.082,0.008),(0.084,0),(0,0)],segs=20)
+shoulders = both(_dome | rot(0,42,0) | move(0.205,0.0,1.480)) | bind(p, ["shoulder_l","shoulder_r"]) | glassy()
+shoulder_rims = both(torus(0.085,0.011,segs=20,rings=6) | rot(0,42,0) | move(0.205,0.0,1.480)) | bind(p, ["shoulder_l","shoulder_r"]) | gold()
+breast = join(pane(0.050,20) | move(0,-0.118,1.27)) | bind(p, "chest") | glassy()
+breast_rim = join(frame(0.050,0.008,20) | move(0,-0.113,1.27), both(tube([(0.045,-0.112,1.29),(0.10,-0.105,1.38),(0.125,-0.080,1.45)],0.005,segs=6))) | bind(p, "chest") | gold()
+def inl(m) = m | rot(20,0,0) | rot(0,-31,0) | move(0.625,-0.085,0.95) | bind(p, "weapon_l")
+hand_frame = join(frame(0.155,0.015,28) | move(0,0,0.30), cyl(0.014,0.30,segs=10), sphere(0.024,segs=10,rings=8,at=(0,0,-0.15)), cone(0.034,0.012,0.06,segs=10) | move(0,0,0.135)) | move(0,0,0) | rot(0,180,0) | inl() | gold()
+hand_glass = join(pane(0.155,28) | move(0,0,0.30), pane(0.155,28) | rot(0,0,180) | move(0,0.02,0.30)) | rot(0,180,0) | inl() | glassy()

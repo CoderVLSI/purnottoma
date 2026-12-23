@@ -1,0 +1,30 @@
+# Dipadhara, Bearer of the Lamp: a tiered lamp crown, an arch of small lamps behind him, a great hanging lamp.
+skin_c = "#c98a4b"
+cloth_c = "#f7e3b0"
+sash_c = "#d9772b"
+hair_c = "#2a1710"
+lip_c = "#9c4a34"
+eye_c = "#ffcf70"
+hair_len = 0.85
+crown_n = 0
+#--- parts
+def flame(h, r) = revolve([(0,0),(r*0.8,0.12*h),(r,0.28*h),(r*0.62,0.58*h),(r*0.18,0.86*h),(0,h)], segs=8)
+def dish(r) = revolve([(0,-0.6*r),(0.55*r,-0.5*r),(r,0),(0.8*r,0),(0,-0.2*r)], segs=10)
+def lit(m, e) = mat(m, "flame", color="#ffd98a", emissive="#ff9a2e", emission=e)
+def held(m) = m | rot(0,-26,0) | rot(12,0,0) | move(0.622,-0.050,0.940) | bind(p, "weapon_l")
+# crown: a lathe-turned lamp of two tiers, eight wicks and a tall one
+_cr = [(0.135*sin(radians(45*i)), 0.004-0.130*cos(radians(45*i)), 1.872) for i in range(8)]
+crown_lamp = join(revolve([(0.090,1.785),(0.104,1.785),(0.098,1.815),(0.128,1.850),(0.122,1.862),(0.060,1.868),(0.044,1.910),(0.078,1.950),(0.070,1.962),(0,1.950)], segs=28) | scale(0.96,1,1) | move(0,0.004,0),
+  [dish(0.032) | move(q[0],q[1],q[2]) for q in _cr]) | hd() | gold()
+crown_fire = join([flame(0.085,0.018) | move(q[0],q[1],q[2]-0.006) for q in _cr] + [flame(0.21,0.046) | move(0,0.004,1.945)]) | hd() | lit(2.2)
+# arch of lamps behind the shoulders
+_half = spline([(0.17,0.20,1.10),(0.40,0.21,1.34),(0.44,0.21,1.68),(0.27,0.21,2.00),(0,0.21,2.27)], 4)
+arch = join(both(tube(spline([(0,0.115,1.20),(0.08,0.150,1.15),(0.17,0.20,1.10)],3), 0.013, segs=8)), both(tube(_half, 0.013, segs=8)), both(tube([(q[0]*0.86,q[1],1.62+(q[2]-1.62)*0.88) for q in _half], 0.007, segs=6)),
+  [both(dish(0.034) | move(_half[i][0]*1.06,0.21,_half[i][2]+0.02)) for i in (2,5,8,11,14)]) | bind(p, "chest") | gold()
+arch_fire = join([both(flame(0.12,0.024) | move(_half[i][0]*1.06,0.21,_half[i][2]+0.015)) for i in (2,5,8,11,14)] + [flame(0.17,0.034) | move(0,0.21,2.27)]) | bind(p, "chest") | lit(1.9)
+# the great lamp, hanging from the left hand
+_rod = [cyl(0.0075,0.24,segs=6) | move(0.105*cos(radians(60*i)),0.105*sin(radians(60*i)),-0.31) for i in range(6)]
+lamp = join([torus(0.030,0.008,segs=14,rings=6) | rot(90,0,0) | move(0,0,-0.01), tube([(0,0,-0.04),(0,0,-0.13)],0.009,segs=6),
+  revolve([(0,-0.10),(0.022,-0.12),(0.034,-0.155),(0.142,-0.195),(0.135,-0.21),(0,-0.19)],segs=18),
+  revolve([(0,-0.56),(0.018,-0.54),(0.022,-0.51),(0.085,-0.475),(0.140,-0.425),(0.130,-0.415),(0,-0.44)],segs=18)] + _rod) | held() | gold()
+lamp_fire = flame(0.21,0.070) | move(0,0,-0.43) | held() | lit(3.0)

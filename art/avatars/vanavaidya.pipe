@@ -1,0 +1,44 @@
+# Vanavaidya, Healer of the Wilds: a great leaf rising behind the head like a canopy, a wreath of white blossom, a stole, a mortar of green light.
+skin_c = "#8fae7d"
+cloth_c = "#f1efe0"
+sash_c = "#4e8f6a"
+gold_c = "#e0bf6a"
+hair_c = "#33402f"
+lip_c = "#6d7a52"
+eye_c = "#c9ffd8"
+hair_len = 0.75
+crown_n = 0
+bulk = 0.95
+#--- parts
+def lf(l, w) = sphere(0.5,segs=5,rings=5) | scale(w,w*0.20,l) | move(0,0,l*0.47)
+def held(m) = m | rot(0,-26,0) | rot(12,0,0) | move(0.622,-0.050,0.940) | bind(p, "weapon_l")
+def fr(m) = m | rot(105,0,0) | move(-0.625,-0.055,0.955) | bind(p, "weapon_r")
+def heal(m, e) = mat(m, "balm", color="#c8ffd6", emissive="#4dffa0", emission=e)
+def green(m, c) = mat(m, "foliage", color=c, roughness=0.55)
+def petals(m) = mat(m, "blossom", color="#fdf8f2", roughness=0.6)
+def bloom(r, n) = join([lf(r,r*0.62) | rot(62,0,0) | rot(0,0,360.0*i/n) for i in range(n)])
+# canopy leaf behind head and shoulders
+def cl(x, v) = (x*0.34*sin(pi*(0.10+0.90*v)**0.85)**0.75*(1-0.25*v), 0.165+0.05*sin(pi*v)-0.16*max(0,v-0.55)**1.3*1.6-0.07*x*x+0.012*cos(18*v)*abs(x), 1.32+1.02*v)
+canopy = sheet(rows=[[cl(x,v) for x in linspace(-1,1,9)] for v in linspace(0,1,15)], t=0.010) | bind(p, "chest") | green("#4e9a5c")
+veins = join([tube([cl(0,v) for v in linspace(0,1,15)],linspace(0.017,0.004,15),segs=6)] + [both(tube([(q[0],q[1]-0.004,q[2]) for q in [cl(x,v0+0.13*x) for x in (0,0.3,0.6,0.92)]],[0.009,0.007,0.005,0.002],segs=5)) for v0 in (0.14,0.27,0.40,0.53,0.66,0.77)]) | bind(p, "chest") | heal(1.1)
+# blossom wreath
+_wr = [(0.100*sin(radians(a)),0.004-0.108*cos(radians(a)),1.822,a) for a in (-120,-80,-40,0,40,80,120)]
+wreath_leaves = join(torus(0.099,0.012,segs=26,rings=6) | scale(0.93,1,1) | move(0,0.004,1.805), [lf(0.10,0.045) | rot(24,0,0) | rot(0,0,q[3]+20) | move(q[0],q[1]+0.004,q[2]-0.005) for q in _wr]) | hd() | green("#3f7f4f")
+wreath = join([bloom(0.062 if q[3]!=0 else 0.088,5) | rot(72,0,0) | rot(0,0,q[3]) | move(q[0],q[1]-0.006,q[2]+(0.012 if q[3]==0 else 0)) for q in _wr]) | hd() | petals()
+wreath_hearts = join([sphere(0.012 if q[3]!=0 else 0.017,segs=8,rings=6) | move(q[0]*1.10,q[1]*1.12-0.008,q[2]+(0.012 if q[3]==0 else 0.002)) for q in _wr]) | hd() | heal(1.8)
+# stole over both shoulders, with green ends
+def st(u, x) = (lerp(0.085,0.150,sin(pi*min(1,u*1.2)))+0.035*x, lerp(0.125,-0.125,min(1,u*2.2))-(0.02 if u>0.45 else 0), 1.40+0.115*sin(pi*min(1,u*2.2)) if u<0.4545 else 1.40-0.95*(u-0.4545))
+_stl = sheet(rows=[[st(u,x) for x in (-1,0,1)] for u in linspace(0,1,16)], t=0.010)
+stole = both(_stl) | bind(p, ["chest","spine"]) | mat("stole", color="#2f7d5a", roughness=0.8)
+stole_marks = both(join([bloom(0.030,4) | rot(90,0,0) | rot(0,0,0) | move(st(u,0)[0],st(u,0)[1]-0.010,st(u,0)[2]) for u in (0.56,0.72,0.88)])) | bind(p, ["chest","spine"]) | petals()
+# satchel of herbs at the hip
+satchel = join(sphere(0.085,segs=12,rings=8) | scale(0.62,1,1.05) | move(-0.205,0.03,0.93), torus(0.050,0.014,segs=12,rings=6) | scale(0.62,1,1) | move(-0.205,0.03,1.005)) | bind(p, "hips") | mat("satchel", color="#a9824e", roughness=0.8)
+herbs = join([lf(0.15,0.05) | rot(18-12*k,-14+9*k,0) | rot(0,0,60*k) | move(-0.205,0.03,1.00) for k in range(5)]) | bind(p, "hips") | green("#6cb46a")
+# mortar of balm hung from a hoop
+mortar = join(arc_tube((0,0,-0.17),0.118,0.165,start=0,end=180,r=0.009,segs=16), revolve([(0,-0.37),(0.075,-0.37),(0.080,-0.35),(0.038,-0.325),(0.045,-0.30),(0.115,-0.245),(0.138,-0.165),(0.122,-0.165),(0,-0.20)],segs=18), torus(0.131,0.010,segs=20,rings=6) | move(0,0,-0.165)) | held() | gold()
+balm = join(sphere(0.120,segs=14,rings=8) | scale(1,1,0.45) | move(0,0,-0.170), [tube(spline([(0.05*cos(a),0.05*sin(a),-0.13),(0.10*cos(a+1),0.10*sin(a+1),-0.05),(0.07*cos(a+2.2),0.07*sin(a+2.2),0.03),(0.02*cos(a+3),0.02*sin(a+3),0.11)],3),linspace(0.013,0.002,10),segs=5) for a in (0.5,2.6,4.7)]) | held() | heal(2.2)
+mortar_bloom = join([bloom(0.095,6) | move(0,-0.02,-0.115)] + [lf(0.12,0.05) | rot(84,0,0) | rot(0,0,a) | move(0,0,-0.150) for a in (45,135,225,315)]) | held() | petals()
+# a flowering sprig in the blessing hand
+sprig = join(tube(spline([(0,0,-0.12),(0.01,0,0.10),(-0.01,0,0.28),(0.01,0,0.42)],3),linspace(0.010,0.004,10),segs=6), [lf(0.115,0.045) | rot(0,(-1)**k*48,0) | move(0,0,0.07+0.045*k) for k in range(7)]) | fr() | green("#4e9a5c")
+sprig_bloom = join([bloom(0.075,6) | move(0.01,0,0.42)] + [bloom(0.040,4) | move((-1)**k*0.06,0,0.20+0.08*k) for k in range(3)]) | fr() | petals()
+sprig_heart = sphere(0.018,segs=8,rings=6,at=(0.01,0,0.445)) | fr() | heal(2.2)

@@ -1,0 +1,36 @@
+# Meghaveni, the Cloud-Braided: a towering cloud for a crown, thick braids that end in cloud, a brimming rain vessel.
+skin_c = "#6d86a8"
+cloth_c = "#cfdcea"
+sash_c = "#3c5a8c"
+gold_c = "#dfe3ea"
+hair_c = "#26344f"
+lip_c = "#4c5f86"
+eye_c = "#e8f6ff"
+hair_len = 0
+crown_n = 0
+bulk = 0.96
+#--- parts
+def puff(r, x, y, z) = sphere(r,segs=10,rings=7) | scale(1,1,0.86) | move(x,y,z)
+def cloud(m, c) = mat(m, "cloud", color=c, roughness=0.95, emissive="#a9c2e0", emission=0.22)
+def held(m) = m | rot(0,-26,0) | rot(12,0,0) | move(0.622,-0.050,0.940) | bind(p, "weapon_l")
+def rain(m) = mat(m, "rain", color="#bfeaff", emissive="#59bfff", emission=1.8, roughness=0.1)
+def drop(r) = revolve([(0,-r),(0.75*r,-0.6*r),(r,0),(0.55*r,0.9*r),(0,2.4*r)], segs=7)
+# cloud crown, darker below, bright above
+crown_low = join([puff(0.068,0.118*sin(radians(a)),0.012-0.108*cos(radians(a)),1.850) for a in range(20,360,40)] + [puff(0.115,0,0.02,1.90)]) | hd() | cloud("#9db4d2")
+crown_high = join(puff(0.100,0.10,0.02,1.955), puff(0.094,-0.105,0.03,1.945), puff(0.110,0.01,-0.005,2.02), puff(0.080,-0.065,0.0,2.075), puff(0.072,0.085,0.03,2.07), puff(0.062,0.015,0.02,2.145), puff(0.062,0.185,0.03,1.915), puff(0.056,-0.185,0.03,1.905), puff(0.085,0,0.10,1.95)) | hd() | cloud("#f3f8ff")
+crown_drops = join([drop(0.017) | move(0.108*sin(radians(a)),0.004-0.112*cos(radians(a)),1.790) for a in (-64,-32,32,64)] + [drop(0.023) | move(0,-0.122,1.800)]) | hd() | rain()
+# braids: twisted strands along a curve
+_cap = sphere(0.113,segs=24,rings=14) | scale(0.89,0.97,1.06) | move(0,0.014,1.748) | cut(box(0.4,0.2,0.26,at=(0,-0.150,1.655)))
+def strand(pts, r, ph, tw) = tube([(pts[i][0]+r*0.62*cos(ph+tw*i), pts[i][1]+r*0.62*sin(ph+tw*i), pts[i][2]) for i in range(len(pts))], [r*(0.78-0.30*i/len(pts)) for i in range(len(pts))], segs=6)
+def braid(k, r) = [strand(spline(k,7),r,ph,0.62) for ph in (0,2.09,4.19)]
+_bk = [[(0.060*s,0.085,1.76),(0.105*s,0.150,1.55),(0.125*s,0.175,1.25),(0.130*s,0.165,0.88)] for s in (-1,1)] + [[(0,0.105,1.78),(0,0.180,1.55),(0,0.205,1.20),(0,0.190,0.74)]]
+hair = join([_cap] + [braid(k,0.030) for k in _bk]) | bind(p, ["head","hair","hair2"]) | mat("hair", color=hair_c, roughness=0.5)
+braid_cloud = join([puff(0.060,q[3][0],q[3][1],q[3][2]) for q in _bk] + [puff(0.042,q[3][0]+0.03,q[3][1]-0.01,q[3][2]-0.055) for q in _bk]) | bind(p, "hair2") | cloud("#f3f8ff")
+_fr = [[(0.088*s,0.010,1.72),(0.120*s,-0.045,1.56),(0.112*s,-0.140,1.40),(0.105*s,-0.140,1.16)] for s in (-1,1)]
+front_braids = join([braid(k,0.024) for k in _fr]) | bind(p, ["head","neck","chest","spine"]) | mat("hair", color=hair_c, roughness=0.5)
+front_cloud = join([puff(0.046,q[3][0],q[3][1],q[3][2]) for q in _fr]) | bind(p, ["chest","spine"]) | cloud("#f3f8ff")
+# clouds riding on the shoulders
+mantle = both(join(puff(0.088,0.215,0.06,1.500), puff(0.070,0.300,0.035,1.465), puff(0.076,0.140,0.11,1.510), puff(0.050,0.265,-0.035,1.475))) | bind(p, ["shoulder_l","shoulder_r","arm_l","arm_r"]) | cloud("#dfeaf8")
+# rain vessel held by its hoop, water welling over the lip
+vessel = join(arc_tube((0,0,-0.12),0.085,0.12,start=0,end=180,r=0.009,segs=14), revolve([(0,-0.41),(0.055,-0.41),(0.060,-0.395),(0.045,-0.385),(0.112,-0.33),(0.132,-0.27),(0.115,-0.205),(0.066,-0.165),(0.070,-0.145),(0.100,-0.120),(0.092,-0.112),(0.055,-0.14),(0,-0.14)],segs=18)) | held() | mat("silver", color="#dfe6f0", metallic=1, roughness=0.25)
+water = join(sphere(0.082,segs=12,rings=6) | scale(1,1,0.35) | move(0,0,-0.115), [tube([(0.085*cos(a),0.085*sin(a),-0.105),(0.112*cos(a),0.112*sin(a),-0.13),(0.120*cos(a),0.120*sin(a),-0.18)],[0.018,0.016,0.004],segs=6) for a in (-2.4,-1.4,-0.5,1.6)], [drop(0.020) | move(0.135*cos(a),0.135*sin(a),z) for q in ((-2.4,-0.27),(-1.4,-0.32),(-0.5,-0.26),(-1.9,-0.44),(-1.1,-0.50)) for a in (q[0],) for z in (q[1],)]) | held() | rain()

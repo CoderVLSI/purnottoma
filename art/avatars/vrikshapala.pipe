@@ -1,0 +1,42 @@
+# Vrikshapala, Guardian of Trees: branching bark crown in leaf, bark shoulders, a cloak of leaves, a living staff.
+skin_c = "#5f8a4a"
+cloth_c = "#7a5a35"
+sash_c = "#3f7a3a"
+gold_c = "#c9a24a"
+hair_c = "#2f2415"
+lip_c = "#4f6a3a"
+eye_c = "#e6ff9a"
+hair_len = 0.7
+crown_n = 0
+#--- parts
+def lf(l, w) = sphere(0.5,segs=5,rings=4) | scale(w,w*0.22,l) | move(0,0,l*0.47)
+def br(pts, a, b2) = tube(spline(pts,3), linspace(a,b2,(len(pts)-1)*3+1), segs=7)
+def bark(m) = mat(m, "bark", color="#5b3f26", roughness=0.9)
+def fol(m, c) = mat(m, "foliage", color=c, roughness=0.6)
+def held(m) = m | rot(0,-26,0) | rot(12,0,0) | move(0.622,-0.055,0.945) | bind(p, "weapon_l")
+def tuft(c, l, k) = [lf(l,l*0.42) | rot(38+22*rand(i+k),0,0) | rot(0,0,72*i+30*k) | move(c[0],c[1],c[2]) for i in range(5)] + [lf(l*1.05,l*0.42) | move(c[0],c[1],c[2])]
+# crown of living branches
+_tips = [(0.20,0.02,2.10),(0.31,0.03,1.98),(0.10,-0.02,2.24),(0.24,0.10,2.20)]
+_crown = join(br([(0.055,0.0,1.84),(0.10,0.02,1.93),(0.16,0.02,2.0),_tips[0]],0.026,0.007), br([(0.10,0.02,1.93),(0.20,0.03,1.94),_tips[1]],0.017,0.006),
+  br([(0.03,-0.02,1.85),(0.05,-0.01,2.0),(0.055,-0.01,2.11),_tips[2]],0.024,0.006), br([(0.06,0.05,1.86),(0.13,0.09,2.02),_tips[3]],0.022,0.006))
+bark_crown = join(both(_crown), [torus(0.099,0.015,segs=20,rings=6) | scale(0.93,1,1) | rot(3*k,2*k,0) | move(0,0.004,1.803+0.016*k) for k in (-1,0,1)]) | hd() | bark()
+crown_leaves = both(join([tuft(_tips[i],0.105,i) for i in range(4)] + [lf(0.09,0.04) | rot(20,0,0) | rot(0,0,a) | move(0.09*sin(radians(a)),0.004-0.095*cos(radians(a)),1.81) for a in (25,60,95,130)])) | hd() | fol("#5fae45")
+buds = both(join([sphere(0.017,segs=8,rings=6,at=(q[0],q[1]-0.03,q[2]+0.02)) for q in _tips])) | hd() | mat("bud", color="#ffe39a", emissive="#ffd25a", emission=1.6)
+# bark shoulders with leaves, tied to the upper arms
+_pad = join([sphere(0.105-0.012*k,segs=10,rings=7) | scale(0.95,0.95,0.55) | rot(0,24+14*k,0) | move(0.185+0.050*k,0.004,1.475-0.034*k) for k in (0,1,2)])
+bark_pads = both(_pad) | bind(p, ["shoulder_l","arm_l","shoulder_r","arm_r"]) | bark()
+pad_leaves = both(join([lf(0.15,0.065) | rot(-14+14*(k%3),22+13*k,0) | move(0.150+0.034*k,0.03-0.03*(k%2),1.505-0.014*k) for k in range(5)])) | bind(p, ["shoulder_l","arm_l","shoulder_r","arm_r"]) | fol("#5fae45")
+# leaf cloak, shingled
+_cl = [[lf(0.30,0.15) | rot(180,0,0) | rot(-10,0,0) | rot(0,-x*(3+2*r),0) | move(x*(0.075+0.012*r),0.150+0.018*r+0.004*(x%2)-0.012*abs(x),1.46-0.185*r) for x in ((-2,-1,0,1,2) if r%2==0 else (-2.5,-1.5,-0.5,0.5,1.5,2.5))] for r in (3,2,1,0)]
+cloak_a = join(_cl[0]+_cl[2]) | bind(p, ["chest","spine","hips"]) | fol("#3f7a3a")
+cloak_b = join(_cl[1]+_cl[3]) | bind(p, ["chest","spine","hips"]) | fol("#6aa544")
+# root vines round the shins and forearms
+_vine = tube([(0.103+0.088*cos(a),0.004+0.088*sin(a),0.17+0.032*a) for a in linspace(0,13,27)],0.010,segs=5)
+vines = both(_vine) | bind(p, ["shin_l","shin_r"]) | bark()
+# living staff
+_st = join(br([(0.012,0,-0.80),(-0.012,0.010,-0.40),(0.010,-0.008,0),(-0.008,0.010,0.42),(0.01,0,0.72)],0.026,0.019),
+  [br([(0,0,-0.74),(0.05*cos(a),0.05*sin(a),-0.79),(0.12*cos(a),0.12*sin(a),-0.82)],0.016,0.005) for a in (0.3,2.4,4.5)],
+  [br([(0,0,0.68),(0.085*cos(a),0.085*sin(a),0.80),(0.075*cos(a+0.7),0.075*sin(a+0.7),0.93),(0.012*cos(a+1),0.012*sin(a+1),1.02)],0.015,0.005) for a in (0.5,2.6,4.7)])
+staff = _st | held() | bark()
+staff_heart = sphere(0.048,segs=12,rings=8) | scale(1,1,1.3) | move(0,0,0.84) | held() | mat("bud", color="#d8ff9a", emissive="#9dff5a", emission=2.0)
+staff_leaves = join(tuft((0,0,1.01),0.13,1) + [lf(0.12,0.05) | rot(55,0,0) | rot(0,0,100*i) | move(0,0,0.50+0.07*i) for i in range(4)]) | held() | fol("#5fae45")

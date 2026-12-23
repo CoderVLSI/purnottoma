@@ -1,0 +1,36 @@
+# Mayurapaksha, the Peacock-Winged: a thousand-eyed fan of plumes, a crest of pins, a round eye-fan in the hand.
+skin_c = "#2f7ab8"
+cloth_c = "#1f9a8e"
+sash_c = "#7b3fa0"
+eye_c = "#8dffd8"
+hair_c = "#0e2438"
+hair_len = 0.5
+bulk = 0.92
+crown_n = 0
+#--- parts
+# plumes: [angle from up, length], a tall outer row and a short inner one
+_out = [(a,0.96-0.0012*abs(a)) for a in range(-105,106,15)]
+_in = [(a,0.65) for a in range(-97,98,15)]
+def fan(m, a, l, y) = m | move(0,0,l) | rot(0,a,0) | move(0,y,1.18)
+_vane = sheet(rows=[[(w*x,0.012*x*x,z) for x in (-1,0,1)] for (z,w) in [(-0.68,0.012),(-0.36,0.045),(-0.10,0.090),(0,0.098),(0.07,0.075),(0.13,0.012)]], t=0.007)
+_disc = cyl(1,0.010,segs=10) | rot(90,0,0)
+plumes = join([fan(_vane, q[0], q[1], 0.20) for q in _out]) | bind(p, "chest") | mat("plume", color="#14806a", roughness=0.45)
+plumes_in = join([fan(_vane | scale(0.85,1,0.80), q[0], q[1], 0.165) for q in _in]) | bind(p, "chest") | mat("plume_in", color="#2a5fc0", roughness=0.45)
+eye_gold = join([join(_disc | scale(0.066,1.6,0.076)) | move(0,0,q[1]) | rot(0,q[0],0) | move(0,0.20,1.18) for q in _out] + [join(_disc | scale(0.053,1.6,0.061)) | move(0,0,q[1]) | rot(0,q[0],0) | move(0,0.165,1.18) for q in _in]) | bind(p, "chest") | gold()
+eye_glow = join([_disc | scale(0.046,2.4,0.052) | move(0,0,q[1]) | rot(0,q[0],0) | move(0,0.20,1.18) for q in _out] + [_disc | scale(0.037,2.4,0.042) | move(0,0,q[1]) | rot(0,q[0],0) | move(0,0.165,1.18) for q in _in]) | bind(p, "chest") | mat("eye_glow", color="#2ff0d0", emissive="#22e0c8", emission=1.0, roughness=0.3)
+eye_core = join([_disc | scale(0.024,3.2,0.027) | move(0,0,q[1]-0.010) | rot(0,q[0],0) | move(0,0.20,1.18) for q in _out] + [_disc | scale(0.019,3.2,0.022) | move(0,0,q[1]-0.008) | rot(0,q[0],0) | move(0,0.165,1.18) for q in _in]) | bind(p, "chest") | mat("eye_core", color="#3a1a86", roughness=0.3)
+# crest: a brow band with a row of pins ending in drops, as a peacock carries on its head
+_band = torus(0.100,0.014,segs=32,rings=8) | scale(0.92,1,1) | move(0,0.004,1.800)
+_pins = [(tube([(0,0,0),(0,-0.012,0.12),(0,0,l)],0.0055,segs=6) | rot(0,a,0) | move(0,-0.02,1.835)) for (a,l) in [(-48,0.20),(-32,0.24),(-16,0.27),(0,0.29),(16,0.27),(32,0.24),(48,0.20)]]
+_cap2 = sphere(0.055,segs=16,rings=8) | scale(1.1,1,0.6) | move(0,-0.02,1.845)
+crest = join([_band,_cap2]+_pins) | hd() | gold()
+crest_drops = join([sphere(0.026,segs=10,rings=8) | scale(1,0.6,1.35) | move(0,0,l+0.02) | rot(0,a,0) | move(0,-0.02,1.835) for (a,l) in [(-48,0.20),(-32,0.24),(-16,0.27),(0,0.29),(16,0.27),(32,0.24),(48,0.20)]] + [sphere(0.017,segs=12,rings=8) | scale(1,0.7,1.4) | move(0,-0.108,1.815)]) | hd() | mat("crest_glow", color="#2ff0d0", emissive="#22e0c8", emission=1.0)
+# shoulder feathers
+_quill = sheet(rows=[[(w*x,-0.02*(1-x*x),z) for x in (-1,0,1)] for (z,w) in [(0,0.022),(0.07,0.038),(0.14,0.032),(0.19,0.004)]], t=0.008)
+mantle = both(join([_quill | rot(-14,0,0) | rot(0,100+k*4,k*24) | move(0.150,0.01,1.475-0.004*abs(k)) for k in (-3,-2,-1,0,1,2,3)])) | bind(p, ["shoulder_l","shoulder_r"]) | mat("plume_in", color="#2a5fc0", roughness=0.45)
+# hand fan
+def inl(m) = m | rot(20,0,0) | rot(0,-31,0) | move(0.625,-0.080,0.95) | bind(p, "weapon_l")
+fan_frame = join(cyl(0.012,0.26,segs=10), torus(0.150,0.012,segs=28,rings=6) | rot(90,0,0) | move(0,0,-0.27), sphere(0.02,segs=10,rings=6,at=(0,0,0.14))) | inl() | gold()
+fan_leaf = _disc | scale(0.148,1.0,0.148) | move(0,0,-0.27) | inl() | mat("plume", color="#14806a", roughness=0.45)
+fan_eye = _disc | scale(0.075,2.4,0.082) | move(0,0,-0.27) | inl() | mat("eye_glow", color="#2ff0d0", emissive="#22e0c8", emission=1.0, roughness=0.3)
+fan_core = _disc | scale(0.038,3.4,0.044) | move(0,0,-0.27) | inl() | mat("eye_core", color="#3a1a86", roughness=0.3)

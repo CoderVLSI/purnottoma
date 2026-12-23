@@ -1,0 +1,34 @@
+# Nadatanu, Body of Sound: rippling sound rings, a bell crown, bells at the shoulders, an arched harp.
+skin_c = "#c08a5a"
+cloth_c = "#f6d9a8"
+sash_c = "#a8327a"
+hair_c = "#3a1626"
+lip_c = "#9c3f4e"
+eye_c = "#ffb0e0"
+hair_len = 0.35
+bulk = 0.94
+crown_n = 0
+#--- parts
+# sound rings: the edge of each one is a wave, more waves the further out
+def wave(r, amp, k, n) = [((r+amp*sin(k*a))*cos(a),0,(r+amp*sin(k*a))*sin(a)) for a in [2*pi*i/n for i in range(n+1)]]
+def note(m, c, e) = m | move(0,0.21,1.50) | bind(p, "chest") | mat("note", color=c, emissive=c, emission=e, roughness=0.4)
+ring_a = tube(wave(0.26,0.012,8,64),0.011,segs=6) | note("#ffd98a",1.4)
+ring_b = tube(wave(0.40,0.020,12,84),0.012,segs=5) | note("#ff8a4a",1.2)
+ring_c = tube(wave(0.56,0.030,16,112),0.013,segs=5) | note("#e8409c",1.2)
+# bell crown
+_bell = revolve([(0.0,0.0),(0.108,0.0),(0.112,0.018),(0.094,0.045),(0.082,0.10),(0.070,0.155),(0.040,0.190),(0.0,0.20)],segs=28)
+_ribs = [torus(r,0.006,segs=28,rings=6) | move(0,0,z) for (r,z) in [(0.112,0.012),(0.090,0.060),(0.080,0.110)]]
+crown_bell = join([_bell]+_ribs+[tube([(0,0,0.19),(0,0,0.25)],[0.016,0.010],segs=8), arc_tube((0,0,0.295),0.045,0.045,start=-205,end=25,r=0.010,segs=14), sphere(0.013,segs=8,rings=6,at=[(0.041,0,0.314),(-0.041,0,0.314)])]) | scale(0.93,1,1) | move(0,0.004,1.788) | hd() | gold()
+crown_glow = join(sphere(0.022,segs=10,rings=8) | move(0,0.004,2.095), sphere(0.017,segs=12,rings=8) | scale(1,0.7,1.4) | move(0,-0.104,1.822)) | hd() | mat("note", color="#e8409c", emissive="#e8409c", emission=1.2)
+# bells: a large one on each shoulder, small ones round the belt
+_b1 = revolve([(0,0),(0.085,0),(0.088,0.012),(0.068,0.040),(0.055,0.075),(0.028,0.098),(0,0.102)],segs=20)
+bells = both(join(_b1, sphere(0.018,segs=8,rings=6,at=(0,0,-0.008)), sphere(0.016,segs=8,rings=6,at=(0,0,0.110))) | rot(0,24,0) | move(0.205,0,1.478)) | bind(p, ["shoulder_l","shoulder_r"]) | gold()
+_b2 = revolve([(0,0),(0.088,0.006),(0.055,0.070),(0,0.102)],segs=8)
+belt_bells = join([_b2 | scale(0.30) | move(0.158*sin(a),-0.114*cos(a),0.945) for a in [radians(d) for d in (-150,-125,-100,-75,-50,50,75,100,125,150,180)]]) | bind(p, "hips") | gold()
+# arched harp, held upright by its neck
+def inl(m) = m | rot(20,0,0) | rot(0,-31,0) | rot(0,0,-35) | move(0.625,-0.085,0.95) | bind(p, "weapon_l")
+_neck = spline([(-0.02,0,-0.30),(0.03,0,-0.12),(0.02,0,0.08),(0.03,0,0.30),(0.12,0,0.46),(0.28,0,0.52)],4)
+_box = spline([(-0.03,0,-0.27),(0.10,0,-0.33),(0.26,0,-0.31),(0.42,0,-0.22)],4)
+harp_wood = join(tube(_neck,[0.024,0.022,0.018,0.018,0.018]+[0.017 for i in range(16)],segs=8), tube(_box,[0.030,0.040,0.050,0.056,0.060,0.062,0.062,0.060,0.054,0.046,0.036,0.026,0.012],segs=10)) | inl() | mat("harp", color="#7a2f3a", roughness=0.35)
+harp_strings = join([tube([(0.04+0.052*i,0,-0.29+0.010*max(0,i-3)),(0.045+0.036*i,0,0.33+0.19*(1-(1-i/6)**2))],0.0045,segs=5) for i in range(7)]) | inl() | mat("note", color="#ffd98a", emissive="#ffd98a", emission=1.4)
+harp_trim = join(sphere(0.034,segs=12,rings=8,at=(0.285,0,0.52)), torus(0.026,0.008,segs=14,rings=6,at=[(0.022,0,0.10),(0.022,0,-0.10)])) | inl() | gold()

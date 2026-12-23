@@ -1,0 +1,37 @@
+# Kalacharin, Walker in Time: interlocking time rings behind him, a dial crown, an hourglass in the hand.
+skin_c = "#6a5a8a"
+cloth_c = "#d8c9a4"
+sash_c = "#3a2d5c"
+gold_c = "#d8a24a"
+hair_c = "#dcd6e8"
+lip_c = "#4c3560"
+eye_c = "#ffd27a"
+hair_len = 0.85
+bulk = 0.94
+crown_n = 0
+#--- parts
+def hour(m) = mat(m, "hour", color="#b98cff", emissive="#9a5cff", emission=1.1, roughness=0.4)
+def sand(m) = mat(m, "sand", color="#ffcf6a", emissive="#ffb93c", emission=1.3, roughness=0.5)
+# interlocking rings: three great hoops, each leaning through the others
+def rg(R, m, a, b2, x, z) = m | rot(90,0,0) | rot(a,0,b2) | move(x,0.26,z)
+_h1 = join(torus(0.40,0.016,segs=40,rings=6), [box(0.020,0.075,0.022) | move(0,0.40,0) | rot(0,0,30*i) for i in range(12)])
+_h2 = torus(0.27,0.013,segs=36,rings=6)
+rings_g = join(rg(0,_h1,0,0,0,1.55), rg(0,_h2,12,38,0.31,1.36), rg(0,_h2,12,-38,-0.31,1.36)) | bind(p, "chest") | gold()
+rings_v = join(rg(0,torus(0.335,0.008,segs=40,rings=5),0,0,0,1.55), rg(0,torus(0.225,0.007,segs=26,rings=5),12,38,0.31,1.36), rg(0,torus(0.225,0.007,segs=26,rings=5),12,-38,-0.31,1.36), [sphere(0.026,segs=10,rings=8) | move(0.40*sin(a),0.235,1.55+0.40*cos(a)) for a in [radians(d) for d in (0,90,180,270)]]) | bind(p, "chest") | hour()
+# dial crown: an upright clock-face with an hour hand and a minute hand
+_band = torus(0.101,0.016,segs=32,rings=8) | scale(0.92,1,1) | move(0,0.004,1.800)
+_cz = 1.985
+dial_frame = join(_band, revolve([(0.0,1.80),(0.092,1.80),(0.080,1.86),(0.045,1.885),(0,1.89)],segs=24), torus(0.135,0.013,segs=36,rings=8) | rot(90,0,0) | move(0,0,_cz), [cone(0.014,0.002,0.060,segs=6) | move(0,0,0.170) | rot(0,30*i,0) | move(0,0,_cz) for i in range(-4,5)]) | hd() | gold()
+dial_face = join(cyl(0.128,0.014,segs=32) | rot(90,0,0) | move(0,0,_cz)) | hd() | mat("dial", color="#241a44", roughness=0.3)
+dial_marks = join([sphere(0.012 if i%3 else 0.018,segs=8,rings=6) | scale(1,1.0,1) | move(0,0,0.102) | rot(0,30*i,0) | move(0,0,_cz) for i in range(12)] + [torus(0.060,0.006,segs=24,rings=6) | rot(90,0,0) | scale(1,1.8,1) | move(0,0,_cz), cone(0.018,0.004,0.095,segs=8) | scale(1,0.95,1) | move(0,0,0.040) | rot(0,30,0) | move(0,0,_cz), sphere(0.022,segs=10,rings=8,at=(0,0,_cz))]) | hd() | hour()
+# a scholar's stole over the shoulders, hanging front and back
+def lane(s) = [[(s*(0.105+w+0.030*(1-v2)),y-0.004*0,z) for w in (-0.045,0,0.045)] for (v2,y,z) in [(0.2,-0.178,0.62),(0.2,-0.165,0.85),(0.1,-0.135,1.02),(0.4,-0.138,1.20),(0.6,-0.142,1.34),(0.5,-0.105,1.455),(0.4,-0.030,1.512),(0.4,0.060,1.505),(0.4,0.120,1.44),(0.5,0.150,1.30),(0.4,0.150,1.10)]]
+stole = join(sheet(rows=lane(1),t=0.014), sheet(rows=lane(-1),t=0.014)) | bind(p, ["chest","spine","hips"]) | cloth("#4a3a78")
+stole_ends = join([box(0.105,0.020,0.030) | move(s*0.129,-0.178,0.62) for s in (-1,1)] + [torus(0.024,0.006,segs=14,rings=6) | rot(90,0,0) | move(s*0.122,-0.163,z) for s in (-1,1) for z in (1.26,1.18)]) | bind(p, ["chest","hips"]) | gold()
+pads = both(join(torus(0.074,0.012,segs=20,rings=6), torus(0.045,0.009,segs=16,rings=6) | move(0,0,0.020), cone(0.074,0.030,0.035,segs=20) | move(0,0,0.010)) | rot(0,34,0) | move(0.215,0,1.490)) | bind(p, ["shoulder_l","shoulder_r"]) | gold()
+# hourglass
+def inl(m) = m | rot(20,0,0) | rot(0,-31,0) | move(0.625,-0.085,0.95) | move(0,0,0) | bind(p, "weapon_l")
+_hz = -0.26
+hg_frame = join(cyl(0.105,0.022,segs=20,at=[(0,0,_hz+0.175),(0,0,_hz-0.175)]), [cyl(0.008,0.35,segs=6) | move(0.090*cos(a),0.090*sin(a),_hz) for a in [2*pi*i/4+0.4 for i in range(4)]], torus(0.024,0.007,segs=12,rings=6,at=(0,0,_hz)), cyl(0.013,0.16,segs=8) | move(0,0,-0.01), sphere(0.020,segs=8,rings=6,at=(0,0,0.07))) | inl() | gold()
+hg_glass = revolve([(0,-0.166),(0.066,-0.155),(0.078,-0.10),(0.052,-0.040),(0.016,-0.004),(0.016,0.004),(0.034,0.022),(0.034,0.024),(0,0.026)],segs=18) | move(0,0,_hz) | inl() | sand()
+hg_top = revolve([(0,0.024),(0.036,0.026),(0.060,0.052),(0.079,0.10),(0.066,0.155),(0,0.166)],segs=18) | move(0,0,_hz) | inl() | mat("bulb", color="#efe6ff", emissive="#b98cff", emission=0.35, roughness=0.15)

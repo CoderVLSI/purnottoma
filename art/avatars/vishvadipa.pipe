@@ -1,0 +1,46 @@
+# Vishvadipa, Lamp of All Worlds: the culmination. A double halo bearing twenty-four lamps, a tiered crown, a lamp in each hand.
+skin_c = "#ffd08a"
+cloth_c = "#fff6df"
+sash_c = "#ff9a3c"
+gold_c = "#ffc24a"
+hair_c = "#7a3f14"
+lip_c = "#c25a3a"
+eye_c = "#fff0b0"
+hair_len = 0.8
+bulk = 0.88
+crown_n = 0
+#--- parts
+def lit(m) = mat(m, "light", color="#fff0b8", emissive="#ffdf8a", emission=2.0, roughness=0.4)
+_ctr = (0,0.23,1.50)
+def ctr(m) = m | move(0,0.23,1.50) | bind(p, "chest")
+# two hoops, 12 lamps on each: one lamp for every form, in six colours
+halo_a = join(torus(0.60,0.013,segs=48,rings=5) | rot(90,0,0), torus(0.37,0.011,segs=36,rings=5) | rot(90,0,0)) | ctr() | lit()
+def spot(i) = (0.60*sin(2*pi*(i//2)/12),0.60*cos(2*pi*(i//2)/12)) if i%2==0 else (0.37*sin(2*pi*(i//2+0.5)/12),0.37*cos(2*pi*(i//2+0.5)/12))
+_cup = revolve([(0,-0.040),(0.018,-0.036),(0.042,-0.006),(0.044,0.004),(0,0.0)],segs=8)
+cups = join([_cup | scale(1 if i%2==0 else 0.8) | move(spot(i)[0],0,spot(i)[1]) for i in range(24)] + [tube([(0.37*sin(a),0,0.37*cos(a)),(0.60*sin(a),0,0.60*cos(a))],0.0055,segs=5) for a in [2*pi*(i+0.25)/12 for i in range(0,12)]]) | ctr() | gold()
+_fl = tube([(0,0,-0.008),(0,0,0.018),(0,0,0.045),(0,0,0.095)],[0.012,0.026,0.019,0.002],segs=6)
+def flames(k) = join([_fl | scale(1.15 if i%2==0 else 0.9) | move(spot(i)[0],0,spot(i)[1]) for i in range(k,24,6)]) | ctr()
+flame_0 = flames(0) | mat("lamp0", color="#ff7a3c", emissive="#ff6a28", emission=1.5)
+flame_1 = flames(1) | mat("lamp1", color="#ffe05a", emissive="#ffd23c", emission=1.5)
+flame_2 = flames(2) | mat("lamp2", color="#6fe08a", emissive="#48d070", emission=1.3)
+flame_3 = flames(3) | mat("lamp3", color="#5fd8ff", emissive="#38c4ff", emission=1.3)
+flame_4 = flames(4) | mat("lamp4", color="#8f8cff", emissive="#6f6cff", emission=1.4)
+flame_5 = flames(5) | mat("lamp5", color="#ff7ac0", emissive="#ff58ac", emission=1.4)
+# crown: three tiers of flame-shaped leaves round a single light
+def leaf(h, w) = sheet(rows=[[(w*x*max(0.03,sin(pi*(0.25+0.75*v)))**0.9,-0.10*h*sin(pi*v)*(1-x*x)-0.24*h*v*v,h*v) for x in (-1,0,1)] for v in [i/4 for i in range(5)]], t=0.007)
+def ringof(n, h, w, r, z, ph=0) = [leaf(h,w) | move(0,-r,0) | rot(0,0,360*(i+ph)/n) | scale(0.94,1,1) | move(0,0.004,z) for i in range(n)]
+_band = torus(0.101,0.017,segs=36,rings=6) | scale(0.92,1,1) | move(0,0.004,1.800)
+crown_v = join([_band] + ringof(10,0.13,0.038,0.096,1.805) + ringof(8,0.13,0.034,0.070,1.875,0.5) + ringof(5,0.13,0.030,0.040,1.945) + [cone(0.092,0.030,0.20,segs=16) | move(0,0.004,1.88), torus(0.074,0.009,segs=24,rings=6) | move(0,0.004,1.875), torus(0.046,0.008,segs=18,rings=6) | move(0,0.004,1.945)]) | hd() | gold()
+crown_light = join(_fl | scale(2.0) | move(0,0.004,2.02), sphere(0.019,segs=12,rings=8) | scale(1,0.7,1.6) | move(0,-0.110,1.820)) | hd() | lit()
+# rayed shoulder leaves and a long stole of light
+shoulders = both(join([leaf(l,0.050) | rot(0,a,0) | rot(0,0,c) | move(0.175,0,1.485) for (l,a,c) in [(0.20,62,0),(0.17,72,34),(0.17,72,-34),(0.13,30,0)]] + [sphere(0.040,segs=12,rings=8) | move(0.185,0,1.480)])) | bind(p, ["shoulder_l","shoulder_r"]) | gold()
+_tr = [[((0.10+0.17*v)*u,0.150+0.13*v+0.022*cos(u*9.4)*(0.3+v),1.44-1.10*v-0.09*(1-u*u)*v) for u in [-1+i/7 for i in range(15)]] for v in [j/9 for j in range(10)]]
+train = sheet(rows=_tr, t=0.010) | bind(p, ["chest","spine","hips"]) | cloth("#ffb45a")
+train_hem = tube(_tr[9],0.013,segs=6) | bind(p, "hips") | gold()
+# one lamp in the left hand, one flame above the right palm
+def inl(m) = m | rot(20,0,0) | rot(0,-31,0) | move(0.625,-0.100,0.95) | bind(p, "weapon_l")
+lamp = join(cyl(0.013,1.20,segs=10) | move(0,0,-0.05), revolve([(0,0.50),(0.050,0.51),(0.105,0.56),(0.112,0.59),(0.090,0.585),(0,0.55)],segs=16), torus(0.024,0.009,segs=14,rings=6,at=[(0,0,0.48),(0,0,0.40),(0,0,0.12),(0,0,-0.12)]), sphere(0.028,segs=10,rings=8,at=(0,0,-0.65)), [leaf(0.13,0.030) | move(0,-0.012,0.40) | rot(0,0,60*i) for i in range(6)]) | inl() | gold()
+lamp_fire = join(_fl | scale(2.6) | move(0,0,0.585), torus(0.165,0.008,segs=24,rings=5) | rot(90,0,0) | move(0,0,0.70)) | inl() | lit()
+def inr(m) = m | rot(125,0,0) | rot(0,20,0) | move(-0.655,-0.120,0.900) | bind(p, "weapon_r")
+palm_light = sphere(0.060,segs=16,rings=12) | inr() | lit()
+palm_ring = join([torus(0.084,0.0055,segs=24,rings=6) | rot(90*k,45*k,0) for k in (0,1)]) | inr() | gold()

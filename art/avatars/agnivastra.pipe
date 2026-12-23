@@ -1,0 +1,38 @@
+# Agnivastra, the Flame-Robed: hair of fire, a robe of flame-tongues, a fire-cape, a lamp-bowl of living flame.
+skin_c = "#b5452a"
+cloth_c = "#7a1f14"
+sash_c = "#ffb03a"
+hair_c = "#5a1408"
+lip_c = "#6e1f1c"
+eye_c = "#ffe28a"
+hair_len = 0
+crown_n = 0
+#--- parts
+def f_red(m) = mat(m, "flame_red", color="#e8401a", emissive="#d82a08", emission=0.45, roughness=0.6)
+def f_org(m) = mat(m, "flame_orange", color="#ff8a1e", emissive="#ff6a08", emission=0.8, roughness=0.6)
+def f_yel(m) = mat(m, "flame_yellow", color="#ffd84a", emissive="#ffb820", emission=1.0, roughness=0.6)
+# a tongue of flame standing on the origin, h high, licking toward +x or -x
+def lick(h, r, s=1, d=0.55) = tube([(0,0,-0.10*h),(0.05*s*h,0,0.12*h),(0.09*s*h,0,0.32*h),(0.03*s*h,0,0.55*h),(-0.05*s*h,0,0.75*h),(0.02*s*h,0,h)],[r*0.55,r*0.95,r,r*0.72,r*0.38,0.002],segs=7) | scale(1,d,1)
+# hair
+_cap3 = sphere(0.116,segs=24,rings=14) | scale(0.88,0.97,1.06) | move(0,0.016,1.748) | cut(box(0.4,0.2,0.26,at=(0,-0.150,1.655)))
+hair_back = join(_cap3, [lick(q[1],0.052,q[2],0.8) | rot(q[3],q[0],0) | move(0.07*sin(radians(q[0])),0.055,1.78) for q in [(-75,0.26,1,-20),(-48,0.34,-1,-16),(-22,0.42,1,-12),(4,0.48,-1,-10),(28,0.42,-1,-12),(52,0.34,1,-16),(78,0.26,-1,-20)]]) | hd() | f_red()
+hair_mid = join([lick(q[1],0.042,q[2],0.8) | rot(q[3],q[0],0) | move(0.055*sin(radians(q[0])),0.015,1.82) for q in [(-58,0.22,-1,-6),(-32,0.29,1,-4),(-8,0.35,-1,-2),(16,0.33,1,-2),(40,0.28,-1,-4),(64,0.21,1,-6)]]) | hd() | f_org()
+hair_front = join([lick(q[1],0.030,q[2],0.8) | rot(q[3],q[0],0) | move(0.045*sin(radians(q[0])),-0.035,1.83) for q in [(-38,0.15,1,4),(-12,0.21,-1,4),(14,0.21,1,4),(40,0.15,-1,4)]] + [sphere(0.017,segs=12,rings=8) | scale(1,0.7,1.6) | move(0,-0.110,1.815)]) | hd() | f_yel()
+hair_nape = join([lick(h,0.040,sg,0.7) | rot(-14,a,0) | move(x,0.128,z) for (x,z,h,sg,a) in [(-0.045,1.665,0.34,-1,-34),(0.045,1.665,0.34,1,34),(0,1.655,0.42,1,0),(-0.065,1.70,0.24,1,-62),(0.065,1.70,0.24,-1,62)]]) | hd() | f_org()
+circlet = torus(0.101,0.013,segs=32,rings=8) | scale(0.92,1,1) | move(0,0.004,1.800) | hd() | gold()
+# robe: three tiers of tongues hanging from the hips and flaring out, bound to the legs so it walks with him
+def tier(n, z, rx, ry, h, r, tilt, ph) = [lick(h,r,1-2*(i%2),0.45) | rot(180,0,0) | rot(-tilt,0,0) | move(0,-1,0) | rot(0,0,360*(i+ph)/n) | move(-sin(2*pi*(i+ph)/n)*(1-0) + rx*sin(2*pi*(i+ph)/n)*1, cos(2*pi*(i+ph)/n) - ry*cos(2*pi*(i+ph)/n), z) for i in range(n)]
+_legs = ["hips","thigh_l","thigh_r","shin_l","shin_r"]
+robe_red = join(tier(16,0.90,0.180,0.122,0.66,0.062,14,0)) | bind(p, _legs) | f_red()
+robe_org = join(tier(16,0.965,0.180,0.124,0.46,0.050,17,0.5)) | bind(p, _legs) | f_org()
+robe_yel = join(tier(16,1.00,0.168,0.118,0.25,0.034,22,0)) | bind(p, "hips") | f_yel()
+# fire-cape rising off the shoulders
+cape_red = join([lick(q[1],0.080,q[2]) | rot(0,q[0],0) | move(0.10*sin(radians(q[0])),0.165,1.42) for q in [(-112,0.42,1),(-86,0.54,-1),(-60,0.60,1),(-36,0.56,-1),(36,0.56,1),(60,0.60,-1),(86,0.54,1),(112,0.42,-1)]]) | bind(p, "chest") | f_red()
+cape_back = join([lick(q[1],0.050,q[2]) | rot(0,q[0],0) | move(0.10*sin(radians(q[0])),0.200,1.42) for q in [(-96,0.32,1),(-68,0.40,-1),(-44,0.40,1),(44,0.40,-1),(68,0.40,1),(96,0.32,-1)]]) | bind(p, "chest") | f_org()
+cape_org = join([lick(q[1],0.055,q[2]) | rot(0,q[0],0) | move(0.10*sin(radians(q[0])),0.140,1.42) for q in [(-100,0.34,-1),(-73,0.42,1),(-48,0.42,-1),(48,0.42,1),(73,0.42,-1),(100,0.34,1)]]) | bind(p, "chest") | f_org()
+shoulder_fire = both(join([lick(l,0.036,s,0.8) | rot(0,a,0) | rot(b2,0,0) | move(0.205,0.0,1.478) for (l,s,a,b2) in [(0.20,1,30,0),(0.16,-1,58,-20),(0.16,1,50,24)]])) | bind(p, ["shoulder_l","shoulder_r"]) | f_yel()
+# lamp-bowl in the left hand, a flame over the right palm
+def inl(m) = m | rot(20,0,0) | rot(0,-31,0) | move(0.625,-0.100,0.95) | bind(p, "weapon_l")
+bowl = join(revolve([(0,0.40),(0.055,0.41),(0.095,0.46),(0.100,0.49),(0.085,0.49),(0,0.45)],segs=20), cyl(0.013,1.10,segs=10) | move(0,0,-0.14), torus(0.022,0.008,segs=12,rings=6,at=[(0,0,0.38),(0,0,0.10),(0,0,-0.10)]), sphere(0.026,segs=10,rings=8,at=(0,0,-0.69))) | inl() | gold()
+bowl_fire = join(lick(0.34,0.062,1,1) | move(0,0,0.49), lick(0.22,0.040,-1,1) | rot(0,24,0) | move(0.04,0,0.48), lick(0.22,0.040,1,1) | rot(0,-24,0) | move(-0.04,0,0.48)) | inl() | f_org()
+bowl_core = lick(0.20,0.034,-1,1) | move(0,-0.045,0.49) | inl() | f_yel()

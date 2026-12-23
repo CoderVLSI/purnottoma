@@ -1,0 +1,42 @@
+# Khadgavira, the Horned Defender: a helm with a great nose-horn, overlapping hide plates on shoulders and back, a broad shield.
+skin_c = "#8a7f74"
+cloth_c = "#c9b18a"
+sash_c = "#9c3f2a"
+gold_c = "#c98f3a"
+hair_c = "#2c2624"
+lip_c = "#6a5148"
+eye_c = "#ffc27a"
+hair_len = 0
+crown_n = 0
+bulk = 1.21
+#--- parts
+def hide(m) = mat(m, "plate", color="#6f6a6c", roughness=0.55, metallic=0.25)
+def held(m) = m | rot(0,-26,0) | rot(12,0,0) | move(0.622,-0.050,0.940) | bind(p, "weapon_l")
+def horn(m) = mat(m, "horn", color="#efe2c4", roughness=0.35)
+_sb = ["shoulder_l","arm_l","shoulder_r","arm_r"]
+# helm
+_cap = sphere(0.122,segs=20,rings=12) | scale(0.90,0.98,1.06) | move(0,0.012,1.748) | cut(box(0.4,0.22,0.28,at=(0,-0.150,1.650)))
+def lf(l, w) = sphere(0.5,segs=8,rings=6) | scale(w,w*0.5,l) | move(0,0,l*0.47)
+helm = join(_cap, [sphere(0.122-0.004*k,segs=16,rings=8) | scale(0.94,0.40,0.60) | rot(-24*k,0,0) | move(0,0.03+0.035*k,1.820-0.016*k) for k in (0,1)], sphere(0.062,segs=14,rings=10) | scale(1.05,0.75,0.70) | move(0,-0.090,1.830), both(lf(0.125,0.066) | rot(-8,34,0) | move(0.070,0.035,1.830))) | hd() | hide()
+horns = join(tube(spline([(0,-0.110,1.815),(0,-0.195,1.880),(0,-0.235,2.000),(0,-0.215,2.150)],4),linspace(0.048,0.003,13),segs=12), tube(spline([(0,-0.050,1.865),(0,-0.080,1.930),(0,-0.075,2.010)],4),linspace(0.034,0.003,9),segs=10)) | hd() | horn()
+helm_gold = join(torus(0.110,0.011,segs=30,rings=6) | scale(0.93,1,1) | move(0,0.002,1.800), torus(0.052,0.010,segs=18,rings=6) | rot(48,0,0) | move(0,-0.118,1.824), both(sphere(0.016,segs=8,rings=6,at=(0.092,-0.058,1.803)))) | hd() | gold()
+# plated shoulders: three lames a side
+def lame(r, t0) = sphere(r,segs=14,rings=9) | scale(1.0,1.05,0.62) | cut(box(0.6,0.6,0.3,at=(0,0,-0.162)))
+_pl = [lame(0.150-0.013*k,0) | rot(0,26+13*k,0) | move(0.205+0.055*k,0.004,1.462-0.052*k) for k in (0,1,2)]
+pauldrons = both(join(_pl)) | bind(p, _sb) | hide()
+pauldron_rims = both(join([torus(0.150-0.013*k,0.009,segs=16,rings=5) | scale(1,1.05,1) | rot(0,26+13*k,0) | move(0.205+0.055*k-0.005,0.004,1.460-0.052*k) for k in (0,1,2)])) | bind(p, _sb) | gold()
+# folds of hide down the back and round the hips
+def fold(z, w, y) = sheet(rows=[[(w*sin(a)*(1+0.10*v), y*cos(a)*(1+0.22*v)+0.012, z-0.17*v+0.03*v*v) for a in linspace(-1.35,1.35,11)] for v in (0,0.35,0.7,1)], t=0.020)
+back_plates = join(fold(1.50,0.215,0.140), fold(1.37,0.215,0.145), fold(1.24,0.190,0.140)) | bind(p, ["chest","spine"]) | hide()
+def tas(a, l) = sheet(rows=[[((0.205+0.080*min(1,v*1.6))*sin(a+0.36*x),-(0.140+0.070*min(1,v*1.6))*cos(a+0.36*x),1.005-l*v+0.02*l*(x*x)*4*v) for x in (-1,-0.5,0,0.5,1)] for v in (0,0.33,0.66,1)], t=0.018)
+tassets = join([tas(a,0.24) for a in (1.80,2.60,-0.95,-1.75,-2.60)]) | bind(p, ["hips","thigh_l","thigh_r"]) | hide()
+greaves = both(join([sphere(0.121-0.009*k,segs=12,rings=6) | scale(1,1.02,0.70) | move(0.104,-0.006,0.42-0.100*k) for k in (0,1,2)])) | bind(p, ["shin_l","shin_r"]) | hide()
+# shield, faced forward, with a horn boss
+def sw(v) = 0.245*(1-0.80*max(0,(v-0.45)/0.55)**2.2)*(1-0.25*max(0,(0.18-v)/0.18)**2)
+def sq(x, v) = (x*sw(v), -0.145+0.075*x*x+0.03*(2*v-1)**2, 0.36-0.86*v+0.045*(1-abs(x))*(1 if v<0.02 else 0))
+shield = sheet(rows=[[sq(x,v) for x in linspace(-1,1,9)] for v in linspace(0,1,12)], t=0.022) | held() | mat("shield", color="#9c3f2a", roughness=0.5)
+shield_rim = join(tube([sq(-1,v) for v in linspace(0,1,12)]+[sq(1,v) for v in linspace(1,0,12)]+[sq(0,0),sq(-1,0)],0.014,segs=7), torus(0.085,0.013,segs=22,rings=6) | rot(90,0,0) | move(0,-0.155,0.03), [tube([(s*0.09,-0.150,0.03),(s*0.225,-0.090,0.03)],0.010,segs=6) for s in (-1,1)], tube([(0,-0.145,-0.06),(0,-0.120,-0.46)],0.010,segs=6)) | held() | gold()
+shield_boss = join(sphere(0.078,segs=16,rings=9) | scale(1,0.45,1) | move(0,-0.150,0.03)) | held() | hide()
+shield_horn = tube(spline([(0,-0.165,0.02),(0,-0.270,0.05),(0,-0.330,0.150)],4),linspace(0.040,0.003,9),segs=10) | held() | horn()
+# grip straps between hand and shield
+shield_grip = tube([(0,-0.150,0.10),(0,-0.010,0.03),(0,-0.010,-0.03),(0,-0.150,-0.10)],0.012,segs=6) | held() | gold()

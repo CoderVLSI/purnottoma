@@ -1,0 +1,33 @@
+# Tarakesha, the Star-Haired: a night sky of hair down to the calves, sown with stars, a star diadem, a comet staff.
+skin_c = "#3a4088"
+cloth_c = "#6a6fc4"
+sash_c = "#d8c8ff"
+gold_c = "#d9dcff"
+hair_c = "#241a5e"
+lip_c = "#8f6ac0"
+eye_c = "#fff2b0"
+hair_len = 0
+crown_n = 0
+#--- parts
+def star(m) = mat(m, "star", color="#fff4c4", emissive="#ffe99a", emission=1.8, roughness=0.4)
+def st(r, r2, n=4, h=0.014) = extrude2d([((r if i%2==0 else r2)*sin(pi*i/n),(r if i%2==0 else r2)*cos(pi*i/n)) for i in range(2*n)],h=h) | rot(90,0,0) | move(0,h/2,0)
+# hair: a cap and broad locks that spread like a cloak and curl at the ends
+_cap3 = sphere(0.115,segs=28,rings=16) | scale(0.88,0.97,1.06) | move(0,0.014,1.748) | cut(box(0.4,0.2,0.26,at=(0,-0.150,1.655)))
+def lpath(u) = [(0.075*sin(1.45*u),0.045+0.045*cos(1.45*u),1.77),(0.120*u,0.095+0.04*(1-u*u),1.60),(0.215*u,0.175+0.03*(1-u*u),1.30),(0.330*u,0.225+0.03*(1-u*u),0.95),(0.420*u,0.265+0.03*(1-u*u),0.62+0.14*u*u),(0.540*u+0.03*sin(9*u),0.300,0.36+0.26*u*u),(0.640*u+0.05*sin(9*u),0.330,0.32+0.36*u*u)]
+_us = [-1+2*i/12 for i in range(13)]
+star_hair = join(_cap3, [tube(spline(lpath(u),3),[0.030,0.034,0.038,0.041,0.044,0.047,0.050,0.053,0.055,0.056,0.056,0.054,0.050,0.044,0.036,0.027,0.017,0.009,0.003],segs=8) | scale(1,1,1) for u in _us]) | bind(p, ["head","hair","hair2"]) | mat("night", color=hair_c, emissive="#2a1c80", emission=0.25, roughness=0.4)
+# stars sown along the locks, front and back faces both
+def at_l(u, k) = spline(lpath(u),3)[k]
+_rr = [0.030,0.034,0.038,0.041,0.044,0.047,0.050,0.053,0.055,0.056,0.056,0.054,0.050,0.044,0.036,0.027,0.017,0.009,0.003]
+_sown = [(i,min(17,3+4*j+(i*3)%4),0.017+0.012*((i*7+j*5)%4)/3) for i in range(13) for j in range(4) if (3*j+2*i)%5!=1]
+hair_stars = join([st(s*1.6,s*0.45,4,0.020) | rot(10,0,0) | move(at_l(_us[i],k)[0],at_l(_us[i],k)[1]+_rr[k]+0.010,at_l(_us[i],k)[2]) for (i,k,s) in _sown] + [st(0.030,0.009) | move(at_l(_us[i],k)[0],at_l(_us[i],k)[1]-_rr[k]-0.008,at_l(_us[i],k)[2]) for (i,k) in [(0,8),(0,11),(0,14),(1,16),(12,8),(12,11),(12,14),(11,16),(1,12),(11,12),(0,17),(12,17)]]) | bind(p, ["hair","hair2"]) | star()
+# diadem: one great star and lesser ones on a thin arc
+_band = torus(0.101,0.011,segs=32,rings=8) | scale(0.92,1,1) | move(0,0.004,1.800)
+diadem = join(_band, arc_tube((0,0.0,1.82),0.235,0.235,start=8,end=172,r=0.0065,segs=28), [tube([(0.088*cos(a),0,1.81+0.05*sin(a)),(0.235*cos(a),0,1.82+0.235*sin(a))],0.0045,segs=5) for a in [radians(d) for d in (20,55,90,125,160)]]) | hd() | gold()
+diadem_stars = join([st(r,r*0.30,4,0.020) | move(0.235*cos(radians(d)),-0.004,1.82+0.235*sin(radians(d))) for (d,r) in [(90,0.115),(55,0.060),(125,0.060),(20,0.050),(160,0.050)]] + [st(0.070,0.028,8,0.014) | move(0,-0.008,2.055), st(0.032,0.010) | move(0,-0.114,1.815)]) | hd() | star()
+# shoulders: a star on each, and a constellation across the breast
+shoulder_stars = both(join(st(0.100,0.036,5,0.020) | rot(-62,0,0) | rot(0,0,0) | rot(0,30,0) | move(0.215,-0.01,1.505))) | bind(p, ["shoulder_l","shoulder_r"]) | star()
+# comet staff
+def inl(m) = m | rot(20,0,0) | rot(0,-31,0) | move(0.625,-0.090,0.95) | bind(p, "weapon_l")
+staff = join(cyl(0.013,1.45,segs=10) | move(0,0,0.06), torus(0.020,0.008,segs=12,rings=6,at=[(0,0,0.70),(0,0,0.14),(0,0,-0.14),(0,0,-0.60)]), arc_tube((0,0,0.90),0.150,0.150,start=-90,end=170,r=0.009,segs=24)) | inl() | gold()
+staff_star = join(st(0.125,0.038,5,0.026) | move(0,0,0.90), [sphere(r,segs=8,rings=6,at=(0.150*cos(radians(d)),0,0.90+0.150*sin(radians(d)))) for (d,r) in [(170,0.020),(120,0.015),(70,0.013),(20,0.011)]]) | inl() | star()

@@ -34,6 +34,7 @@ func _ready() -> void:
 			AudioServer.add_bus()
 			AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"), -5.0)
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("SFX"), -5.0)
 	for i in 2:
 		_music.append(_player("Music"))
 	_amb = _player("Music")

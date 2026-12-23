@@ -1,0 +1,89 @@
+# Garuda, the great eagle of the devas: gold and crimson, kind eyes, a flat saddled back. Wings about 9 m.
+# The origin is the centre of the body (in flight); modelled at 1.4 m wingspan like Bob's bird, scaled by S. The rider sits at y = 0.05, z = SADDLE * S.
+clips(flap=1.4, glide=4.0)
+S = 5.4
+SADDLE = 0.053
+gold_c = "#e9a92f"
+pale_c = "#ffe09a"
+crimson_c = "#b3202c"
+deep_c = "#7a1322"
+rig = skeleton("bird", 1.4*S, neck=(0,-0.150*S,0.030*S), head=(0,-0.232*S,0.098*S), tail=(0,0.165*S,0.012*S), wing_l=(0.062*S,-0.070*S,0.036*S),
+  thigh_l=(0.045*S,0.070*S,-0.045*S), shin_l=(0.050*S,0.055*S,-0.095*S), foot_l=(0.050*S,0.120*S,-0.118*S))
+def side(s, p, r, y) = (p, -s*r, s*y)
+def w3(s, x, y, z) = [("wing"+("_l" if s>0 else "_r"), side(s,x[0],x[1],x[2])), ("forewing"+("_l" if s>0 else "_r"), side(s,y[0],y[1],y[2])), ("wingtip"+("_l" if s>0 else "_r"), side(s,z[0],z[1],z[2]))]
+# ---- flap: t=0 is the top; the beat goes down while sin is over 0
+q = 2*pi*t/1.4
+def back(d) = sin(q - radians(d))
+def fold(d) = (1-back(d))/2
+def fl(s) = w3(s, (8*back(0), 4+30*cos(q), -7*fold(10)), (4*back(20), -7+16*back(25), 9*fold(20)), (7*back(50), -7+22*back(50), 18*fold(40)))
+_flap = pose(rig, fl(1)+fl(-1), move=(0,0,-0.026*S*back(15)), body=1.5*back(30), neck=-1.5*back(30), head=(1.0*back(60),0,0), tail=6*back(100), thigh_l=2*back(60), thigh_r=2*back(60))
+# ---- glide: wings held in a shallow dihedral, a slow sway, tips feeling the air
+g = 2*pi*t/4
+def gl(s) = w3(s, (1.0*sin(g), 7+1.8*sin(g)+1.5*s*cos(g), 0), (0, -3+1.2*sin(g-0.8), 2), (1.5*sin(g-1), 5+2.5*sin(g-1.4), 3))
+_glide = pose(rig, gl(1)+gl(-1), move=(0,0,0.010*S*sin(g)), body=(0,2.0*cos(g),0), neck=(0,-1*cos(g),0), head=(1.5*sin(g),-1*cos(g),4*cos(g)), tail=(2*sin(g-1),4*cos(g-0.6),0))
+p = _glide if clip=="glide" else _flap
+
+def bd(m, b) = m | scale(S) | bind(p, b)
+def both(m) = m | mirror(x)
+def plume(m, c, r=0.62) = m | smooth(50) | mat("plume", color=c, roughness=r)
+def gild(m) = mat(m, "gold", color="#f6c24a", metallic=1, roughness=0.28)
+# ---- body: rings along y from (y,z), (half width, half height), the top cut flat for a rider
+_c = spline([(0.215,0.016),(0.160,0.010),(0.060,-0.004),(-0.050,-0.006),(-0.120,0.010),(-0.170,0.040),(-0.205,0.074),(-0.232,0.098)], 4)
+_r = spline([(0.020,0.014),(0.050,0.036),(0.082,0.074),(0.090,0.084),(0.076,0.072),(0.054,0.052),(0.043,0.043),(0.040,0.038)], 4)
+def fz(c, r, s) = min(c+r*s, SADDLE) if s>0 else c+r*s
+_body = loft([[(r[0]*cos(2*pi*i/24)*(1.06 if sin(2*pi*i/24)>0.5 else 1), c[0], (fz(c[1],r[1],sin(2*pi*i/24)) if c[0]>-0.11 else c[1]+r[1]*sin(2*pi*i/24))) for i in range(24)] for c,r in zip(_c,_r)])
+body = plume(bd(join(_body, both(sphere(0.040,segs=14,rings=10) | scale(0.85,1.35,1.15) | rot(-25,0,0) | move(0.046,0.068,-0.070))), ["body","neck","head","tail","thigh_l","thigh_r"]), gold_c)
+# ---- the wings
+def foil(x, y, c, h) = [(x, y+c*(0.5-0.5*cos(2*pi*i/14)), 0.036+h*sin(2*pi*i/14)*(1.1+0.6*cos(2*pi*i/14))+0.10*c*sin(pi*(0.5-0.5*cos(2*pi*i/14)))) for i in range(14)]
+_plan = spline([(0.045,-0.092,0.165),(0.12,-0.112,0.142),(0.23,-0.130,0.118),(0.33,-0.114,0.100),(0.44,-0.090,0.075),(0.52,-0.062,0.05),(0.575,-0.035,0.02)], 3)
+_wb = ["wing_l","forewing_l","wingtip_l","wing_r","forewing_r","wingtip_r"]
+wings = plume(bd(both(loft([foil(q[0], q[1], q[2], 0.015-0.015*q[0]) for q in _plan])), ["body"]+_wb), gold_c)
+def vane(l, wd) = loft([(0,[(0.003,-0.0012),(0.003,0.0012),(-0.003,0.0012),(-0.003,-0.0012)])]+[(l*s, [(wd*k*0.60,-0.0013),(wd*k*0.60,0.0013),(-wd*k*0.40,0.0013),(-wd*k*0.40,-0.0013)]) for s,k in [(0.12,0.55),(0.35,0.88),(0.65,1),(0.86,0.85),(0.96,0.5),(1,0.12)]])
+def feather(x, y, z, a, l, wd) = vane(l, wd) | rot(90,0,0) | rot(3,0,0) | rot(0,0,180) | rot(0,-6,a-90) | move(x,y,z)
+_far = [feather(0.44+0.012*i, -0.03-0.002*i, 0.041-0.0012*i, 78-7.2*i, 0.20+0.015*i-0.0005*i*i, 0.042) for i in range(10)]
+_near = [feather(0.075+0.033*i, -0.03-0.012*sin(pi*i/11), 0.039, 92-1.3*i, 0.19+0.004*i, 0.056) for i in range(12)]
+quills = plume(bd(both(join(_far+_near)), _wb), crimson_c)
+# gold tips on the ends of the primaries, a second row of coverts over the roots
+def tipv(l, wd) = loft([(l*s, [(wd*k*0.62,-0.0021),(wd*k*0.62,0.0021),(-wd*k*0.42,0.0021),(-wd*k*0.42,-0.0021)]) for s,k in [(0.80,0.93),(0.88,0.84),(0.965,0.5),(1.01,0.10)]])
+def ftip(x, y, z, a, l, wd) = tipv(l, wd) | rot(90,0,0) | rot(3,0,0) | rot(0,0,180) | rot(0,-6,a-90) | move(x,y,z)
+tips = plume(bd(both(join([ftip(0.44+0.012*i, -0.03-0.002*i, 0.041-0.0012*i, 78-7.2*i, 0.20+0.015*i-0.0005*i*i, 0.042) for i in range(10)]+[ftip(0.075+0.033*i, -0.03-0.012*sin(pi*i/11), 0.039, 92-1.3*i, 0.19+0.004*i, 0.056) for i in range(12)])), _wb), pale_c)
+def cov(i, n, l, dy, dz) = feather(0.075+0.43*i/(n-1), -0.055+dy-0.030*sin(pi*i/(n-1))+0.030*(i/(n-1))**3, 0.050+dz-0.010*i/(n-1), 91-34*(i/(n-1))**2.2, l*(1-0.25*i/(n-1)), 0.046)
+coverts = plume(bd(both(join([cov(i,15,0.115,0.020,0) for i in range(15)])), ["body"]+_wb), "#d98a22")
+coverts2 = plume(bd(both(join([cov(i,14,0.075,0.000,0.005) for i in range(14)])), ["body"]+_wb), "#f7c65a")
+# ---- tail: a long crimson fan with gold tips, a gold cover above
+_tq = [(0.0068*i, 0.175, 0.016-0.0009*abs(i), 90-7.5*i, 0.27-0.010*abs(i), 0.050) for i in range(-4,5)]
+tail = plume(bd(join([feather(q[0],q[1],q[2],q[3],q[4],q[5]) for q in _tq]), "tail"), crimson_c)
+tail_tips = plume(bd(join([ftip(q[0],q[1],q[2],q[3],q[4],q[5]) for q in _tq]), "tail"), pale_c)
+tail_cover = plume(bd(join([feather(0.008*i, 0.135, 0.028-0.002*abs(i), 90-7*i, 0.125-0.006*abs(i), 0.044) for i in range(-3,4)]), ["body","tail"]), gold_c)
+# ---- ruff of crimson feathers round the neck
+def ruff(n, y, z, rr, l, wd, tilt) = [vane(l,wd) | rot(-90+tilt,0,0) | move(0,0,rr) | rot(0,360*i/n,0) | rot(-38,0,0) | move(0,y,z) for i in range(n)]
+neck_ruff = plume(bd(join(ruff(18,-0.158,0.032,0.0565,0.085,0.030,28)), ["body","neck"]), crimson_c)
+neck_ruff2 = plume(bd(join(ruff(16,-0.182,0.055,0.0480,0.062,0.026,26)), ["body","neck"]), "#f7c65a")
+# ---- head
+def hd(m) = bd(m, "head")
+_skull = join(sphere(0.046,segs=20,rings=14) | scale(0.92,1.18,0.96) | move(0,-0.246,0.112), sphere(0.030,segs=14,rings=10) | scale(0.95,1.2,0.85) | move(0,-0.278,0.108))
+head = plume(hd(_skull | remesh(0.0055)), pale_c)
+def bk(y, z, wd, h, n=10) = [(wd*cos(2*pi*i/n), y, z+h*sin(2*pi*i/n)) for i in range(n)]
+beak = hd(join(loft([bk(-0.288,0.110,0.0200,0.0195), bk(-0.312,0.111,0.0170,0.0165), bk(-0.336,0.108,0.0125,0.0140), bk(-0.355,0.101,0.0080,0.0115), bk(-0.366,0.091,0.0040,0.0080), bk(-0.368,0.080,0.0006,0.0015)]), loft([bk(-0.286,0.0935,0.0155,0.0065), bk(-0.312,0.0930,0.0115,0.0055), bk(-0.340,0.0920,0.0035,0.0030)]))) | smooth(60) | mat("beak", color="#f08a1d", roughness=0.35)
+cere = hd(join(both(sphere(0.0030,segs=8,rings=6) | move(0.0125,-0.316,0.116)))) | mat("nostril", color="#5a2a10", roughness=0.6)
+brows = plume(hd(both(tube([(0.0150,-0.3010,0.1290),(0.0290,-0.2900,0.1300),(0.0385,-0.2720,0.1295),(0.0415,-0.2450,0.1310),(0.038,-0.215,0.134)],[0.0024,0.0050,0.0056,0.0050,0.0010],segs=7))), "#f7c65a")
+eyes = hd(both(sphere(0.0098,segs=14,rings=10) | scale(0.55,1.15,0.85) | move(0.0345,-0.276,0.1195))) | mat("eye", color="#e8901c", emissive="#e8901c", emission=0.35, roughness=0.15)
+pupils = hd(both(sphere(0.0052,segs=12,rings=8) | scale(0.5,1,1) | move(0.0382,-0.2780,0.1197))) | mat("pupil", color="#160d08", roughness=0.1)
+glints = hd(both(sphere(0.0014,segs=6,rings=4) | move(0.0405,-0.2800,0.1220))) | mat("glint", color="#ffffff", emissive="#ffffff", emission=1.0)
+crest = plume(hd(join([vane(0.150-0.020*abs(i),0.019) | rot(-78+2.5*abs(i),0,0) | rot(0,0,-9*i) | rot(0,9*i,0) | move(0.0070*i,-0.246,0.150-0.0018*i*i) for i in range(-3,4)])), crimson_c)
+crest2 = plume(hd(join([vane(0.085-0.010*abs(i),0.017) | rot(-66+2.5*abs(i),0,0) | rot(0,0,-9*i) | rot(0,9*i,0) | move(0.0070*i,-0.250,0.153-0.0018*i*i) for i in range(-2,3)])), "#f7c65a")
+# ---- a circlet, a collar with a sun stone, the saddle cloth
+circlet = gild(hd(join(tube([(0.0445*sin(q2),-0.246-0.055*cos(q2)*0.86,0.137+0.004*cos(q2)) for q2 in [radians(d) for d in range(-120,121,20)]],0.0032,segs=6), cone(0.007,0.0008,0.030,segs=6) | rot(14,0,0) | move(0,-0.290,0.158))))
+gem = bd(sphere(0.0115,segs=12,rings=8) | scale(1,0.8,1.2) | move(0,-0.229,0.027), "neck") | mat("sunstone", color="#ffcf66", emissive="#ff9d2e", emission=2.0, roughness=0.15)
+collar = gild(bd(join(torus(0.0475,0.0050,segs=28,rings=6) | rot(90,0,0) | rot(-38,0,0) | move(0,-0.195,0.066), torus(0.0145,0.0032,segs=16,rings=6) | rot(90,0,0) | scale(1,1,1.2) | move(0,-0.230,0.027)), "neck"))
+_bk = [(q2[0],q2[1],r2[0],r2[1]) for q2,r2 in zip(_c,_r)]
+def topz(x, k) = min(SADDLE, _bk[k][1]+_bk[k][3]*sqrt(max(0.02,1-(x/(_bk[k][2]*1.05))**2)))
+_ks = [i for i in range(len(_bk)) if _bk[i][0]<0.085 and _bk[i][0]>-0.085]
+_sd = [[(x, _bk[k][0], topz(x,k)+0.0045) for x in (-0.073,-0.062,-0.048,-0.025,0,0.025,0.048,0.062,0.073)] for k in _ks]
+saddle = bd(sheet(rows=_sd, t=0.006), "body") | mat("cloth", color=deep_c, roughness=0.8)
+saddle_trim = gild(bd(join([tube([(q2[0],q2[1],q2[2]+0.0025) for q2 in r], 0.0026, segs=5) for r in (_sd[0],_sd[len(_sd)-1],[r[0] for r in _sd],[r[8] for r in _sd])]), "body"))
+# ---- feet, tucked back under the tail
+_leg = join(tube([(0.048,0.062,-0.092),(0.050,0.085,-0.108),(0.050,0.122,-0.116)],[0.022,0.013,0.010],segs=8), [tube([(0.050+0.011*k,0.120,-0.116),(0.050+0.020*k,0.148,-0.126),(0.050+0.023*k,0.166,-0.140)],[0.0085,0.0078,0.0065],segs=6) for k in (-1,0,1)], tube([(0.050,0.116,-0.118),(0.050,0.104,-0.134),(0.050,0.110,-0.148)],[0.0085,0.0075,0.006],segs=6))
+legs = bd(both(_leg), ["thigh_l","shin_l","foot_l","thigh_r","shin_r","foot_r"]) | mat("beak", color="#f08a1d", roughness=0.45)
+_cl = join([tube([(0.050+0.023*k,0.165,-0.139),(0.050+0.0235*k,0.176,-0.152),(0.050+0.0235*k,0.172,-0.168)],[0.0068,0.0050,0.0006],segs=6) for k in (-1,0,1)]+[tube([(0.050,0.110,-0.147),(0.050,0.119,-0.158),(0.050,0.130,-0.162)],[0.006,0.0045,0.0006],segs=6)])
+claws = bd(both(_cl), ["foot_l","foot_r"]) | mat("claw", color="#2b1a14", roughness=0.35)

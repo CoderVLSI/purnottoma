@@ -1,0 +1,34 @@
+# Naukanatha, Lord of the Ferry: a boat for a crown with a lantern amidships, curling waves at his back, a tall oar, coiled rope.
+skin_c = "#2f7f8f"
+cloth_c = "#e9f3ee"
+sash_c = "#1d5c86"
+hair_c = "#0f2430"
+lip_c = "#1f5563"
+eye_c = "#bff6ff"
+crown_n = 0
+hair_len = 0.6
+bulk = 1.06
+#--- parts
+def planks(m) = mat(m, "hull", color="#9a6232", roughness=0.6)
+def held(m) = m | rot(0,-26,0) | rot(12,0,0) | move(0.622,-0.055,0.945) | bind(p, "weapon_l")
+def sp(cx, cz, r0, r1, a0, a1, n) = [(cx+lerp(r0,r1,u)*cos(radians(lerp(a0,a1,u))), 0, cz+lerp(r0,r1,u)*sin(radians(lerp(a0,a1,u)))) for u in linspace(0,1,n)]
+# crown: a broad crescent ferry
+def keel(u) = 1.850+0.15*abs(u)**2.4
+_hull = sheet(rows=[[(0.29*u, 0.004+(0.004+0.088*(1-u*u)**0.7)*sin(radians(a)), keel(u)+(0.075+0.03*abs(u))*(1-cos(radians(a)))) for a in (-90,-60,-30,0,30,60,90)] for u in linspace(-1,1,17)], t=0.010)
+hull = _hull | hd() | planks()
+hull_gold = join(both(tube(sp(0.262,2.105,0.075,0.018,-65,270,14),linspace(0.017,0.008,14),segs=8) | move(0,0.004,0)), [tube([(0.29*u,0.004+s*(0.008+0.090*(1-u*u)**0.7),keel(u)+0.077+0.03*abs(u)) for u in linspace(-1,1,13)],0.0075,segs=6) for s in (-1,1)],
+  torus(0.099,0.012,segs=30,rings=6) | scale(0.93,1,1) | move(0,0.004,1.808), cyl(0.010,0.20,segs=8) | move(0,0.004,1.97), revolve([(0,0.17),(0.012,0.15),(0.050,0.115),(0.045,0.108),(0,0.12)],segs=10) | move(0,0.004,2.00), revolve([(0,-0.02),(0.040,0),(0.036,0.012),(0,0.01)],segs=10) | move(0,0.004,2.00)) | hd() | gold()
+lantern = sphere(0.036,segs=12,rings=8) | scale(1,1,1.5) | move(0,0.004,2.060) | hd() | mat("lantern", color="#fff0b8", emissive="#ffd36b", emission=2.6)
+# waves curling up behind the shoulders
+def curl(k) = tube([(q[0],min(0.19,0.115+0.45*q[0])-0.012*k,q[2]) for q in [(0,0,1.21-0.05*k),(0.17+0.03*k,0,1.18-0.04*k),(0.32+0.035*k,0,1.26-0.02*k)]+sp(0.34+0.02*k,1.52+0.02*k,0.20-0.045*k,0.035,-35,250,12)], [0.03,0.040,0.046]+linspace(0.050-0.006*k,0.010,12), segs=8) 
+waves = both(curl(0)) | bind(p, "chest") | mat("wave", color="#2fa6c4", roughness=0.15, emissive="#0f5f80", emission=0.5)
+waves_in = both(curl(1.6) | move(0,-0.02,0)) | bind(p, "chest") | mat("foam", color="#e8fbff", roughness=0.3, emissive="#9fe6f5", emission=0.5)
+foam = both(join([sphere(0.022+0.012*rand(i),segs=8,rings=5,at=(0.34+0.215*cos(radians(a)),0.19,1.52+0.215*sin(radians(a)))) for i in range(8) for a in (-25+21*i,)])) | bind(p, "chest") | mat("foam", color="#e8fbff", roughness=0.3, emissive="#9fe6f5", emission=0.5)
+# rope worn across the body
+def rp(a, d) = ((0.105 if cos(a)>0 else 0.155)*b*cos(a)*1.0, -(0.118*b+0.004)*sin(a)-0.002, 1.27+d+(0.212 if cos(a)>0 else 0.17)*cos(a))
+rope = join([tube([rp(2*pi*i/24,d) for i in range(25)],0.014,segs=6) for d in (-0.022,0.006,0.034)]) | bind(p, ["chest","spine"]) | mat("rope", color="#d8b878", roughness=0.9)
+# the oar, blade up
+_bl = sheet(rows=[[(x*(0.028+0.075*sin(pi*min(1,0.10+0.80*v))**0.7), -0.012*(1-x*x), 0.62+0.56*v) for x in (-1,-0.5,0,0.5,1)] for v in linspace(0,1,10)], t=0.020)
+oar = join(cyl(0.018,1.52,segs=10) | move(0,0,-0.05), _bl) | held() | planks()
+oar_gold = join([torus(0.022,0.008,segs=12,rings=6) | move(0,0,z) for z in (0.60,0.56,-0.12,0.12,-0.80)] + [sphere(0.030,segs=10,rings=7,at=(0,0,-0.82)), tube([(x*(0.028+0.075*sin(pi*min(1,0.10+0.80*v))**0.7),-0.004,0.62+0.56*v) for x in (1,) for v in linspace(0,1,10)],0.008,segs=6), tube([(-(0.028+0.075*sin(pi*min(1,0.10+0.80*v))**0.7),-0.004,0.62+0.56*v) for v in linspace(0,1,10)],0.008,segs=6)]) | held() | gold()
+oar_mark = sphere(0.030,segs=10,rings=6) | scale(1,0.7,1.5) | move(0,-0.012,0.92) | held() | mat("lantern", color="#bff6ff", emissive="#5fdcff", emission=2.0)

@@ -1,0 +1,30 @@
+# Chakoraksha, Drinker of Moonlight: a broad crescent headdress, a hoop of orbiting pearls, a moon cradled in the hand.
+skin_c = "#b9c4e6"
+cloth_c = "#e9ecfa"
+sash_c = "#6a74c9"
+gold_c = "#c9d2ee"
+hair_c = "#39407e"
+lip_c = "#8a6aa8"
+eye_c = "#8fb4ff"
+bulk = 0.92
+hair_len = 0.9
+crown_n = 0
+#--- parts
+def moon(m) = mat(m, "moon", color="#f3f6ff", emissive="#cfdcff", emission=0.9, roughness=0.25)
+def cres(ro, ri, d, n=22) = [(ro*sin(a), -ro*cos(a)) for a in [radians(-128+256*i/n) for i in range(n+1)]] + [(ri*sin(a), d-ri*cos(a)) for a in [radians(118-236*i/n) for i in range(1,n)]]
+_band = torus(0.100,0.014,segs=32,rings=8) | scale(0.92,1,1) | move(0,0.004,1.800)
+band = join(_band, cone(0.045,0.018,0.07,segs=12) | move(0,-0.03,1.86), both(tube([(0.088,0.0,1.80),(0.125,0.01,1.74),(0.118,0.0,1.63)],[0.008,0.007,0.004],segs=6))) | hd() | gold()
+crescent = extrude2d(cres(0.215,0.185,0.062),h=0.030) | rot(90,0,0) | move(0,-0.010,2.075) | hd() | moon()
+brow_pearl = join(sphere(0.050,segs=18,rings=12) | move(0,-0.025,2.02), cyl(0.008,0.12,segs=8) | move(0,-0.025,1.93), sphere(0.017,segs=12,rings=8) | move(0,-0.110,1.812), both(sphere(0.018,segs=10,rings=8) | move(0.118,0,1.615))) | hd() | moon()
+# the orbit: a thin tilted hoop with pearls strung round it, two sizes
+_orb = [(0.56*cos(a),0.50*sin(a),0) for a in [2*pi*i/12 for i in range(12)]]
+def orbit(m) = m | rot(14,-12,0) | move(0,0.05,1.20) | bind(p, "chest")
+orbit_hoop = torus(0.53,0.0055,segs=56,rings=6) | scale(1.057,0.943,1) | orbit() | gold()
+orbit_pearls = join([sphere(0.050 if i%3==0 else 0.030,segs=14,rings=10) | move(q[0],q[1],0) for (i,q) in zip(range(12),_orb)]) | orbit() | moon()
+# short night-bird wings folded over the shoulders
+_f = sheet(rows=[[(w*x,-0.016*(1-x*x),z) for x in (-1,0,1)] for (z,w) in [(0,0.022),(0.10,0.046),(0.24,0.044),(0.34,0.006)]], t=0.008)
+wings = both(join([_f | scale(1,1,0.75+0.16*k) | rot(0,168-19*k,0) | move(0.135+0.020*k,0.135-0.006*k,1.50-0.01*k) for k in range(5)])) | bind(p, "chest") | cloth("#8f9ce0")
+wing_tops = both(sphere(0.052,segs=14,rings=10) | scale(1.5,0.8,0.8) | rot(0,20,0) | move(0.175,0.115,1.505)) | bind(p, "chest") | gold()
+def inl(m) = m | rot(20,0,0) | rot(0,-31,0) | move(0.625,-0.080,0.95) | bind(p, "weapon_l")
+moon_orb = join(sphere(0.100,segs=24,rings=16) | move(0,-0.02,-0.20)) | inl() | moon()
+moon_cage = join([arc_tube((0,0,0),0.125,0.125,start=-90,end=90,r=0.007,segs=16) | rot(0,0,a) | move(0,-0.02,-0.20) for a in (0,120,240)] + [cyl(0.011,0.12,segs=8) | move(0,0,-0.02), sphere(0.018,segs=8,rings=6,at=(0,-0.02,-0.33))]) | inl() | gold()
