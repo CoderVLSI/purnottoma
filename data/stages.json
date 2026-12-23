@@ -1,0 +1,66 @@
+[
+ {
+  "id": "forest",
+  "name": "The Weeping Forest",
+  "realm": "earth",
+  "intro": "The groves are being eaten from the root.",
+  "index": 1,
+  "boss": ""
+ },
+ {
+  "id": "shore",
+  "name": "The Broken Shore",
+  "realm": "earth",
+  "intro": "The tide carries ash instead of foam.",
+  "index": 2,
+  "boss": ""
+ },
+ {
+  "id": "fields",
+  "name": "The Hungry Fields",
+  "realm": "earth",
+  "intro": "Nothing has sprouted here for seven seasons.",
+  "index": 3,
+  "boss": ""
+ },
+ {
+  "id": "mountain",
+  "name": "The Silent Mountain",
+  "realm": "earth",
+  "intro": "Kshudhasura, the Hunger, sits upon the summit.",
+  "index": 4,
+  "boss": "kshudhasura"
+ },
+ {
+  "id": "garden",
+  "name": "The Withered Garden",
+  "realm": "svarga",
+  "intro": "Even in heaven, the flowers are closing.",
+  "index": 5,
+  "boss": ""
+ },
+ {
+  "id": "gates",
+  "name": "The Gates of the Devas",
+  "realm": "svarga",
+  "intro": "The gatekeepers have fallen asleep in chains.",
+  "index": 6,
+  "boss": ""
+ },
+ {
+  "id": "bridge",
+  "name": "The Bridge of Clouds",
+  "realm": "svarga",
+  "intro": "The winds have forgotten which way to blow.",
+  "index": 7,
+  "boss": ""
+ },
+ {
+  "id": "court",
+  "name": "The Darkened Court",
+  "realm": "svarga",
+  "intro": "Tamoraja, the Lightless King, holds the throne of the devas.",
+  "index": 8,
+  "boss": "tamoraja"
+ }
+]

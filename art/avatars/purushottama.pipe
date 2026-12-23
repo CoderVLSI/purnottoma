@@ -1,0 +1,7 @@
+# Purushottama: twilight skin, ivory and vermilion, a dawn mark, a tall petal crown.
+crown_h = 0.27
+crown_n = 11
+#--- parts
+# Dawn ring behind the shoulders: a broken circle of rays, his own emblem
+_rays = [cone(0.016,0.002,0.13) | move(0,0,0.40) | rot(0,360*i/16,0) for i in range(16)]
+halo = join([arc_tube((0,0,0),0.33,0.33,start=-60,end=240,r=0.012), arc_tube((0,0,0),0.28,0.28,start=-50,end=230,r=0.006)]+_rays) | move(0,0.17,1.62) | bind(p, "chest") | mat("dawn", color="#ffcf66", emissive="#ffb347", emission=2.0, metallic=0.6, roughness=0.3)

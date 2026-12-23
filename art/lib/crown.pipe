@@ -1,0 +1,6 @@
+def petal(h, w) = sheet(rows=[[(w*x*max(0.02,sin(pi*(0.22+0.78*v)))**0.8, -0.030*sin(pi*v)*(1-x*x)-0.030*v, h*v) for x in (-1,-0.5,0,0.5,1)] for v in [i/9 for i in range(0,10)]], t=0.006)
+_petals = [petal(crown_h*(1.0-0.38*(1-cos(a))/2), 0.034) | move(0,-0.094,0) | rot(0,0,degrees(a)) | scale(0.94,1,1) | move(0,0.004,1.800) for a in [2*pi*i/crown_n for i in range(crown_n)]]
+_band = torus(0.098,0.013,segs=36,rings=8) | scale(0.92,1,1) | move(0,0.004,1.800)
+crown = join([_band]+_petals) | hd() | gold()
+_jewel = sphere(0.016,segs=16,rings=12) | scale(1,0.7,1.5) | move(0,-0.108,1.815)
+jewel = _jewel | hd() | mat("jewel", color=sash_c, emissive=sash_c, emission=1.2, roughness=0.1)

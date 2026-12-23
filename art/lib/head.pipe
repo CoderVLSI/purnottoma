@@ -1,0 +1,17 @@
+# Shared body for Purushottama and his forms. Built by tools/build_models.py as:
+#   defaults.pipe + <form>.pipe (header, above "#--- parts") + body.pipe + <form>.pipe (extra parts)
+clips("idle", "run", "attack", cast=1.2, bless=3.0, once=["cast"])
+smooth(50)
+# ---- look, overridable by a form's header
+skin_c = "#4a4fa3"      # twilight indigo
+cloth_c = "#f4ead2"     # ivory lower garment
+sash_c = "#e2512f"      # vermilion
+gold_c = "#f0b73a"
+hair_c = "#17132b"
+lip_c = "#8b4a86"
+eye_c = "#ffd27a"
+bulk = 1.0              # limb and torso thickness, 0.85 .. 1.35
+hair_len = 1.0          # 0 none, 1 to the waist
+crown_n = 9             # petals of the crown, 0 for none
+crown_h = 0.20
+human = 1            # 0: the form supplies its own head

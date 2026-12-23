@@ -1,0 +1,53 @@
+rig = skeleton("biped", 1.85, names="humanoid", root=true,
+  add=[("hair",(0,0.10,1.66),(0,0.15,1.42),"head"), ("hair2",0,(0,0.17,1.15),"hair"),
+    ("sash",(0,-0.13,0.98),(0,-0.16,0.68),"hips"), ("sash2",0,(0,-0.16,0.36),"sash"),
+    ("back",(0,0.10,1.35),(0,0.30,1.35),"chest"),
+    ("weapon_l",(0.625,-0.04,0.96),(0.625,-0.34,0.96),"hand_l","socket")])
+_br = sin(2*pi*t/3)
+_c = keys(t, [(0,0),(0.35,1),(0.7,1),(1.2,0)])
+if_cast = pose(cycle(rig,"idle"), arm_l=(20*_c,-75*_c,0), arm_r=(20*_c,75*_c,0), forearm_l=(0,-40*_c,0), forearm_r=(0,40*_c,0), chest=(-8*_c,0,0), head=(-10*_c,0,0))
+if_bless = pose(rig, arm_r=(-25,-8,0), forearm_r=(-105,0,0), arm_l=(0,28,0), forearm_l=(-20,0,0), chest=(1.5*_br,0,0), head=(3+1.5*_br,0,0), move=(0,0,0.02*_br))
+p = if_cast if clip=="cast" else (if_bless if clip=="bless" else cycle(rig, clip))
+p = jiggle(p, ["hair","sash"], stiffness=1.8, damping=0.25, bend=40)
+
+def both(m) = m | mirror(x)
+def ring(z, rx, ry, y=0, n=28) = [(rx*cos(2*pi*i/n), y+ry*sin(2*pi*i/n), z) for i in range(n)]
+def gold(m) = mat(m, "gold", color=gold_c, metallic=1, roughness=0.28)
+def cloth(m, c) = mat(m, "cloth", color=c, roughness=0.75)
+b = bulk
+# ---- torso, arms, hands: one closed skin mesh
+_torso = loft([ring(q[0], q[1]*b, q[2]*b, 0.012*max(0,(q[0]-1.35)/0.2)) for q in spline([(0.93,0.155,0.105),(1.05,0.128,0.092),(1.16,0.140,0.098),(1.32,0.178,0.112),(1.43,0.172,0.098),(1.50,0.085,0.066),(1.56,0.055,0.054),(1.64,0.050,0.050)],3)])
+_arm = tube([(0.09,0,1.440),(0.185,0,1.445),(0.30,0.003,1.378),(0.416,0.007,1.251),(0.47,-0.002,1.18),(0.575,-0.018,1.04)], [0.062*b,0.064*b,0.053*b,0.041*b,0.044*b,0.027*b], segs=18)
+_palm = join(sphere(0.040,segs=20,rings=14) | scale(0.62,0.9,1.25) | rot(0,-31,0) | move(0.602,-0.026,0.998),
+  tube([(0.590,-0.05,1.01),(0.600,-0.080,0.975),(0.612,-0.088,0.945)],[0.014,0.012,0.009],segs=10),
+  [tube([(0.622,-0.026+k*0.018-0.009,0.972),(0.640,-0.034+k*0.018-0.009,0.935),(0.641,-0.048+k*0.018-0.009,0.900)],[0.012,0.011,0.008],segs=8) for k in (-1,0,1,2)])
+_skin = join(_torso, both(_arm)) | remesh(0.016)
+skin_body = _skin | bind(p) | mat("skin", color=skin_c, roughness=0.5, subsurface=0.3)
+skin_hands = both(_palm) | bind(p, ["hand_l","fingers_l","hand_r","fingers_r"]) | mat("skin", color=skin_c, roughness=0.5)
+_foot = tube([(0.10,0.045,0.055),(0.10,0,0.06),(0.103,-0.09,0.036),(0.105,-0.165,0.024)],[0.034,0.042,0.036,0.022],segs=16) | add(tube([(0.10,0.011,0.05),(0.099,0.005,0.24)],[0.036,0.046],segs=16))
+skin_feet = both(_foot) | bind(p, ["shin_l","foot_l","toes_l","shin_r","foot_r","toes_r"]) | mat("skin", color=skin_c, roughness=0.5)
+# ---- lower garment: draped legs meeting at the hip, pleats and a hanging sash
+_leg = tube([(0.085,0,0.95),(0.105,-0.004,0.74),(0.108,-0.008,0.52),(0.105,0.002,0.30),(0.101,0.008,0.17)],[0.118*b,0.112*b,0.094*b,0.082*b,0.060*b],segs=20)
+_wrap = loft([ring(0.80,0.180*b,0.118*b), ring(0.90,0.176*b,0.118*b), ring(1.00,0.146*b,0.102*b), ring(1.035,0.134*b,0.097*b)])
+garment = join(both(_leg), _wrap) | remesh(0.017) | bind(p, ["hips","thigh_l","shin_l","thigh_r","shin_r"]) | cloth(cloth_c)
+_sash = [[(x*(0.055+0.030*v), -0.118*b-0.030*v-0.010*cos(x*9.4), 1.01-0.64*v) for x in (-1,-0.66,-0.33,0,0.33,0.66,1)] for v in [i/12 for i in range(13)]]
+sash = sheet(rows=_sash, t=0.010) | bind(p, ["hips","sash","sash2"]) | cloth(sash_c)
+sash_trim = tube([(-0.09,-0.146*b-0.004,0.375),(0,-0.158*b-0.002,0.368),(0.09,-0.146*b-0.004,0.375)],0.011,segs=8) | bind(p, "sash2") | gold()
+# ---- gold: belt, collar, armlets, bracelets, anklets
+_belt = torus(0.146*b,0.017,segs=40,rings=8) | scale(1,0.70,1) | move(0,0,1.005)
+_buckle = sphere(0.030,segs=20,rings=12) | scale(1.2,0.5,1.2) | move(0,-0.108*b-0.006,1.005)
+belt = join(_belt,_buckle) | bind(p, "hips") | gold()
+_col = [loft([ring(1.445,0.128*b,0.108*b,-0.006), ring(1.475,0.108*b,0.092*b,0), ring(1.515,0.078*b,0.070*b,0.008)])]
+_beads = [sphere(0.013,segs=10,rings=8,at=(0.150*b*sin(a),-0.112*b*cos(a)-0.006,1.43-0.075*cos(a))) for a in [radians(d) for d in range(-72,73,12)]]
+collar = join(_col + _beads) | bind(p, ["chest","neck"]) | gold()
+def cuff(c, d, r, h) = cyl(r, h, segs=24) | rot(0, d, 0) | move(c[0], c[1], c[2])
+armlets = both(join(cuff((0.315,0.004,1.367),-40,0.058*b,0.045), sphere(0.020,segs=12,rings=8,at=(0.355,-0.02,1.40)))) | bind(p, ["arm_l","arm_r"]) | gold()
+bracelets = both(cuff((0.535,-0.012,1.092),-37,0.040*b,0.060)) | bind(p, ["forearm_l","forearm_r"]) | gold()
+anklets = both(torus(0.058,0.013,segs=28,rings=8,at=(0.100,0.006,0.150))) | bind(p, ["shin_l","shin_r"]) | gold()
+# ---- head
+def hd(m) = bind(m, p, "head")
+_face = join(sphere(0.108,segs=36,rings=24) | scale(0.84,0.95,1.08) | move(0,0,1.735),
+  sphere(0.074,segs=28,rings=18) | scale(0.98,0.98,1.0) | move(0,-0.026,1.672),
+  tube([(0,-0.100,1.742),(0,-0.119,1.705),(0,-0.112,1.697)],[0.009,0.015,0.010],segs=10),
+  both(sphere(0.026,segs=14,rings=10) | scale(0.4,0.8,1.3) | move(0.090,0.004,1.712)),
+  arc_tube((0,-0.092,1.677),0.024,0.012,start=205,end=335,r=0.0065), sphere(0.012,segs=14,rings=10) | scale(1.3,0.6,0.5) | move(0,-0.096,1.660))
