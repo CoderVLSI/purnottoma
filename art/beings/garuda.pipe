@@ -1,5 +1,5 @@
 # Garuda, the great eagle of the devas: gold and crimson, kind eyes, a flat saddled back. Wings about 9 m.
-# The origin is the centre of the body (in flight); modelled at 1.4 m wingspan like Bob's bird, scaled by S. The rider sits at y = 0.05, z = SADDLE * S.
+# The origin is the centre of the body (in flight); modelled at 1.4 m wingspan like Bob's bird, scaled by S. In Godot the rider sits at (0, 0.33, 0).
 clips(flap=1.4, glide=4.0)
 S = 5.4
 SADDLE = 0.053

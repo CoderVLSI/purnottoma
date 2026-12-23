@@ -3,12 +3,12 @@ extends Node3D
 ## An asura. Stone and smoke: when beaten it is released into light.
 
 const KINDS := {
-	"asura_grunt": {"hp": 45.0, "speed": 3.2, "damage": 9.0, "reach": 2.0, "wind": 0.55, "rest": 1.3, "body": 0.7, "h": 1.7, "color": "#ff7a2a"},
-	"asura_runner": {"hp": 28.0, "speed": 6.0, "damage": 7.0, "reach": 1.8, "wind": 0.35, "rest": 1.0, "body": 0.6, "h": 1.6, "color": "#8fe04a"},
-	"asura_brute": {"hp": 150.0, "speed": 2.2, "damage": 20.0, "reach": 3.2, "wind": 0.9, "rest": 1.8, "body": 1.3, "h": 2.9, "color": "#a05aff"},
-	"asura_seer": {"hp": 38.0, "speed": 2.6, "damage": 10.0, "reach": 13.0, "wind": 0.8, "rest": 2.2, "body": 0.6, "h": 2.1, "color": "#6f7bff", "ranged": true},
-	"kshudhasura": {"hp": 1300.0, "speed": 2.5, "damage": 24.0, "reach": 5.0, "wind": 1.0, "rest": 1.5, "body": 2.2, "h": 5.5, "color": "#ffb02a", "boss": true},
-	"tamoraja": {"hp": 1900.0, "speed": 3.2, "damage": 26.0, "reach": 5.2, "wind": 0.85, "rest": 1.2, "body": 1.9, "h": 5.0, "color": "#9a7bff", "boss": true},
+	"asura_grunt": {"hit": 0.5, "hp": 45.0, "speed": 3.2, "damage": 9.0, "reach": 2.0, "wind": 0.55, "rest": 1.3, "body": 0.7, "h": 1.7, "color": "#ff7a2a"},
+	"asura_runner": {"hit": 0.38, "hp": 28.0, "speed": 6.0, "damage": 7.0, "reach": 1.8, "wind": 0.35, "rest": 1.0, "body": 0.6, "h": 1.6, "color": "#8fe04a"},
+	"asura_brute": {"hit": 0.76, "hp": 150.0, "speed": 2.2, "damage": 20.0, "reach": 3.2, "wind": 0.9, "rest": 1.8, "body": 1.3, "h": 2.9, "color": "#a05aff"},
+	"asura_seer": {"hit": 0.62, "hp": 38.0, "speed": 2.6, "damage": 10.0, "reach": 13.0, "wind": 0.8, "rest": 2.2, "body": 0.6, "h": 2.1, "color": "#6f7bff", "ranged": true},
+	"kshudhasura": {"hit": 0.95, "hp": 1300.0, "speed": 2.5, "damage": 18.0, "reach": 5.0, "wind": 1.0, "rest": 1.5, "body": 2.2, "h": 5.5, "color": "#ffb02a", "boss": true},
+	"tamoraja": {"hit": 0.82, "hp": 1500.0, "speed": 3.2, "damage": 19.0, "reach": 5.2, "wind": 0.85, "rest": 1.2, "body": 1.9, "h": 5.0, "color": "#9a7bff", "boss": true},
 }
 
 var world: World
@@ -112,10 +112,10 @@ func _process(real_dt: float) -> void:
 			_special()
 			return
 	if dist < float(d.reach):
-		if _rest <= 0.0:
+		if _rest <= 0.0 and (boss or world.enemies.filter(func(e: Enemy) -> bool: return e._wind > 0.0).size() < 3):
 			_wind = d.wind
 			_rest = d.rest
-			_play("attack", 0.75 / float(d.wind))
+			_play("attack", float(d.hit) / float(d.wind))
 			if boss or kind == "asura_brute":
 				Fx.ring(world, position + Vector3(sin(_yaw), 0, cos(_yaw)) * float(d.reach) * 0.5, Color("#ff4a3a"), float(d.reach) * 0.8, float(d.wind), 0.05)
 		elif not (_ap and _ap.current_animation == "attack" and _ap.is_playing()):
@@ -167,7 +167,7 @@ func _special() -> void:
 			var n := 14 + int(8.0 * hurtness)
 			for i in n:
 				var a := TAU * i / n
-				_shoot(Vector3(sin(a), -0.13, cos(a)), 9.0, 12.0)
+				_shoot(Vector3(sin(a), -0.13, cos(a)), 8.0, 9.0)
 		1:
 			var at := world.player.position
 			Fx.ring(world, at, Color("#ff4a3a"), 6.0, 1.0, 0.06)
@@ -178,7 +178,7 @@ func _special() -> void:
 			Fx.burst(world, at, Color(d.color as String), 40, 12.0)
 			Game.sfx("boss_slam")
 			if world.player.position.distance_to(at) < 5.5:
-				world.player.hurt(22.0, self)
+				world.player.hurt(16.0, self)
 		2:
 			for i in 2 + int(hurtness * 2.0):
 				(world as Stage).spawn("asura_grunt" if i % 2 == 0 else "asura_runner")

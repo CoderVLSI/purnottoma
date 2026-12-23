@@ -349,6 +349,11 @@ func _auto() -> Vector3:
 	var e := world.nearest(position)
 	if e == null:
 		return Vector3.ZERO
+	for f in world.enemies:     # dodges two blows in three, a little late, like a person
+		if f._wind > 0.0 and f._wind < 0.2 and _dodge_t <= 0.0 and f.position.distance_to(position) < float(f.d.reach) + 1.0 and randf() < 0.12:
+			_dodge_t = 0.55
+			_dodge_dir = (position - f.position).normalized()
+			invulnerable = maxf(invulnerable, 0.35)
 	attack()
 	use_power()
 	var d := (e.position - position) * Vector3(1, 0, 1)

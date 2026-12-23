@@ -57,6 +57,7 @@ func begin(n: int) -> void:
 				_queue.append(TYPES[k])
 		_queue.shuffle()
 	else:
+		player.heal(Player.MAX_HP)
 		boss = spawn(info.boss)
 	_live = true
 	_spawn_t = 1.0

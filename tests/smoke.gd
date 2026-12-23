@@ -1,5 +1,5 @@
 extends Node
-## Automatic checks. Run: godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- <logic | stage N | shots DIR hub 1 2 ...>
+## Automatic checks. Run: godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- <logic | stage N [first wave] | shots DIR hub 1 2 ...>
 ## Never touches the player's save file.
 
 var fails := 0
@@ -12,7 +12,7 @@ func _ready() -> void:
 		"logic":
 			await _logic()
 		"stage":
-			await _stage(int(a[1]))
+			await _stage(int(a[1]), int(a[2]) - 1 if a.size() > 2 else 0)
 		"shots":
 			await _shots(a[1], a.slice(2))
 	print("SMOKE %s fails=%d" % [a[0], fails])
@@ -85,14 +85,14 @@ func _logic() -> void:
 	await _sleep(1.0)
 
 ## The autopilot fights a whole stage.
-func _stage(n: int) -> void:
+func _stage(n: int, first := 0) -> void:
 	var s := _make(n)
 	s.player.autopilot = true
 	var why := [""]
 	s.lost.connect(func(w: String) -> void: why[0] = w)
 	var three := Game.forms_of_stage(n)
 	s.player.set_form(three[0].id, true)
-	for w in s.waves():
+	for w in range(first, s.waves()):
 		Game.weapon_index = (n + w) % 8
 		s.player.set_weapon(Game.weapon_index, true)
 		var done := [false]

@@ -1,4 +1,4 @@
-# The king of the devas: gold armour over cloud-white, a sky-blue cloak, a tall jewelled crown. 1.95 m, 2.25 with the crown.
+# The king of the devas: gold armour over cloud-white, a sky-blue cloak, a tall jewelled crown. 1.93 m, 2.19 with the crown.
 clips("idle", bless=3.0)
 smooth(50)
 S = 1.05
