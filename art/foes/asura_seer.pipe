@@ -1,0 +1,71 @@
+# Asura seer: a floating robe around a smoke column, a cracked mask, five stone shards in orbit. 2.1 m.
+clips("idle", "run", attack=1.2, once=["attack"])
+robe_c = "#2a2546"
+trim_c = "#4c4088"
+stone_c = "#45425c"
+mask_c = "#cfc9da"
+seam_c = "#6a6dff"
+rig = skeleton("biped", 2.1, names="humanoid", root=true, hips=(0,0.03,1.02), spine=(0,0.03,1.16), chest=(0,0.02,1.34), neck=(0,-0.01,1.68), head=(0,-0.03,1.76),
+  shoulder_l=(0.04,0,1.60), arm_l=(0.19,0.01,1.60), forearm_l=(0.36,-0.02,1.36), hand_l=(0.47,-0.16,1.17), fingers_l=(0.51,-0.23,1.09),
+  add=[("robe",(0,0.02,0.96),(0,0.02,0.66),"hips"), ("robe2",0,(0,0.04,0.38),"robe"), ("robe3",0,(0,0.08,0.05),"robe2"),
+    ("orbit",(0,0,1.42),(0,0,1.62),"hips"), ("cowl",(0,0.10,1.80),(0,0.24,1.52),"head")])
+_w = sin(pi*t/2)
+_w2 = sin(pi*t/2-1)
+_r = sin(2*pi*t/0.7)
+_up = keys(t, [(0,0),(0.45,1),(0.62,0,"in"),(1.2,0)])
+_dn = keys(t, [(0,0),(0.45,0),(0.62,1,"in"),(0.82,0.9),(1.2,0)])
+_idle = pose(rig, move=(0,0,0.10+0.04*_w), chest=(4+1.5*_w,0,0), head=(4-1.5*_w,0,4*_w2), arm_l=(-8,-6+3*_w,0), arm_r=(-8,6-3*_w,0), forearm_l=(-44+4*_w2,0,0), forearm_r=(-44+4*_w2,0,0),
+  robe=(3*_w,2*_w2,0), robe2=(5*_w2,3*_w,0), robe3=(8*_w2,5*_w,0), orbit=(8,4*_w,90*t))
+_run = pose(rig, move=(0,0,0.12+0.02*_r), hips=(16,0,0), chest=(10,0,0), head=(-20,0,0), arm_l=(26,-14,0), arm_r=(26,14,0), forearm_l=(-30+4*_r,0,0), forearm_r=(-30-4*_r,0,0),
+  robe=(12+3*_r,0,0), robe2=(16+5*sin(2*pi*t/0.7-1),0,0), robe3=(16+9*sin(2*pi*t/0.7-2),0,0), orbit=(-10,0,72*t/0.7))
+_att = pose(rig, move=(0,0.08*_up-0.22*_dn,0.10+0.14*_up), chest=(4-14*_up+16*_dn,0,0), head=(4+8*_up-12*_dn,0,0), arm_l=(-8-110*_up-70*_dn,-6-34*_up+22*_dn,0), arm_r=(-8-110*_up-70*_dn,6+34*_up-22*_dn,0),
+  forearm_l=(-44+16*_up+36*_dn,0,0), forearm_r=(-44+16*_up+36*_dn,0,0), hand_l=(60*_dn,0,0), hand_r=(60*_dn,0,0), robe=(-8*_up+14*_dn,0,0), robe2=(-10*_up+16*_dn,0,0), robe3=(-12*_up+22*_dn,0,0),
+  orbit=(8-24*_up+52*_dn,0,keys(t,[(0,0),(0.45,150),(0.62,430,"in"),(1.2,720,"out")])))
+p = _att if clip=="attack" else (_run if clip=="run" else _idle)
+
+def both(m) = m | mirror(x)
+def cloth(m, c=robe_c) = m | smooth(50) | mat("cloth", color=c, roughness=0.85)
+def stone(m) = m | smooth(18) | mat("stone", color=stone_c, roughness=0.88)
+def glow(m, e=2.2) = m | mat("seam", color=seam_c, emissive=seam_c, emission=e, roughness=0.6)
+_rb = ["hips","robe","robe2","robe3"]
+# ---- robe: a pleated bell that frays into long tatters
+def rr(z) = keys(z, [(0.0,0.19),(0.25,0.29),(0.55,0.27),(0.85,0.205),(1.05,0.165),(1.25,0.175),(1.45,0.205),(1.58,0.175),(1.68,0.085)], ease="linear")
+def pl(z) = 0.13*clamp((1.1-z)/0.9,0,1)
+_N = 30
+def rp(z, i, k=1.0) = ((rr(z)*(1+pl(z)*cos(10*2*pi*i/_N)))*k*cos(2*pi*i/_N), 0.03+0.05*max(0,0.6-z)+(rr(z)*(1+pl(z)*cos(10*2*pi*i/_N)))*k*0.82*sin(2*pi*i/_N), z)
+robe_top = loft([[rp(z,i) for i in range(_N)] for z in [0.34,0.5,0.68,0.86,1.02,1.14,1.26,1.40,1.50,1.60,1.68]]) | bind(p, _rb+["spine","chest"]) | cloth()
+def tat(i) = 0.03+0.20*rand(i*7)
+_tatters = [loft([[rp(0.40,i-1.3), rp(0.40,i), rp(0.40,i+1.3), rp(0.40,i,0.90)], [rp(0.24,i-1.0), rp(0.24,i), rp(0.24,i+1.0), rp(0.24,i,0.92)], [rp(tat(i),i-0.2), rp(tat(i),i), rp(tat(i),i+0.2), rp(tat(i),i,0.97)]]) for i in range(0,30,3)]
+tatters = join(_tatters) | bind(p, ["robe2","robe3"]) | cloth()
+smoke = loft([[(q[1]*cos(2*pi*i/8+q[0]*4), 0.05+q[2]+q[1]*sin(2*pi*i/8+q[0]*4), q[0]) for i in range(8)] for q in [(0.50,0.18,0),(0.30,0.15,0.01),(0.12,0.09,0.03),(-0.04,0.012,0.08)]]) | bind(p, ["robe2","robe3"]) | glow(1.1)
+# light running up the pleats
+seams = join([tube([rp(z,i,1.012) for z in [0.36,0.5,0.68,0.86,1.0]],[0.004,0.007,0.007,0.006,0.002],segs=5) for i in [19.5,22.5,25.5,4.5,10.5]]) | bind(p, _rb) | glow()
+# ---- front panel, belt and mantle
+_pan = [[(x*(0.055+0.05*v), 0.03-0.82*rr(1.08-0.78*v)*(1.05+pl(1.08-0.78*v))-0.012, 1.08-0.78*v-0.07*(1-abs(x))*(v**6)) for x in (-1,0,1)] for v in [i/6 for i in range(7)]]
+panel = sheet(rows=_pan, t=0.010) | bind(p, _rb) | cloth(trim_c)
+belt = torus(0.172,0.018,segs=20,rings=6) | scale(1,0.84,1) | move(0,0.03,1.07) | bind(p,"hips") | stone()
+belt_eye = sphere(0.032,segs=10,rings=6) | scale(1,0.5,1.4) | move(0,-0.13,1.07) | bind(p,"hips") | glow(3)
+_mant = [[(q[1]*cos(2*pi*i/24), 0.02+q[2]*sin(2*pi*i/24), q[0]-(0.05 if i%4==0 else 0)*q[3]) for i in range(24)] for q in [(1.33,0.315,0.225,1.6),(1.46,0.30,0.205,0.4),(1.58,0.24,0.165,0),(1.66,0.13,0.115,0),(1.72,0.09,0.09,0)]]
+mantle = loft(_mant) | bind(p, ["chest","shoulder_l","shoulder_r"]) | cloth(trim_c)
+# ---- sleeves and stone hands
+_slv = tube([(0.16,0.01,1.59),(0.27,-0.005,1.49),(0.36,-0.02,1.36),(0.42,-0.09,1.265),(0.475,-0.165,1.165)],[0.085,0.082,0.080,0.105,0.135],segs=12)
+_slt = loft([[(0.40,-0.05,1.27),(0.42,-0.02,1.18),(0.38,-0.02,1.20)],[(0.47,-0.12,1.12),(0.49,-0.02,0.98),(0.43,-0.04,1.02)],[(0.475,-0.06,0.90),(0.48,-0.03,0.86),(0.465,-0.04,0.88)]])
+sleeves = both(join(_slv,_slt)) | bind(p,["arm_l","forearm_l","arm_r","forearm_r"]) | cloth()
+_hand = join(icosphere(1,1) | scale(0.036,0.052,0.05) | rot(-35,0,30) | move(0.495,-0.205,1.125), [tube([(0.475+0.017*k,-0.225,1.11),(0.478+0.024*k,-0.285,1.085),(0.480+0.026*k,-0.330,1.035)],[0.014,0.012,0.002],segs=5) for k in range(4)], tube([(0.465,-0.20,1.12),(0.435,-0.245,1.10),(0.44,-0.28,1.06)],[0.014,0.011,0.002],segs=5))
+hands = both(_hand) | bind(p,["hand_l","hand_r"]) | stone()
+palms = both(sphere(0.026,segs=8,rings=6) | move(0.50,-0.275,1.055)) | bind(p,["hand_l","hand_r"]) | glow(4)
+# ---- cowl and mask
+_cw = [[(q[1]*cos(radians(-62+304*i/16)), q[0]+0.0*i, q[2]+q[3]*sin(radians(-62+304*i/16))) for i in range(17)] for q in [(-0.155,0.125,1.845,0.175),(-0.09,0.135,1.85,0.18),(0.0,0.132,1.845,0.172),(0.07,0.10,1.83,0.14),(0.14,0.05,1.80,0.08),(0.19,0.012,1.76,0.02)]]
+cowl = sheet(rows=_cw, t=0.014) | bind(p,["head","cowl"]) | cloth()
+hollow = sphere(0.118,segs=12,rings=8) | scale(0.95,0.75,1.25) | move(0,-0.015,1.835) | bind(p,"head") | mat("hollow", color="#0b0914", roughness=1)
+_mk = [[(q[1]*sin(a), -0.135-q[2]*cos(a)+0.03, q[0]) for a in [radians(d) for d in range(-90,91,20)]] for q in [(1.665,0.018,0.030),(1.72,0.052,0.060),(1.79,0.082,0.080),(1.86,0.094,0.082),(1.93,0.082,0.066),(1.975,0.045,0.040)]]
+_m0 = sheet(rows=_mk, t=0.018)
+def scar(x, z, a, l, w) = box(l,0.3,w) | rot(0,a,0) | move(x,-0.17,z)
+_mask = _m0 | cut(scar(0.040,1.842,-20,0.062,0.026)) | cut(scar(-0.040,1.842,20,0.062,0.026)) | cut(scar(0,1.918,90,0.06,0.020)) | cut(scar(0.045,1.905,-62,0.10,0.007)) | cut(scar(0.040,1.79,58,0.11,0.007)) | cut(scar(-0.045,1.735,-40,0.09,0.006)) | cut(scar(0.062,1.75,-20,0.05,0.006))
+mask = _mask | bind(p,"head") | smooth(40) | mat("mask", color=mask_c, roughness=0.55)
+mask_light = sheet(rows=[[(q[0]*0.95,q[1]+0.020,q[2]) for q in r] for r in _mk], t=0.006) | bind(p,"head") | glow(3.2)
+crest = join([cone(0.022-0.003*abs(k),0.002,0.20-0.035*abs(k),segs=5) | rot(18,17*k,0) | move(0.042*k,-0.07,2.07-0.020*k*k) for k in (-2,-1,0,1,2)]) | bind(p,"head") | stone()
+# ---- the shards
+def shard(a, h) = join(cone(0.045,0.003,0.17,segs=5,at=(0,0,0.085)), cone(0.003,0.045,0.11,segs=5,at=(0,0,-0.055))) | rot(14,0,25) | move(0.80,0,1.42+h) | rot(0,0,a)
+shards = join([shard(72*i,0) for i in range(5)]) | bind(p,"orbit") | stone()
+shard_glow = join([torus(0.047,0.007,segs=10,rings=5) | rot(14,0,25) | move(0.80,0,1.42) | rot(0,0,72*i) for i in range(5)]) | bind(p,"orbit") | glow(3)

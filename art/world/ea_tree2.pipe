@@ -1,0 +1,16 @@
+# Slender leaning palm, 7 m tall
+
+_x = [0.9*(i/12)**1.7 for i in range(13)]
+trunk = join([tube([(_x[i],0,5.9*i/12-0.05) for i in range(13)],[0.24-0.009*i if i>1 else 0.32-0.05*i for i in range(13)],segs=10)]+[torus(0.225-0.009*i*0.85,0.028,segs=10,rings=4) | move(0.9*(i/12)**1.7,0,5.9*i/12) for i in range(1,12)]) | smooth(50) | mat("palm_bark",color=(0.55,0.42,0.28),roughness=0.9)
+# frond arching out along +x: rib point at u
+def rib(u) = (2.5*u,0,1.5*u-2.3*u*u)
+def lf(u,s) = loft([[(rib(u)[0]+0.32*L*t+0.04*cos(2*pi*j/3)*w,s*(0.62*L*t),rib(u)[2]-0.28*L*t*t+0.045*w*sin(2*pi*j/3)+0.03) for j in range(3)] for (t,w) in ((0,1),(0.45,1.5),(1,0.1)) for L in [0.55+0.75*sin(pi*(u*0.85+0.1))]])
+_frond = join([tube([rib(i/6) for i in range(7)],[0.045-0.006*i for i in range(7)],segs=4)]+[lf(u,s) for u in linspace(0.14,0.98,11) for s in (-1,1)])
+fronds = join([_frond | scale(0.92+0.14*rand(i)) | rot(0,-26+34*(i%3)/2,360*i/11+8*rand(i)) | move(0.9,0,5.85) for i in range(11)]) | smooth(180) | mat("palm_green",color=(0.36,0.6,0.24),roughness=0.7)
+nuts = join([icosphere(0.14,1) | move(0.9+0.22*cos(i*1.4),0.22*sin(i*1.4),5.68-0.06*(i%2)) for i in range(5)]) | smooth(60) | mat("nut_brown",color=(0.6,0.4,0.18),roughness=0.7)
+
+# lights and camera would end up in the GLB: to render, remove the '#view ' marks
+#view camera((3.5,-12,3.4),(0.4,0,3.4),fov=40)
+#view world(top=(0.35,0.5,0.85),horizon=(1,0.85,0.75),strength=0.8)
+#view sun(dir=(-0.5,0.8,-0.8),strength=3)
+render(size=(640,480),spp=12,ground=false)

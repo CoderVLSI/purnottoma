@@ -1,0 +1,27 @@
+# Wish-tree of Svarga: golden trunk, jewel blossoms, 7 m tall
+def dome(r,h,s=20) = revolve([(0,0)]+[(r*x,h*z) for (x,z) in [(0.86,0),(0.98,0.1),(1.04,0.22),(1.0,0.36),(0.86,0.5),(0.62,0.64),(0.36,0.76),(0.16,0.87),(0.05,0.96)]]+[(0,h)],segs=s)
+
+_tips = [(1.9*cos(a*pi/4+0.3)*(1 if a%2==0 else 1.25),1.9*sin(a*pi/4+0.3)*(1 if a%2==0 else 1.25),4.4+0.5*(a%3)) for a in range(8)]+[(0.2,0.1,5.7)]
+trunk = join([tube(spline([(0.55*cos(a*pi*2/3),0.55*sin(a*pi*2/3),0),(0.2*cos(a*pi*2/3+1),0.2*sin(a*pi*2/3+1),0.9),(0.17*cos(a*pi*2/3+3),0.17*sin(a*pi*2/3+3),2),(0.12*cos(a*pi*2/3+4.6),0.12*sin(a*pi*2/3+4.6),3)],5),[0.23-0.006*i for i in range(16)],segs=7) for a in range(3)]
+ +[tube(spline([(0,0,2.6),(x*0.35,y*0.35,3.4),(x*0.75,y*0.75,z-0.5),(x,y,z)],3),[0.17-0.013*i for i in range(10)],segs=7) for (x,y,z) in _tips]
+ +[tube([(0.4*cos(a),0.4*sin(a),0.2),(0.75*cos(a),0.75*sin(a),0.1),(1.1*cos(a+0.2),1.1*sin(a+0.2),0.0)],[0.16,0.1,0.03],segs=6) for a in (0,1.1,2.1,3.2,4.2,5.2)]) | smooth(35) | mat("gold_trim",color=(1.0,0.74,0.28),metallic=0.55,roughness=0.3)
+_cl = [(x,y,z+0.2,0.95) for (x,y,z) in _tips]+[(0.9*cos(a*2.1+1),0.9*sin(a*2.1+1),5.1,0.9) for a in range(3)]+[(0,0,6.0,0.95)]
+# point j on lump cloud c, pushed out by k
+def on(c,j,k) = (c[0]+k*c[3]*cos(j*2.4+c[0])*sqrt(1-(0.95-j*0.13)**2),c[1]+k*c[3]*sin(j*2.4+c[0])*sqrt(1-(0.95-j*0.13)**2),c[2]+0.72*k*c[3]*(0.95-j*0.13))
+def at(p,v) = p | move(v[0],v[1],v[2])
+leaves = join([at(icosphere(r*0.72,1) | scale(1,1,0.75),(x,y,z)) for (x,y,z,r) in _cl]+[at(icosphere(c[3]*(0.36+0.12*rand(j,seed=4)),1) | scale(1,1,0.85),on(c,j,0.66)) for c in _cl for j in (1,3,5,8)]) | smooth(180) | mat("jade_foliage",color=(0.3,0.7,0.55),roughness=0.6)
+_leaf = loft([[(0.4*u,0.13*s*cos(2*pi*j/3),0.1*u+0.03*sin(2*pi*j/3)) for j in range(3)] for (u,s) in ((0,0.2),(0.45,1),(1,0.05))])
+mint = join([at(_leaf | rot(0,20-j*5,degrees(j*2.4+c[0])),on(c,j,1.0)) for c in _cl for j in range(0,13)]) | smooth(180) | mat("mint_foliage",color=(0.6,0.9,0.7),roughness=0.6)
+# five-petalled jewel flower opening along +z
+_star = loft([[(r*(1 if j%2==0 else 0.45)*cos(pi*j/5),r*(1 if j%2==0 else 0.45)*sin(pi*j/5),z) for j in range(10)] for (z,r) in ((0,0.03),(0.15,0.24),(0.08,0.06))])
+def blooms(m) = [at(_star | rot(0,20+j*9,degrees(j*2.4+c[0])),on(c,j,1.06)) for c in _cl for j in range(m,10,4)]
+rose = join(blooms(1)) | smooth(50) | mat("rose_enamel",color=(0.88,0.3,0.42),roughness=0.35)
+sapphire = join(blooms(3)) | smooth(50) | mat("sapphire_enamel",color=(0.16,0.27,0.68),metallic=0.3,roughness=0.22)
+glow = join([at(icosphere(0.055,0),on(c,j,1.19)) for c in _cl for j in (1,3,5,7,9)]
+ +[dome(0.08,0.26,6) | rot(180,0,0) | move(x*1.02,y*1.02,z-0.4) for (x,y,z) in _tips]) | smooth(180) | mat("blossom_glow",color=(1,0.85,0.55),emissive=(1,0.75,0.4),emission=1.6)
+
+# lights and camera would end up in the GLB: to render, remove the '#view ' marks
+#view camera((3.5,-11,4),(0,0,3.6),fov=40)
+#view world(top=(0.35,0.5,0.85),horizon=(1,0.85,0.75),strength=0.8)
+#view sun(dir=(-0.5,0.8,-0.8),strength=3)
+render(size=(640,480),spp=12,ground=false)

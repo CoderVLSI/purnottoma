@@ -1,0 +1,52 @@
+# Asura grunt: a hunched brute of cracked stone, ember light in the cracks. 1.7 m.
+clips("idle", "run", attack=1.0, once=["attack"])
+stone_c = "#4a4041"
+pale_c = "#74635c"
+seam_c = "#ff6a1e"
+rig = skeleton("biped", 1.7, names="humanoid", root=true, hips=(0,0.06,0.74), spine=(0,0.06,0.86), chest=(0,0.05,1.04), neck=(0,-0.10,1.36), head=(0,-0.18,1.40),
+  shoulder_l=(0.08,0,1.30), arm_l=(0.31,-0.02,1.30), forearm_l=(0.49,-0.03,0.98), hand_l=(0.59,-0.09,0.64), fingers_l=(0.61,-0.11,0.48),
+  thigh_l=(0.15,0.05,0.74), shin_l=(0.19,-0.02,0.42), foot_l=(0.20,0.04,0.10), toes_l=(0.21,-0.13,0.04))
+# ---- poses: a heavy two-fisted slam
+_up = keys(t, [(0,0),(0.34,1,"out"),(0.50,0,"in"),(1.0,0)])
+_dn = keys(t, [(0,0),(0.34,0),(0.50,1,"in"),(0.66,0.95),(1.0,0)])
+_slam = pose(rig, spine=(-10*_up+26*_dn,0,0), chest=(12-26*_up+18*_dn,0,0), head=(-12+22*_up-22*_dn,0,0), arm_l=(-150*_up-62*_dn,10*_up+22*_dn,0), arm_r=(-150*_up-62*_dn,-10*_up-22*_dn,0), forearm_l=(-20*_up-8*_dn,0,0), forearm_r=(-20*_up-8*_dn,0,0), move=(0,-0.10*_dn,0.01*_up-0.17*_dn))
+_slam2 = reach(reach(_slam, "foot_l", (0.23,0.02-0.16*_dn,0.10), bend=(0,-1,0), turn=(0,0,0)), "foot_r", (-0.23,0.08+0.12*_dn,0.10), bend=(0,-1,0), turn=(0,0,0))
+_run = pose(cycle(rig,"run",style=0.85), spine=(8,0,0), chest=(20,0,0), head=(-26,0,0), arm_l=(0,-8,0), arm_r=(0,8,0))
+_idle = pose(cycle(rig,"idle",style=1.6), spine=(12,0,0), chest=(20,0,0), head=(-24,0,0), arm_l=(-30,-4,0), arm_r=(-30,4,0), forearm_l=(-10,0,0), forearm_r=(-10,0,0))
+p = _slam2 if clip=="attack" else (_run if clip=="run" else _idle)
+
+def both(m) = m | mirror(x)
+def stone(m) = m | smooth(18) | mat("stone", color=stone_c, roughness=0.92)
+def pale(m) = m | smooth(18) | mat("stone_pale", color=pale_c, roughness=0.9)
+def glow(m, e=2.2) = m | mat("seam", color=seam_c, emissive=seam_c, emission=e, roughness=0.6)
+def slab(c, a, b, w) = box(1.6,1.6,w) | rot(a,b,0) | move(c[0],c[1],c[2])
+# three tilted cracks right through a limb
+def crack(m, c, d, s, w=0.016) = m | cut(slab(c, rand(s)*60-30, d+rand(s+1)*50-25, w)) | cut(slab((c[0],c[1],c[2]+0.09), rand(s+2)*70-35, d+rand(s+3)*60-30, w)) | cut(slab((c[0],c[1],c[2]-0.10), rand(s+4)*70-35, d+rand(s+5)*60-30, w))
+def ring(z, rx, ry, y=0, n=10, dz=0) = [(rx*cos(2*pi*(i+0.5)/n)*(0.93+0.14*rand(i+int(z*500))), y+ry*sin(2*pi*(i+0.5)/n)*(0.93+0.14*rand(i+int(z*700))), z+dz) for i in range(n)]
+
+_t = [(0.66,0.20,0.17,0.06),(0.80,0.24,0.20,0.05),(0.98,0.29,0.25,0.03),(1.18,0.37,0.29,0.02),(1.36,0.35,0.25,0.02),(1.50,0.20,0.17,0.04)]
+_trunk = loft([ring(q[0],q[1],q[2],q[3]) for q in _t])
+trunk = _trunk | cut(slab((0,0,0.80),14,8,0.02)) | cut(slab((0,0,1.02),-16,-14,0.024)) | cut(slab((0.02,0,1.24),24,22,0.024)) | cut(slab((0.07,0,1.24),8,72,0.024)) | cut(slab((-0.12,0,1.1),-20,-62,0.018)) | bind(p,["hips","spine","chest"]) | stone()
+core = loft([ring(q[0],q[1]*0.86,q[2]*0.86,q[3],10,0.03 if q[0]<1 else -0.03) for q in _t]) | bind(p,["hips","spine","chest"]) | glow()
+_arm = tube([(0.27,-0.02,1.30),(0.38,-0.02,1.17),(0.48,-0.03,1.00),(0.53,-0.05,0.86),(0.59,-0.09,0.66)],[0.13,0.13,0.105,0.135,0.115],segs=8)
+arms = both(crack(crack(_arm,(0.37,-0.02,1.16),-35,3),(0.545,-0.05,0.82),-15,11)) | bind(p,["arm_l","forearm_l","arm_r","forearm_r"]) | stone()
+_leg = tube([(0.14,0.05,0.76),(0.17,0.01,0.58),(0.19,-0.02,0.42),(0.195,0.01,0.26),(0.20,0.04,0.08)],[0.125,0.125,0.10,0.105,0.09],segs=8)
+legs = both(crack(crack(_leg,(0.16,0.01,0.62),0,20),(0.195,0.01,0.24),0,31)) | bind(p,["hips","thigh_l","shin_l","thigh_r","shin_r"]) | stone()
+limb_core = both(join(tube([(0.27,-0.02,1.28),(0.38,-0.02,1.17),(0.48,-0.03,1.00),(0.53,-0.05,0.86),(0.60,-0.095,0.55)],[0.10,0.108,0.088,0.114,0.068],segs=8), tube([(0.14,0.05,0.74),(0.17,0.01,0.58),(0.19,-0.02,0.42),(0.195,0.01,0.26),(0.20,0.04,0.10)],[0.10,0.106,0.084,0.088,0.07],segs=8))) | bind(p,["hips","arm_l","forearm_l","arm_r","forearm_r","thigh_l","shin_l","thigh_r","shin_r"]) | glow()
+_fist = join(box(0.20,0.19,0.20) | bevel(all,0.05) | rot(12,-10,8) | move(0.605,-0.10,0.53), [box(0.055,0.09,0.085) | bevel(all,0.018) | rot(15,-10,10*k) | move(0.545+0.045*k,-0.20,0.50-0.004*k) for k in range(4)], box(0.06,0.11,0.07) | bevel(all,0.018) | rot(0,20,-30) | move(0.51,-0.13,0.56))
+fists = both(_fist) | bind(p,["hand_l","hand_r"]) | stone()
+_foot = join(box(0.20,0.32,0.13) | bevel(all,0.045) | move(0.205,-0.03,0.068), [box(0.055,0.08,0.075) | bevel(all,0.018) | move(0.145+0.06*k,-0.20,0.04) for k in range(3)])
+feet = both(_foot) | bind(p,["foot_l","foot_r"]) | stone()
+# ---- plates: a ridge of shoulders, spikes down the back
+def rock(c, s, r, n=1) = icosphere(1,n) | scale(s[0],s[1],s[2]) | rot(r[0],r[1],r[2]) | move(c[0],c[1],c[2])
+_pads = both(join(rock((0.33,0,1.38),(0.17,0.18,0.13),(10,28,0)), rock((0.44,0.02,1.27),(0.10,0.13,0.10),(0,50,20)), cone(0.055,0.004,0.20) | rot(0,38,0) | move(0.42,0.03,1.50)))
+pads = _pads | bind(p,["shoulder_l","arm_l","shoulder_r","arm_r"]) | pale()
+_ridge = [cone(0.065-0.006*i,0.004,0.24-0.02*i,segs=5) | rot(-50-10*i,0,14*(i%2)-7) | move(0.02*(i%2)-0.01,0.25-0.015*i,1.46-0.16*i) for i in range(4)]
+ridge = join(_ridge) | bind(p,["chest","spine"]) | pale()
+# ---- head: low between the shoulders, a jutting jaw, short horns
+_skull = join(rock((0,-0.22,1.47),(0.125,0.135,0.115),(-8,0,0)), box(0.25,0.10,0.045) | bevel(all,0.016) | rot(16,0,0) | move(0,-0.325,1.515), box(0.20,0.15,0.075) | bevel(all,0.025) | rot(8,0,0) | move(0,-0.300,1.375),
+  both(box(0.05,0.06,0.10) | bevel(all,0.016) | rot(0,-14,0) | move(0.095,-0.30,1.435)), tube([(0,-0.10,1.36),(0,-0.18,1.42)],[0.11,0.10],segs=8), both(tube([(0.09,-0.20,1.55),(0.165,-0.21,1.60),(0.19,-0.27,1.68)],[0.042,0.028,0.004],segs=6)),
+  [cone(0.013,0.002,0.045,segs=5) | move(0.028*k,-0.362,1.428) for k in (-2,-1,1,2)])
+skull = _skull | bind(p,"head") | stone()
+eyes = both(sphere(0.022,segs=8,rings=6) | scale(1.5,0.7,0.6) | rot(0,16,0) | move(0.052,-0.345,1.478)) | bind(p,"head") | glow(5)
+maw = box(0.15,0.10,0.04) | move(0,-0.30,1.425) | bind(p,"head") | glow(2.5)

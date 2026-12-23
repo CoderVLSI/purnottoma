@@ -1,0 +1,159 @@
+extends Node
+## Automatic checks. Run: godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- <logic | stage N | shots DIR hub 1 2 ...>
+## Never touches the player's save file.
+
+var fails := 0
+
+func _ready() -> void:
+	Game.save_enabled = false
+	Game.unlocked = Game.forms.map(func(f: Dictionary) -> String: return f.id)
+	var a := OS.get_cmdline_user_args()
+	match a[0]:
+		"logic":
+			await _logic()
+		"stage":
+			await _stage(int(a[1]))
+		"shots":
+			await _shots(a[1], a.slice(2))
+	print("SMOKE %s fails=%d" % [a[0], fails])
+	get_tree().quit(1 if fails else 0)
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		fails += 1
+		print("  FAIL ", what)
+
+func _make(n: int) -> Stage:
+	var s := Stage.new()
+	s.info = Game.stages[n - 1]
+	add_child(s)
+	return s
+
+func _sleep(t: float) -> void:
+	await get_tree().create_timer(t).timeout
+
+func _logic() -> void:
+	_check(Game.forms.size() == 24, "24 forms")
+	_check(Game.weapons.size() == 8, "8 weapons")
+	for i in range(1, 9):
+		_check(Game.forms_of_stage(i).size() == 3, "3 forms in stage %d" % i)
+	for f: Dictionary in Game.forms:
+		_check(Powers.COOLDOWN.has(f.kind), "cooldown of " + f.kind)
+		_check(ResourceLoader.exists("res://assets/models/%s.glb" % f.id), "model of " + f.id)
+	var s := _make(1)
+	s._live = false
+	await _sleep(0.3)
+	var p := s.player
+	for w in 8:
+		p.set_weapon(w, true)
+		p.position = Vector3(0, 0, 8)
+		var e := s.spawn("asura_brute")
+		e.position = Vector3(0, 0, 10.2)
+		e.held = 99.0
+		await _sleep(0.2)
+		p.attack()
+		await _sleep(1.6)
+		_check(e.hp < e.max_hp, "weapon %s hits" % p.weapon.id)
+		s.enemies.erase(e)
+		e.free()
+	for f: Dictionary in [Game.form("")] + Game.forms:
+		p.set_form(f.id, true)
+		p.position = Vector3(0, 0, 8)
+		p.hp = 50.0
+		p.cooldown = 0.0
+		var e := s.spawn("asura_brute")
+		e.position = Vector3(0, 0, 11.5)
+		await _sleep(0.2)
+		p.use_power()
+		_check(p.cooldown > 0.0, "power %s starts" % f.kind)
+		if f.kind == "slowtime":
+			_check(s.foe_speed < 0.5, "time slows")
+		if f.kind == "shield":
+			p.hurt(20.0, e)
+			_check(p.hp == 50.0, "ward stops harm")
+		await _sleep(5.0)
+		if f.kind == "heal":
+			_check(p.hp > 50.0, "heal heals")
+		elif f.kind != "slowtime":
+			_check(not is_instance_valid(e) or e.hp < e.max_hp, "power %s hurts" % f.kind)
+		await _sleep(3.0)
+		p.invulnerable = 0.0
+		if is_instance_valid(e):
+			s.enemies.erase(e)
+			e.free()
+	s.queue_free()
+	await _sleep(1.0)
+
+## The autopilot fights a whole stage.
+func _stage(n: int) -> void:
+	var s := _make(n)
+	s.player.autopilot = true
+	var why := [""]
+	s.lost.connect(func(w: String) -> void: why[0] = w)
+	var three := Game.forms_of_stage(n)
+	s.player.set_form(three[0].id, true)
+	for w in s.waves():
+		Game.weapon_index = (n + w) % 8
+		s.player.set_weapon(Game.weapon_index, true)
+		var done := [false]
+		s.wave_cleared.connect(func(_i: int) -> void: done[0] = true, CONNECT_ONE_SHOT)
+		s.begin(w)
+		var t := 0.0
+		while not done[0] and why[0] == "" and t < 240.0:
+			await _sleep(0.5)
+			t += 0.5
+		print("  stage %d wave %d: %s after %.0f s, hp %.0f, heart %.0f/%.0f %s" % [n, w + 1, "clear" if done[0] else "NOT clear", t, s.player.hp, s.heart_hp, s.heart_max, why[0]])
+		if not done[0]:
+			fails += 1
+			break
+	s.queue_free()
+	await _sleep(0.5)
+
+func _snap(path: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(path)
+	print("  ", path)
+
+func _shots(dir: String, which: Array) -> void:
+	for id: String in which:
+		var hud := Hud.new()
+		add_child(hud)
+		hud._fade.color.a = 0.0
+		var w: World
+		if id == "hub":
+			w = Hub.new()
+			add_child(w)
+		elif id == "title":
+			w = World.new()
+			add_child(w)
+			Scenery.vaikuntha(w)
+			Scenery.put(w, "purushottama", Vector3(0, 0, 3.0))
+			var cam := Camera3D.new()
+			cam.fov = 42.0
+			cam.far = 900.0
+			w.add_child(cam)
+			cam.position = Vector3(-1.0, 0.9, 8.2)
+			cam.look_at(Vector3(-1.75, 1.65, 3.0))
+			cam.make_current()
+			hud.title_menu()
+		else:
+			var n := int(id)
+			w = _make(n)
+			w.player.set_form(Game.forms_of_stage(n)[n % 3].id if n % 2 == 0 else "", true)
+			w.player.set_weapon(n % 8, true)
+			for k in 5:
+				var e := (w as Stage).spawn(Stage.TYPES[k % 4])
+				e.position = Vector3((k - 2) * 2.6, 0, -2.5 - 1.2 * (k % 2))
+			if (w as Stage).info.boss != "":
+				(w as Stage).boss = (w as Stage).spawn((w as Stage).info.boss)
+		if id != "title":
+			hud.watch(w)
+		await _sleep(1.2)
+		if w is Stage:
+			w.player.cooldown = 0.0
+			w.player.use_power()
+			await _sleep(0.35)
+		await _snap("%s/%s.png" % [dir, id])
+		w.queue_free()
+		hud.queue_free()
+		await get_tree().process_frame

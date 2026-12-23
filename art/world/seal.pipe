@@ -1,0 +1,16 @@
+# Glowing glyph disc, 3 m across, 3 cm thick, geometric only
+
+base = cyl(1.46,0.014,segs=64,z0=0) | mat("seal_dark",color=(0.13,0.14,0.36),emissive=(0.1,0.12,0.45),emission=0.4,roughness=0.4)
+gold_glow = join([pipe(1.5,1.42,0.03,segs=64,z0=0),pipe(1.2,1.17,0.024,segs=64,z0=0),pipe(0.72,0.69,0.024,segs=48,z0=0),pipe(0.3,0.26,0.028,segs=32,z0=0)]
+ +[extrude2d([(0.34,0),(0.46,0.075),(0.66,0),(0.46,-0.075)],0.024) | rot(0,0,45*i) for i in range(8)]
+ +[extrude2d([(1.23,0),(1.31,0.05),(1.4,0),(1.31,-0.05)],0.024) | rot(0,0,22.5*i) for i in range(16)]) | mat("seal_gold",color=(1,0.82,0.45),emissive=(1,0.68,0.25),emission=2)
+def sq(a0,r) = [(r*cos(radians(a0+j*90)),r*sin(radians(a0+j*90))) for j in range(4)]
+cyan_glow = join([extrude2d(sq(a0,1.16),0.018+0.002*k,holes=[sq(a0,1.07)]) for (k,a0) in ((0,0),(1,45),(2,22.5),(3,67.5))]
+ +[cyl(0.14,0.028,segs=24,z0=0),pipe(0.23,0.2,0.024,segs=24,z0=0)]
+ +[pipe(0.055,0.03,0.024,segs=12,z0=0) | move(0.62*cos(pi*i/4+pi/8),0.62*sin(pi*i/4+pi/8),0) for i in range(8)]) | mat("seal_cyan",color=(0.55,0.95,1),emissive=(0.25,0.8,1),emission=1.8)
+
+# lights and camera would end up in the GLB: to render, remove the '#view ' marks
+#view camera((0,-3.2,3.2),(0,-0.05,0),fov=38)
+#view world(top=(0.35,0.5,0.85),horizon=(1,0.85,0.75),strength=0.8)
+#view sun(dir=(-0.5,0.8,-0.8),strength=3)
+render(size=(640,480),spp=12,ground=false)

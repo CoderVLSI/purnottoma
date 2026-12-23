@@ -2,12 +2,13 @@ rig = skeleton("biped", 1.85, names="humanoid", root=true,
   add=[("hair",(0,0.10,1.66),(0,0.15,1.42),"head"), ("hair2",0,(0,0.17,1.15),"hair"),
     ("sash",(0,-0.13,0.98),(0,-0.16,0.68),"hips"), ("sash2",0,(0,-0.16,0.36),"sash"),
     ("back",(0,0.10,1.35),(0,0.30,1.35),"chest"),
-    ("weapon_l",(0.625,-0.04,0.96),(0.625,-0.34,0.96),"hand_l","socket")])
+    ("weapon_l",(0.625,-0.04,0.96),(0.625,-0.34,0.96),"hand_l","socket")] + extra_bones)
 _br = sin(2*pi*t/3)
 _c = keys(t, [(0,0),(0.35,1),(0.7,1),(1.2,0)])
 if_cast = pose(cycle(rig,"idle"), arm_l=(20*_c,-75*_c,0), arm_r=(20*_c,75*_c,0), forearm_l=(0,-40*_c,0), forearm_r=(0,40*_c,0), chest=(-8*_c,0,0), head=(-10*_c,0,0))
 if_bless = pose(rig, arm_r=(-25,-8,0), forearm_r=(-105,0,0), arm_l=(0,28,0), forearm_l=(-20,0,0), chest=(1.5*_br,0,0), head=(3+1.5*_br,0,0), move=(0,0,0.02*_br))
 p = if_cast if clip=="cast" else (if_bless if clip=="bless" else cycle(rig, clip))
+p = pose(p, extra_pose)
 p = jiggle(p, ["hair","sash"], stiffness=1.8, damping=0.25, bend=40)
 
 def both(m) = m | mirror(x)

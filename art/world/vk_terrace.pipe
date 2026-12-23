@@ -1,0 +1,27 @@
+# Round lotus plaza of Vaikuntha: 60 m across, walking surface at z=0, body below (to z=-4.4), inlays at most 1 cm proud
+def disc(r,z0,z1,s=96) = cyl(r,z1-z0,segs=s,z0=z0)
+def band(r0,r1,z,s=96) = pipe(r1,r0,z+0.02,segs=s,z0=-0.02)
+# flat petal of length L from radius r, half width w at its middle, along +x
+def leafpts(r,L,w,n=6) = [(r+L*i/n,w*sin(pi*(i/n)**0.8)) for i in range(n+1)]+[(r+L*i/n,-w*sin(pi*(i/n)**0.8)) for i in range(n-1,0,-1)]
+def leaf(r,L,w,z) = extrude2d(leafpts(r,L,w),-0.02,z)
+def turn(p,n,o=0) = join([p | rot(0,0,360*(i+o)/n) for i in range(n)])
+# hollow outline of a flat petal
+def line(r,L,w,t,z) = extrude2d(leafpts(r,L,w),-0.02,z,holes=[leafpts(r+t*2.2,L-t*4.4,w-t)])
+def petal(r,L,w,z,up) = loft([[(r+L*u,v*w*s,z+up*u**2.2+0.16*w*v*v+t) for (v,t) in ((-1,0),(-0.5,0),(0,0),(0.5,0),(1,0),(0.6,-0.5),(-0.6,-0.5))] for (u,s) in ((0,0.8),(0.3,1),(0.6,0.85),(0.85,0.45),(1,0.03))])
+
+ivory = join([disc(27.4,-0.7,0),disc(24,-2.6,-0.6),disc(19,-3.6,-2.5),disc(12,-4.4,-3.5)]) | smooth(35) | mat("ivory_stone",color=(0.93,0.89,0.82),roughness=0.4)
+rose = join([turn(petal(25.6,4.4,2.35,-0.62,0.55),36,0.5)]+[turn(leaf(4.2,4.6,1.05,0.006),12)]+[band(17,18.4,0.006)]) | smooth(40) | mat("rose_inlay",color=(0.86,0.5,0.52),roughness=0.4)
+blush = join([turn(petal(24.5,4.2,2.3,-1.35,0.35),36),turn(petal(22,4.6,2.4,-2.7,0.7),30,0.5)]) | smooth(40) | mat("blush_stone",color=(0.98,0.78,0.74),roughness=0.45)
+indigo = join([turn(leaf(10.2,6,1.5,0.006),16),band(24.6,25.6,0.006),disc(2.1,-0.02,0.006,48),turn(leaf(4.9,2.6,0.5,0.008),12,0.5)]) | mat("indigo_inlay",color=(0.17,0.22,0.5),roughness=0.3)
+gold = join([band(26.9,27.42,0.01),band(24.4,24.62,0.01),band(18.38,18.6,0.01),band(16.8,17.02,0.01),band(9.6,9.8,0.01),band(8.95,9.1,0.01),band(3.6,3.85,0.01),band(2.05,2.25,0.01,48),
+  turn(line(4.2,4.6,1.05,0.1,0.01),12),turn(line(10.2,6,1.5,0.13,0.01),16),turn(leaf(12.2,2.2,0.42,0.01),16),
+  turn(line(19,5,1.7,0.13,0.01),24),turn(leaf(20.4,2.4,0.55,0.01),24),turn(leaf(0.25,1.6,0.3,0.01),8),
+  turn(extrude2d([(17.2,0),(17.7,0.32),(18.2,0),(17.7,-0.32)],-0.02,0.01),48),
+  pipe(24.15,23.6,0.35,segs=96,z0=-1.9),pipe(19.2,18.6,0.4,segs=96,z0=-3.2)]) | mat("gold_trim",color=(1.0,0.74,0.28),metallic=0.55,roughness=0.3)
+teal = join([turn(leaf(10.6,4.2,0.55,0.008),16,0.5),turn(leaf(19.4,3.4,0.6,0.008),24,0.5)]) | mat("teal_inlay",color=(0.12,0.52,0.52),roughness=0.3)
+
+# lights and camera would end up in the GLB: to render, remove the '#view ' marks
+#view camera((0,-46,34),(0,-1,-2),fov=52)
+#view world(top=(0.35,0.5,0.85),horizon=(1,0.85,0.75),strength=0.8)
+#view sun(dir=(-0.5,0.8,-0.8),strength=3)
+render(size=(640,480),spp=12,ground=false)

@@ -1,0 +1,14 @@
+# Withered tree, 6 m tall
+
+# branch from p, heading a (degrees), slope b, length l, radius r, depth d
+def tip(p,a,b,l) = (p[0]+l*cos(radians(b))*cos(radians(a)),p[1]+l*cos(radians(b))*sin(radians(a)),p[2]+l*sin(radians(b)))
+def mid(p,a,b,l,s) = (p[0]+0.5*l*cos(radians(b))*cos(radians(a))+0.12*l*(rand(s)-0.5),p[1]+0.5*l*cos(radians(b))*sin(radians(a))+0.12*l*(rand(s+1)-0.5),p[2]+0.5*l*sin(radians(b))-0.08*l)
+def limb(p,a,b,l,r,d,s) = [tube([p,mid(p,a,b,l,s),tip(p,a,b,l)],[r,r*0.8,r*0.56 if d>0 else 0.008],segs=7 if d>1 else 5)]+([m for k in range(3 if d>1 else 2) for m in limb(tip(p,a,b,l),a+k*(125 if d>1 else 70)-35+50*rand(s+k,seed=5),clamp(b-8-30*rand(s+k,seed=6)+(18 if k==1 else 0),-25,80),l*(0.62+0.16*rand(s+k,seed=7)),r*0.6,d-1,s*3+k+1)] if d>0 else [])
+trunk = join(limb((0,0,-0.05),30,82,2.4,0.34,4,1)+limb((0.08,0.02,1.5),200,38,1.3,0.15,2,7)
+ +[tube([(0.1*cos(a),0.1*sin(a),0.7),(0.38*cos(a),0.38*sin(a),0.16),(0.95*cos(a+0.2),0.95*sin(a+0.2),-0.04)],[0.2,0.13,0.03],segs=6) for a in (0.2,1.5,2.6,3.9,5.1)]) | smooth(60) | mat("dead_wood",color=(0.4,0.35,0.32),roughness=0.95)
+
+# lights and camera would end up in the GLB: to render, remove the '#view ' marks
+#view camera((3.5,-10,3),(0,0,2.9),fov=42)
+#view world(top=(0.35,0.5,0.85),horizon=(1,0.85,0.75),strength=0.8)
+#view sun(dir=(-0.5,0.8,-0.8),strength=3)
+render(size=(640,480),spp=12,ground=false)

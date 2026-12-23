@@ -1,0 +1,1176 @@
+#!/usr/bin/env python3
+"""Synthesise all music, effects and ambience of the game (original, offline, seeded).
+
+    pip install numpy scipy
+    python3 tools/make_audio.py              # everything
+    python3 tools/make_audio.py title hit    # only these
+    python3 tools/make_audio.py --list
+    python3 tools/make_audio.py --stems DIR title   # also write lead/backing stems, for checking the mix
+
+Music goes to assets/audio/music, effects and amb_* loops to assets/audio/sfx. Needs ffmpeg with libvorbis.
+Loops are rendered into a circular buffer (notes, filters and reverb all wrap round), so the end runs into the start.
+"""
+import json, os, subprocess, sys, time, zlib
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
+from concurrent.futures import ProcessPoolExecutor
+import numpy as np
+from scipy import fft as sf
+from scipy.ndimage import maximum_filter1d, uniform_filter1d
+
+SR = 44100
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "assets", "audio")
+TAU = 2 * np.pi
+F = np.float32
+STEMS = None
+
+# ------------------------------------------------------------------ basics
+def tt(dur):
+    return np.arange(max(1, int(dur * SR)), dtype=np.float64) / SR
+
+def seed_of(name):
+    return zlib.crc32(name.encode())
+
+def filt(x, curve):
+    """Zero-phase (circular) filter; curve maps an array of Hz to gain."""
+    n = x.shape[-1]
+    return sf.irfft(sf.rfft(x) * curve(sf.rfftfreq(n, 1 / SR)).astype(F), n)
+
+def lp(fc, order=2):
+    return lambda f: 1 / np.sqrt(1 + (f / fc) ** (2 * order))
+
+def hp(fc, order=2):
+    return lambda f: 1 / np.sqrt(1 + (fc / np.maximum(f, 1e-3)) ** (2 * order))
+
+def bp(lo, hi, order=2):
+    return lambda f: hp(lo, order)(f) * lp(hi, order)(f)
+
+def peaks(ps, floor=0.0):
+    """Sum of resonances (centre Hz, bandwidth Hz, gain)."""
+    return lambda f: floor + sum(g / np.sqrt(1 + ((f - c) / (b / 2)) ** 2) for c, b, g in ps)
+
+def mul(*cs):
+    def go(f):
+        y = 1.0
+        for c in cs:
+            y = y * c(f)
+        return y
+    return go
+
+def edges(x, a=0.002, r=0.01):
+    """Click-free start and end."""
+    x = np.array(x, dtype=np.float64)
+    na, nr = max(1, int(a * SR)), max(1, int(r * SR))
+    x[:na] *= np.linspace(0, 1, na)
+    x[-nr:] *= np.linspace(1, 0, nr) ** 2
+    return x
+
+def smooth(u):
+    u = np.clip(u, 0, 1)
+    return u * u * (3 - 2 * u)
+
+def env(t, pts):
+    """Smooth breakpoint envelope [(time, value), ...]."""
+    ts, vs = zip(*pts)
+    i = np.clip(np.searchsorted(ts, t, side="right") - 1, 0, len(ts) - 2)
+    ts, vs = np.array(ts, float), np.array(vs, float)
+    return vs[i] + (vs[i + 1] - vs[i]) * smooth((t - ts[i]) / np.maximum(ts[i + 1] - ts[i], 1e-9))
+
+def osc_saw(f, n, ph):
+    """Band-limited (polyBLEP) saw, f is an array or a number."""
+    dt = np.broadcast_to(np.asarray(f, np.float64) / SR, (n,))
+    p = (ph + np.cumsum(dt)) % 1.0
+    y = 2 * p - 1
+    a = p < dt
+    u = p[a] / dt[a]
+    y[a] -= u + u - u * u - 1
+    b = p > 1 - dt
+    u = (p[b] - 1) / dt[b]
+    y[b] -= u * u + u + u + 1
+    return y
+
+def noise_band(rng, n, fc, bw):
+    """Noise in a band of width bw (Hz) whose centre fc (Hz, array or number) may move."""
+    m = int(2 ** np.ceil(np.log2(n + 1)))
+    a, b = (filt(rng.standard_normal(m).astype(F), lp(bw / 2, 2))[:n] for _ in range(2))
+    k = np.sqrt(SR / bw) * 0.5
+    ph = TAU * np.cumsum(np.broadcast_to(np.asarray(fc, np.float64), (n,))) / SR
+    return k * (a * np.cos(ph) - b * np.sin(ph))
+
+def white(rng, n, curve):
+    m = int(2 ** np.ceil(np.log2(n + 1)))
+    y = filt(rng.standard_normal(m).astype(F), curve)[:n]
+    return y / (y.std() + 1e-9)
+
+# ------------------------------------------------------------------ pitch (just intonation, Indian note names)
+RATIO = {"S": 1, "r": 16/15, "R": 9/8, "g": 6/5, "G": 5/4, "m": 4/3, "M": 45/32, "P": 3/2,
+         "d": 8/5, "D": 5/3, "n": 9/5, "N": 15/8}
+
+def pitch(tok):
+    """S R G ... with ' for the octave above and , for the octave below."""
+    return RATIO[tok[0]] * 2.0 ** (tok.count("'") - tok.count(","))
+
+def parse(s):
+    """'^G:1.5 -:1' -> [(ratio or None, beats, grace)]; '|' is only for reading."""
+    out = []
+    for w in s.replace("|", " ").split():
+        n, b = w.split(":")
+        g = n.startswith("^")
+        n = n.lstrip("^")
+        out.append((None if n == "-" else pitch(n), float(b), g))
+    return out
+
+# ------------------------------------------------------------------ instruments (mono arrays)
+class Voices:
+    """Instrument library with its own random stream and a cache of struck notes."""
+    def __init__(self, rng):
+        self.rng, self.cache = rng, {}
+
+    def _c(self, key, make):
+        k = key + (int(self.rng.integers(3)),)          # three takes of each note, for life
+        if k not in self.cache:
+            self.cache[k] = np.asarray(make(), F)
+        return self.cache[k]
+
+    def partials(self, f, dur, amps, decays, ratios, bloom=None, attack=0.002):
+        t = tt(dur)
+        y = np.zeros(len(t))
+        for k, (a, d, r) in enumerate(zip(amps, decays, ratios)):
+            if f * r > 15000 or a < 1e-4:
+                continue
+            m = min(len(t), int(d * 7 * SR))
+            e = np.exp(-t[:m] / d)
+            if bloom is not None:
+                e = e * (0.35 + 0.65 * smooth(t[:m] / max(bloom[k], 1e-3)))
+            y[:m] += a * e * np.sin(TAU * f * r * t[:m] + self.rng.uniform(0, TAU))
+        return edges(y, attack, min(0.3, dur / 3))
+
+    def tanpura(self, f):
+        """Long string whose upper harmonics bloom one after another (jawari buzz)."""
+        def make():
+            k = np.arange(1, 33)
+            amp = k ** -0.75 * (0.55 + 0.45 * np.cos(k * 0.9)) ** 2 + 0.25 / k
+            amp *= 1 / (1 + (k * f / 2600) ** 3)
+            stiff = k * np.sqrt(1 + 2e-5 * k * k)
+            return self.partials(f * 2 ** (self.rng.normal(0, 1.2) / 1200), 5.5, amp, 2.6 / (1 + 0.05 * k), stiff,
+                                 bloom=0.05 + 0.045 * k, attack=0.012)
+        return self._c(("tan", round(f, 2)), make)
+
+    def santoor(self, f, dur=2.6):
+        def make():
+            y = 0
+            for c in (-3, 2.5):
+                k = np.arange(1, 13)
+                amp = k ** -1.15 * np.abs(np.sin(k * np.pi * 0.13)) * 1.8 / (1 + (k * f / 5000) ** 2)
+                y = y + self.partials(f * 2 ** (c / 1200), dur, amp, 1.1 / (1 + 0.35 * k), k * np.sqrt(1 + 1.2e-4 * k * k))
+            n = int(0.012 * SR)
+            y[:n] += 0.10 * white(self.rng, n, bp(900, 4500)) * np.linspace(1, 0, n) ** 2
+            return y
+        return self._c(("san", round(f, 2)), make)
+
+    def sitar(self, f, dur=3.0):
+        def make():
+            k = np.arange(1, 25)
+            amp = k ** -0.8 * np.abs(np.sin(k * np.pi * 0.09)) * 2 / (1 + (k * f / 3600) ** 2)
+            return self.partials(f, dur, amp, 1.4 / (1 + 0.09 * k), k * np.sqrt(1 + 3e-5 * k * k), bloom=0.012 * k)
+        return self._c(("sit", round(f, 2)), make)
+
+    def harp(self, f, dur=2.8):
+        def make():
+            k = np.arange(1, 9)
+            return self.partials(f, dur, k ** -1.9, 1.3 / (1 + 0.6 * k) * (300 / f) ** 0.25, k * 1.0, attack=0.004)
+        return self._c(("harp", round(f, 2)), make)
+
+    def bell(self, f, dur=6.0):
+        def make():
+            r = np.array([0.5, 1, 1.002, 1.5, 2, 2.004, 2.51, 3.01, 4.07, 5.33, 6.7])
+            a = np.array([.35, .8, .5, .22, .55, .3, .22, .2, .12, .06, .03])
+            d = np.array([3.2, 2.4, 2.4, 1.4, 1.5, 1.5, .9, .7, .4, .25, .15]) * dur / 6
+            return self.partials(f, dur, a, d, r)
+        return self._c(("bell", round(f, 2), dur), make)
+
+    def manjira(self):
+        def make():
+            r = np.array([1, 1.013, 1.47, 2.09, 2.56])
+            return self.partials(2350, 0.9, [.6, .5, .3, .2, .1], [.28, .3, .16, .1, .06], r)
+        return self._c(("manj",), make)
+
+    def shaker(self):
+        def make():
+            t = tt(0.09)
+            return white(self.rng, len(t), bp(3500, 7500)) * np.exp(-t / 0.02) * smooth(t / 0.01) * 0.3
+        return self._c(("shk",), make)
+
+    # --- drums
+    def tabla(self, stroke, f):
+        """na/tin: ringing treble drum tuned to f; ge: bass drum with the pitch rise; ke: closed slap."""
+        def make():
+            if stroke == "ge":
+                t = tt(0.75)
+                fr = 78 + 34 * smooth(t / 0.22) * np.exp(-t / 0.6) + 60 * np.exp(-t / 0.012)
+                y = np.sin(TAU * np.cumsum(fr) / SR) * np.exp(-t / 0.26)
+                y += 0.25 * np.sin(2 * TAU * np.cumsum(fr) / SR) * np.exp(-t / 0.1)
+                return edges(y * 1.1, 0.001, 0.1)
+            if stroke == "ke":
+                t = tt(0.12)
+                return edges(0.7 * white(self.rng, len(t), bp(350, 2600)) * np.exp(-t / 0.018) * 0.6, 0.001, 0.03)
+            d = np.array([.30, .24, .16, .10, .07]) * (1 if stroke == "tin" else 0.6)
+            a = [.9, .45, .35, .16, .08] if stroke == "tin" else [.45, .7, .55, .25, .12]
+            y = self.partials(f, 0.9, a, d, [1, 2.0, 3.01, 4.02, 5.03], attack=0.0008)
+            n = int(0.01 * SR)
+            y[:n] += 0.35 * white(self.rng, n, bp(800, 5000)) * np.linspace(1, 0, n) ** 2
+            return y * 0.8
+        return self._c(("tab", stroke, round(f, 1)), make)
+
+    def dhol(self, f=62, dur=1.1, hard=1.0):
+        """Big skin drum (dhol, taiko): falling fundamental, skin modes, stick slap."""
+        def make():
+            t = tt(dur)
+            ph = TAU * np.cumsum(f * (1 + 0.9 * np.exp(-t / 0.03) + 0.12 * np.exp(-t / 0.2))) / SR
+            y = np.sin(ph) * np.exp(-t / (dur * 0.26))
+            for r, a, d in ((1.59, .4, .13), (2.14, .28, .09), (2.65, .18, .07), (3.5, .1, .05)):
+                y += a * np.sin(ph * r + self.rng.uniform(0, 6)) * np.exp(-t / (d * dur))
+            y += 0.55 * hard * white(self.rng, len(t), bp(180, 2200)) * np.exp(-t / 0.016)
+            return edges(np.tanh(y * 1.3), 0.0008, 0.2)
+        return self._c(("dhol", round(f, 1), dur, hard), make)
+
+    def rim(self):
+        def make():
+            t = tt(0.16)
+            y = 0.8 * white(self.rng, len(t), bp(700, 3800)) * np.exp(-t / 0.014) * 0.5
+            return edges(y + 0.6 * np.sin(TAU * 410 * t) * np.exp(-t / 0.03), 0.0008, 0.05)
+        return self._c(("rim",), make)
+
+    def swell(self, dur, up=True):
+        """Cymbal-like wash that grows (or fades)."""
+        t = tt(dur)
+        y = white(self.rng, len(t), bp(1800, 6000, 1)) * 0.25
+        return edges(y * ((t / dur) ** 2.5 if up else np.exp(-4 * t / dur)), 0.004, 0.06 if up else 0.3)
+
+    # --- sustained
+    def ensemble(self, f, dur, att, rel, voices=5, det=9, vib=0.003):
+        """List of (saw voice, pan), to be coloured by the bus filter (strings, choir)."""
+        t = tt(dur + rel)
+        e = smooth(t / att) * smooth((dur + rel - t) / rel)
+        out = []
+        for i in range(voices):
+            c = (i / (voices - 1) - 0.5) * 2 * det + self.rng.normal(0, 1) if voices > 1 else 0
+            v = 1 + vib * np.sin(TAU * self.rng.uniform(4.6, 5.8) * t + self.rng.uniform(0, 6)) * smooth(t / 0.8)
+            am = 1 + 0.12 * np.sin(TAU * self.rng.uniform(.3, .9) * t + self.rng.uniform(0, 6))
+            y = osc_saw(f * 2 ** (c / 1200) * v, len(t), self.rng.uniform())
+            out.append(((y * e * am / voices ** 0.5).astype(F), (i % 2 * 2 - 1) * self.rng.uniform(.25, .9)))
+        return out
+
+    def line(self, notes, base, beat, scale, glide=0.075, vib=17, attack=0.07, dip=0.35, legato=0.0):
+        """Pitch and loudness curves of a sung line -> list of (start s, f0[], amp[])."""
+        phrases, cur, pos = [], [], 0.0
+        for r, b, g in notes:
+            if r is None:
+                if cur: phrases.append(cur)
+                cur = []
+            else:
+                cur.append((pos * beat, b * beat, r * base, g))
+            pos += b
+        if cur: phrases.append(cur)
+        res = []
+        for ph in phrases:
+            t0 = ph[0][0]
+            L = ph[-1][0] + ph[-1][1] - t0
+            t = tt(L + 0.18)
+            lf = np.full(len(t), np.log2(ph[0][2]))
+            depth, amp = np.zeros(len(t)), np.ones(len(t))
+            for i, (s, d, f, g) in enumerate(ph):
+                s -= t0
+                x = np.log2(f)
+                if i:
+                    w = min(glide * self.rng.uniform(.8, 1.3), d * 0.6)
+                    lf += (x - np.log2(ph[i - 1][2])) * smooth((t - s + w * 0.6) / w)
+                    amp *= 1 - dip * np.exp(-((t - s) / 0.022) ** 2)
+                if g:                                   # kan: brief touch of the scale note above
+                    up = min(v for v in scale if v > x + 0.01)
+                    lf += (up - x) * smooth((t - s + 0.02) / 0.03) * (1 - smooth((t - s - 0.06) / 0.05))
+                on = smooth((t - s - 0.22) / 0.35) * smooth((s + d - t) / 0.08)
+                depth += on * vib * min(1, d / 1.2)
+                amp *= 1 + 0.16 * np.sin(np.pi * np.clip((t - s) / d, 0, 1)) * min(1, d)
+            rate = 5.1 + 0.25 * np.sin(TAU * 0.13 * t + self.rng.uniform(0, 6))
+            lf += depth / 1200 * np.sin(TAU * np.cumsum(rate) / SR)
+            amp *= smooth(t / attack) * smooth((L + 0.18 - t) / 0.24)
+            res.append((t0, 2 ** lf, amp))
+        return res
+
+    def flute(self, f0, amp):
+        n = len(f0)
+        ph = TAU * np.cumsum(f0) / SR
+        y = np.sin(ph) + .34 * amp * np.sin(2 * ph + .4) + .15 * amp ** 2 * np.sin(3 * ph + 1) + .05 * amp ** 2 * np.sin(4 * ph)
+        br = white(self.rng, n, lp(260, 1))
+        br2 = white(self.rng, n, lp(500, 1))
+        air = white(self.rng, n, bp(1500, 5000, 1))
+        t = np.arange(n) / SR
+        chiff = 1 + 3 * np.exp(-t / 0.05)
+        return ((y + (.055 * br * np.sin(ph) + .05 * br2 * np.sin(2 * ph) + .014 * air) * chiff) * amp).astype(F)
+
+    def bowed(self, f0, amp, voices=4):
+        y = 0
+        for i in range(voices):
+            c = 2 ** (((i - (voices - 1) / 2) * 5) / 1200)
+            y = y + osc_saw(f0 * c, len(f0), self.rng.uniform())
+        return (y * amp / voices ** 0.5).astype(F)
+
+# ------------------------------------------------------------------ mixing
+STRINGS = mul(lp(2300, 1), lp(5200, 2), hp(90, 1), peaks([(290, 160, .5), (520, 260, .4), (1150, 700, .45)], .75))
+AAH = mul(peaks([(680, 170, 1), (1120, 220, .62), (2750, 420, .22), (3500, 600, .1)], .03), lp(4800, 2), hp(110, 1))
+OOH = mul(peaks([(340, 140, 1), (820, 200, .4), (2500, 420, .06)], .02), lp(3800, 2), hp(90, 1))
+LOW = mul(lp(700, 1), lp(2600, 2), peaks([(260, 200, .7), (560, 300, .5)], .5))
+FLAT = None
+
+class Mix:
+    """Buses in one buffer that is circular for loops. bus -> (filter, gain, reverb send, is lead)."""
+    BUS = {"tan": (hp(110, 1), 1, .25), "flute": (FLAT, 1, .42), "lead": (STRINGS, 1, .35), "strings": (STRINGS, 1, .4),
+           "aah": (AAH, 1, .6), "ooh": (OOH, 1, .6), "low": (LOW, 1, .35), "pluck": (FLAT, 1, .38),
+           "bell": (FLAT, 1, .55), "drum": (FLAT, 1, .16), "tabla": (FLAT, 1, .2), "big": (FLAT, 1, .3)}
+
+    def __init__(self, dur, loop, rng, rt=3.0):
+        self.N, self.loop, self.rng, self.rt = int(round(dur * SR)), loop, rng, rt
+        self.b = {}
+
+    def add(self, bus, y, t, gain=1.0, pan=0.0):
+        b = self.b.setdefault(bus, np.zeros((2, self.N), F))
+        i = int(round(t * SR))
+        if self.loop:
+            i %= self.N
+        elif i < 0:
+            y, i = y[-i:], 0
+        th = (np.clip(pan, -1, 1) + 1) * np.pi / 4
+        g = (gain * np.cos(th) * 1.414, gain * np.sin(th) * 1.414)
+        while len(y):
+            m = min(len(y), self.N - i)
+            for c in (0, 1):
+                b[c, i:i + m] += y[:m] * F(g[c])
+            y, i = y[m:], 0
+            if not self.loop:
+                break
+
+    def pads(self, bus, f, t, dur, gain, att=.3, rel=.6, **k):
+        for y, p in V(self).ensemble(f, dur, att, rel, **k):
+            self.add(bus, y, t, gain, p)
+
+    def ir(self):
+        n = int(self.rt * 1.2 * SR)
+        t = np.arange(n) / SR
+        out = []
+        for c in (0, 1):
+            w = self.rng.standard_normal(n).astype(F)
+            y = 0
+            for lo, hi, k in ((60, 350, 1.0), (350, 1800, .95), (1800, 5500, .5)):
+                y = y + filt(w, bp(lo, hi)) * np.exp(-6.9 * t / (self.rt * k))
+            y *= smooth(t / 0.03)
+            y = np.concatenate([np.zeros(int(.018 * SR)), y])
+            for _ in range(7):
+                y[int(self.rng.uniform(.012, .08) * SR)] += self.rng.choice([-1, 1]) * 2.2
+            out.append(y / np.sqrt((y ** 2).sum()))
+        return np.array(out, F)
+
+    def render(self, gains, name):
+        n = self.N if self.loop else self.N + int(self.rt * 1.3 * SR)
+        n = n if self.loop else sf.next_fast_len(n)
+        fr = sf.rfftfreq(n, 1 / SR)
+        H = sf.rfft(self.ir(), n)
+        tot, lead = 0, 0
+        for k, b in self.b.items():
+            curve, g, send = self.BUS[k]
+            X = sf.rfft(b, n) * F(g * gains.get(k, 1))
+            if curve is not None:
+                X *= curve(fr).astype(F)
+            X = X * (1 + send * H)
+            tot = tot + X
+            if k in ("flute", "lead"):
+                lead = lead + X
+        master = (hp(32, 2)(fr) * (1 + .75 * fr ** 2 / (fr ** 2 + 2600 ** 2)) * lp(9500, 2)(fr)).astype(F)
+        out = sf.irfft(tot * master, n)[:, :self.N]
+        if STEMS and not np.isscalar(lead):
+            l = sf.irfft(lead * master, n)[:, :self.N]
+            np.savez(os.path.join(STEMS, name + ".npz"), lead=l, back=out - l)
+        return out
+
+def V(m):
+    if not hasattr(m, "v"):
+        m.v = Voices(m.rng)
+    return m.v
+
+def lufs(x):
+    """Integrated loudness (BS.1770) of (channels, n)."""
+    x = np.atleast_2d(x)
+    n = x.shape[1]
+    z = np.exp(-1j * TAU * sf.rfftfreq(n, 1 / SR) / 48000)
+    H = (1.53512485958697 - 2.69169618940638 * z + 1.19839281085285 * z * z) / (1 - 1.69065929318241 * z + .73248077421585 * z * z)
+    H = H * (1 - 2 * z + z * z) / (1 - 1.99004745483398 * z + .99007225036621 * z * z)
+    p = (sf.irfft(sf.rfft(x) * H, n) ** 2).sum(0)
+    w, h = int(.4 * SR), int(.1 * SR)
+    c = np.concatenate([[0], np.cumsum(p, dtype=np.float64)])
+    s = np.arange(0, max(1, n - w), h)
+    b = (c[np.minimum(s + w, n)] - c[s]) / w + 1e-12
+    L = lambda v: -0.691 + 10 * np.log10(v)
+    b = b[L(b) > -70]
+    if not len(b): return -99
+    return float(L(b[L(b) > L(b.mean()) - 10].mean()))
+
+def limit(x, ceil, loop):
+    """Look-ahead limiter shared by both channels."""
+    mode = "wrap" if loop else "nearest"
+    w = int(.006 * SR) | 1
+    pk = maximum_filter1d(np.abs(x).max(0), w * 2 + 1, mode=mode)
+    g = np.minimum(1, ceil / np.maximum(pk, 1e-9))
+    return x * uniform_filter1d(uniform_filter1d(g, w, mode=mode), w, mode=mode)
+
+def master(x, target, loop, ceil=0.72):
+    for _ in range(2):
+        x = limit(x * 10 ** ((target - lufs(x)) / 20), ceil, loop)
+    return x
+
+# ------------------------------------------------------------------ arranging helpers
+CH = {"I": "S G P", "II": "R M D", "iii": "G P N", "IV": "m D S'", "V": "P N R'", "vi": "D, S G",
+      "i": "S g P", "iv": "m d S'", "bIII": "g P n", "v": "P n R'", "bVI": "d, S g", "bVII": "n, R m",
+      "S5": "S P S'", "bII": "r m d", "IVm": "m d S'"}
+
+class Song:
+    def __init__(self, name, sa, bpm, bars, per, loop=True, scale="SRGMPDN", tail=0, rt=3.0):
+        self.rng = np.random.default_rng(seed_of(name))
+        self.name, self.sa, self.beat, self.per = name, sa, 60 / bpm, per
+        if loop:                                       # bend the tempo by a hair so that the length suits the FFT
+            self.beat = sf.next_fast_len(int(bars * per * self.beat * SR)) / SR / (bars * per)
+        self.m = Mix(bars * per * self.beat + tail, loop, self.rng, rt)
+        self.v = V(self.m)
+        self.scale = sorted(np.log2(RATIO[c]) + o for c in scale for o in range(-3, 4))
+        self.bars = bars
+
+    def at(self, bar, beat=0.0):
+        return (bar * self.per + beat) * self.beat
+
+    def hum(self, s=.006):
+        return self.rng.normal(0, s)
+
+    def drone(self, strings="P, S S S,", step=1.0, gain=.16, bars=None):
+        """Tanpura cycle: one string every `step` beats."""
+        st = [pitch(s) * self.sa for s in strings.split()]
+        for i in range(int((bars or self.bars) * self.per / step)):
+            self.m.add("tan", self.v.tanpura(st[i % len(st)]), i * step * self.beat + self.hum(), gain, (-.35, .3, -.1, .1)[i % 4])
+
+    def melody(self, bar, notes, kind="flute", oct=1, gain=.3, pan=0.0, **k):
+        base = np.log2(self.sa * 2.0 ** oct)
+        sc = [s + base for s in self.scale]
+        if kind != "flute":
+            k = {"glide": .06, "vib": 13, "attack": .09, "dip": .2, **k}
+        for t0, f0, a in self.v.line(parse(notes), self.sa * 2.0 ** oct, self.beat, sc, **k):
+            y = self.v.flute(f0, a) if kind == "flute" else self.v.bowed(f0, a)
+            self.m.add("flute" if kind == "flute" else ("low" if kind == "low" else "lead"), y, self.at(bar) + t0, gain, pan)
+
+    def chords(self, bar, names, bus="strings", gain=.05, oct=0, span=1, bass=None, **k):
+        for i, c in enumerate(names.split()):
+            if c == "-":
+                continue
+            t, d = self.at(bar + i * span), self.per * self.beat * span
+            for s in CH[c].split():
+                self.m.pads(bus, pitch(s) * self.sa * 2.0 ** oct, t - .06, d, gain, **k)
+            if bass:
+                r = pitch(CH[c].split()[0]) * self.sa
+                while r > self.sa * .75: r /= 2
+                self.m.pads("low", r, t - .03, d, bass, att=.12, rel=.35, voices=3, det=5)
+
+    def arp(self, bar, names, pat, step=.5, inst="santoor", gain=.12, oct=1, swing=0.0):
+        """Broken chords; pat indexes chord tones, going up an octave every three."""
+        for i, c in enumerate(names.split()):
+            tones = [pitch(s) for s in CH[c].split()]
+            for j in range(int(round(self.per / step))):
+                p = pat[j % len(pat)]
+                if p is None: continue
+                f = tones[p % 3] * 2.0 ** (p // 3) * self.sa * 2.0 ** oct
+                g = gain * (1.15 if j % 2 == 0 else .8) * self.rng.uniform(.8, 1.1)
+                t = self.at(bar + i, j * step + (swing * step if j % 2 else 0)) + self.hum()
+                self.m.add("pluck", getattr(self.v, inst)(f), t, g, .55 * np.sin(j * 1.7 + i))
+
+    def beats(self, bar, n, pat, step=.5, gain=.3, bus="tabla", skip=()):
+        """Drum pattern; one word per step: dha dhin na tin ge ke . D(big) d(mid) r(rim) c(cymbal bells) s(shaker), + joins."""
+        w = pat.replace("|", " ").split()
+        hi = self.sa * (2 if self.sa < 180 else 1)
+        lib = {"na": [("na", 1)], "tin": [("tin", 1)], "ge": [("ge", 1)], "ke": [("ke", .7)],
+               "dha": [("na", 1), ("ge", 1)], "dhin": [("tin", 1), ("ge", .9)]}
+        for b in range(n):
+            if b in skip: continue
+            for j in range(int(round(self.per / step))):
+                for q in w[(b * int(round(self.per / step)) + j) % len(w)].split("+"):
+                    if q == ".": continue
+                    acc = q.endswith("!")
+                    q = q.rstrip("!")
+                    t = self.at(bar + b, j * step) + self.hum(.004)
+                    g = gain * self.rng.uniform(.82, 1.05) * (1.3 if acc else 1)
+                    if q in lib:
+                        for st, a in lib[q]:
+                            self.m.add(bus, self.v.tabla(st, hi), t, g * a, -.25 if st == "ge" else .22)
+                    elif q == "D": self.m.add("big", self.v.dhol(56, 1.5), t, g * 1.5, 0)
+                    elif q == "d": self.m.add("drum", self.v.dhol(88, .8), t, g, -.35)
+                    elif q == "t": self.m.add("drum", self.v.dhol(132, .5), t, g * .8, .4)
+                    elif q == "r": self.m.add("drum", self.v.rim(), t, g * .7, .45)
+                    elif q == "c": self.m.add("tabla", self.v.manjira(), t, g * .35, .5)
+                    elif q == "s": self.m.add("tabla", self.v.shaker(), t, g * .8, -.5)
+
+    def bell(self, bar, beat, note, gain=.1, oct=1, pan=0.0, dur=6.0):
+        self.m.add("bell", self.v.bell(pitch(note) * self.sa * 2.0 ** oct, dur), self.at(bar, beat), gain, pan)
+
+    def gliss(self, bar, beat, notes, dur, inst="santoor", gain=.1, oct=1):
+        ns = notes.split()
+        for i, n in enumerate(ns):
+            self.m.add("pluck", getattr(self.v, inst)(pitch(n) * self.sa * 2.0 ** oct), self.at(bar, beat) + dur * i / len(ns),
+                       gain * (.5 + .5 * i / len(ns)), -.6 + 1.2 * i / len(ns))
+
+    def swell(self, bar, dur, gain=.12):
+        self.m.add("big", self.v.swell(dur).astype(F), self.at(bar) - dur, gain, .2)
+        self.m.add("big", self.v.swell(2.2, False).astype(F), self.at(bar), gain * .8, -.2)
+
+    def done(self, target=-18.0, lead=.6):
+        gains = {"flute": lead, "lead": lead}
+        x = master(self.m.render(gains, self.name), target, self.m.loop)
+        if not self.m.loop:
+            n = int(1.5 * SR)
+            x[:, -n:] *= np.linspace(1, 0, n) ** 2
+            x[:, :200] *= np.linspace(0, 1, 200)
+        return x
+
+# ------------------------------------------------------------------ the music (all tunes are original)
+THEME_A = """N,:1 R:1 ^G:2 | G:1 M:.5 G:.5 R:2 | N,:1 R:1 G:1 M:1 | ^P:3 -:1 |
+             M:.5 P:.5 ^D:2 P:1 | M:1 G:1 R:2 | G:1.5 M:.5 R:1 N,:1 | S:3 -:1"""
+THEME_A_CH = "I V I iii vi II V I"
+THEME_B = """G:1 M:1 D:1 N:1 | ^S':3 N:1 | D:1 N:.5 D:.5 P:2 | M:.5 P:.5 M:.5 G:.5 ^G:2 |
+             G:1 M:1 N:1 R':1 | S':2 N:1 D:1 | P:1.5 M:.5 G:1 R:1 | S:3 -:1"""
+THEME_B_CH = "I vi iii I V vi V I"
+
+def title():
+    s = Song("title", 146.83, 66, 20, 4, rt=3.6)
+    s.drone(gain=.15)
+    s.chords(0, "I II V I", "ooh", .05, att=.9, rel=1.2, bass=.05)
+    s.chords(4, THEME_A_CH, "ooh", .035, att=.6, rel=.9)
+    s.chords(4, THEME_A_CH, "strings", .022, att=.5, rel=.8, bass=.06)
+    s.chords(12, THEME_B_CH, "aah", .05, att=.35, rel=.8)
+    s.chords(12, THEME_B_CH, "strings", .034, att=.25, rel=.7, bass=.09)
+    s.gliss(0, 0, "S G P N R' G' P' S''", 1.2, gain=.07)
+    s.gliss(2, 0, "P, N, R G P N R'", 1.0, gain=.07)
+    s.melody(4, THEME_A, "flute", 1, .30)
+    s.melody(12, THEME_B, "lead", 1, .17)
+    s.melody(12, THEME_B, "flute", 1, .24, .15)
+    s.arp(8, "vi II V I", (0, 1, 2, 3, 4, 3, 2, 1), gain=.07)
+    s.arp(12, THEME_B_CH, (0, 1, 2, 3, 4, 5, 4, 2), gain=.08)
+    s.beats(8, 4, "dha . na . tin . na ke", gain=.16)
+    s.beats(12, 8, "D+dha . na dhin D+dha na tin na", gain=.24)
+    s.beats(19, 1, ". . . . d d t+d D", gain=.28)
+    for b, n in ((0, "S"), (2, "P,"), (4, "S"), (8, "P,"), (12, "S'"), (16, "S'"), (18, "P")):
+        s.bell(b, 0, n, .11, pan=.3 if b % 4 else -.3)
+    s.swell(12, 3.5, .10)
+    return s.done()
+
+def vaikuntha():
+    s = Song("vaikuntha", 130.81, 60, 18, 4, scale="SRGPD", rt=4.6)
+    ch = "I vi I V IV I vi I IV V I vi IV V I IV V I"
+    s.drone("P, S S S,", 1.5, .11, )
+    s.chords(0, ch, "ooh", .055, att=1.4, rel=1.8, bass=.035)
+    s.chords(0, ch, "strings", .014, oct=1, att=1.6, rel=1.8)
+    s.arp(0, ch, (0, 2, 3, 4, 5, 4, 3, 2), gain=.075, swing=.06)
+    s.arp(8, "IV V", (5, 4, 3, 2, 4, 3, 2, 1), step=.5, inst="harp", gain=.09)
+    s.melody(0, "G:3 R:1 | S:2 D,:2 | S:1 R:1 ^G:2 | P:3 -:1 | ^D:3 P:1 | G:2 R:2 | G:1 R:1 S:1 D,:1 | S:3 -:1",
+             "flute", 1, .24, glide=.16, attack=.13, vib=13)
+    s.melody(10, "P:2 D:2 | ^S':3 -:1 | R':1 S':1 D:2 | P:3 -:1 | G:1 P:1 D:1 S':1 | ^D:2 P:2 | G:2 R:2 | S:3 -:1",
+             "flute", 1, .24, glide=.16, attack=.13, vib=13)
+    for b in range(0, 18, 2):
+        s.bell(b, 0 if b % 4 else 2, ("S'", "P", "G'", "R'", "S'")[b // 2 % 5], .055, 1, (-.6, .6)[b // 2 % 2], 7)
+    return s.done()
+
+def earth():
+    s = Song("earth", 196.0, 80, 32, 3, scale="SRgmPDn", rt=2.6)
+    A = "P:2 m:.5 g:.5 | R:2 S:1 | R:1 g:1 m:1 | ^P:3 | D:1 n:1 D:1 | P:2 m:1 | g:1 m:.5 g:.5 R:1 | S:2.5 -:.5"
+    B = "m:1 P:1 n:1 | ^S':3 | n:1 S':.5 R':.5 S':1 | n:1 D:1 P:1 | ^g:1.5 m:.5 P:1 | D:1 P:1 m:1 | g:1 R:1 n,:1 | S:2.5 -:.5"
+    ca, cb = "i bVII bVII i IV i v i", "bVII IV bVII v bIII IV v i"
+    s.drone("P, S S S,", 1.5, .10)
+    al = "i bVII IV i " + ca + " " + cb + " i bIII IV v " + ca
+    s.chords(0, al, "strings", .022, att=.5, rel=.8, bass=.045)
+    s.chords(12, cb + " i bIII IV v", "ooh", .03, att=.6, rel=.8)
+    s.arp(0, al, (0, 2, 3, 4, 3, 2), gain=.085, oct=0)
+    s.gliss(3, 1, "P, n, S g m P", .9, "sitar", .07)
+    s.melody(4, A, "flute", 1, .28, glide=.10)
+    s.melody(12, B, "flute", 1, .28, glide=.10)
+    s.melody(20, "S:1 g:.5 m:.5 P:1 | n:1 P:1 m:.5 g:.5 | D:1.5 P:.5 m:1 | R:2 -:1", "lead", 0, .13)
+    s.melody(24, A, "flute", 1, .28, glide=.10)
+    s.melody(24, A, "lead", 0, .07)
+    s.beats(4, 16, "dha . dhin na . na | tin . na dha dhin na", gain=.17)
+    s.beats(24, 8, "dha . dhin na ke na | tin . na dha dhin na", gain=.18)
+    s.beats(4, 28, "s . . s . .", gain=.10)
+    for b, n in ((0, "S"), (12, "P"), (20, "S"), (24, "P")):
+        s.bell(b, 0, n, .05, 1, .4)
+    return s.done()
+
+def svarga():
+    s = Song("svarga", 164.81, 96, 28, 4, scale="SRGPN", rt=3.6)
+    A = "S:1 R:.5 G:.5 ^P:2 | N:1 P:1 G:2 | R:.5 G:.5 P:1 N:1 S':1 | ^R':3 -:1 | R':.5 S':.5 N:1 P:2 | G:1 P:1 R:2 | G:.5 R:.5 N,:1 R:1 G:1 | S:3 -:1"
+    B = "P:1 N:1 ^R':2 | S':1.5 N:.5 P:2 | G:1 P:1 N:1 S':1 | ^R':3 -:1 | G':2 R':1 S':1 | N:1.5 R':.5 P:2 | G:1 R:1 G:.5 P:.5 R:1 | S:3 -:1"
+    ca, cb = "I iii I V iii V V I", "V vi iii V vi V IV I"
+    al = "I IV I V " + ca + " " + cb + " " + ca
+    s.drone("P, S S S,", 2, .07)
+    s.chords(0, al, "aah", .032, oct=1, att=.6, rel=.9)
+    s.chords(0, al, "strings", .017, oct=0, att=.4, rel=.8, bass=.04)
+    s.arp(0, al, (0, 1, 2, 3, 4, 5, 4, 3, 2, 3, 4, 5, 6, 5, 4, 2), step=.25, inst="harp", gain=.085)
+    s.melody(4, A, "flute", 1, .24)
+    s.melody(12, B, "flute", 1, .24)
+    s.melody(20, A, "lead", 1, .12)
+    s.melody(20, A, "flute", 1, .20, .2)
+    s.beats(4, 24, "c . s . c . s s", gain=.15)
+    s.beats(12, 16, "dha . na na tin . na ke", gain=.12)
+    for b in range(0, 28, 2):
+        s.bell(b, 0, ("S'", "P", "R'", "N")[b // 2 % 4], .06, 1, (-.5, .5)[b // 2 % 2], 4)
+        s.bell(b + 1, 2, ("G'", "S'", "P'", "R'")[b // 2 % 4], .035, 1, (.6, -.6)[b // 2 % 2], 3)
+    s.gliss(3, 2, "S R G P N S' R' G' P' N'", 1.1, "harp", .10)
+    s.gliss(19, 2, "S R G P N S' R' G' P' N'", 1.1, "harp", .10)
+    return s.done()
+
+def battle():
+    s = Song("battle", 146.83, 132, 36, 4, scale="SRgmPdN", rt=2.0)
+    A = """S:1 g:.5 m:.5 ^P:2 | d:.5 P:.5 m:.5 g:.5 m:2 | g:1 m:.5 g:.5 R:1 N,:1 | S:1 R:.5 g:.5 R:2 |
+           S:1 g:.5 m:.5 P:1 S':1 | N:.5 S':.5 N:.5 d:.5 ^P:2 | m:.5 P:.5 d:.5 P:.5 m:.5 g:.5 R:1 | S:3 -:1"""
+    B = """^S':2 R':.5 S':.5 N:1 | d:2 P:2 | m:1 P:1 d:1 N:1 | S':3 -:1 |
+           g':1 R':.5 S':.5 R':1 N:1 | S':1 d:1 P:2 | m:.5 g:.5 m:.5 P:.5 d:1 N:1 | S':3 -:1"""
+    ca, cb = "i iv V V i V iv i", "i bVI iv i V bVI V i"
+    al = "i i bVI V " + ca + " " + ca + " " + cb + " " + ca
+    # galloping low strings
+    for b, c in enumerate(al.split()):
+        r = pitch(CH[c].split()[0])
+        while r >= .99: r /= 2
+        r2 = 2 * r if c != "V" else r
+        for j, x in enumerate((r, None, r, r, r2, None, r, r, r, None, r, r, r2, r, r * 1.5, r2)):
+            if x is None: continue
+            t = tt(.13)
+            y = s.v.bowed(np.full(len(t), x * 2 * s.sa), edges(np.exp(-t / .09), .004, .04), 3)
+            s.m.add("strings", y, s.at(b, j * .25), .17 * (1.3 if j % 4 == 0 else .9), .5 * (-1) ** j)
+    s.chords(0, al, "low", .05, oct=-1, att=.08, rel=.2, voices=3)
+    s.chords(12, ca + " " + cb + " " + ca, "strings", .030, att=.12, rel=.3)
+    s.chords(20, cb + " " + ca, "aah", .055, att=.15, rel=.4)
+    s.melody(4, A, "flute", 1, .36, glide=.05, attack=.04)
+    s.melody(12, A, "lead", 1, .22)
+    s.melody(12, A, "flute", 1, .22, .2, glide=.05, attack=.04)
+    s.melody(20, B, "flute", 1, .30, glide=.05, attack=.04)
+    s.melody(20, B, "lead", 1, .17)
+    s.melody(28, A, "lead", 1, .24)
+    s.melody(28, A, "lead", 0, .16)
+    s.melody(28, A, "flute", 1, .26, .2, glide=.05, attack=.04)
+    s.beats(0, 36, "D . . d . . D . d . D . d . t t", step=.25, gain=.30, bus="tabla", skip=(3, 11, 19, 27, 35))
+    s.beats(4, 32, "dha ke na na dhin ke na na tin ke na na dha dhin na ke", step=.25, gain=.17)
+    s.beats(4, 32, ". . r . . . r . . . r . . r r .", step=.25, gain=.18)
+    s.beats(12, 24, "c . s . c . s . c . s . c s c s", step=.25, gain=.13)
+    for b in (3, 11, 19, 27, 35):
+        s.beats(b, 1, "D . d d D . d d t t d d t+D t+d t+D d+D", step=.25, gain=.32)
+    for b in (0, 4, 12, 20, 28):
+        s.swell(b, 1.8, .13)
+        s.bell(b, 0, "S", .08, 1, .3, 4)
+    return s.done(-17.0, .55)
+
+def boss():
+    s = Song("boss", 130.81, 84, 24, 4, scale="SrGmPdN", rt=3.2)
+    T = """S:2 r:1 S:1 | G:1.5 m:.5 r:2 | S:1 r:1 G:1 m:1 | P:3 -:1 |
+           d:2 P:1 m:1 | G:1 m:1 r:2 | G:.5 m:.5 P:.5 m:.5 G:1 r:1 | S:3.5 -:.5"""
+    ct = "S5 bII S5 S5 IVm bII IVm S5"
+    al = "S5 bII S5 bII " + ct + " S5 bII S5 bII " + ct
+    s.drone("S, S, r, S,", 1, .13)
+    s.chords(0, al, "low", .075, oct=-1, att=.25, rel=.5, voices=4)
+    s.chords(0, al, "ooh", .075, oct=-1, att=.5, rel=.7)
+    s.chords(16, ct, "aah", .055, oct=0, att=.2, rel=.6)
+    s.chords(4, ct, "strings", .02, oct=0, att=.4, rel=.5)
+    s.melody(4, T, "lead", 0, .26)
+    s.melody(4, T, "low", -1, .22)
+    s.melody(12, "^S':2 N:1 d:1 | P:1 d:.5 P:.5 m:2 | G:1 m:1 d:1 N:1 | ^r':3 -:1", "flute", 1, .25, glide=.14, vib=26)
+    s.melody(16, T, "lead", 1, .20)
+    s.melody(16, T, "lead", 0, .20)
+    s.melody(16, T, "low", -1, .24)
+    s.beats(0, 24, "D! . . D . . D . . . D . d d D . | D! . . D . . D . . D . . d t d t", step=.25, gain=.34, skip=(15,))
+    s.beats(15, 1, "D . D . d d D . d d t t D! d D! D!", step=.25, gain=.36)
+    s.beats(4, 20, "ge . ke ke na . ke . ge ke . ke na ke na ke", step=.25, gain=.15)
+    # restless low string figure
+    for b in range(4, 24):
+        for j, n in enumerate("S, S, r, S, S, G, r, S,".split()):
+            t = tt(.24)
+            s.m.add("strings", s.v.bowed(np.full(len(t), pitch(n) * s.sa), edges(np.exp(-t / .16), .006, .06), 3),
+                    s.at(b, j * .5), .10, .4 * (-1) ** j)
+    for b in (0, 4, 8, 12, 16, 20):
+        s.bell(b, 0, "S,", .16, 0, -.2, 7)
+        s.bell(b, 0, "r,", .05, 1, .3, 5)
+    for b in (0, 4, 16):
+        s.swell(b, 2.6, .14)
+    return s.done(-17.0, .8)
+
+def awakening():
+    s = Song("awakening", 146.83, 60, 13, 1, loop=False, tail=5.0, rt=4.2)
+    m, v = s.m, s.v
+    for i in range(12):
+        m.add("tan", v.tanpura(s.sa * (0.75, 1, 1, .5)[i % 4]), i * .75, .10 + .008 * i, (-.3, .3)[i % 2])
+    # IV - V - I, growing; the last chord is the light breaking
+    for c, t, d, g in (("IV", .0, 3.4, .030), ("II", 3.4, 2.8, .040), ("V", 6.2, 2.9, .055), ("I", 9.1, 6.0, .085)):
+        for n in CH[c].split():
+            f = pitch(n) * s.sa
+            a = 1.6 if t == 0 else (.12 if c == "I" else .7)
+            m.pads("ooh", f, t, d, g * (.5 if c == "I" else 1.1), att=a, rel=1.2)
+            m.pads("aah", f, t, d, g * (.2, .5, .9, 1.3)[("IV", "II", "V", "I").index(c)], att=a, rel=1.6)
+            m.pads("strings", f, t, d, g * .55, att=a, rel=1.6)
+            if c == "I":
+                m.pads("aah", 2 * f, t, d - .5, g * .8, att=.25, rel=2.0)
+                m.pads("strings", 2 * f, t, d - .5, g * .4, att=.2, rel=2.0)
+        r = pitch(CH[c].split()[0]) * s.sa / 2
+        m.pads("low", r if r < 130 else r / 2, t, d, g * 1.1, att=.3, rel=1.0, voices=3)
+    s.melody(1, "P,:1.2 S:1.2 | R:1 M:1 D:.9 | N:1.4 R':1.6 | S':4.6", "flute", 1, .24, glide=.14)
+    s.gliss(7, 1.1, "S G P N S' G' P' N' S'' G''", 1.0, "harp", .11, 0)
+    s.gliss(9, .1, "S' G' P' S'' G'' P'' G'' S'' P' S'' G'' P''", 3.2, "santoor", .07, 0)
+    for i in range(22):                                # drum roll into the peak
+        m.add("big", v.dhol(56, 1.5), 9.1 - 3.2 * (1 - (i / 22) ** 1.15), .05 + .012 * i, 0)
+    m.add("big", v.dhol(48, 2.0), 9.1, .7)
+    m.add("big", v.swell(3.6).astype(F), 9.1 - 3.6, .22)
+    m.add("big", v.swell(3.0, False).astype(F), 9.1, .16)
+    for t, n, g in ((0, "S", .06), (3.4, "R", .07), (6.2, "P", .08), (9.1, "S'", .2), (9.1, "P", .13), (9.6, "G'", .10), (10.6, "P'", .08), (12, "S''", .06)):
+        m.add("bell", v.bell(pitch(n) * s.sa * 2, 6), t, g, s.rng.uniform(-.5, .5))
+    return s.done(-17.0)
+
+def ending():
+    s = Song("ending", 146.83, 84, 19, 4, loop=False, tail=5.7, rt=3.8)
+    s.drone(gain=.12, bars=18)
+    s.chords(0, THEME_B_CH, "aah", .065, att=.2, rel=.8)
+    s.chords(0, THEME_B_CH, "strings", .042, att=.15, rel=.7, bass=.10)
+    s.melody(0, THEME_B, "lead", 1, .20)
+    s.melody(0, THEME_B, "flute", 1, .25, .15)
+    s.arp(0, THEME_B_CH, (0, 1, 2, 3, 4, 5, 4, 2), gain=.09)
+    s.beats(0, 8, "D+dha! . na dhin D+dha na d+tin na+d", gain=.26, skip=(7,))
+    s.beats(7, 1, "D+dha . . . tin . na .", gain=.18)
+    s.beats(0, 7, "c . c . c . c c", gain=.14)
+    # the same land, at peace
+    s.chords(8, THEME_A_CH, "ooh", .05, att=.7, rel=1.2, bass=.05)
+    s.chords(8, THEME_A_CH, "strings", .018, att=.7, rel=1.2)
+    s.arp(8, THEME_A_CH, (0, 2, 3, 4, 5, 4, 3, 2), inst="harp", gain=.12)
+    s.melody(8, THEME_A, "flute", 1, .28, glide=.11)
+    s.beats(8, 7, "dha . . na . . tin .", gain=.10)
+    for bus, g in (("aah", .05), ("ooh", .05), ("strings", .03)):
+        for n in "S, P, S G P S'".split():
+            s.m.pads(bus, pitch(n) * s.sa, s.at(16), 9.5, g, att=1.2, rel=4)
+    s.melody(16, "P:1 D:1 N:1 R':1 | ^S':7", "flute", 1, .22, glide=.14)
+    s.gliss(17, 0, "S G P S' G' P' S'' G''", 1.8, "santoor", .09)
+    for b, n in ((0, "S'"), (2, "P"), (4, "R'"), (6, "P"), (8, "S"), (12, "D"), (16, "P"), (17, "S'"), (18, "G'")):
+        s.bell(b, 0, n, .12, pan=.35 if b % 4 else -.35)
+    s.m.add("big", s.v.dhol(50, 2.0), 0, .6)
+    s.m.add("big", s.v.swell(2.6, False).astype(F), 0, .14)
+    s.m.add("big", s.v.dhol(50, 2.0), s.at(17), .25)
+    return s.done(-17.5)
+
+MUSIC = dict(title=title, vaikuntha=vaikuntha, earth=earth, svarga=svarga, battle=battle, boss=boss,
+             awakening=awakening, ending=ending)
+ONCE = {"awakening", "ending"}
+
+# ------------------------------------------------------------------ sound effects (mono)
+class Fx:
+    """A short sound built from layers; every layer starts at a time in seconds."""
+    def __init__(self, name, dur):
+        self.rng = np.random.default_rng(seed_of(name))
+        self.v, self.d = Voices(self.rng), dur
+        self.y = np.zeros(int(dur * SR))
+
+    def add(self, y, t=0.0, g=1.0):
+        i = int(t * SR)
+        m = min(len(y), len(self.y) - i)
+        if m > 0:
+            self.y[i:i + m] += g * np.asarray(y[:m], float)
+        return self
+
+    def whoosh(self, t, dur, f0, f1, g=1, bw=.7, peak=.4, f2=None):
+        """Moving band of noise, f0 -> f1 (-> f2) Hz."""
+        x = tt(dur)
+        fc = np.exp(np.interp(x / dur, [0, peak, 1], np.log([f0, f1 if f2 else (f0 * f1) ** .5, f2 or f1])))
+        e = np.interp(x / dur, [0, peak, 1], [0, 1, 0]) ** 1.5
+        return self.add(edges(noise_band(self.rng, len(x), fc, bw * (f0 * f1) ** .5) * e, .002, .01), t, g * .8)
+
+    def burst(self, t, dur, lo, hi, g=1, tau=.05):
+        x = tt(dur)
+        return self.add(edges(white(self.rng, len(x), bp(lo, hi)) * np.exp(-x / tau), .0008, dur / 4), t, g * .4)
+
+    def tone(self, t, dur, f0, f1=None, g=1, tau=None, harm=(1,), att=.002, curve=1.0, vib=0, vr=6):
+        """Gliding tone f0 -> f1 with harmonics."""
+        x = tt(dur)
+        f = f0 * ((f1 or f0) / f0) ** ((x / dur) ** curve) * (1 + vib * np.sin(TAU * vr * x))
+        ph = TAU * np.cumsum(f) / SR
+        y = sum(a * np.sin((k + 1) * ph) for k, a in enumerate(harm))
+        e = np.exp(-x / tau) if tau else smooth(1 - x / dur)
+        return self.add(edges(y * e, att, min(.05, dur / 4)), t, g)
+
+    def boom(self, t, f=55, dur=1.0, g=1):
+        return self.add(self.v.dhol(f, dur), t, g)
+
+    def bell(self, t, f, g=1, dur=2.5):
+        return self.add(self.v.bell(f, dur), t, g)
+
+    def choir(self, t, dur, fs, g=1, att=.1, rel=.5, vowel=None):
+        y = 0
+        for f in fs:
+            for a, _ in self.v.ensemble(f, dur, att, rel, voices=4):
+                y = y + a
+        return self.add(filt(y, vowel or AAH) * 1.6, t, g)
+
+    def grains(self, t, dur, n, make, g=1, power=1.0):
+        """n little sounds scattered over dur; make(rng, u) gives each."""
+        for u in np.sort(self.rng.random(n)) ** power:
+            self.add(make(self.rng, u), t + u * dur, g * self.rng.uniform(.4, 1))
+        return self
+
+    def crackle(self, t, dur, n, g=1):
+        def one(r, u):
+            x = tt(r.uniform(.004, .02))
+            return edges(white(r, len(x), bp(500, 4500)) * np.exp(-x / .003), .0005, .002) * .5
+        return self.grains(t, dur, n, one, g)
+
+    def bubbles(self, t, dur, n, lo=350, hi=1400, g=1):
+        def one(r, u):
+            x = tt(r.uniform(.03, .09)); f = r.uniform(lo, hi)
+            return edges(np.sin(TAU * np.cumsum(f * (1 + 6 * x)) / SR) * np.exp(-x / .025), .002, .01) * .4
+        return self.grains(t, dur, n, one, g)
+
+    def spark(self, t, dur, n, notes, base, g=1, power=1.0, up=False):
+        """Glittering bells/harp drawn from a set of notes."""
+        ns = [pitch(q) * base for q in notes.split()]
+        def one(r, u):
+            f = ns[min(len(ns) - 1, int(u * len(ns)))] if up else ns[r.integers(len(ns))]
+            x = tt(.7)
+            return edges((np.sin(TAU * f * x) + .3 * np.sin(TAU * 2.76 * f * x) * np.exp(-x / .05)) * np.exp(-x / .16), .001, .1) * .3
+        return self.grains(t, dur, n, one, g, power)
+
+    def out(self, wet=.2, rt=1.2, tone=9000, drive=0):
+        y = self.y
+        if drive:
+            y = np.tanh(y * drive / (np.abs(y).max() + 1e-9))
+        if wet:
+            n = sf.next_fast_len(len(y) + int(rt * SR), True)
+            t = tt(rt)
+            ir = filt(self.rng.standard_normal(len(t)), bp(150, 4500)) * np.exp(-6.9 * t / rt) * smooth(t / .008)
+            ir /= np.sqrt((ir ** 2).sum())
+            y = (sf.irfft(sf.rfft(y, n) * (1 + wet * sf.rfft(ir, n)), n))[:len(y)]
+        y = filt(np.concatenate([y, np.zeros(2048)]), mul(lp(tone, 2), hp(35, 1)))[:len(y)]
+        # crisp start: drop silence in front, then a very short fade
+        i = np.argmax(np.abs(y) > .02 * np.abs(y).max())
+        y = edges(y[max(0, i - 30):], .0007, min(.12, self.d / 4))
+        return y * (10 ** (-3 / 20) / np.abs(y).max())
+
+SA = 293.66
+SFX = {}
+def fx(dur, **k):
+    def deco(fn):
+        name = fn.__name__
+        def go():
+            s = Fx(name, dur)
+            fn(s)
+            return s.out(**k)
+        SFX[name] = go
+        return fn
+    return deco
+
+@fx(.75, wet=.25)
+def ring_throw(s):
+    s.whoosh(0, .5, 700, 2600, 1, peak=.15, f2=900); s.tone(0, .6, 880, 1320, .25, .2, (1, .4, .2), vib=.03, vr=18); s.bell(0, 1174, .25, 1)
+@fx(.6, wet=.2)
+def ring_hit(s):
+    s.bell(0, 1174, .7, 1.2); s.bell(0, 1761, .35, .8); s.burst(0, .08, 900, 5000, 1.2, .012); s.boom(0, 110, .3, .6)
+@fx(.32, wet=.1)
+def swing(s):
+    s.whoosh(0, .28, 500, 2100, 1.2, peak=.35, f2=700); s.whoosh(0, .22, 250, 600, .6)
+@fx(.35, wet=.12, drive=1.6)
+def hit(s):
+    s.boom(0, 95, .35, 1); s.burst(0, .1, 400, 3500, 1.4, .02); s.tone(0, .12, 420, 160, .5, .04)
+@fx(.5, wet=.2, drive=1.4)
+def hurt(s):
+    s.boom(0, 70, .5, 1); s.tone(0, .4, 330, 175, .5, .15, (1, .6, .4, .2)); s.burst(0, .12, 250, 1800, 1, .03)
+@fx(.42, wet=.15)
+def dodge(s):
+    s.whoosh(0, .36, 350, 1500, 1, peak=.25, f2=500); s.whoosh(.03, .3, 1500, 3500, .35, peak=.3, f2=1800)
+@fx(.35, wet=.12)
+def jump(s):
+    s.whoosh(0, .28, 300, 1300, .8, peak=.5); s.tone(0, .22, 200, 430, .35, .1, (1, .3)); s.burst(0, .05, 150, 900, .6, .015)
+@fx(.4, wet=.15)
+def land(s):
+    s.boom(0, 72, .4, 1); s.burst(0, .16, 120, 1200, .9, .035); s.crackle(.02, .15, 10, .4)
+@fx(1.5, wet=.5, rt=1.8)
+def foe_dissolve(s):
+    s.whoosh(0, 1.1, 350, 2400, .7, peak=.2); s.tone(0, .5, 140, 60, .5, .2)
+    s.spark(.1, 1.0, 26, "S G P N S' R' G' P' S''", SA * 2, .8, .8, True); s.choir(.1, .7, (SA, SA * 1.25, SA * 1.5), .35, .3, .5)
+@fx(1.3, wet=.35, drive=1.3)
+def foe_spawn(s):
+    s.tone(0, 1.1, 58, 98, .8, .7, (1, .6, .5, .3, .2), vib=.04, vr=11); s.whoosh(0, 1.1, 180, 700, 1, peak=.7); s.crackle(.1, .9, 45, .8); s.burst(0, .2, 150, 900, .8, .05)
+@fx(2.3, wet=.4, rt=1.8, drive=2.2)
+def boss_roar(s):
+    x = tt(2.0); e = env(x, [(0, .5), (.12, 1), (.9, .85), (2.0, 0)])
+    f = env(x, [(0, 62), (.35, 98), (1.0, 84), (2.0, 46)]) * (1 + .05 * white(s.rng, len(x), lp(18, 2)))
+    y = sum(osc_saw(f * d, len(x), s.rng.uniform()) for d in (1, 1.012, .5, 1.49))
+    y = y * (1 + .6 * np.clip(white(s.rng, len(x), lp(55, 2)), -1.5, 1.5)) + 1.4 * white(s.rng, len(x), bp(120, 1500))
+    s.add(edges(filt(y, mul(peaks([(230, 160, 1), (520, 220, .9), (1050, 350, .5)], .06), lp(2800))) * e, .004, .2)); s.boom(0, 45, 1.2, .7)
+@fx(1.8, wet=.35, rt=1.6, drive=1.8)
+def boss_slam(s):
+    s.boom(0, 40, 1.7, 1.4); s.boom(.01, 62, 1.0, .8); s.burst(0, .5, 90, 2500, 1.6, .09); s.crackle(.06, .8, 70, .9); s.burst(.05, 1.1, 60, 500, .8, .35)
+@fx(1.6, wet=.35, rt=1.6)
+def heart_hurt(s):
+    for t, g in ((0, 1), (.5, .8)):
+        s.bell(t, 440, g, 2.4); s.bell(t, 440 * 16 / 15, g * .55, 2.0); s.boom(t, 70, .5, .7 * g)
+@fx(2.4, wet=.45, rt=2.0)
+def wave_start(s):
+    for t, d, f in ((0, .55, SA / 2), (.5, 1.7, SA * .75)):
+        x = tt(d); e = env(x, [(0, 0), (.05, 1), (d * .6, .9), (d, 0)])
+        y = sum(osc_saw(f * c * (1 + .02 * np.exp(-x / .04) * -1 + .003 * np.sin(TAU * 5 * x)), len(x), s.rng.uniform()) for c in (1, 1.004, .996))
+        s.add(filt(y * e, mul(lp(900, 1), lp(3200, 2), peaks([(450, 300, .8)], .6))), t, .5)
+        s.boom(t, 60, 1.0, .9)
+@fx(3.0, wet=.5, rt=2.2)
+def wave_clear(s):
+    for i, n in enumerate("S G P S' G'".split()): s.bell(i * .085, pitch(n) * SA * 2, .6 - .06 * i, 4.5)
+    s.choir(0, 1.4, (SA, SA * 1.25, SA * 1.5), .45, .15, 1.0)
+@fx(1.5, wet=.5, rt=1.8)
+def form_change(s):
+    s.whoosh(0, 1.0, 300, 3000, .9, peak=.4, f2=900); s.bell(0, SA * 2, .6, 2); s.whoosh(0, .3, 600, 2400, .7, peak=.1); s.spark(0, .8, 24, "S R G P N S' R' G' P' S''", SA * 2, .9, 1, True); s.bell(.45, SA * 4, .5, 2); s.choir(.1, .7, (SA, SA * 1.5, SA * 2), .5, .3, .5); s.burst(0, .1, 600, 3000, .3, .03)
+@fx(3.2, wet=.55, rt=2.4)
+def awaken(s):
+    s.boom(0, 52, 1.4, 1); s.bell(0, SA * 2, 1, 5); s.bell(0, SA * 3, .6, 4); s.bell(.12, SA * 4, .5, 4)
+    s.choir(0, 1.9, (SA, SA * 1.25, SA * 1.5, SA * 2, SA * 2.5), .9, .06, 1.1); s.spark(.05, 1.6, 26, "S' G' P' S'' G'' P''", SA, .5); s.whoosh(0, 1.2, 600, 3500, .35, peak=.1)
+@fx(1.4, wet=.45, rt=1.6)
+def heal(s):
+    for i, n in enumerate("S G P S'".split()): s.add(s.v.harp(pitch(n) * SA * 2), i * .1, .6); s.add(s.v.flute(np.full(int(.5 * SR), pitch(n) * SA), edges(np.ones(int(.5 * SR)), .06, .3)), i * .1, .25)
+    s.spark(.3, .8, 12, "G' P' S''", SA * 2, .4)
+@fx(.14, wet=0)
+def ui_move(s):
+    s.add(s.v.harp(SA * 3, .5), 0, 1); s.burst(0, .02, 900, 4000, .25, .004)
+@fx(.55, wet=.25)
+def ui_select(s):
+    s.add(s.v.santoor(SA * 2, 1.0), 0, .8); s.add(s.v.santoor(SA * 3, 1.0), .07, .9); s.bell(.07, SA * 4, .3, 1.2)
+@fx(3.4, wet=.45, rt=2.2)
+def gate_open(s):
+    x = tt(2.2); s.add(edges(white(s.rng, len(x), bp(50, 420)) * (.6 + .4 * white(s.rng, len(x), lp(14))) * env(x, [(0, .4), (.3, 1), (1.7, .8), (2.2, 0)]), .004, .1), 0, .35)
+    s.boom(0, 48, 1.4, 1); s.tone(.1, 1.9, 92, 118, .22, None, (1, .7, .5, .4, .2), vib=.02, vr=7); s.boom(2.0, 44, 1.3, .9)
+    s.choir(.7, 1.6, (SA / 2, SA * .75, SA, SA * 1.25), .55, .8, 1.0); s.bell(2.0, SA * 2, .5, 3)
+@fx(.45, wet=.12)
+def wing_flap(s):
+    s.whoosh(0, .22, 200, 900, 1.2, peak=.3, f2=250); s.whoosh(.16, .24, 160, 500, .7); s.burst(0, .1, 120, 500, .8, .03); s.crackle(.02, .14, 8, .25)
+@fx(3.2, wet=.4, rt=2.4, drive=1.7)
+def thunder(s):
+    s.burst(0, .3, 300, 5000, 1.8, .035); s.burst(.05, .25, 200, 3500, 1.3, .05); s.boom(0, 42, 1.8, 1.2)
+    x = tt(3.0); s.add(edges(white(s.rng, len(x), bp(35, 260)) * (.55 + .45 * np.abs(white(s.rng, len(x), lp(5)))) * np.exp(-x / .9), .01, .5), .04, .6)
+
+# --- one for each power kind
+@fx(1.6, wet=.45, rt=1.6)
+def pow_nova(s):
+    s.boom(0, 58, 1.0, 1); s.whoosh(0, 1.0, 350, 2600, 1.1, peak=.12, f2=500); s.bell(0, SA * 2, .6, 3); s.choir(0, .6, (SA, SA * 1.5, SA * 2), .5, .05, .6); s.crackle(.05, .7, 30, .5)
+@fx(1.5, wet=.25)
+def pow_roots(s):
+    s.boom(0, 66, .7, .8); s.tone(0, 1.1, 70, 165, .45, None, (1, .8, .6, .5, .3), vib=.05, vr=13); s.crackle(0, 1.2, 110, 1.2); s.whoosh(.05, 1.1, 180, 800, .8, peak=.6)
+@fx(.8, wet=.3)
+def pow_dash(s):
+    s.whoosh(0, .55, 400, 3000, 1.2, peak=.2, f2=700)
+    for i in range(3): s.boom(i * .09, 120 + 15 * i, .22, .5)
+    s.spark(.05, .4, 8, "S G P S'", SA * 4, .5, 1, True)
+@fx(2.0, wet=.3)
+def pow_wave(s):
+    x = tt(1.9); e = env(x, [(0, .25), (.55, 1), (1.0, .7), (1.9, 0)])
+    s.add(edges(white(s.rng, len(x), bp(250, 2600, 1)) * e * (1 + .25 * white(s.rng, len(x), lp(16))), .004, .3), 0, .35); s.whoosh(0, 1.7, 220, 1500, 1.3, peak=.4, f2=300); s.boom(.5, 50, 1.0, .8); s.bubbles(.2, 1.5, 60, g=.5); s.burst(0, .5, 250, 2600, 1.1, .12); s.boom(0, 64, .6, .6)
+@fx(1.3, wet=.3)
+def pow_dive(s):
+    s.tone(0, .55, 1900, 520, .35, None, (1, .3), curve=1.4, vib=.01, vr=22); s.whoosh(0, .6, 2800, 600, 1, peak=.75); s.boom(.55, 55, .8, 1.3); s.burst(.55, .3, 200, 3200, 1.2, .06)
+@fx(2.4, wet=.4, rt=1.8)
+def pow_rain(s):
+    x = tt(2.3); s.add(edges(white(s.rng, len(x), bp(1200, 5000, 1)) * env(x, [(0, .3), (.5, 1), (1.5, .8), (2.3, 0)]), .004, .3), 0, .12)
+    s.bubbles(0, 2.0, 150, 700, 2600, .7); s.spark(0, 1.8, 14, "S G P D S'", SA * 2, .8); s.burst(0, 1.2, 45, 200, .4, .5)
+@fx(1.7, wet=.3, drive=1.5)
+def pow_furrow(s):
+    s.boom(0, 48, 1.1, 1.1); s.whoosh(0, 1.4, 160, 1100, 1.2, peak=.35, f2=400); s.crackle(0, 1.5, 150, 1.4); s.burst(0, 1.4, 70, 450, 1.1, .5)
+@fx(1.1, wet=.3)
+def pow_turret(s):
+    for i, n in enumerate("S G P".split()): s.tone(i * .13, .28, pitch(n) * SA * .8, pitch(n) * SA * 1.6, .6, .12, (1, .4, .15)); s.burst(i * .13, .07, 300, 2200, .7, .015)
+    s.spark(.35, .5, 8, "S' G' P'", SA * 2, .6); s.crackle(0, .5, 25, .5)
+@fx(2.2, wet=.5, rt=2.0)
+def pow_heal(s):
+    s.choir(0, 1.3, (SA, SA * 1.25, SA * 1.5, SA * 2), .7, .12, .7, OOH); s.bell(0, SA * 2, .5, 3)
+    for i, n in enumerate("S G P S' G' P'".split()): s.add(s.v.harp(pitch(n) * SA * 2), i * .11, .5)
+@fx(1.9, wet=.35, rt=1.6, drive=1.7)
+def pow_slam(s):
+    s.boom(0, 44, 1.7, 1.4); s.burst(0, .4, 100, 2200, 1.4, .08); s.burst(.03, 1.4, 50, 380, 1.1, .4); s.crackle(.1, 1.2, 60, 1)
+@fx(1.2, wet=.2, drive=1.3)
+def pow_charge(s):
+    for i in range(6): s.boom(.13 * i * (1 - .04 * i), 72 + 5 * i, .3, .6 + .08 * i)
+    s.whoosh(0, .95, 250, 1300, 1, peak=.8); s.boom(.75, 52, .45, 1.2); s.burst(.75, .2, 250, 2600, 1, .04)
+@fx(.95, wet=.15)
+def pow_flurry(s):
+    for i in range(7): s.whoosh(i * .1, .14, 700, 2800 + 250 * (i % 3), 1, peak=.3, f2=1100); s.burst(i * .1 + .02, .05, 700, 4500, .8, .01)
+    s.tone(0, .8, 95, 75, .35, .4, (1, .7, .6, .4), vib=.12, vr=27)
+@fx(1.5, wet=.45, rt=1.6)
+def pow_fan(s):
+    for i in range(9): s.whoosh(i * .055, .16, 900 + 120 * i, 2400, .6, peak=.3)
+    s.spark(0, .8, 22, "S R G P D S' R' G' P'", SA * 2, 1, 1, True); s.bell(.45, SA * 3, .4, 2)
+@fx(1.6, wet=.5, rt=1.8)
+def pow_orbs(s):
+    for i, n in enumerate("S P S' G'".split()): s.tone(i * .14, .8, pitch(n) * SA * 2, None, .5, .28, (1, .05, .25), vib=.012, vr=7); s.whoosh(i * .14, .3, 600, 1600, .4)
+    s.choir(0, .9, (SA, SA * 1.5), .35, .2, .5, OOH)
+@fx(2.2, wet=.4, rt=2.0)
+def pow_cone(s):
+    x = tt(2.0); f = SA / 4
+    y = sum(osc_saw(f * c * (1 + .004 * np.sin(TAU * 4.5 * x)), len(x), 0) for c in (1, 1.003, 2.001, 1.5))
+    sweep = env(x, [(0, 0), (.6, 1), (2.0, .2)])
+    s.add(edges((filt(y, OOH) * (1 - sweep) + filt(y, AAH) * sweep * 1.3) * env(x, [(0, .7), (.08, 1), (1.0, .8), (2.0, 0)]), .006, .2), 0, 1.2); s.add(s.v.tanpura(f * 2), 0, .4); s.boom(0, 55, 1.2, .7)
+@fx(1.3, wet=.4)
+def pow_shield(s):
+    for f, g in ((SA * 4, .6), (SA * 5, .4), (SA * 6, .4), (SA * 2, .7)): s.bell(0, f, g, 2.2)
+    s.tone(0, .9, 220, 330, .3, .4, (1, .5, .3)); s.burst(0, .06, 1200, 5500, .7, .012); s.boom(0, 85, .5, .7)
+@fx(1.4, wet=.4)
+def pow_beam(s):
+    s.add(s.v.sitar(SA, .8), 0, .4); s.burst(0, .05, 500, 3500, .8, .01)
+    for i, n in enumerate("S R G m P D N".split()): s.tone(.03 + i * .02, .95, pitch(n) * SA * 1.0, pitch(n) * SA * 2, .16, .5, (1, .4, .2), curve=.4)
+    s.whoosh(0, .9, 900, 3600, .8, peak=.15, f2=1400)
+@fx(1.3, wet=.4)
+def pow_clones(s):
+    for i in range(4): s.tone(i * .12, .45, SA * 2 * (1 + .01 * i), SA * 3, .4, .14, (1, .3, .2)); s.whoosh(i * .12, .25, 500, 2000, .6); s.bell(i * .12, SA * 4 * (1 + .006 * i), .3 - .04 * i, 1.4)
+@fx(2.2, wet=.25)
+def pow_tornado(s):
+    x = tt(2.1); fc = 600 * 2 ** (.9 * np.sin(TAU * np.cumsum(1.4 + 1.6 * x) / SR)) * (1 + .3 * x)
+    e = env(x, [(0, .35), (.5, 1), (1.4, .9), (2.1, 0)])
+    s.add(edges(noise_band(s.rng, len(x), fc, 420) * e, .004, .2), 0, 1); s.add(edges(noise_band(s.rng, len(x), fc * .35, 200) * e, .004, .2), 0, .9); s.burst(0, 1.8, 50, 220, .6, .8)
+@fx(1.8, wet=.45, rt=1.8)
+def pow_freeze(s):
+    s.whoosh(0, .9, 3800, 1200, .55, peak=.12); s.spark(0, 1.0, 45, "S G P N S' G'", SA * 4, 1, 1.4); s.crackle(0, .8, 60, .9); s.bell(0, SA * 6, .4, 1.5); s.bell(.25, SA * 5, .3, 1.6)
+@fx(1.8, wet=.25, drive=1.3)
+def pow_aura(s):
+    s.whoosh(0, .8, 250, 1500, 1.3, peak=.18, f2=450); x = tt(1.7)
+    s.add(edges(white(s.rng, len(x), bp(110, 1100, 1)) * (.6 + .4 * white(s.rng, len(x), lp(11))) * env(x, [(0, .5), (.2, 1), (1.7, 0)]), .003, .3), 0, .3); s.crackle(.05, 1.4, 90, 1.1); s.boom(0, 60, .8, .8)
+@fx(2.3, wet=.45, rt=1.8)
+def pow_meteor(s):
+    s.bell(0, SA * 4, .6, 1.4); s.whoosh(0, .3, 900, 3000, .7, peak=.1)
+    for i in range(4):
+        t = i * .3; s.tone(t, .42, 2100 - 150 * i, 420, .22, None, (1, .3)); s.whoosh(t, .42, 2600, 500, .5, peak=.8); s.boom(t + .42, 58 - 3 * i, .8, 1); s.burst(t + .42, .2, 200, 3000, .8, .04); s.bell(t + .42, SA * (4, 5, 6, 8)[i], .3, 1.6)
+@fx(2.4, wet=.5, rt=2.0)
+def pow_slowtime(s):
+    s.tone(0, 2.0, SA * 2, SA / 2, .45, .9, (1, .4, .25, .1), curve=.6); t, gap = 0, .1
+    while t < 2.0: s.add(s.v.rim(), t, .8); s.bell(t, SA * 3, .16, .8); t += gap; gap *= 1.33
+    s.whoosh(0, 2.0, 2200, 200, .7, peak=.1); s.boom(0, 46, 1.6, .7)
+@fx(3.2, wet=.55, rt=2.4)
+def pow_dawn(s):
+    s.choir(0, 2.0, (SA / 2, SA, SA * 1.25, SA * 1.5, SA * 2, SA * 2.5, SA * 3), .9, .25, 1.0); s.boom(0, 46, 1.8, 1.2); s.bell(0, SA * 2, .8, 5); s.bell(.3, SA * 3, .5, 4)
+    s.spark(.1, 1.8, 40, "S R G P D S' R' G' P' S''", SA * 2, .7, 1, True); s.whoosh(0, 2.0, 300, 3000, .8, peak=.3, f2=900)
+
+# ------------------------------------------------------------------ ambience (stereo, circular)
+AMB = {}
+def amb(level):
+    def deco(fn):
+        name = fn.__name__
+        def go():
+            m = Mix(sf.next_fast_len(20 * SR) / SR, True, np.random.default_rng(seed_of(name)), 3.0)
+            fn(m, V(m))
+            return master(m.render({}, name), level, True, .6)
+        AMB[name] = go
+        return fn
+    return deco
+
+def loop_noise(m, curve, shape, bus="drum", gain=.1, wide=True):
+    """Endless filtered noise with an amplitude curve that also loops."""
+    b = m.b.setdefault(bus, np.zeros((2, m.N), F))
+    for c in (0, 1):
+        y = filt(m.rng.standard_normal(m.N).astype(F), curve)
+        b[c] += gain * y / y.std() * (shape[c] if isinstance(shape, tuple) else shape)
+
+def swells(m, k, sharp, ph=0.0):
+    """k wave swells round the loop, quick rise and slow fall."""
+    u = (np.arange(m.N) / m.N * k + ph + .12 * np.sin(TAU * np.arange(m.N) / m.N)) % 1
+    return (.12 + np.where(u < .3, smooth(u / .3), smooth((1 - u) / .7) ** sharp)).astype(F)
+
+@amb(-26)
+def amb_vaikuntha(m, v):
+    loop_noise(m, bp(90, 500, 1), (swells(m, 3, 1), swells(m, 3, 1, .12)), gain=.10)
+    loop_noise(m, bp(500, 2200, 1), (swells(m, 3, 1.6, .9), swells(m, 3, 1.6, .02)), gain=.035)
+    for n in ("S,", "P,", "S", "G"):
+        for k in range(4):
+            m.pads("ooh", pitch(n) * 261.6, k * 5, 5, .012, att=2, rel=2)
+    for t, n, p in ((1.3, "S", -.6), (4.8, "P", .5), (8.6, "G", -.2), (12.1, "S'", .7), (16.7, "P", -.5)):
+        m.add("bell", v.bell(pitch(n) * 523.25, 6), t, .045, p)
+
+@amb(-28)
+def amb_forest(m, v):
+    r = m.rng
+    x = np.arange(m.N) / m.N * TAU
+    loop_noise(m, bp(700, 3800, 1), (.5 + .3 * np.sin(2 * x) + .15 * np.sin(5 * x + 1), .5 + .3 * np.sin(2 * x + .8) + .15 * np.sin(7 * x)), gain=.022)
+    loop_noise(m, bp(80, 400, 1), 1.0, gain=.02)
+    for b in range(7):                                  # birds: each has a call it repeats
+        base, pan, n = r.uniform(1700, 3400), r.uniform(-.9, .9), r.integers(2, 6)
+        shape = [(r.uniform(.85, 1.2), r.uniform(.8, 1.3), r.uniform(.06, .16)) for _ in range(n)]
+        for t in np.sort(r.uniform(0, 20, r.integers(2, 4))):
+            for a, z, d in shape:
+                y = tt(d)
+                f = base * (a + (z - a) * y / d) * (1 + .02 * np.sin(TAU * 32 * y))
+                m.add("flute", (np.sin(TAU * np.cumsum(f) / SR) * np.sin(np.pi * y / d) ** 1.5).astype(F), t, .05 * r.uniform(.5, 1), pan)
+                t += d + r.uniform(.02, .06)
+    for t in (3.0, 9.4, 15.8):                          # a far dove
+        for i, (f, d) in enumerate(((470, .25), (540, .5), (480, .45))):
+            y = tt(d); m.add("flute", (np.sin(TAU * f * y) * np.sin(np.pi * y / d)).astype(F), t + i * .5, .04, -.4)
+
+@amb(-24)
+def amb_shore(m, v):
+    a, b = swells(m, 3, 1.3), swells(m, 3, 1.3, .1)
+    loop_noise(m, bp(60, 420, 1), (a, b), gain=.10)
+    loop_noise(m, bp(400, 2600, 1), (a ** 1.6, b ** 1.6), gain=.07)
+    loop_noise(m, bp(1800, 5500, 1), (swells(m, 3, 2, .82) ** 2, swells(m, 3, 2, .9) ** 2), gain=.028)
+
+@amb(-26)
+def amb_wind(m, v):
+    x = np.arange(m.N) / m.N * TAU
+    loop_noise(m, bp(60, 350, 1), .7 + .3 * np.sin(2 * x), gain=.08)
+    for k, (fc, p) in enumerate(((420, 0), (640, 2), (980, 4))):
+        g = np.clip(.5 + .35 * np.sin((2 + k) * x + p) + .2 * np.sin((5 + k) * x + 2 * p), 0, None) ** 1.5
+        lfo = fc * 2 ** (.35 * np.sin((3 + k) * x + p))
+        ph = TAU * np.cumsum(lfo) / SR
+        ph = ph * (round(ph[-1] / TAU) * TAU / ph[-1])  # whole number of turns, so it closes
+        for c in (0, 1):
+            n1, n2 = (filt(m.rng.standard_normal(m.N).astype(F), lp(90, 2)) for _ in range(2))
+            m.b["drum"][c] += (.9 / (1 + k * .5) * g * (n1 * np.cos(ph) - n2 * np.sin(ph))).astype(F)
+
+# ------------------------------------------------------------------ files
+def encode(x, path, q=4.0, limit_bytes=1_200_000):
+    x = np.atleast_2d(x)
+    assert np.isfinite(x).all(), path
+    assert np.abs(x).max() < 1, path
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    while True:
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", str(len(x)), "-i", "-",
+                        "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", "-c:a", "libvorbis", "-q:a", str(q), path],
+                       input=x.T.astype("<f4").tobytes(), check=True)
+        if os.path.getsize(path) <= limit_bytes or q <= 1:
+            return q
+        q -= .5
+
+def job(a):
+    global STEMS
+    name, STEMS = a
+    t = time.time()
+    kind = "music" if name in MUSIC else "sfx"
+    x = (MUSIC.get(name) or AMB.get(name) or SFX[name])()
+    path = os.path.join(OUT, kind, name + ".ogg")
+    encode(x, path)
+    x = np.atleast_2d(x)
+    return f"{name:14s} {x.shape[1] / SR:6.2f} s  {os.path.getsize(path) / 1024:7.1f} KB  peak {20 * np.log10(np.abs(x).max()):6.2f} dB  {lufs(x):6.1f} LUFS  ({time.time() - t:.1f} s)"
+
+def main():
+    args, stems = sys.argv[1:], None
+    names = list(MUSIC) + list(AMB) + list(SFX)
+    with open(os.path.join(ROOT, "data", "avatars.json")) as f:
+        for a in json.load(f):
+            if "pow_" + a["kind"] not in SFX:
+                print("WARNING: no sound for power kind", a["kind"])
+    if "--list" in args:
+        return print("\n".join(names))
+    if "--stems" in args:
+        i = args.index("--stems"); stems = args[i + 1]; del args[i:i + 2]; os.makedirs(stems, exist_ok=True)
+    bad = [a for a in args if a not in names]
+    if bad:
+        sys.exit("unknown: " + " ".join(bad) + " (see --list)")
+    t = time.time()
+    with ProcessPoolExecutor(3) as ex:
+        for r in ex.map(job, [(n, stems) for n in (args or names)]):
+            print(r, flush=True)
+    print(f"done in {time.time() - t:.0f} s")
+
+if __name__ == "__main__":
+    main()

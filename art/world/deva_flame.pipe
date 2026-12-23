@@ -1,0 +1,27 @@
+# The Deva-Flame: an everlasting flame in an ornate golden brazier, 2.6 m tall; bowl rim at z=1.12
+# upright petal: width w, height h, leaning out o along +x, cupped inward
+def petal(w,h,o) = loft([[(o*u*u+0.14*w*(1-v*v)+t*w,v*w*0.5*s,h*u) for (v,t) in ((-1,0),(-0.5,0),(0,0),(0.5,0),(1,0),(0.5,-0.15),(-0.5,-0.15))] for (u,s) in ((0,0.75),(0.35,1),(0.65,0.8),(0.87,0.42),(1,0.03))])
+def petals(n,r,w,h,o,k=0) = join([petal(w,h,o) | move(r,0,0) | rot(0,0,360*(i+k)/n) for i in range(n)])
+
+# tongue of flame: height h, radius r, swirl and lean; ribbed section
+def tongue(r,h,sw,lean,n=5) = loft([[(lean*u*u+0.1*h*sin(5.2*u+sw)*u*0.55+r*x*(1+0.16*cos(n*(a+2.2*u)))*cos(a),0.1*h*cos(4.4*u+sw)*u*0.55+r*x*(1+0.16*cos(n*(a+2.2*u)))*sin(a),h*u) for a in [2*pi*j/(n*4) for j in range(n*4)]] for (u,x) in ((0,0.55),(0.08,0.85),(0.18,1),(0.3,0.97),(0.42,0.82),(0.55,0.62),(0.68,0.42),(0.8,0.25),(0.9,0.12),(1,0.01))])
+def lick(r,h,sw,lean) = tongue(r,h,sw,lean,3)
+flame_core = tongue(0.3,1.55,0.4,0) | move(0,0,1.05) | smooth(70) | mat("flame_core",color=(1,0.95,0.7),emissive=(1,0.88,0.5),emission=2.2)
+flame_mid = join([lick(0.15,1.0+0.16*(i%2),i*1.3,0.02) | move(0.27,0,1.05) | rot(0,0,60*i) for i in range(6)]) | smooth(70) | mat("flame_amber",color=(1,0.68,0.2),emissive=(1,0.52,0.1),emission=1.7)
+flame_out = join([lick(0.12,0.5+0.16*((i*3)%4)/3,i*2.1,0.1) | move(0.42,0,1.04) | rot(0,0,40*i+20) for i in range(9)]) | smooth(70) | mat("flame_rose",color=(1,0.38,0.14),emissive=(1,0.26,0.08),emission=1.4)
+sparks = join([icosphere(0.022+0.012*rand(i),0) | scale(1,1,1.7) | move((0.3+0.2*rand(i+3))*cos(i*2.4),(0.3+0.2*rand(i+3))*sin(i*2.4),1.75+0.075*i) for i in range(10)]) | mat("flame_spark",color=(1,0.85,0.4),emissive=(1,0.75,0.3),emission=2.5)
+gold = join([revolve([(0,0),(0.62,0),(0.62,0.06),(0.54,0.1),(0.44,0.13),(0.3,0.2),(0.17,0.3),(0.13,0.38),(0.2,0.44),(0.2,0.49),(0.12,0.54),(0.12,0.6),(0.26,0.66),(0.46,0.76),(0.6,0.9),(0.65,1.03),(0.71,1.08),(0.71,1.12),(0.62,1.12),(0.58,1.03),(0.3,0.96),(0,0.94)],segs=40),
+  petals(12,0.42,0.26,0.34,0.2) | move(0,0,0.68),
+  petals(10,0.46,0.24,0.12,-0.2) | move(0,0,0.06)]
+ +[tube(spline([(0.55,0,0.82),(0.8,0,0.84),(0.92,0,0.98),(0.87,0,1.13),(0.76,0,1.14),(0.76,0,1.05)],3),0.034,segs=7) | rot(0,0,90*i+45) for i in range(4)]
+ +[tube(spline([(0.45,0,0.1),(0.62,0,0.15),(0.72,0,0.08),(0.82,0,0.09),(0.8,0,0.16)],3),0.035,segs=7) | rot(0,0,90*i+45) for i in range(4)]
+ +[torus(0.71,0.022,segs=40,rings=6,at=(0,0,1.1))]) | smooth(35) | mat("gold_trim",color=(1.0,0.74,0.28),metallic=0.55,roughness=0.3)
+ivory = join([cyl(0.86,0.0+0.05,segs=8,z0=0.0),petals(12,0.36,0.22,0.26,0.17,0.5) | move(0,0,0.66)]) | smooth(35) | mat("ivory_stone",color=(0.97,0.93,0.86),roughness=0.45)
+jewels = join([sphere(0.05,segs=10,rings=6,at=[(0.7*cos(pi*i/4),0.7*sin(pi*i/4),1.03) for i in range(8)]),sphere(0.055,segs=10,rings=6,at=[(0.19*cos(pi*i/3),0.19*sin(pi*i/3),0.465) for i in range(6)])]) | smooth(50) | mat("ruby_jewel",color=(0.95,0.15,0.3),emissive=(0.9,0.1,0.25),emission=0.6,roughness=0.15)
+sapphire = join([sphere(0.05,segs=10,rings=6,at=[(0.76*cos(pi*i/2+pi/4),0.76*sin(pi*i/2+pi/4),1.19) for i in range(4)])]) | smooth(50) | mat("sapphire_enamel",color=(0.16,0.27,0.68),metallic=0.3,roughness=0.22)
+
+# lights and camera would end up in the GLB: to render, remove the '#view ' marks
+#view camera((1.6,-4.6,2.3),(0,0,1.3),fov=36)
+#view world(top=(0.35,0.5,0.85),horizon=(1,0.85,0.75),strength=0.8)
+#view sun(dir=(-0.5,0.8,-0.8),strength=3)
+render(size=(640,480),spp=12,ground=false)

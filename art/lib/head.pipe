@@ -14,4 +14,6 @@ bulk = 1.0              # limb and torso thickness, 0.85 .. 1.35
 hair_len = 1.0          # 0 none, 1 to the waist
 crown_n = 9             # petals of the crown, 0 for none
 crown_h = 0.20
+extra_bones = []        # more bones for a form: (name, head, tail, parent)
+extra_pose = []         # more turns: (bone, turn)
 human = 1            # 0: the form supplies its own head

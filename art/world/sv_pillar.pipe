@@ -1,0 +1,26 @@
+# Celestial column of Svarga, 8 m tall
+def rr(a,n,d) = (1+d*cos(n*a))/(abs(cos(a))**3+abs(sin(a))**3)**0.3333
+def ring(r,n,d) = [(r*rr(2*pi*i/(n*4),n,d)*cos(2*pi*i/(n*4)),r*rr(2*pi*i/(n*4),n,d)*sin(2*pi*i/(n*4))) for i in range(n*4)]
+def tier(sx,sy,z0,z1,b=1) = box(sx,sy,z1-z0,z0=z0) | bevel(vertical,b)
+# upright petal: width w, height h, leaning out o along +x, cupped inward
+def petal(w,h,o) = loft([[(o*u*u+0.14*w*(1-v*v)+t*w,v*w*0.5*s,h*u) for (v,t) in ((-1,0),(-0.5,0),(0,0),(0.5,0),(1,0),(0.5,-0.15),(-0.5,-0.15))] for (u,s) in ((0,0.75),(0.35,1),(0.65,0.8),(0.87,0.42),(1,0.03))])
+def petals(n,r,w,h,o,k=0) = join([petal(w,h,o) | move(r,0,0) | rot(0,0,360*(i+k)/n) for i in range(n)])
+
+# ornate volute pair, open side along x
+def vol(r) = tube([(r*(0.35+0.65*(1-j/18))*cos(j*0.5),0,r*(0.35+0.65*(1-j/18))*sin(j*0.5)) for j in range(19)],[0.075-0.0025*j for j in range(19)],segs=6)
+white = join([cyl(1.1,0.25,segs=8,z0=0),cyl(0.92,0.25,segs=8,z0=0.25),
+  loft([(z,ring(r,12,0.045)) for (z,r) in ((1.2,0.5),(2.5,0.49),(4.5,0.45),(6.5,0.4))]),tier(1.7,1.7,7.45,7.72,0.2)]) | smooth(35) | mat("white_stone",color=(0.98,0.97,0.96),roughness=0.4)
+gold = join([revolve([(0,0.5),(0.8,0.5),(0.8,0.58),(0.62,0.72),(0.72,0.9),(0.6,1.06),(0.66,1.14),(0.6,1.22),(0,1.22)],segs=24),
+  petals(12,0.48,0.32,0.7,0.2) | move(0,0,1.15),
+  revolve([(0,4.0),(0.52,4.0),(0.56,4.08),(0.52,4.16),(0.52,4.5),(0.56,4.58),(0.52,4.66),(0,4.66)],segs=24),
+  revolve([(0,6.45),(0.46,6.45),(0.52,6.55),(0.46,6.65),(0.55,7.0),(0.78,7.3),(0.78,7.45),(0,7.45)],segs=24),
+  petals(12,0.42,0.3,0.75,0.42) | move(0,0,6.6),tier(1.8,1.8,7.72,7.82,0.2),tier(1.55,1.55,7.82,8,0.2)]
+ +[vol(0.24) | move(0.78,0,7.18) | rot(0,0,90*i+45) for i in range(4)]) | smooth(35) | mat("gold_trim",color=(1.0,0.74,0.28),metallic=0.55,roughness=0.3)
+gems = join([icosphere(0.09,1) | scale(1,0.6,1.3) | move(0.52,0,4.33) | rot(0,0,45*i) for i in range(8)]) | smooth(50) | mat("sapphire_enamel",color=(0.16,0.27,0.68),metallic=0.3,roughness=0.22)
+glow = join([icosphere(0.085,1) | move(0.93,0,7.18) | rot(0,0,90*i) for i in range(4)]) | smooth(50) | mat("warm_glow",color=(1,0.85,0.55),emissive=(1,0.75,0.4),emission=1.6)
+
+# lights and camera would end up in the GLB: to render, remove the '#view ' marks
+#view camera((3.2,-11,4.4),(0,0,4),fov=42)
+#view world(top=(0.35,0.5,0.85),horizon=(1,0.85,0.75),strength=0.8)
+#view sun(dir=(-0.5,0.8,-0.8),strength=3)
+render(size=(640,480),spp=12,ground=false)

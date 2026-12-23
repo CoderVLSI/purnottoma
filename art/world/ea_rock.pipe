@@ -1,0 +1,12 @@
+# Boulder cluster, 2.5 m across
+# faceted boulder: rings of random radius
+def rock(r,h,s,n=9,m=5) = loft([(h*(j/(m-1)),[(r*(0.55+0.5*sin(pi*(0.2+0.68*j/(m-1))))*(0.82+0.36*rand(i+j*17,seed=s))*cos(2*pi*(i+0.5*rand(i+j*31,seed=s+9))/n),r*(0.55+0.5*sin(pi*(0.2+0.68*j/(m-1))))*(0.82+0.36*rand(i+j*17,seed=s))*sin(2*pi*(i+0.5*rand(i+j*31,seed=s+9))/n)) for i in range(n)]) for j in range(m)]) | flat()
+
+stones = join([rock(0.85,1.25,3,10) | move(-0.25,0.1,-0.05),rock(0.55,0.75,7) | rot(0,10,20) | move(0.7,-0.3,-0.08),rock(0.42,0.5,12) | move(-0.85,-0.5,-0.05),rock(0.22,0.25,15,7,4) | move(0.15,-0.95,-0.03),rock(0.16,0.2,19,7,4) | move(1.0,0.55,-0.02)]) | flat() | mat("grey_rock",color=(0.5,0.48,0.46),roughness=0.9)
+moss = join([rock(0.5,0.12,3,10,4) | move(-0.27,0.1,1.13),rock(0.3,0.09,7,9,4) | rot(0,10,20) | move(0.8,-0.28,0.62)]) | smooth(50) | mat("moss_green",color=(0.4,0.55,0.24),roughness=0.95)
+
+# lights and camera would end up in the GLB: to render, remove the '#view ' marks
+#view camera((1.2,-4.2,1.7),(0,0,0.5),fov=36)
+#view world(top=(0.35,0.5,0.85),horizon=(1,0.85,0.75),strength=0.8)
+#view sun(dir=(-0.5,0.8,-0.8),strength=3)
+render(size=(640,480),spp=12,ground=false)

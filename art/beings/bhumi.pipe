@@ -1,0 +1,104 @@
+# Bhumi, Mother Earth: warm brown skin, a long leaf-green sari with gold borders, a crown of leaves and flowers. 1.8 m.
+clips("idle", bless=3.0)
+smooth(50)
+S = 0.925
+skin_c = "#9c6a44"
+hair_c = "#22150f"
+lip_c = "#8f3d33"
+eye_c = "#3d2a14"
+gold_c = "#f0b73a"
+sari_c = "#4d7d38"
+pallu_c = "#6f9a3f"
+blouse_c = "#7d3f22"
+b = 0.98
+a = 0.84
+w = 0.90
+rig = skeleton("biped", 1.85*S, names="humanoid", root=true,
+  add=[("hair",(0,0.10*S,1.66*S),(0,0.15*S,1.42*S),"head"), ("hair2",0,(0,0.17*S,1.12*S),"hair"), ("hair3",0,(0,0.18*S,0.84*S),"hair2"),
+    ("skirt",(0,0,0.92*S),(0,0,0.50*S),"hips"), ("skirt2",0,(0,0.01*S,0.03*S),"skirt"), ("pallu",(0.13*S,0.12*S,1.40*S),(0.16*S,0.17*S,0.95*S),"chest"), ("pallu2",0,(0.18*S,0.20*S,0.50*S),"pallu")])
+_w = sin(pi*t/2)
+_w2 = sin(pi*t/2-1)
+_br = sin(2*pi*t/3)
+def up_l(q, x, y, z, a=90) = reach(q, "hand_l", (x*S,y*S,z*S), bend=(0.7,0.5,-1), turn=(180,-31,a))
+def up_r(q, x, y, z, a=90) = reach(q, "hand_r", (-x*S,y*S,z*S), bend=(-0.7,0.5,-1), turn=(180,31,-a))
+_i = pose(rig, move=(0.006*_w,0,0.004*_w), hips=(0,1.2*_w,0), spine=(0,-0.8*_w,0), chest=(1.2*_w2,0,0), head=(4,2.5,3*_w2), arm_l=(-6,24-1*_w,0), arm_r=(-6,-24+1*_w,0), forearm_l=(-24,-6,0), forearm_r=(-24,6,0), skirt=(0.8*_w2,-0.8*_w,0), skirt2=(1.2*_w,0,0), hair2=(1.5*_w2,0,0), hair3=(2*_w,1*_w2,0), pallu=(1*_w2,0,0), pallu2=(2*_w,0,0))
+_b = reach(pose(rig, move=(0,0,0.006*_br), chest=(1.5*_br,0,0), head=(7+1.5*_br,3,0), arm_l=(-14,14,0), hair3=(2*_br,0,0), pallu2=(2*_br,0,0), skirt2=(1*_br,0,0)), "hand_l", (0.33*S,-0.24*S,(1.02+0.004*_br)*S), bend=(0.7,0.6,-0.6), turn=(-38,31,75))
+p = up_r(_b, 0.25, -0.26, 1.33+0.008*_br, 82) if clip=="bless" else _i
+
+def both(m) = m | mirror(x)
+def bd(m, b) = m | scale(S) | bind(p, b)
+def hd(m) = bd(m, "head")
+def ring(z, rx, ry, y=0, n=24) = [(rx*cos(2*pi*i/n), y+ry*sin(2*pi*i/n), z) for i in range(n)]
+def gold(m) = mat(m, "gold", color=gold_c, metallic=1, roughness=0.3)
+def cloth(m, c) = mat(m, "cloth", color=c, roughness=0.75)
+def skin(m) = mat(m, "skin", color=skin_c, roughness=0.55)
+# ---- body
+_tr = [(0.93,0.162,0.112,0),(1.05,0.112,0.082,0),(1.12,0.108,0.080,0),(1.22,0.128,0.092,-0.004),(1.30,0.142,0.104,-0.014),(1.38,0.146,0.088,-0.004),(1.44,0.140,0.078,0.004),(1.50,0.070,0.056,0.010),(1.56,0.045,0.044,0.010),(1.66,0.042,0.042,0.006)]
+_torso = loft([ring(q[0],q[1]*b,q[2]*b,y[1]) for q,y in zip(spline([(q[0],q[1],q[2]) for q in _tr],3), spline([(q[0],q[3]) for q in _tr],3))])
+_arm = tube([(0.09*w,0,1.440),(0.185*w,0,1.440),(0.30,0.003,1.378),(0.416,0.007,1.251),(0.47,-0.002,1.18),(0.575,-0.018,1.04),(0.592,-0.022,1.012)], [0.058*b,0.062*a,0.052*a,0.040*a,0.043*a,0.027*a,0.026*a], segs=16)
+skin_body = bd(join(_torso, both(_arm)) | remesh(0.018), ["hips","spine","chest","neck","shoulder_l","arm_l","forearm_l","shoulder_r","arm_r","forearm_r"]) | skin()
+# an open hand, fingers along the forearm, palm towards the thigh at rest
+def hnd(m) = m | rot(0,-31,0) | move(0.600,-0.026,1.000)
+_hand = join(sphere(0.040,segs=14,rings=10) | scale(0.50,0.92,1.22) | move(0,0,-0.012),
+  [tube([(0,(k-1.5)*0.0185,-0.040),(-0.003,(k-1.5)*0.0205,-0.078+0.004*abs(k-1.2)),(-0.012,(k-1.5)*0.0205,-0.122+0.008*abs(k-1.2)**2)],[0.0115,0.0102,0.0066],segs=7) for k in range(4)],
+  tube([(-0.004,-0.028,0.000),(-0.012,-0.050,-0.030),(-0.016,-0.054,-0.064)],[0.014,0.0115,0.007],segs=7)) | hnd()
+skin_hands = bd(both(_hand), ["hand_l","hand_r"]) | skin()
+_foot = tube([(0.10,0.045,0.050),(0.10,0,0.058),(0.103,-0.09,0.036),(0.105,-0.165,0.022)],[0.034,0.042,0.036,0.020],segs=12) | add(tube([(0.10,0.011,0.05),(0.099,0.005,0.26)],[0.036,0.046],segs=12))
+skin_feet = bd(both(_foot), ["shin_l","foot_l","toes_l","shin_r","foot_r","toes_r"]) | skin()
+# ---- head
+_face = join(sphere(0.108,segs=32,rings=22) | scale(0.84,0.95,1.08) | move(0,0,1.735),
+  sphere(0.074,segs=24,rings=16) | scale(0.92,0.98,1.0) | move(0,-0.026,1.672), both(sphere(0.030,segs=14,rings=10) | scale(1,0.7,0.8) | move(0.043,-0.070,1.702)),
+  tube([(0,-0.100,1.742),(0,-0.116,1.710),(0,-0.110,1.699)],[0.008,0.0135,0.009],segs=10),
+  both(sphere(0.024,segs=12,rings=8) | scale(0.4,0.8,1.3) | move(0.090,0.004,1.712)),
+  arc_tube((0,-0.092,1.676),0.022,0.010,start=205,end=335,r=0.0065,segs=10), sphere(0.012,segs=12,rings=8) | scale(1.3,0.6,0.5) | move(0,-0.095,1.660))
+face = hd(_face | remesh(0.0095)) | skin()
+eyes = hd(both(sphere(0.0175,segs=14,rings=10) | scale(1.25,0.45,0.58) | rot(0,-6,0) | move(0.037,-0.0935,1.733))) | mat("eye_white", color="#fbf7ec", roughness=0.2)
+iris = hd(both(sphere(0.0098,segs=12,rings=8) | scale(1,0.5,1) | move(0.036,-0.1003,1.7325))) | mat("iris", color=eye_c, roughness=0.2)
+_lid = both(sphere(0.0190,segs=14,rings=10) | scale(1.25,0.47,0.62) | rot(0,-6,0) | move(0.037,-0.0935,1.7345) | cut(box(0.08,0.08,0.05) | rot(0,-6,0) | move(0.037,-0.09,1.7345-0.0205)))
+lids = hd(_lid) | skin()
+lashes = hd(both(tube([(0.0135,-0.1015,1.7365),(0.025,-0.1035,1.7395),(0.039,-0.1030,1.7410),(0.054,-0.0945,1.7395),(0.063,-0.085,1.7350)],[0.0012,0.0022,0.0026,0.0024,0.0010],segs=6))) | mat("hair", color=hair_c, roughness=0.5)
+brows = hd(both(tube([(0.016,-0.1025,1.766),(0.036,-0.0995,1.7745),(0.063,-0.0815,1.764)],[0.0016,0.0030,0.0014],segs=6))) | mat("hair", color=hair_c, roughness=0.5)
+lips = hd(join(arc_tube((0,-0.0980,1.6775),0.021,0.0085,start=200,end=340,r=0.0046,segs=10), both(tube([(0,-0.1018,1.6755),(0.009,-0.1005,1.6785),(0.021,-0.0925,1.6755)],[0.0030,0.0034,0.0014],segs=6)))) | mat("lips", color=lip_c, roughness=0.45)
+# ---- blouse with gold hems
+_bt = [(1.205,0.133,0.098,-0.004),(1.25,0.142,0.106,-0.010),(1.305,0.151,0.119,-0.018),(1.355,0.152,0.110,-0.013),(1.41,0.146,0.093,0.000),(1.455,0.128,0.084,0.004)]
+_slv = tube([(0.10,0,1.425),(0.170,0,1.432),(0.262,0.002,1.396),(0.315,0.004,1.352)],[0.056,0.062,0.056,0.050],segs=14)
+blouse = cloth(bd(join(loft([ring(q[0],q[1],q[2],q[3]) for q in _bt]), both(_slv)) | remesh(0.017), ["chest","spine","shoulder_l","arm_l","shoulder_r","arm_r"]), blouse_c)
+def band(q, r) = tube(ring(q[0],q[1]+0.002,q[2]+0.002,q[3],24)+[ring(q[0],q[1]+0.002,q[2]+0.002,q[3],24)[0]], r, segs=6)
+blouse_hem = gold(bd(join(band(_bt[0],0.006), both(cyl(0.053,0.018,segs=18) | rot(0,-40,0) | move(0.310,0.004,1.357))), ["chest","spine","arm_l","arm_r"]))
+# ---- sari: a long pleated skirt to the ground, a fan of pleats in front, the end over the left shoulder
+def sr(z) = keys(z, [(0.015,0.300),(0.10,0.268),(0.30,0.218),(0.55,0.188),(0.80,0.184),(0.92,0.172),(1.00,0.140),(1.045,0.122)])
+_N = 72
+def fold(z, i) = (0.010*clamp((0.95-z)/0.6,0,1))*cos(18*2*pi*i/_N)*(1.7 if abs((i-54+36)%72-36)<9 else 0.55)
+def sp(z, i, k=0) = ((sr(z)+fold(z,i)+k)*cos(2*pi*i/_N), 0.006+0.02*(1-z)+(sr(z)*0.78+fold(z,i)*1.5+k)*sin(2*pi*i/_N), z)
+sari = cloth(bd(loft([[sp(z,i) for i in range(_N)] for z in [0.012,0.06,0.16,0.30,0.46,0.62,0.78,0.90,0.98,1.03,1.05]]), ["hips","skirt","skirt2"]), sari_c)
+def hem(z, r) = tube([sp(z,i,0.003) for i in range(_N)]+[sp(z,0,0.003)], r, segs=5)
+sari_hem = gold(bd(join(hem(0.035,0.0075),hem(0.085,0.0045)), ["hips","skirt","skirt2"]))
+# the pallu: from the right hip across the chest, over the left shoulder, long down the back
+_pc = spline([(-0.142,0.004,1.025),(-0.098,-0.090,1.060),(-0.020,-0.128,1.160),(0.045,-0.150,1.290),(0.098,-0.118,1.400),(0.128,-0.030,1.495),(0.130,0.060,1.470),(0.138,0.122,1.340),(0.150,0.158,1.120),(0.160,0.178,0.880),(0.168,0.195,0.620)],3)
+_pw = [0.030+0.050*min(1,i/8)+0.030*max(0,(i-16)/14) for i in range(31)]
+_pn = [clamp((i-17)/5,0,1) for i in range(31)]
+def pp(i, v) = (_pc[i][0]+v*_pw[i]*(0.62+0.38*_pn[i]), _pc[i][1]+(0.03*abs(v)*(1 if _pn[i]<0.5 else -0.4))+0.006*cos(v*9)*(0.3+_pn[i]), _pc[i][2]-v*_pw[i]*0.75*(1-_pn[i])-0.012*v*v)
+pallu = cloth(bd(sheet(rows=[[pp(i,v) for v in (-1,-0.66,-0.33,0,0.33,0.66,1)] for i in range(31)], t=0.010), ["hips","spine","chest","pallu","pallu2"]), pallu_c)
+pallu_edge = gold(bd(join(tube([pp(i,-1) for i in range(31)],0.0062,segs=5), tube([pp(i,1) for i in range(31)],0.0062,segs=5), tube([pp(30,v) for v in (-1,-0.5,0,0.5,1)],0.008,segs=5)), ["hips","spine","chest","pallu","pallu2"]))
+# ---- jewellery: seed-pod girdle, necklace of leaves, bangles
+girdle = gold(bd(join(torus(0.130,0.011,segs=32,rings=6) | scale(1,0.80,1) | move(0,0.006,1.035), sphere(0.016,segs=10,rings=8,at=[(0.150*sin(radians(d)),0.004-0.122*cos(radians(d)),1.005-0.018*cos(radians(d*3))) for d in range(-75,76,15)])), "hips"))
+def leaf(l, wd) = sheet(rows=[[(x*wd*max(0.03,sin(pi*(0.06+0.94*v)))**0.8, 0.010*abs(x)-0.020*v*v, l*v) for x in (-1,-0.5,0,0.5,1)] for v in [i/6 for i in range(7)]], t=0.004)
+necklace = gold(bd(join([torus(0.066,0.007,segs=24,rings=6) | scale(1,0.95,1) | rot(12,0,0) | move(0,0.000,1.500)]+[leaf(0.050-0.012*abs(k)/4,0.013) | rot(180,0,0) | rot(-22,0,0) | move(0,-0.084,1.492) | rot(0,0,20*k) for k in range(-4,5)]), ["chest","neck"]))
+bangles = gold(bd(both(join([cyl(0.0325+0.001*k,0.009,segs=18) | rot(0,-37,0) | move(0.545-0.010*k,-0.013+0.0015*k,1.079+0.0135*k) for k in range(4)])), ["forearm_l","forearm_r"]))
+earrings = gold(hd(both(join(sphere(0.009,segs=10,rings=6,at=(0.094,-0.004,1.688)), leaf(0.045,0.013) | rot(180,0,75) | move(0.096,-0.004,1.682)))))
+bindi = hd(sphere(0.0065,segs=10,rings=8) | scale(1,0.5,1.4) | move(0,-0.1030,1.786)) | mat("bindi", color="#c8452a", roughness=0.4)
+# ---- hair: a soft parting and long waves to the hips
+_cap = sphere(0.112,segs=28,rings=18) | scale(0.89,0.98,1.05) | move(0,0.014,1.746) | cut(sphere(0.098,segs=24,rings=16) | scale(0.80,1.0,1.10) | move(0,-0.090,1.700))
+_wl = [tube(spline([(0.070*sin(q),0.050+0.045*cos(q),1.77),(0.104*sin(q),0.074+0.040*cos(q),1.61),(0.128*sin(q)+0.012*sin(3*q),0.112+0.028*cos(q),1.42),(0.122*sin(q)-0.014*sin(3*q),0.140+0.026*cos(q),1.20),(0.112*sin(q)+0.012*sin(3*q),0.160+0.026*cos(q),1.00),(0.070*sin(q),0.172+0.02*cos(q),0.80-0.03*cos(3*q))],2),[0.030,0.033,0.036,0.037,0.038,0.037,0.036,0.034,0.030,0.020,0.005],segs=9) for q in [radians(d) for d in range(-90,91,22)]]
+_side = both(tube(spline([(0.060,-0.040,1.815),(0.088,-0.030,1.750),(0.102,0.006,1.650),(0.118,0.030,1.520),(0.128,0.050,1.380)],2),[0.018,0.022,0.022,0.024,0.024,0.024,0.022,0.016,0.004],segs=8))
+hair = bd(join([_cap,_side]+_wl), ["head","hair","hair2","hair3"]) | mat("hair", color=hair_c, roughness=0.45)
+# ---- the crown: a woven circlet, standing leaves, flowers in front
+def on_ring(m, d, z=1.812, r=0.100) = m | move(0,-r,0) | rot(0,0,d) | scale(0.93,1.02,1) | move(0,0.004,z)
+circlet = gold(hd(join(torus(0.100,0.008,segs=32,rings=6) | scale(0.94,1.02,1) | move(0,0.004,1.808), tube([(0.100*0.94*cos(2*pi*i/36),0.004+0.102*sin(2*pi*i/36),1.815+0.008*sin(9*2*pi*i/36)) for i in range(37)],0.005,segs=5))))
+crown_leaves = hd(join([on_ring(leaf(0.13+0.045*cos(radians(24*i)),0.027) | rot(-8,0,0), 24*i) for i in range(15)])) | mat("leaf", color="#4f8a34", roughness=0.5)
+crown_leaves2 = hd(join([on_ring(leaf(0.085+0.03*cos(radians(24*i+12)),0.021) | rot(16,0,0), 24*i+12, 1.808, 0.104) for i in range(15)])) | mat("leaf_young", color="#a5bf4a", roughness=0.5)
+def flower(r, n=6) = join([sphere(1,segs=8,rings=6) | scale(r*0.52,r*0.20,r*0.62) | rot(24,0,0) | move(0,0,r*0.60) | rot(0,360*i/n,0) for i in range(n)])
+_fl = [(0,0.026,1.835),(38,0.020,1.826),(-38,0.020,1.826),(74,0.017,1.822),(-74,0.017,1.822)]
+flowers = hd(join([on_ring(flower(q[1]), q[0], q[2], 0.118) for q in _fl])) | mat("petal", color="#fff0d8", roughness=0.6)
+flower_hearts = hd(join([on_ring(sphere(q[1]*0.34,segs=10,rings=6), q[0], q[2], 0.124) for q in _fl])) | mat("pollen", color="#f59a23", emissive="#f59a23", emission=0.6, roughness=0.5)
+flowers2 = hd(join([on_ring(flower(0.015,5), d, 1.824, 0.116) for d in (19,-19,56,-56)])) | mat("petal_red", color="#d5512f", roughness=0.6)

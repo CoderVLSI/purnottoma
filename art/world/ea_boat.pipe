@@ -1,0 +1,22 @@
+# Beached wooden ferry, 5 m long, bow toward +x
+
+# half width, keel height, rim height along the hull, u from -1 to 1
+def hw(u) = 0.82*(1-abs(u)**2.6)+0.05
+def kz(u) = 0.02+0.5*abs(u)**3
+def rz(u) = 0.62+0.42*abs(u)**2.4
+def sec(u,k,o) = [(2.5*u,hw(u)*k*sin(radians(a)),kz(u)+o+(rz(u)-kz(u)-o)*(1-cos(radians(a)))) for a in range(-90,91,18)]
+_U = [i/9 for i in range(-9,10)]
+hull = join([sheet(rows=[sec(u,1,0.02) for u in _U],t=0.05)]) | smooth(40) | mat("boat_wood",color=(0.5,0.33,0.2),roughness=0.85)
+trim = join([tube([(2.5*u,s*hw(u),rz(u)+0.01) for u in _U],0.042,segs=6) for s in (-1,1)]+[tube([(2.5*u,0,kz(u)) for u in _U],0.04,segs=6)]
+ +[tube([(2.5*u,hw(u)*1.02*sin(radians(a)),kz(u)+(rz(u)-kz(u))*(1-cos(radians(a)))) for a in range(-90,91,18)],0.024,segs=5) for u in (-0.66,-0.33,0,0.33,0.66)]
+ +[tube([(s*2.48,0,0.5),(s*2.62,0,1.0),(s*2.56,0,1.3)],[0.07,0.06,0.045],segs=7) for s in (-1,1)]
+ +[box(0.26,2*hw(x/2.5)-0.06,0.045) | move(x,0,0.5) for x in (-1.65,-0.85,1.25)]) | smooth(40) | mat("trim_wood",color=(0.68,0.47,0.28),roughness=0.8)
+canopy = join([sheet(rows=[[(x,0.74*cos(radians(a)),0.6+0.86*sin(radians(a))) for a in range(0,181,15)] for x in (-0.55,-0.1,0.35,0.8)],t=0.03)]+[tube([(x,0.76*cos(radians(a)),0.6+0.88*sin(radians(a))) for a in range(0,181,15)],0.028,segs=5) for x in (-0.55,0.125,0.8)]) | smooth(40) | mat("woven_straw",color=(0.84,0.7,0.43),roughness=0.95)
+oar = join([tube([(-1.9,-0.5,0.95),(0.6,-1.25,0.02)],0.028,segs=6),box(0.55,0.17,0.03) | rot(0,20,-16.7) | move(0.72,-1.28,0.03),tube([(2.55,0,1.15),(2.75,-0.2,0.5),(2.95,-0.5,0.03),(3.2,-0.4,0.02),(3.1,-0.1,0.02)],0.02,segs=5)]) | smooth(40) | mat("oar_wood",color=(0.76,0.6,0.4),roughness=0.8)
+paint_ = join([icosphere(0.05,1) | scale(1,0.5,1) | move(2.5*u,s*(hw(u)+0.03),rz(u)-0.12) for u in [k/8 for k in range(-6,7)] for s in (-1,1)]) | smooth(60) | mat("vermilion_paint",color=(0.85,0.27,0.16),roughness=0.7)
+
+# lights and camera would end up in the GLB: to render, remove the '#view ' marks
+#view camera((2.6,-6.2,3),(0,0,0.55),fov=38)
+#view world(top=(0.35,0.5,0.85),horizon=(1,0.85,0.75),strength=0.8)
+#view sun(dir=(-0.5,0.8,-0.8),strength=3)
+render(size=(640,480),spp=12,ground=false)

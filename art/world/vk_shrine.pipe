@@ -1,0 +1,35 @@
+# Statue niche, 2.6 m tall, faces -y. Plinth top z=0.5 (radius 0.55); clear height above it 1.55 m; 1.5 m between the front posts
+def put(p,P) = join([p | move(x,y,z) for (x,y,z) in P])
+def col(r,h,s=10) = revolve([(0,0),(r*1.7,0),(r*1.7,h*0.04),(r*1.15,h*0.08),(r,h*0.12),(r*0.86,h*0.84),(r*1.2,h*0.87),(r*0.95,h*0.9),(r*1.9,h*0.97),(r*1.9,h),(0,h)],segs=s)
+def dome(r,h,s=20) = revolve([(0,0)]+[(r*x,h*z) for (x,z) in [(0.86,0),(0.98,0.1),(1.04,0.22),(1.0,0.36),(0.86,0.5),(0.62,0.64),(0.36,0.76),(0.16,0.87),(0.05,0.96)]]+[(0,h)],segs=s)
+def fin(r,h,s=8) = revolve([(0,0),(r,0),(r*1.25,h*0.08),(r*0.5,h*0.18),(r*0.9,h*0.3),(r*0.75,h*0.42),(r*0.25,h*0.5),(r*0.45,h*0.58),(r*0.2,h*0.68),(0,h)],segs=s)
+def ax(w,a) = w/2*cos(a*pi/10)*(1+0.1*sin(a*pi/5))
+def arch(w,h) = [(-w/2,0),(w/2,0),(w/2,h*0.6)]+[(ax(w,a),h*(0.6+0.33*sin(a*pi/10))) for a in range(1,5)]+[(0,h)]+[(-ax(w,a),h*(0.6+0.33*sin(a*pi/10))) for a in range(4,0,-1)]+[(-w/2,h*0.6)]
+# arch panel standing on z=0, front at y=0, going back t
+def pane(w,h,t) = extrude2d(arch(w,h),t) | rot(90,0,0) | move(0,t,0)
+def rim(w,h,r) = tube([(x,0,z) for (x,z) in [(w/2,0)]+[(w/2,h*0.3),(w/2,h*0.6)]+[(ax(w,a),h*(0.6+0.33*sin(a*pi/10))) for a in range(1,5)]+[(0,h)]+[(-ax(w,a),h*(0.6+0.33*sin(a*pi/10))) for a in range(4,0,-1)]+[(-w/2,h*0.6),(-w/2,h*0.3),(-w/2,0)]],r,segs=6)
+def tier(sx,sy,z0,z1,b=1) = box(sx,sy,z1-z0,z0=z0) | bevel(vertical,b)
+# upright petal: width w, height h, leaning out o along +x, cupped inward
+def petal(w,h,o) = loft([[(o*u*u+0.14*w*(1-v*v)+t*w,v*w*0.5*s,h*u) for (v,t) in ((-1,0),(-0.5,0),(0,0),(0.5,0),(1,0),(0.5,-0.15),(-0.5,-0.15))] for (u,s) in ((0,0.75),(0.35,1),(0.65,0.8),(0.87,0.42),(1,0.03))])
+def petals(n,r,w,h,o,k=0) = join([petal(w,h,o) | move(r,0,0) | rot(0,0,360*(i+k)/n) for i in range(n)])
+
+ivory = join([tier(2,2,0,0.12,0.3),tier(1.8,1.8,0.12,0.22,0.27),revolve([(0,0.2),(0.62,0.2),(0.62,0.26),(0.5,0.31),(0.48,0.42),(0.56,0.47),(0.56,0.5),(0,0.5)],segs=32),
+  put(col(0.052,1.84,10),[(x,y,0.22) for x in (-0.76,0.76) for y in (-0.76,0.76)]),
+  tier(1.84,1.84,2.1,2.16,0.2)]) | smooth(35) | mat("ivory_stone",color=(0.97,0.93,0.86),roughness=0.45)
+back = (pane(1.44,1.86,0.07) | move(0,0.72,0.2)) | smooth(50) | mat("sapphire_enamel",color=(0.16,0.27,0.68),metallic=0.3,roughness=0.22)
+gold = join([rim(1.4,1.8,0.035) | move(0,0.72,0.22),tier(1.96,1.96,2.04,2.11,0.22),tier(1.72,1.72,2.155,2.19,0.2),tier(1.86,1.86,0.215,0.235,0.28),
+  petals(18,0.5,0.17,0.13,0.05) | move(0,0,0.29),torus(0.555,0.014,segs=32,rings=6,at=(0,0,0.485)),
+  fin(0.075,0.32,10) | move(0,0,2.42) | scale(1,1,0.95) | move(0,0,0.115),put(fin(0.05,0.17,6),[(x,y,2.17) for x in (-0.82,0.82) for y in (-0.82,0.82)]),
+  # rays of dawn on the back wall, an open ring
+  arc_tube((0,0.7,1.32),0.42,start=-60,end=240,r=0.018)]
+ +[tube([(0.46*cos(radians(a)),0.7,1.32+0.46*sin(radians(a))),(0.6*cos(radians(a)),0.7,1.32+0.6*sin(radians(a)))],[0.02,0.004],segs=5) for a in range(-60,241,20)]
+ +[tube([(0.72*cos(radians(a)),-0.76,2.05-0.16*sin(radians(a))) for a in range(0,181,20)],0.02,segs=6)]) | smooth(35) | mat("gold_trim",color=(1.0,0.74,0.28),metallic=0.55,roughness=0.3)
+dome_ = join([dome(0.74,0.4,24) | move(0,0,2.17)]) | smooth(50) | mat("rose_enamel",color=(0.88,0.3,0.42),roughness=0.35)
+lamp = join([sphere(0.05,segs=10,rings=7) | scale(1,1,1.5) | move(x,-0.76,1.86) for x in (-0.55,0.55)]+[pipe(0.545,0.5,0.012,segs=32,z0=0.495)]) | smooth(50) | mat("warm_glow",color=(1,0.85,0.55),emissive=(1,0.75,0.4),emission=1.6)
+jewel = join([sphere(0.05,segs=10,rings=6,at=[(0,-0.93,2.08),(-0.76,-0.93,2.08),(0.76,-0.93,2.08)])]) | smooth(50) | mat("ruby_jewel",color=(0.95,0.15,0.3),emissive=(0.9,0.1,0.25),emission=0.6,roughness=0.15)
+
+# lights and camera would end up in the GLB: to render, remove the '#view ' marks
+#view camera((1.6,-4.6,1.9),(0,0,1.3),fov=36)
+#view world(top=(0.35,0.5,0.85),horizon=(1,0.85,0.75),strength=0.8)
+#view sun(dir=(-0.5,0.8,-0.8),strength=3)
+render(size=(640,480),spp=12,ground=false)

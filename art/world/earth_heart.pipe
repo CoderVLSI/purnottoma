@@ -1,0 +1,29 @@
+# The Earth-Heart: a small living globe cradled by four roots on a stone altar, 2.6 m tall. Globe centre z=1.88, radius 0.66
+# upright petal: width w, height h, leaning out o along +x, cupped inward
+def petal(w,h,o) = loft([[(o*u*u+0.14*w*(1-v*v)+t*w,v*w*0.5*s,h*u) for (v,t) in ((-1,0),(-0.5,0),(0,0),(0.5,0),(1,0),(0.5,-0.15),(-0.5,-0.15))] for (u,s) in ((0,0.75),(0.35,1),(0.65,0.8),(0.87,0.42),(1,0.03))])
+def petals(n,r,w,h,o,k=0) = join([petal(w,h,o) | move(r,0,0) | rot(0,0,360*(i+k)/n) for i in range(n)])
+
+def on(a,b,r) = (r*cos(radians(b))*cos(radians(a)),r*cos(radians(b))*sin(radians(a)),1.88+r*sin(radians(b)))
+# a root climbs from the altar foot, out and round the globe; o turns it, (dr,da) offsets a side strand
+def rp(o,dr=0,da=0) = resample(spline([((R+dr)*cos(radians(a+o+da)),(R+dr)*sin(radians(a+o+da)),z) for (R,a,z) in ((1.2,-22,0.06),(1.04,-12,0.42),(0.72,-2,0.84),(0.5,8,1.08),(0.6,18,1.32),(0.75,28,1.6),(0.79,40,1.88),(0.72,52,2.14),(0.56,64,2.38),(0.42,80,2.52))],4),15)
+_ks = [45,135,225,315]
+_blobs = [(20,22,0.27),(40,36,0.22),(35,-8,0.2),(110,30,0.28),(130,10,0.22),(150,-30,0.17),(200,42,0.27),(212,14,0.2),(190,-20,0.2),(258,34,0.26),(280,14,0.22),(272,-18,0.18),(290,-32,0.14),(330,46,0.2),(325,-10,0.17),(240,-48,0.18),(10,-50,0.2),(80,74,0.2)]
+def blob(i,a,b,r) = icosphere(r,1) | scale(0.9+0.5*rand(i),0.8+0.5*rand(i+30),0.7+0.5*rand(i+9)) | rot(40*rand(i+5),60*rand(i+6),0) | move(on(a,b,0.62)[0],on(a,b,0.62)[1],on(a,b,0.62)[2])
+_globe = icosphere(0.662,3,at=(0,0,1.88))
+sea = sphere(0.63,segs=36,rings=20,at=(0,0,1.88)) | smooth(60) | mat("sea_glow",color=(0.08,0.45,0.75),emissive=(0.04,0.42,0.8),emission=0.9,roughness=0.2)
+land = join([_globe | intersect(blob(i,_blobs[i][0],_blobs[i][1],_blobs[i][2])) for i in range(len(_blobs))]) | smooth(40) | mat("land_glow",color=(0.45,0.72,0.3),emissive=(0.16,0.5,0.12),emission=0.5,roughness=0.6)
+cloud = join([tube([on(a+j*9,b+5*sin(j*1.3),0.69) for j in range(6)],[0.008,0.03,0.042,0.036,0.022,0.006],segs=6) for (a,b) in ((250,18),(300,38),(20,2),(100,-12),(170,28),(210,-30),(340,-28),(60,55))]) | smooth(60) | mat("cloud_white",color=(1,1,1),emissive=(0.8,0.95,1),emission=0.5)
+root = join([tube(rp(o),[0.16-0.0077*i for i in range(16)],segs=8) for o in _ks]+[tube(rp(o,0.05,9+4*sin(o)),[0.075-0.004*i for i in range(16)],segs=6) for o in _ks]+[tube(rp(o,0.03,-10),[0.06-0.0032*i for i in range(16)],segs=6) for o in _ks]) | smooth(60) | mat("bark_brown",color=(0.5,0.34,0.22),roughness=0.85)
+def leaf(l,w) = loft([[(l*u,w*s*v,0.35*l*u*(1-u)*2+0.12*w*abs(v)+t) for (v,t) in ((-1,0),(0,0.0),(1,0),(0,-0.12*w))] for (u,s) in ((0,0.1),(0.3,0.9),(0.6,0.8),(1,0.03))])
+def pt(o,i) = rp(o)[i]
+leaves = join([leaf(0.24,0.085) | rot(0,-25-20*rand(i+o),50+o+i*137) | move(pt(o,i)[0],pt(o,i)[1],pt(o,i)[2]) for o in _ks for i in (4,6,8,10,11,13,14,15)]+[leaf(0.2,0.07) | rot(0,-40,a*51) | move(1.12*cos(a*1.7),1.12*sin(a*1.7),0.42) for a in range(18)]) | smooth(50) | mat("leaf_green",color=(0.4,0.72,0.25),roughness=0.6)
+stone = join([cyl(1.45,0.16,segs=8,z0=0),cyl(1.3,0.14,segs=8,z0=0.16),cyl(1.0,0.42,segs=8,z0=0.3),cyl(1.14,0.12,segs=8,z0=0.72),cyl(0.8,0.1,segs=8,z0=0.84),revolve([(0,0.9),(0.42,0.9),(0.3,1.0),(0.36,1.12),(0.5,1.24),(0.42,1.3),(0,1.2)],segs=16)]) | bevel(all,0.02) | smooth(30) | mat("altar_stone",color=(0.72,0.69,0.62),roughness=0.75)
+# glowing life line round the altar, and seeds on its eight sides
+light = join([pipe(1.09,1.03,0.02,segs=8,z0=0.835),pipe(1.25,1.19,0.02,segs=8,z0=0.295)]+[extrude2d([(0,-0.13),(0.09,-0.02),(0.05,0.08),(0,0.14),(-0.05,0.08),(-0.09,-0.02)],0.03) | rot(90,0,0) | move(0,-0.915,0.51) | rot(0,0,45*i+22.5) for i in range(8)]) | mat("life_glow",color=(0.5,1,0.7),emissive=(0.25,1,0.55),emission=1.8)
+flower = join([petals(6,0.012,0.07,0.09,0.05) | rot(20,0,40*i) | move(1.16*cos(i*0.9+0.3),1.16*sin(i*0.9+0.3),0.3) for i in range(7)]) | smooth(50) | mat("rose_enamel",color=(0.88,0.3,0.42),roughness=0.35)
+
+# lights and camera would end up in the GLB: to render, remove the '#view ' marks
+#view camera((1.6,-4.6,2.3),(0,0,1.3),fov=36)
+#view world(top=(0.35,0.5,0.85),horizon=(1,0.85,0.75),strength=0.8)
+#view sun(dir=(-0.5,0.8,-0.8),strength=3)
+render(size=(640,480),spp=12,ground=false)

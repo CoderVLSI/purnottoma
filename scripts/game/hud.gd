@@ -1,0 +1,336 @@
+class_name Hud
+extends CanvasLayer
+## Everything drawn over the world: bars, weapons, messages and menus. Built in code.
+
+signal chosen(id: String)
+
+const GOLD := Color("#ffd27a")
+const INK := Color(0.05, 0.035, 0.11, 0.82)
+
+var world: World
+var _play_ui: Control
+var _hp: ProgressBar
+var _heart: ProgressBar
+var _heart_label: Label
+var _boss: ProgressBar
+var _boss_label: Label
+var _form: Label
+var _power: ProgressBar
+var _power_label: Label
+var _weapons: Array[PanelContainer] = []
+var _weapon_label: Label
+var _msg: Label
+var _prompt: Label
+var _keys: Label
+var _vignette: ColorRect
+var _menu: Control
+var _msg_tween: Tween
+var _fade: ColorRect
+
+static func panel(bg := INK, border := GOLD, width := 1, corner := 10, pad := 12) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = bg
+	s.border_color = border
+	s.set_border_width_all(width)
+	s.set_corner_radius_all(corner)
+	s.set_content_margin_all(pad)
+	return s
+
+static func label(text: String, size := 18, c := Color("#fff4dc"), center := false) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", c)
+	l.add_theme_color_override("font_outline_color", Color(0.03, 0.02, 0.08, 0.9))
+	l.add_theme_constant_override("outline_size", 5)
+	if center:
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return l
+
+func _bar(c: Color, w: float, h: float) -> ProgressBar:
+	var b := ProgressBar.new()
+	b.custom_minimum_size = Vector2(w, h)
+	b.show_percentage = false
+	b.max_value = 1.0
+	b.step = 0.001
+	b.add_theme_stylebox_override("background", panel(Color(0.05, 0.035, 0.11, 0.7), Color(GOLD, 0.6), 1, 5, 0))
+	b.add_theme_stylebox_override("fill", panel(c, c, 0, 5, 0))
+	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return b
+
+func _place(n: Control, preset: Control.LayoutPreset, margin := 20) -> void:
+	_play_ui.add_child(n)
+	n.set_anchors_and_offsets_preset(preset, Control.PRESET_MODE_MINSIZE, margin)
+
+func _ready() -> void:
+	layer = 5
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_play_ui = Control.new()
+	_play_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_play_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_play_ui)
+	var tl := VBoxContainer.new()
+	_form = label("", 24, GOLD)
+	_hp = _bar(Color("#e2512f"), 300, 16)
+	_power_label = label("", 15)
+	_power = _bar(Color("#7f8cff"), 300, 9)
+	for n: Control in [_form, _hp, _power_label, _power]:
+		tl.add_child(n)
+	_place(tl, Control.PRESET_TOP_LEFT)
+	var tr := VBoxContainer.new()
+	_heart_label = label("", 18, Color("#c8ffe0"))
+	_heart_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_heart = _bar(Color("#4fd68f"), 260, 14)
+	tr.add_child(_heart_label)
+	tr.add_child(_heart)
+	_place(tr, Control.PRESET_TOP_RIGHT)
+	tr.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	var bt := VBoxContainer.new()
+	_boss_label = label("", 22, Color("#ffb0a0"), true)
+	_boss = _bar(Color("#b0305a"), 520, 14)
+	bt.add_child(_boss_label)
+	bt.add_child(_boss)
+	_place(bt, Control.PRESET_CENTER_TOP)
+	bt.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	var wb := VBoxContainer.new()
+	_weapon_label = label("", 16, Color("#fff4dc"), true)
+	wb.add_child(_weapon_label)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	for w: Dictionary in Game.weapons:
+		var p := PanelContainer.new()
+		p.custom_minimum_size = Vector2(46, 46)
+		var icon := WeaponIcon.new()
+		icon.kind = w.kind
+		icon.tint = Color(w.color as String)
+		p.add_child(icon)
+		_weapons.append(p)
+		row.add_child(p)
+	wb.add_child(row)
+	_place(wb, Control.PRESET_CENTER_BOTTOM, 16)
+	wb.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	wb.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_keys = label("", 13, Color(1, 0.96, 0.86, 0.75))
+	_place(_keys, Control.PRESET_BOTTOM_LEFT, 16)
+	_keys.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_msg = label("", 34, GOLD, true)
+	_play_ui.add_child(_msg)
+	_msg.set_anchors_and_offsets_preset(Control.PRESET_HCENTER_WIDE)
+	_msg.anchor_top = 0.24
+	_msg.anchor_bottom = 0.24
+	_msg.offset_top = -24.0
+	_msg.offset_bottom = 24.0
+	_prompt = label("", 20, Color("#fff4dc"), true)
+	_play_ui.add_child(_prompt)
+	_prompt.set_anchors_and_offsets_preset(Control.PRESET_HCENTER_WIDE)
+	_prompt.anchor_top = 0.68
+	_prompt.anchor_bottom = 0.68
+	_vignette = ColorRect.new()
+	_vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sh := Shader.new()
+	sh.code = "shader_type canvas_item; uniform float hurt = 0.0; void fragment() { float d = length(UV - 0.5); COLOR = vec4(mix(vec3(0.02, 0.0, 0.06), vec3(0.7, 0.08, 0.05), hurt), smoothstep(0.42, 0.85, d) * (0.45 + hurt * 0.5)); }"
+	var vm := ShaderMaterial.new()
+	vm.shader = sh
+	_vignette.material = vm
+	_play_ui.add_child(_vignette)
+	_play_ui.move_child(_vignette, 0)
+	_fade = ColorRect.new()
+	_fade.color = Color(0.02, 0.015, 0.05, 1)
+	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_fade)
+	_play_ui.hide()
+
+func watch(w: World) -> void:
+	world = w
+	_play_ui.show()
+	_prompt.text = ""
+	_msg.text = ""
+	w.message.connect(say)
+	if w is Hub:
+		(w as Hub).prompt.connect(func(t: String) -> void: _prompt.text = t)
+	_keys.text = "WASD move · Mouse look · Space jump · Shift dodge\n" + ("Click attack · Right-click or R power · 1-8 or wheel weapon\nQ/E change form · Tab forms · Esc pause" if w.combat else "F interact · Q/E change form · Tab forms · Esc pause")
+
+func unwatch() -> void:
+	world = null
+	_play_ui.hide()
+
+func fade(to: float, time := 0.5) -> void:
+	var t := create_tween()
+	t.tween_property(_fade, "color:a", to, time)
+	await t.finished
+
+func say(text: String, seconds := 2.0) -> void:
+	_msg.text = text
+	if _msg_tween:
+		_msg_tween.kill()
+	_msg.modulate.a = 0.0
+	_msg_tween = create_tween()
+	_msg_tween.tween_property(_msg, "modulate:a", 1.0, 0.2)
+	_msg_tween.tween_interval(seconds)
+	_msg_tween.tween_property(_msg, "modulate:a", 0.0, 0.5)
+
+func _process(_dt: float) -> void:
+	if world == null or world.player == null:
+		return
+	var p := world.player
+	_form.text = p.form.name
+	_hp.value = p.hp / Player.MAX_HP
+	_power.value = 1.0 - p.cooldown / p.cooldown_max
+	_power_label.text = "%s   %s" % [p.form.power, "ready" if p.cooldown <= 0.0 else "%d" % ceili(p.cooldown)]
+	(_vignette.material as ShaderMaterial).set_shader_parameter("hurt", clampf(1.0 - p.hp / 45.0, 0.0, 1.0) if world.combat else 0.0)
+	var st := world as Stage
+	_heart.visible = st != null
+	_heart_label.visible = st != null
+	_weapon_label.get_parent().visible = st != null
+	var b: Enemy = st.boss if st else null
+	_boss.visible = b != null
+	_boss_label.visible = b != null
+	if st:
+		_heart.value = st.heart_hp / st.heart_max
+		_heart_label.text = st.heart_name()
+		_weapon_label.text = "%s  ·  %s" % [p.weapon.meaning, p.weapon.text]
+		for i in _weapons.size():
+			var on := i == Game.weapon_index
+			_weapons[i].add_theme_stylebox_override("panel", panel(Color(0.25, 0.18, 0.4, 0.9) if on else INK, GOLD if on else Color(GOLD, 0.3), 2 if on else 1, 8, 4))
+	if b:
+		_boss.value = b.hp / b.max_hp
+		_boss_label.text = "Kshudhasura, the Hunger" if b.kind == "kshudhasura" else "Tamoraja, the Lightless King"
+
+# ---- menus
+
+func close_menu() -> void:
+	if _menu:
+		_menu.queue_free()
+		_menu = null
+
+func menu_open() -> bool:
+	return _menu != null
+
+func _button(text: String, id: String, enabled := true, size := 22) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.disabled = not enabled
+	b.add_theme_font_size_override("font_size", size)
+	b.add_theme_color_override("font_color", Color("#fff4dc"))
+	b.add_theme_color_override("font_hover_color", GOLD)
+	b.add_theme_color_override("font_focus_color", GOLD)
+	b.add_theme_stylebox_override("normal", panel(INK, Color(GOLD, 0.45)))
+	b.add_theme_stylebox_override("hover", panel(Color(0.22, 0.15, 0.38, 0.92)))
+	b.add_theme_stylebox_override("pressed", panel(Color(0.35, 0.22, 0.45, 0.95)))
+	b.add_theme_stylebox_override("focus", panel(Color(0, 0, 0, 0), GOLD, 2))
+	b.add_theme_stylebox_override("disabled", panel(Color(0.05, 0.04, 0.09, 0.6), Color(1, 1, 1, 0.12)))
+	b.pressed.connect(func() -> void:
+		Game.sfx("ui_select")
+		chosen.emit(id))
+	b.focus_entered.connect(func() -> void: Game.sfx("ui_move", -12.0))
+	return b
+
+func _open(title: String, sub: String, shade := 0.55) -> VBoxContainer:
+	close_menu()
+	_menu = Control.new()
+	_menu.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var bg := ColorRect.new()
+	bg.color = Color(0.03, 0.02, 0.08, shade)
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_menu.add_child(bg)
+	var cc := CenterContainer.new()
+	cc.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_menu.add_child(cc)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	cc.add_child(v)
+	v.add_child(label(title, 44, GOLD, true))
+	if sub != "":
+		v.add_child(label(sub, 19, Color("#fff4dc"), true))
+	add_child(_menu)
+	return v
+
+func _focus_first(v: Node) -> void:
+	for b in v.find_children("*", "Button", true, false):
+		if not (b as Button).disabled:
+			(b as Button).grab_focus.call_deferred()
+			return
+
+func title_menu() -> void:
+	var v := _open("PURUSHOTTAMA", "The Twenty-Four Forms", 0.0)
+	v.get_parent().anchor_right = 0.46
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	(v.get_child(0) as Label).add_theme_font_size_override("font_size", 58)
+	(v.get_child(1) as Label).add_theme_font_size_override("font_size", 24)
+	var gap := Control.new()
+	gap.custom_minimum_size.y = 60
+	v.add_child(gap)
+	if Game.has_progress():
+		v.add_child(_button("Continue", "continue"))
+	v.add_child(_button("New Journey", "new"))
+	v.add_child(_button("Leave", "quit"))
+	_focus_first(v)
+
+func stage_menu() -> void:
+	var v := _open("The Gate", "Where are you needed?")
+	var g := GridContainer.new()
+	g.columns = 2
+	g.add_theme_constant_override("h_separation", 12)
+	g.add_theme_constant_override("v_separation", 8)
+	v.add_child(label("EARTH                                                        SVARGA", 16, GOLD, true))
+	for i in 4:
+		for j: int in [i, i + 4]:
+			var s: Dictionary = Game.stages[j]
+			var b := _button(("✦ " if Game.cleared > j else "") + (s.name as String), "stage_%d" % (j + 1), j <= Game.cleared)
+			b.custom_minimum_size.x = 330
+			g.add_child(b)
+	v.add_child(g)
+	v.add_child(_button("Stay in Vaikuntha", "back"))
+	_focus_first(g if Game.cleared == 0 else v)
+
+func forms_menu() -> void:
+	var v := _open("The Forms", "%d of 24 awakened" % Game.unlocked.size())
+	var g := GridContainer.new()
+	g.columns = 5
+	g.add_theme_constant_override("h_separation", 8)
+	g.add_theme_constant_override("v_separation", 8)
+	for f: Dictionary in [Game.form("")] + Game.forms:
+		var open: bool = f.index == 0 or Game.unlocked.has(f.id)
+		var b := _button("%s\n%s" % [f.name, f.power] if open else "· · ·\nunawakened", "form_" + (f.id as String), open, 15)
+		b.custom_minimum_size = Vector2(200, 58)
+		if open:
+			b.add_theme_stylebox_override("normal", panel(Color(Color(f.sash as String).darkened(0.62), 0.9), Color(f.sash as String).lightened(0.2)))
+			b.tooltip_text = "%s\n%s" % [f.meaning, f.line]
+		g.add_child(b)
+	v.add_child(g)
+	v.add_child(_button("Close", "back"))
+	_focus_first(g)
+
+func pause_menu(in_stage: bool) -> void:
+	var v := _open("Stillness", "The worlds wait.")
+	v.add_child(_button("Resume", "back"))
+	if in_stage:
+		v.add_child(_button("Return to Vaikuntha", "hub"))
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(label("Look speed", 16))
+	var s := HSlider.new()
+	s.custom_minimum_size = Vector2(180, 24)
+	s.min_value = 0.3
+	s.max_value = 3.0
+	s.step = 0.1
+	s.value = Game.sensitivity
+	s.value_changed.connect(func(x: float) -> void: Game.sensitivity = x)
+	row.add_child(s)
+	v.add_child(row)
+	v.add_child(_button("Title", "title"))
+	_focus_first(v)
+
+func lost_menu(why: String) -> void:
+	var v := _open(why, "While one being still hopes, he returns.")
+	v.add_child(_button("Rise again", "retry"))
+	v.add_child(_button("Return to Vaikuntha", "hub"))
+	_focus_first(v)
+
+func confirm_new() -> void:
+	var v := _open("Begin anew?", "Your awakened forms will sleep again.")
+	v.add_child(_button("Keep my journey", "title"))
+	v.add_child(_button("Begin anew", "new_sure"))
+	_focus_first(v)

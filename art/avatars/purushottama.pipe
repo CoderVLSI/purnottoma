@@ -1,7 +1,51 @@
-# Purushottama: twilight skin, ivory and vermilion, a dawn mark, a tall petal crown.
+# Purushottama: twilight skin, ivory and vermilion, a dawn mark, a tall petal crown,
+# eight arms and eight weapons of his own (data/weapons.json).
 crown_h = 0.27
 crown_n = 11
+# three more pairs of arms, fanned behind the first: shoulder, elbow, hand
+_sh = [(0.150,0.050,1.455),(0.155,0.065,1.420),(0.150,0.070,1.375)]
+_el = [(0.330,0.090,1.640),(0.440,0.120,1.470),(0.430,0.125,1.255)]
+_ha = [(0.470,0.040,1.860),(0.700,0.050,1.560),(0.690,0.030,1.170)]
+extra_bones = [e for i in range(3) for e in [("xarm"+str(i)+"_l",_sh[i],_el[i],"chest"),("xfore"+str(i)+"_l",0,_ha[i],"xarm"+str(i)+"_l")]]
+_w = sin(2*pi*t/(4 if clip=="idle" else (0.7 if clip=="run" else (3 if clip=="bless" else 1.2))))
+_a = keys(t,[(0,0),(0.25,-1),(0.5,1),(0.8,0)]) if clip=="attack" else (keys(t,[(0,0),(0.35,1),(0.7,1),(1.2,0)]) if clip=="cast" else 0)
+extra_pose = [e for i in range(3) for e in [("xarm"+str(i)+"_l",(16*_a,-2.5*_w*(1+i*0.4)-14*abs(_a),0)),("xarm"+str(i)+"_r",(16*_a,2.5*_w*(1+i*0.4)+14*abs(_a),0)),("xfore"+str(i)+"_l",(-12*_a,2*_w,0)),("xfore"+str(i)+"_r",(-12*_a,-2*_w,0))]]
 #--- parts
-# Dawn ring behind the shoulders: a broken circle of rays, his own emblem
-_rays = [cone(0.016,0.002,0.13) | move(0,0,0.40) | rot(0,360*i/16,0) for i in range(16)]
-halo = join([arc_tube((0,0,0),0.33,0.33,start=-60,end=240,r=0.012), arc_tube((0,0,0),0.28,0.28,start=-50,end=230,r=0.006)]+_rays) | move(0,0.17,1.62) | bind(p, "chest") | mat("dawn", color="#ffcf66", emissive="#ffb347", emission=2.0, metallic=0.6, roughness=0.3)
+_rays = [cone(0.016,0.002,0.13,segs=8) | move(0,0,0.40) | rot(0,360*i/16,0) for i in range(16)]
+halo = join([arc_tube((0,0,0),0.33,0.33,start=-60,end=240,r=0.012,segs=40), arc_tube((0,0,0),0.28,0.28,start=-50,end=230,r=0.006,segs=36)]+_rays) | move(0,0.21,1.72) | bind(p, "chest") | mat("dawn", color="#ffcf66", emissive="#ffb347", emission=2.0, metallic=0.6, roughness=0.3)
+def mixp(a,c,k) = tuple3(a[0]+(c[0]-a[0])*k, a[1]+(c[1]-a[1])*k, a[2]+(c[2]-a[2])*k)
+def tuple3(x,y,z) = (x,y,z)
+def names(k) = [k+"0_l",k+"1_l",k+"2_l",k+"0_r",k+"1_r",k+"2_r"]
+_xarm = join([tube([(_sh[i][0]-0.05,_sh[i][1],_sh[i][2]-0.01),_sh[i],mixp(_sh[i],_el[i],0.45),_el[i],mixp(_el[i],_ha[i],0.3),_ha[i]],[0.045,0.056,0.050,0.037,0.040,0.025],segs=14) for i in range(3)])
+xarms = both(_xarm) | bind(p, ["chest"]+names("xarm")+names("xfore")) | mat("skin", color=skin_c, roughness=0.5)
+xhands = both(join([sphere(0.043,segs=14,rings=10) | scale(0.95,1.05,0.95) | move(_ha[i][0],_ha[i][1],_ha[i][2]) for i in range(3)])) | bind(p, names("xfore")) | mat("skin", color=skin_c, roughness=0.5)
+def band(c,d,r) = torus(r,0.011,segs=20,rings=6) | rot(0,degrees(atan2(d[0]-c[0],d[2]-c[2])),0) | move(c[0],c[1],c[2])
+xbands = both(join([band(mixp(_el[i],_ha[i],0.78),_ha[i],0.034) for i in range(3)])) | bind(p, names("xfore")) | gold()
+xbands2 = both(join([band(mixp(_sh[i],_el[i],0.60),_el[i],0.052) for i in range(3)])) | bind(p, names("xarm")) | gold()
+def glow(m,c,e=1.6) = mat(m,"glow",color=c,emissive=c,emission=e,roughness=0.3)
+def at_hand(m,i,s) = m | move(s*_ha[i][0],_ha[i][1],_ha[i][2])
+def rf(i,s) = "xfore"+str(i)+("_l" if s>0 else "_r")
+# upper right: the Dawn Ring; upper left: the Storm Fork
+_ring = join([torus(0.150,0.011,segs=36,rings=6)]+[cone(0.014,0.001,0.075,segs=6) | move(0,0,0.185) | rot(0,360*k/8,0) | rot(90,0,0) for k in range(8)]) | rot(90,0,0)
+w_ring = _ring | move(0,-0.02,0.175) | at_hand(0,-1) | bind(p, rf(0,-1)) | glow("#ffcf66")
+_fork = join(cyl(0.012,1.05,segs=8), [tube([(0,0,0.50),(k*0.075,0,0.58),(k*0.060,0,0.66),(k*0.10,0,0.80)],[0.012,0.011,0.009,0.002],segs=6) for k in (-1,1)])
+w_fork = _fork | move(0,-0.03,0.05) | at_hand(0,1) | bind(p, rf(0,1)) | mat("silver", color="#b8c6da", metallic=1, roughness=0.25)
+w_fork_glow = join(sphere(0.045,segs=14,rings=10) | move(0,0,0.60), tube([(-0.09,0,0.80),(-0.03,0,0.74),(0.02,0,0.82),(0.09,0,0.80)],0.007,segs=5)) | move(0,-0.03,0.05) | at_hand(0,1) | bind(p, rf(0,1)) | glow("#7fd4ff",2.5)
+# middle right: the Earth Hammer; middle left: the Star Flail
+_ham = cyl(0.015,0.62,segs=8) | move(0,0,0.14)
+w_ham = join(_ham, torus(0.050,0.010,segs=16,rings=6,at=(0,0,0.36))) | move(0,-0.03,0) | rot(0,-10,0) | at_hand(1,-1) | bind(p, rf(1,-1)) | gold()
+w_ham_head = icosphere(0.115,1) | scale(1.45,0.85,0.85) | flat() | move(0,-0.03,0.46) | rot(0,-10,0) | at_hand(1,-1) | bind(p, rf(1,-1)) | mat("stone", color="#6f8f4f", roughness=0.7)
+_ch = [torus(0.018,0.005,segs=10,rings=5) | rot(90,0,90*(k%2)) | move(0.055+0.012*k,0,0.20-0.034*k) for k in range(9)]
+w_flail = join([cyl(0.014,0.36,segs=8) | move(0,0,0.04)]+_ch) | move(0,-0.03,0) | at_hand(1,1) | bind(p, rf(1,1)) | gold()
+w_star = join([sphere(0.050,segs=12,rings=8)]+[cone(0.026,0.001,0.075,segs=6) | move(0,0,0.070) | rot(r[0],r[1],0) for r in [(0,0),(180,0),(90,0),(-90,0),(0,90),(0,-90),(45,45),(-45,45),(45,-45),(-45,-45)]]) | move(0.165,-0.03,-0.135) | at_hand(1,1) | bind(p, rf(1,1)) | glow("#c79bff")
+# lower right: the Sun Spear; lower left: the Tide Whip
+w_spear = cyl(0.013,1.55,segs=8) | move(0,-0.03,0.05) | rot(0,-40,0) | at_hand(2,-1) | bind(p, rf(2,-1)) | gold()
+w_spear_tip = join(cone(0.042,0.001,0.24,segs=4) | scale(1,0.35,1) | move(0,0,0.94), [cone(0.016,0.001,0.12,segs=5) | rot(0,s*62,0) | move(s*0.065,0,0.83) for s in (-1,1)]) | move(0,-0.03,0) | rot(0,-40,0) | at_hand(2,-1) | bind(p, rf(2,-1)) | glow("#ff9a3c",2)
+w_whip = tube(spline([(0,0,0.05),(0,-0.03,-0.08),(0.10,-0.10,-0.26),(0.24,-0.02,-0.36),(0.20,0.12,-0.50),(0.05,0.06,-0.60),(0.12,-0.10,-0.72),(0.27,-0.06,-0.76)],4),[0.020-0.0165*k/28 for k in range(29)],segs=7) | at_hand(2,1) | bind(p, rf(2,1)) | glow("#4fd6c8",1.2)
+# first pair: the Crescent Blade in the right hand, the Shield of Refuge on the left arm
+_bl = extrude2d([(0.02,0.0),(0.045,0.16),(0.035,0.34),(-0.03,0.52),(-0.13,0.64),(-0.075,0.50),(-0.03,0.34),(-0.012,0.16),(-0.02,0.0)],0.012) | move(0,0,-0.006)
+w_blade = _bl | rot(0,0,180) | rot(0,-90,0) | move(-0.625,-0.10,0.955) | bind(p, "weapon_r") | mat("silver", color="#e8ecff", metallic=0.9, roughness=0.18, emissive="#8f9cff", emission=0.35)
+w_hilt = join(cyl(0.014,0.16,segs=8) | rot(90,0,0), box(0.03,0.02,0.13) | move(0,-0.08,0)) | move(-0.625,-0.03,0.955) | bind(p, "weapon_r") | gold()
+_disc = sphere(0.25,segs=32,rings=14) | scale(0.16,1,1.15) | intersect(box(0.3,1,1,at=(0.15,0,0)))
+w_shield = _disc | move(0.640,-0.03,1.02) | bind(p, "forearm_l") | mat("ivory", color="#fff1cf", roughness=0.35)
+w_shield_rim = join(torus(0.250,0.014,segs=36,rings=6) | rot(0,90,0) | scale(1,1,1.15), sphere(0.045,segs=12,rings=8) | move(0.045,0,0), [tube([(0.036,0.07*sin(a),0.075*cos(a)),(0.012,0.21*sin(a),0.235*cos(a))],[0.010,0.003],segs=6) for a in [2*pi*k/8 for k in range(8)]]) | move(0.640,-0.03,1.02) | bind(p, "forearm_l") | gold()

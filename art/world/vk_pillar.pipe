@@ -1,0 +1,27 @@
+# Lamp pillar, 6 m tall, five lit lamps
+def put(p,P) = join([p | move(x,y,z) for (x,y,z) in P])
+def dome(r,h,s=20) = revolve([(0,0)]+[(r*x,h*z) for (x,z) in [(0.86,0),(0.98,0.1),(1.04,0.22),(1.0,0.36),(0.86,0.5),(0.62,0.64),(0.36,0.76),(0.16,0.87),(0.05,0.96)]]+[(0,h)],segs=s)
+def fin(r,h,s=8) = revolve([(0,0),(r,0),(r*1.25,h*0.08),(r*0.5,h*0.18),(r*0.9,h*0.3),(r*0.75,h*0.42),(r*0.25,h*0.5),(r*0.45,h*0.58),(r*0.2,h*0.68),(0,h)],segs=s)
+def rr(a,n,d) = (1+d*cos(n*a))/(abs(cos(a))**3+abs(sin(a))**3)**0.3333
+def ring(r,n,d) = [(r*rr(2*pi*i/(n*4),n,d)*cos(2*pi*i/(n*4)),r*rr(2*pi*i/(n*4),n,d)*sin(2*pi*i/(n*4))) for i in range(n*4)]
+def tier(sx,sy,z0,z1,b=1) = box(sx,sy,z1-z0,z0=z0) | bevel(vertical,b)
+# upright petal: width w, height h, leaning out o along +x, cupped inward
+def petal(w,h,o) = loft([[(o*u*u+0.14*w*(1-v*v)+t*w,v*w*0.5*s,h*u) for (v,t) in ((-1,0),(-0.5,0),(0,0),(0.5,0),(1,0),(0.5,-0.15),(-0.5,-0.15))] for (u,s) in ((0,0.75),(0.35,1),(0.65,0.8),(0.87,0.42),(1,0.03))])
+def petals(n,r,w,h,o,k=0) = join([petal(w,h,o) | move(r,0,0) | rot(0,0,360*(i+k)/n) for i in range(n)])
+
+ivory = join([tier(1.4,1.4,0,0.2,0.3),tier(1.1,1.1,0.2,0.4,0.25),loft([(z,ring(r,10,0.05)) for (z,r) in ((0.7,0.24),(2.6,0.21),(4.5,0.185))]) ]) | smooth(35) | mat("ivory_stone",color=(0.97,0.93,0.86),roughness=0.45)
+gold = join([revolve([(0,0.4),(0.44,0.4),(0.44,0.46),(0.3,0.56),(0.36,0.7),(0.3,0.78),(0,0.78)],segs=20),petals(10,0.26,0.24,0.4,0.16) | move(0,0,0.72),
+  revolve([(0,2.4),(0.25,2.4),(0.29,2.47),(0.25,2.54),(0,2.54)],segs=20),
+  revolve([(0,4.4),(0.22,4.4),(0.3,4.5),(0.2,4.6),(0.2,4.68),(0.42,4.86),(0.42,4.92),(0,4.92)],segs=20),petals(12,0.24,0.2,0.3,0.2) | move(0,0,4.62),
+  revolve([(0,5.62),(0.36,5.62),(0.4,5.66),(0.3,5.74),(0.12,5.8),(0,5.8)],segs=20),fin(0.075,0.32) | move(0,0,5.72),
+  put(cyl(0.022,0.76,segs=6,z0=4.9),[(0.31*cos(pi*i/3),0.31*sin(pi*i/3),0) for i in range(6)])]
+ +[tube(spline([(0.15,0,3.6),(0.45,0,3.5),(0.75,0,3.72),(0.72,0,4.05),(0.56,0,4.0),(0.6,0,3.86)],3),0.032,segs=6) | rot(0,0,90*i+45) for i in range(4)]
+ +[revolve([(0,0),(0.09,0),(0.15,0.1),(0.16,0.13),(0,0.13)],segs=12) | move(0.74,0,3.98) | rot(0,0,90*i+45) for i in range(4)]) | smooth(35) | mat("gold_trim",color=(1.0,0.74,0.28),metallic=0.55,roughness=0.3)
+lamps = join([dome(0.2,0.52,14) | move(0,0,4.92)]+[dome(0.085,0.26,10) | move(0.74,0,4.09) | rot(0,0,90*i+45) for i in range(4)]) | smooth(50) | mat("lamp_glow",color=(1,0.88,0.6),emissive=(1,0.74,0.36),emission=3)
+jewels = join([put(icosphere(0.05,1),[(0.29*cos(pi*i/3),0.29*sin(pi*i/3),2.47) for i in range(6)]),put(icosphere(0.045,1),[(0.42*cos(pi*i/3),0.42*sin(pi*i/3),4.89) for i in range(6)])]) | smooth(50) | mat("ruby_jewel",color=(0.95,0.15,0.3),emissive=(0.9,0.1,0.25),emission=0.6,roughness=0.15)
+
+# lights and camera would end up in the GLB: to render, remove the '#view ' marks
+#view camera((3,-9,3.4),(0,0,3),fov=40)
+#view world(top=(0.35,0.5,0.85),horizon=(1,0.85,0.75),strength=0.8)
+#view sun(dir=(-0.5,0.8,-0.8),strength=3)
+render(size=(640,480),spp=12,ground=false)

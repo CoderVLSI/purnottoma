@@ -1,0 +1,105 @@
+# Tamoraja, the Lightless King: black-violet robes, a jagged crown, a dead sun behind the head, a great dark blade. 5 m.
+# Modelled at 1.85 m around the default biped and scaled by S.
+clips("idle", "run", attack=1.5, once=["attack"])
+smooth(50)
+S = 2.45
+robe_c = "#1c1230"
+mantle_c = "#3a1f5c"
+plate_c = "#2b2836"
+trim_c = "#8d86a8"
+seam_c = "#cfe4ff"
+rig = skeleton("biped", 1.85*S, names="humanoid", root=true,
+  add=[("cape",(0,0.15*S,1.40*S),(0,0.24*S,1.02*S),"chest"), ("cape2",0,(0,0.32*S,0.60*S),"cape"), ("cape3",0,(0,0.42*S,0.12*S),"cape2"),
+    ("skirt",(0,0.02*S,0.92*S),(0,0.02*S,0.50*S),"hips"), ("skirt2",0,(0,0.02*S,0.06*S),"skirt"),
+    ("sun",(0,0.20*S,1.76*S),(0,0.20*S,1.96*S),"chest"),
+    ("weapon_r",(-0.618*S,-0.045*S,0.96*S),(-0.618*S,-0.345*S,0.96*S),"hand_r","socket")])
+_w = sin(pi*t/2)
+_w2 = sin(pi*t/2-1)
+_r = sin(2*pi*t/0.7)
+_r2 = sin(4*pi*t/0.7)
+# a slow gather over the right shoulder, then one long diagonal cut, held
+_up = keys(t, [(0,0),(0.60,1),(0.82,0,"in"),(1.5,0)])
+_dn = keys(t, [(0,0),(0.60,0),(0.82,1,"in"),(1.05,0.95),(1.5,0)])
+_a = pose(rig, hips=(0,0,-24*_up+18*_dn), spine=(-6*_up+12*_dn,0,-14*_up+16*_dn), chest=(-8*_up+10*_dn,0,-14*_up+18*_dn), head=(4*_up-10*_dn,0,40*_up-36*_dn),
+  arm_r=(-12-128*_up-36*_dn,12+6*_up-38*_dn,40*_dn), forearm_r=(-14-46*_up+2*_dn,0,0), hand_r=(24-20*_up+6*_dn,0,0), arm_l=(-8-40*_up+36*_dn,8-34*_up-18*_dn,0), forearm_l=(-30-20*_up+10*_dn,0,0),
+  cape=(4*_up+20*_dn,0,0), cape2=(8*_up+14*_dn,0,0), cape3=(8*_up+10*_dn,0,0), skirt=(0,0,0), move=(0,(0.06*_up-0.22*_dn)*S,-0.02*S-0.07*S*_dn))
+_a2 = reach(reach(_a, "foot_l", (0.14*S,(0.01-0.26*_dn)*S,0.083*S), bend=(0,-1,0), turn=(0,0,0)), "foot_r", (-0.13*S,(0.06+0.12*_dn)*S,0.083*S), bend=(0,-1,0), turn=(0,0,0))
+_run = pose(cycle(rig,"run",style=0.55), spine=(6,0,0), chest=(6,0,0), head=(-12,0,0), arm_l=(4,4,0), arm_r=(10,-2,0), hand_r=(48,0,0), cape=(13+3*_r2,0,0), cape2=(10+6*sin(4*pi*t/0.7-1),0,0), cape3=(8+10*sin(4*pi*t/0.7-2),0,0), skirt=(8,0,0), skirt2=(12+6*_r2,0,0))
+_idle = pose(cycle(rig,"idle",style=0.8), chest=(-2+1.2*_w,0,0), head=(2,0,3*_w2), arm_l=(4,18,0), forearm_l=(-46,0,-20), arm_r=(-14,2-1.5*_w,0), forearm_r=(-14,0,0), hand_r=(70,0,0), cape=(2*_w,0,0), cape2=(3*_w2,2*_w,0), cape3=(4*_w2,3*_w,0))
+p = _a2 if clip=="attack" else (_run if clip=="run" else _idle)
+
+def both(m) = m | mirror(x)
+def bd(m, b) = m | scale(S) | bind(p, b)
+def ring(z, rx, ry, y=0, n=24) = [(rx*cos(2*pi*i/n), y+ry*sin(2*pi*i/n), z) for i in range(n)]
+def robe(m, c=robe_c) = mat(m, "cloth", color=c, roughness=0.8)
+def plate(m) = m | smooth(24) | mat("plate", color=plate_c, metallic=0.7, roughness=0.42)
+def trim(m) = mat(m, "trim", color=trim_c, metallic=0.9, roughness=0.35)
+def glow(m, e=2.4) = mat(m, "seam", color=seam_c, emissive=seam_c, emission=e, roughness=0.5)
+# ---- body: a plated trunk, cracked
+_t = [(0.96,0.158,0.112,0),(1.05,0.138,0.102,0),(1.16,0.152,0.110,0),(1.30,0.196,0.130,0.004),(1.42,0.200,0.122,0.008),(1.50,0.110,0.084,0.01),(1.60,0.060,0.060,0.004)]
+def slab(c, a, b, w) = box(0.9,0.9,w) | rot(a,b,0) | move(c[0],c[1],c[2])
+trunk = loft([ring(q[0],q[1],q[2],q[3],14) for q in _t]) | cut(slab((0,0,1.36),6,40,0.010)) | cut(slab((0,0,1.36),6,-40,0.010)) | cut(slab((0,0,1.22),10,16,0.009)) | cut(slab((0,0,1.13),-8,-12,0.008)) | bd(["hips","spine","chest","neck"]) | plate()
+core = bd(loft([ring(q[0],q[1]*0.92,q[2]*0.92,q[3],14) for q in [_t[i] for i in range(1,6)]]), ["hips","spine","chest"]) | glow(2)
+_ap = [(0.15,0,1.475),(0.24,0.002,1.42),(0.30,0.003,1.378),(0.416,0.007,1.251),(0.475,-0.002,1.175),(0.575,-0.018,1.04)]
+arms = bd(both(tube(_ap,[0.075,0.080,0.070,0.055,0.062,0.040],segs=10) | cut(slab((0.355,0.004,1.318),0,-48,0.008))), ["arm_l","forearm_l","arm_r","forearm_r"]) | plate()
+arm_core = bd(both(tube(_ap,[0.060,0.066,0.058,0.044,0.050,0.030],segs=8)), ["arm_l","forearm_l","arm_r","forearm_r"]) | glow()
+# gauntlets: flared cuffs and clawed hands
+_cuff = loft([[(q[1]*cos(2*pi*i/10), q[1]*sin(2*pi*i/10), q[0]) for i in range(10)] for q in [(-0.075,0.046),(0.0,0.058),(0.075,0.086),(0.085,0.070)]]) | rot(0,-37,0) | rot(8,0,0) | move(0.525,-0.010,1.105)
+_palm = join(icosphere(1,1) | scale(0.034,0.046,0.056) | rot(0,-31,0) | move(0.602,-0.030,0.990), [tube([(0.622,-0.030+k*0.021-0.010,0.972),(0.642,-0.050+k*0.021-0.010,0.930),(0.630,-0.080+k*0.018-0.010,0.905),(0.606,-0.088+k*0.016-0.010,0.905)],[0.015,0.013,0.011,0.003],segs=6) for k in (-1,0,1,2)], tube([(0.590,-0.055,1.00),(0.590,-0.088,0.965),(0.606,-0.104,0.935)],[0.016,0.013,0.004],segs=6))
+gauntlets = bd(both(join(_cuff,_palm)), ["forearm_l","hand_l","forearm_r","hand_r"]) | plate()
+cuff_trim = bd(both(torus(0.084,0.007,segs=16,rings=5) | move(0,0,0.078) | rot(0,-37,0) | rot(8,0,0) | move(0.525,-0.010,1.105)), ["forearm_l","forearm_r"]) | trim()
+# pauldrons: three stacked blades each side
+def pau(k) = loft([[(x*0.105*(1-0.12*k), y0*0.115*(1-0.1*k), z0) for x,y0,z0 in [(-0.9,-0.8,0),(0.2,-1.0,-0.02),(1.0,-0.5,-0.05),(1.35,0,-0.03),(1.0,0.5,-0.05),(0.2,1.0,-0.02),(-0.9,0.8,0)]], [(x*0.105*(1-0.12*k), y0*0.115*(1-0.1*k), z0+0.045) for x,y0,z0 in [(-0.8,-0.5,0.02),(0.1,-0.6,0.02),(0.7,-0.25,0.01),(1.25,0,0.035),(0.7,0.25,0.01),(0.1,0.6,0.02),(-0.8,0.5,0.02)]]]) | rot(0,-14+26*k,0) | move(0.225+0.045*k,0.004,1.520-0.052*k)
+pauldrons = bd(both(join(pau(0),pau(1),pau(2),[cone(0.020-0.003*i,0.002,0.15-0.03*i,segs=4) | rot(-6+12*i,24+16*i,0) | move(0.215+0.055*i,0.02*i,1.625-0.02*i) for i in range(3)])), ["shoulder_l","arm_l","shoulder_r","arm_r"]) | plate()
+# ---- legs in dark greaves, seen at the open front of the robe
+_lp = [(0.092,0,0.96),(0.098,-0.004,0.74),(0.097,-0.006,0.53),(0.100,0.004,0.32),(0.100,0.011,0.09)]
+_boot = join(tube([(0.10,0.05,0.045),(0.102,-0.03,0.055),(0.105,-0.115,0.036),(0.107,-0.200,0.014)],[0.040,0.050,0.040,0.006],segs=8), icosphere(1,1) | scale(0.062,0.05,0.085) | move(0.097,-0.030,0.535), cone(0.024,0.002,0.10,segs=4) | rot(20,0,0) | move(0.097,-0.072,0.60))
+legs = bd(both(join(tube(_lp,[0.105,0.092,0.066,0.070,0.048],segs=10),_boot)), ["hips","thigh_l","shin_l","foot_l","thigh_r","shin_r","foot_r"]) | plate()
+def rr(z) = keys(z, [(0.03,0.335),(0.25,0.290),(0.55,0.235),(0.80,0.190),(0.98,0.158),(1.03,0.150)], ease="linear")
+_n = 40
+def rp(z, u, k=1.0) = ((rr(z)+0.020*clamp((1.0-z)/0.8,0,1)*cos(13*u))*k*sin(u), 0.02-(rr(z)*0.80+0.020*clamp((1.0-z)/0.8,0,1)*cos(13*u))*k*cos(u), z)
+# skirt open at the front from the thigh down
+_sk = [[rp(z, radians(8+22*((1.0-z)/0.97)+(344-44*((1.0-z)/0.97))*i/_n)) for i in range(_n+1)] for z in [1.02,0.94,0.80,0.62,0.44,0.26,0.12,0.03]]
+skirt = robe(bd(sheet(rows=[[(q[0],q[1],q[2]+(0.05*rand(j) if q[2]<0.05 else 0)) for q,j in zip(r,range(41))] for r in _sk], t=0.010), ["hips","thigh_l","thigh_r","skirt","skirt2"]))
+_tab = [[(x*(0.060+0.012*v)*(1 if v<0.9 else 0.3), -0.125-0.045*v, 1.0-0.56*v) for x in (-1,-0.4,0.4,1)] for v in [0,0.2,0.4,0.6,0.8,0.89,1.0]]
+tabard = robe(bd(sheet(rows=_tab, t=0.012), ["hips","thigh_l","thigh_r","skirt"]), mantle_c)
+tab_line = bd(join(tube([(0,-0.137-0.045*v,1.0-0.56*v) for v in [0.12,0.5,0.86]],0.006,segs=5), [cyl(0.018,0.008,axis=y,segs=4,at=(0,-0.140-0.045*v,1.0-0.56*v)) for v in [0.2,0.42,0.64]]), ["hips","thigh_l","thigh_r","skirt"]) | glow()
+belt = bd(join(torus(0.150,0.020,segs=28,rings=6) | scale(1,0.76,1) | move(0,0,1.005), icosphere(1,0) | scale(0.05,0.025,0.05) | move(0,-0.128,1.005)), "hips") | trim()
+# ---- mantle over the shoulders and a long cape
+def cp(u, v) = ((0.215+0.215*v+0.012*cos(15*u)*v)*sin(u*(1.62-0.52*v)), 0.03+0.115*(cos(u*1.45))+0.035*v+0.26*v*v+0.028*v*cos(15*u), 1.500-0.030*abs(u)-1.42*v-0.05*v*(1 if v<0.95 else rand(int(u*40+60))))
+cape = robe(bd(sheet(rows=[[cp(u/14,v) for u in range(-14,15)] for v in [0,0.05,0.12,0.22,0.34,0.46,0.58,0.70,0.82,0.92,1.0]], t=0.010), ["chest","cape","cape2","cape3"]), mantle_c)
+# a high split collar behind the head
+_col = [[((0.135+0.055*v)*sin(a)*(1+0.10*v), 0.035+(0.095+0.05*v)*cos(a), 1.485+0.24*v*(1-0.55*(abs(a)/2.1)**2)+(0.045*v if j%3==0 else 0)) for a,j in [(-2.1+4.2*i/18,i) for i in range(19)]] for v in [0,0.35,0.7,1.0]]
+collar = robe(bd(sheet(rows=_col, t=0.010), "chest"), mantle_c)
+collar_edge = bd(tube(_col[3],0.006,segs=5), "chest") | trim()
+clasp = bd(both(join(icosphere(0.034,1) | scale(1,0.6,1) | move(0.115,-0.100,1.470))), "chest") | trim()
+chain = bd(tube([(0.115*sin(a),-0.112-0.022*cos(a),1.470-0.055*cos(a)) for a in [radians(d) for d in range(-90,91,20)]],0.007,segs=5), "chest") | trim()
+gem = bd(icosphere(0.024,0) | scale(1,0.6,1.5) | move(0,-0.142,1.400), "chest") | glow(4)
+# ---- head: a gaunt faceted mask of a face, a jagged crown fused to it
+def hd(m) = bd(m, "head")
+_hs = [(1.630,0.030,-0.060,0.050),(1.660,0.050,-0.030,0.082),(1.705,0.074,-0.010,0.098),(1.750,0.088,0,0.104),(1.800,0.092,0.004,0.104),(1.850,0.074,0.010,0.086)]
+_face = join(loft([[(q[1]*x, q[2]+q[3]*y, q[0]) for x,y in [(0,-1.06),(0.42,-0.92),(0.80,-0.50),(1,0.05),(0.75,0.75),(0,1),(-0.75,0.75),(-1,0.05),(-0.80,-0.50),(-0.42,-0.92)]] for q in _hs]),
+  both(box(0.052,0.030,0.014) | rot(0,16,0) | rot(0,0,14) | move(0.040,-0.098,1.768)), loft([[(0.006,-0.100,1.765),(-0.006,-0.100,1.765),(0,-0.09,1.765)],[(0.015,-0.106,1.708),(-0.015,-0.106,1.708),(0,-0.128,1.712)]]), both(box(0.016,0.05,0.055) | rot(0,12,0) | move(0.062,-0.062,1.700)))
+face = hd(_face) | smooth(20) | mat("face", color="#5a5470", roughness=0.6)
+neck = bd(tube([(0,0.01,1.50),(0,0,1.68)],[0.056,0.050],segs=10), ["neck","head"]) | mat("face", color="#5a5470", roughness=0.6)
+eyes = hd(both(sphere(0.015,segs=8,rings=6) | scale(1.5,0.6,0.5) | rot(0,14,0) | move(0.037,-0.100,1.750))) | glow(7)
+tears = hd(both(tube([(0.042,-0.100,1.742),(0.046,-0.091,1.712),(0.043,-0.082,1.682)],[0.0035,0.003,0.001],segs=4))) | glow(3)
+def spike(a, h, w) = loft([[(-w,-0.007,0),(w,-0.007,0),(w,0.007,0),(-w,0.007,0)],[(-w*0.55,-0.018,h*0.5),(w*0.75,-0.018,h*0.5),(w*0.75,-0.006,h*0.5),(-w*0.55,-0.006,h*0.5)],[(w*0.2,-0.034,h)]]) | move(0,-0.103,0) | rot(0,0,a) | move(0,0.004,1.795)
+_hts = [0.27,0.13,0.21,0.10,0.18,0.11,0.16,0.11,0.18,0.10,0.21,0.13]
+crown = hd(join([torus(0.102,0.012,segs=24,rings=6) | scale(0.95,1.03,1.5) | move(0,0.004,1.800)]+[spike(30*i,_hts[i],0.027) for i in range(12)])) | trim()
+crown_gem = hd(icosphere(0.018,0) | scale(0.8,0.6,1.5) | move(0,-0.116,1.815)) | glow(5)
+hair = robe(hd(loft([[(q[1]*cos(a),q[2]+q[3]*sin(a),q[0]) for a in [2*pi*i/12 for i in range(12)]] for q in [(1.50,0.080,0.075,0.040),(1.62,0.098,0.050,0.066),(1.76,0.100,0.026,0.092),(1.84,0.088,0.018,0.092)]])), "#120d1c")
+# ---- the dead sun: a black disc, a cold rim, broken rays
+def sn(m) = m | move(0,0.205,1.77) | bd("sun")
+sun_disc = sn(cyl(0.285,0.020,axis=y,segs=40)) | mat("void", color="#050408", roughness=0.35)
+sun_rim = sn(join([arc_tube((0,0,0),0.292,0.292,start=12+92*i,end=88+92*i,r=0.0065,segs=14) for i in range(4)])) | glow(3)
+_ry = [cone(0.024,0.002,0.13+0.10*((i*5)%3)/2,segs=4) | scale(1,0.45,1) | move(0,0,0.35+0.05*((i*5)%3)/2) | rot(0,18*i,0) for i in range(20)]
+sun_rays = sn(join(_ry+[torus(0.318,0.013,segs=40,rings=5) | rot(90,0,0)])) | plate()
+sun_cracks = sn(join([tube([(0.05*cos(a),k*0.013,0.05*sin(a)),(0.15*cos(a+0.25),k*0.013,0.15*sin(a+0.25)),(0.27*cos(a+0.05),k*0.013,0.27*sin(a+0.05))],[0.001,0.004,0.002],segs=4) for a in [0.4,1.5,2.7,3.6,4.9,5.7] for k in (-1,1)])) | glow(2)
+# ---- the blade: held at right angles to the forearm, a broad notched wedge
+def wp(m) = m | move(-0.612,-0.045,0.955) | bd("hand_r")
+def bs(y, a, b, h) = [(0,y,a),(h,y,(a+b)/2+0.01),(0,y,b),(-h,y,(a+b)/2+0.01)]
+_bl = [(-0.20,0.045,-0.050,0.014),(-0.30,0.070,-0.075,0.016),(-0.36,0.052,-0.070,0.015),(-0.70,0.060,-0.082,0.014),(-1.00,0.066,-0.095,0.012),(-1.06,0.050,-0.100,0.011),(-1.22,0.030,-0.090,0.008),(-1.42,-0.055,-0.066,0.001)]
+blade = wp(loft([bs(q[0],q[1],q[2],q[3]) for q in _bl])) | plate()
+blade_edge = wp(join(tube([(0,q[0],q[2]) for q in _bl],[0.004,0.006,0.006,0.006,0.006,0.006,0.005,0.002],segs=5), both(tube([(0.0155,-0.34,0.0),(0.0150,-0.70,0.0),(0.012,-1.02,-0.008)],[0.003,0.004,0.001],segs=4)))) | glow(3)
+hilt = wp(join(cyl(0.016,0.36,axis=y,segs=8) | move(0,-0.02,0), icosphere(0.030,0) | move(0,0.17,0), both(box(0.022,0.030,0.10) | move(0,0,0)) | move(0,-0.19,0), cone(0.022,0.002,0.15,segs=4) | move(0,-0.20,0.115), cone(0.022,0.002,0.15,segs=4) | rot(180,0,0) | move(0,-0.20,-0.115))) | trim()

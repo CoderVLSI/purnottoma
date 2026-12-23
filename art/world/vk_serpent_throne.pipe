@@ -1,0 +1,46 @@
+# Sheltering serpent throne, about 7 m tall, faces -y. Seat (cushion top) at z=1.3, radius 1.5, centred on the origin
+# upright petal: width w, height h, leaning out o along +x, cupped inward
+def petal(w,h,o) = loft([[(o*u*u+0.14*w*(1-v*v)+t*w,v*w*0.5*s,h*u) for (v,t) in ((-1,0),(-0.5,0),(0,0),(0.5,0),(1,0),(0.5,-0.15),(-0.5,-0.15))] for (u,s) in ((0,0.75),(0.35,1),(0.65,0.8),(0.87,0.42),(1,0.03))])
+
+# one head and hood, base at the origin, rising along z and bowing toward -y: (y, z, half width, half thickness)
+H = [(0.1,-0.9,0.27,0.27),(0.32,0.1,0.26,0.26),(0.5,0.9,0.27,0.25),(0.6,1.6,0.32,0.23),(0.61,2.1,0.44,0.2),(0.55,2.6,0.62,0.17),(0.42,3.1,0.77,0.14),(0.22,3.55,0.82,0.13),(-0.04,3.95,0.75,0.13),(-0.32,4.28,0.56,0.14),(-0.56,4.45,0.38,0.18),(-0.8,4.46,0.34,0.22),(-1.04,4.32,0.35,0.22),(-1.24,4.08,0.27,0.17),(-1.34,3.92,0.1,0.07)]
+def tn(i) = atan2(H[min(14,i+1)][1]-H[max(0,i-1)][1],H[min(14,i+1)][0]-H[max(0,i-1)][0])
+# a point of ring i: x across, s toward the throat side
+def hp(i,x,s) = (x,H[i][0]-s*sin(tn(i)),H[i][1]+s*cos(tn(i)))
+_hood = loft([[hp(i,H[i][2]*cos(2*pi*j/12),H[i][3]*sin(2*pi*j/12)) for j in range(12)] for i in range(15)])
+_belly = loft([[hp(i,H[i][2]*0.52*cos(2*pi*j/8)*(1 if i<12 else 0.8),H[i][3]*(0.8+0.32*sin(2*pi*j/8))) for j in range(8)] for i in range(1,12)])
+_ribs = join([tube([hp(i,H[i][2]*0.5*v,H[i][3]*(1.12-0.3*v*v)) for v in (-1,-0.5,0,0.5,1)],0.022,segs=4) for i in range(2,10)])
+# necklace mark on the hood: a lotus bud in gold, a sapphire at its heart
+_mark = join([tube([hp(i,s*H[i][2]*k,H[i][3]*(1-0.4*k)) for (i,k) in ((5,0.6),(6,0.72),(7,0.74),(8,0.66),(9,0.5))],0.035,segs=5) for s in (-1,1)])
+# calm half-closed eyes under gold lids, and a small petal crown
+def side(x,s,i) = hp(i,x,-s)
+_eyes = join([sphere(0.075,segs=10,rings=7) | move(side(k*0.25,0.15,12)[0],side(k*0.25,0.15,12)[1],side(k*0.25,0.15,12)[2]) for k in (-1,1)])
+_lids = join([tube([(k*x,y,z) for (x,y,z) in ((0.12,-1.26,4.36),(0.17,-1.23,4.47),(0.26,-1.17,4.53),(0.34,-1.06,4.5),(0.37,-0.96,4.42))],[0.012,0.03,0.036,0.03,0.012],segs=5) for k in (-1,1)])
+_tiara = join([petal(0.2,h,0.08) | rot(0,0,90) | rot(-12,a,0) | move(0.12*a/30,-0.72,4.62) for (h,a) in ((0.46,0),(0.36,-30),(0.36,30))]+[petal(0.18,0.26,0.05) | rot(0,0,90) | rot(-12,a,0) | move(0.24*a/55,-0.72,4.58) for a in (-55,55)])
+def fan(p) = join([p | scale(1.06-0.02*abs(i)-0.012*i*i) | move(0,0.32*(abs(i)%2),0) | rot(0,14.5*i,0) | move(0.27*i,1.7-0.02*i*i,1.65-0.02*i*i) for i in range(-4,5)])
+
+# coils: from the tail tip in front, two and a half turns, up into the trunk at the back
+def cr(t) = 2.4-0.36*clamp((t-1.1)/0.4,0,1)
+def cz(t) = 0.42+0.62*clamp((t-1.0)/0.5,0,1)
+def ca(t) = 2*pi*t+0.5*pi
+def rad(t) = 0.05+0.38*sin(pi/2*clamp(t/0.55,0,1))
+def cp(t,o,z) = ((cr(t)+o+0.75*(1-clamp(t/0.4,0,1))**2)*cos(ca(t)),(cr(t)+o+0.75*(1-clamp(t/0.4,0,1))**2)*sin(ca(t)),max(cz(t)-(0.43-rad(t))*(1 if t<0.55 else 0),rad(t))+z)
+T = [0.52+2.48*i/90 for i in range(91)]
+_coil = tube([cp(t-0.5,0,0) for t in T],[rad(t-0.5) for t in T],segs=12)
+# overlapping belly scales as raised arcs along the coils
+def sc(t) = tube([cp(t-0.004*cos(b)*3,rad(t)*1.0*cos(b),rad(t)*1.0*sin(b)) for b in [pi*(-0.42+0.92*j/6) for j in range(7)]],[0.006,0.02,0.026,0.026,0.026,0.02,0.006],segs=4)
+scales = join([sc(0.3+i*0.0225) for i in range(100)]) | smooth(60) | mat("moon_blue",color=(0.62,0.72,0.92),metallic=0.2,roughness=0.35)
+silver = join([_coil,loft([(z,[(w*cos(2*pi*j/16),1.9+d*sin(2*pi*j/16)) for j in range(16)]) for (z,w,d) in [(0.0,0.8,0.4),(0.8,1.0,0.48),(1.5,1.2,0.42),(2.0,1.15,0.25),(2.25,0.8,0.12)]]),fan(_hood)]) | smooth(60) | mat("silver_white",color=(0.88,0.91,0.97),metallic=0.15,roughness=0.32)
+pearl = join([fan(_belly)]) | smooth(60) | mat("belly_cream",color=(1,0.88,0.62),roughness=0.4)
+gold = join([petal(1.15,1.75,0) | rot(0,0,-90) | rot(-10,a,0) | move(x,1.42,1.15) for (x,a) in ((0,0),(-0.75,-24),(0.75,24))]+[fan(join([_ribs,_mark,_lids,_tiara])),
+  tube([cp(t-0.5,rad(t-0.5)*0.97,0.1*rad(t-0.5)) for t in T],[0.045*clamp((t-0.5)*4,0.2,1) for t in T],segs=5),
+  revolve([(1.4,1.0),(1.68,1.0),(1.72,1.1),(1.66,1.2),(1.5,1.24),(1.4,1.2),(1.4,1.0)],segs=40)]) | smooth(35) | mat("gold_trim",color=(1.0,0.74,0.28),metallic=0.55,roughness=0.3)
+cushion = revolve([(0,0.9),(1.35,0.9),(1.52,1.04),(1.56,1.16),(1.48,1.26),(1.3,1.3),(0,1.3)],segs=40) | smooth(50) | mat("vermilion_cloth",color=(0.82,0.2,0.14),roughness=0.8)
+sapphire = join([fan(join([_eyes,sphere(0.17,segs=12,rings=8) | scale(1,0.45,1.35) | move(0,0.2,3.45)]))]) | smooth(60) | mat("sapphire_light",color=(0.25,0.5,1),emissive=(0.2,0.45,1),emission=1.2,roughness=0.15)
+ruby = join([fan(sphere(0.065,segs=8,rings=6,at=(0,-0.98,4.57)))]) | smooth(50) | mat("ruby_jewel",color=(0.95,0.15,0.3),emissive=(0.9,0.1,0.25),emission=0.6,roughness=0.15)
+
+# lights and camera would end up in the GLB: to render, remove the '#view ' marks
+#view camera((3.4,-12.5,3.6),(0,0,3.3),fov=36)
+#view world(top=(0.35,0.5,0.85),horizon=(1,0.85,0.75),strength=0.8)
+#view sun(dir=(-0.5,0.8,-0.8),strength=3)
+render(size=(640,480),spp=12,ground=false)

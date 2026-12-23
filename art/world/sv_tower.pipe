@@ -1,0 +1,36 @@
+# Celestial tower for the background, 26 m tall
+def put(p,P) = join([p | move(x,y,z) for (x,y,z) in P])
+def col(r,h,s=10) = revolve([(0,0),(r*1.7,0),(r*1.7,h*0.04),(r*1.15,h*0.08),(r,h*0.12),(r*0.86,h*0.84),(r*1.2,h*0.87),(r*0.95,h*0.9),(r*1.9,h*0.97),(r*1.9,h),(0,h)],segs=s)
+def fin(r,h,s=8) = revolve([(0,0),(r,0),(r*1.25,h*0.08),(r*0.5,h*0.18),(r*0.9,h*0.3),(r*0.75,h*0.42),(r*0.25,h*0.5),(r*0.45,h*0.58),(r*0.2,h*0.68),(0,h)],segs=s)
+def rr(a,n,d) = (1+d*cos(n*a))/(abs(cos(a))**3+abs(sin(a))**3)**0.3333
+def ring(r,n,d) = [(r*rr(2*pi*i/(n*4),n,d)*cos(2*pi*i/(n*4)),r*rr(2*pi*i/(n*4),n,d)*sin(2*pi*i/(n*4))) for i in range(n*4)]
+def shik(r,h,n=12) = loft([(h*z,ring(r*x,n,0.05)) for (z,x) in [(0,1),(0.12,1.05),(0.3,1.0),(0.5,0.85),(0.68,0.64),(0.82,0.42),(0.92,0.26),(1,0.2)]])
+def amal(r,h,n=14) = loft([(h*z,ring(r*x,n,0.08)) for (z,x) in [(0,0.55),(0.2,0.9),(0.5,1),(0.8,0.9),(1,0.55)]])
+def ax(w,a) = w/2*cos(a*pi/10)*(1+0.1*sin(a*pi/5))
+def arch(w,h) = [(-w/2,0),(w/2,0),(w/2,h*0.6)]+[(ax(w,a),h*(0.6+0.33*sin(a*pi/10))) for a in range(1,5)]+[(0,h)]+[(-ax(w,a),h*(0.6+0.33*sin(a*pi/10))) for a in range(4,0,-1)]+[(-w/2,h*0.6)]
+# arch panel standing on z=0, front at y=0, going back t
+def pane(w,h,t) = extrude2d(arch(w,h),t) | rot(90,0,0) | move(0,t,0)
+# upright petal: width w, height h, leaning out o along +x, cupped inward
+def petal(w,h,o) = loft([[(o*u*u+0.14*w*(1-v*v)+t*w,v*w*0.5*s,h*u) for (v,t) in ((-1,0),(-0.5,0),(0,0),(0.5,0),(1,0),(0.5,-0.15),(-0.5,-0.15))] for (u,s) in ((0,0.75),(0.35,1),(0.65,0.8),(0.87,0.42),(1,0.03))])
+def petals(n,r,w,h,o,k=0) = join([petal(w,h,o) | move(r,0,0) | rot(0,0,360*(i+k)/n) for i in range(n)])
+
+def lev(r,z,h) = cyl(r,h,segs=16,z0=z) | rot(0,0,11.25)
+_a8 = [45*i for i in range(8)]
+def at8(r,z) = [(r*cos(radians(a)),r*sin(radians(a)),z) for a in _a8]
+white = join([lev(4.2,0,0.6),lev(3.7,0.6,0.6),lev(2.7,1.2,5.6),lev(2.2,8,5),lev(1.7,14,3.8),put(col(0.17,4.4,8),at8(3.25,1.2)),put(col(0.13,3.8,6),at8(2.65,8.2)),put(col(0.1,2.8,6),at8(2.1,14.2))]) | smooth(35) | mat("white_stone",color=(0.98,0.97,0.96),roughness=0.4)
+# plain window frame, a flat raised arch
+def rim_(w,h,t) = extrude2d(arch(w+2*t,h+t),0.14) | rot(90,0,0) | move(0,0.14,0)
+def corn(r,z) = revolve([(0,0),(r*0.85,0),(r*1.12,0.45),(r*1.2,0.75),(r*1.2,0.95),(r,1.15),(r,1.3),(0,1.3)],segs=20,at=(0,0,z))
+gold = join([corn(3.4,6.4),corn(2.75,12.8),corn(2.2,17.6),shik(1.75,4.6,8) | move(0,0,18.8),amal(0.65,0.45,10) | move(0,0,23.3),fin(0.35,2.4,10) | move(0,0,23.6),
+  petals(12,2.0,1.0,0.9,0.4) | move(0,0,18.6),revolve([(0,0),(3.75,0),(3.75,0.12),(0,0.12)],segs=16,at=(0,0,1.15)),
+  put(fin(0.2,1.1,5),at8(3.6,7.5)),put(fin(0.16,0.9,5),at8(2.95,13.95))]
+ +[rim_(1.3,3.6,0.1) | move(0,-2.68,1.7) | rot(0,0,a+22.5) for a in _a8]+[rim_(1.05,3.2,0.09) | move(0,-2.2,8.4) | rot(0,0,a+22.5) for a in _a8]+[rim_(0.8,2.3,0.08) | move(0,-1.7,14.5) | rot(0,0,a+22.5) for a in _a8]) | smooth(35) | mat("gold_trim",color=(1.0,0.74,0.28),metallic=0.55,roughness=0.3)
+glow = join([pane(1.3,3.6,0.1) | move(0,-2.73,1.7) | rot(0,0,a+22.5) for a in _a8]+[pane(1.05,3.2,0.1) | move(0,-2.24,8.4) | rot(0,0,a+22.5) for a in _a8]+[pane(0.8,2.3,0.1) | move(0,-1.74,14.5) | rot(0,0,a+22.5) for a in _a8]) | smooth(50) | mat("warm_glow",color=(1,0.85,0.55),emissive=(1,0.75,0.4),emission=1.6)
+sapphire = join([put(shik(0.75,2.6,6),[(3.0*cos(radians(a)),3.0*sin(radians(a)),7.6) for a in range(0,360,90)])]) | smooth(50) | mat("sapphire_enamel",color=(0.16,0.27,0.68),metallic=0.3,roughness=0.22)
+clouds = join([icosphere(0.9+0.7*rand(i),2) | scale(1.2,1.2,0.75) | move(4.2*cos(i*0.63),4.2*sin(i*0.63),0.5) for i in range(10)]) | remesh(0.4) | bisect(normal=(0,0,-1),offset=0) | decimate(0.6) | smooth(80) | mat("cloud_soft",color=(1,0.97,0.98),emissive=(0.75,0.8,1),emission=0.22,roughness=1)
+
+# lights and camera would end up in the GLB: to render, remove the '#view ' marks
+#view camera((9,-34,14),(0,0,12.8),fov=44)
+#view world(top=(0.35,0.5,0.85),horizon=(1,0.85,0.75),strength=0.8)
+#view sun(dir=(-0.5,0.8,-0.8),strength=3)
+render(size=(640,480),spp=12,ground=false)

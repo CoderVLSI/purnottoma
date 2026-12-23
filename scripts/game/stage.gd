@@ -1,0 +1,132 @@
+class_name Stage
+extends World
+## One of the eight battles: three waves, a form awakening after each, and a boss in the fourth and eighth.
+
+signal wave_cleared(wave: int)
+signal lost(why: String)
+
+const WAVES := [        # grunt, runner, brute, seer
+	[[6, 0, 0, 0], [4, 4, 0, 0], [6, 3, 0, 1]],
+	[[5, 3, 0, 0], [5, 3, 0, 2], [5, 3, 1, 1]],
+	[[5, 2, 0, 1], [2, 6, 0, 1], [5, 2, 1, 2]],
+	[[5, 3, 0, 1], [4, 2, 1, 2], [4, 4, 2, 0]],
+	[[6, 2, 0, 2], [4, 5, 1, 1], [5, 3, 2, 1]],
+	[[5, 4, 1, 1], [5, 3, 1, 2], [4, 4, 2, 2]],
+	[[4, 7, 0, 2], [5, 3, 2, 2], [6, 4, 2, 2]],
+	[[6, 4, 1, 2], [5, 5, 2, 2], [6, 4, 3, 3]],
+]
+const TYPES := ["asura_grunt", "asura_runner", "asura_brute", "asura_seer"]
+const AT_ONCE := 9
+
+var info: Dictionary
+var wave := 0
+var boss: Enemy
+var _queue: Array[String] = []
+var _spawn_t := 0.0
+var _toll := 0.0
+var _live := false
+var _over := false
+
+func _ready() -> void:
+	radius = 25.0
+	combat = true
+	obstacles = Scenery.arena(self, info, radius)
+	heart = Scenery.put(self, "earth_heart" if info.realm == "earth" else "deva_flame", Vector3.ZERO)
+	var glow := OmniLight3D.new()
+	glow.light_color = Color("#8ff0c0") if info.realm == "earth" else Color("#ffc878")
+	glow.omni_range = 12.0
+	glow.light_energy = 2.0
+	glow.position.y = 2.6
+	add_child(glow)
+	Scenery.put(self, "seal", Vector3.ZERO, 0.0, 2.2, false)
+	obstacles.append([Vector3.ZERO, 1.2])
+	heart_max = 220.0 + 25.0 * int(info.index)
+	heart_hp = heart_max
+	spawn_player(Vector3(0, 0, 5.0))
+
+func waves() -> int:
+	return 4 if info.boss != "" else 3
+
+func begin(n: int) -> void:
+	wave = n
+	_queue.clear()
+	if n < 3:
+		var counts: Array = WAVES[int(info.index) - 1][n]
+		for k in 4:
+			for i in int(counts[k]):
+				_queue.append(TYPES[k])
+		_queue.shuffle()
+	else:
+		boss = spawn(info.boss)
+	_live = true
+	_spawn_t = 1.0
+	player.control = true
+	Game.sfx("wave_start")
+	message.emit("Wave %d of %d" % [n + 1, waves()] if n < 3 else Game.stages[int(info.index) - 1].intro, 2.5)
+
+func spawn(kind: String) -> Enemy:
+	var e := Enemy.new()
+	e.kind = kind
+	e.world = self
+	e.toughness = 1.0 + 0.11 * (int(info.index) - 1)
+	var a := randf() * TAU
+	var r := radius * randf_range(0.6, 0.72)
+	e.position = settle(Vector3(sin(a) * r, 0, cos(a) * r), 2.0)
+	if e.kind == info.boss:
+		e.position = Vector3(0, 0, -radius * 0.65)
+		e.toughness = 1.0
+	enemies.append(e)
+	add_child(e)
+	Game.sfx("foe_spawn", -8.0)
+	return e
+
+func _process(dt: float) -> void:
+	_toll -= dt
+	if not _live or _over:
+		return
+	_spawn_t -= dt
+	if not _queue.is_empty() and _spawn_t <= 0.0 and enemies.size() < AT_ONCE:
+		spawn(_queue.pop_back())
+		_spawn_t = 0.45
+	if _queue.is_empty() and enemies.is_empty():
+		_live = false
+		Game.sfx("wave_clear")
+		message.emit("The darkness lifts", 2.0)
+		player.heal(35.0)
+		heal_heart(heart_max * 0.25)
+		await Fx.wait(self, 2.0)
+		if not _over:
+			wave_cleared.emit(wave)
+
+func foe_down(e: Enemy) -> void:
+	player.heal(4.0)            # the light that was trapped in it returns
+	if e == boss:
+		boss = null
+		_queue.clear()
+		for o: Enemy in enemies.duplicate():
+			o.hurt(9999.0, Vector3.ZERO)
+
+func hurt_heart(v: float) -> void:
+	if _over or not _live:
+		return
+	heart_hp = maxf(0.0, heart_hp - v)
+	Fx.sphere(self, Vector3.UP * 1.4, Color("#ff5a4a"), 2.2, 0.3)
+	if _toll <= 0.0:
+		_toll = 2.5
+		Game.sfx("heart_hurt", -3.0)
+		message.emit("The %s is under attack" % heart_name(), 1.6)
+	if heart_hp <= 0.0:
+		_lose("The %s has dimmed" % heart_name())
+
+func heart_name() -> String:
+	return "Earth-Heart" if info.realm == "earth" else "Deva-Flame"
+
+func player_down() -> void:
+	_lose("The light withdraws, for a moment")
+
+func _lose(why: String) -> void:
+	if _over:
+		return
+	_over = true
+	player.control = false
+	lost.emit(why)

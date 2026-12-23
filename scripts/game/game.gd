@@ -1,0 +1,216 @@
+extends Node
+## Autoload: data, save file, input map, audio and model loading.
+
+const SAVE := "user://purushottama.save"
+const LOOPING := ["idle", "run", "bless", "flap", "glide"]
+
+var forms: Array = []
+var weapons: Array = []
+var stages: Array = []
+var unlocked: Array = []        ## ids of awakened forms, in order
+var cleared := 0                ## stages completed
+var seen_opening := false
+var form_id := ""               ## "" is Purushottama himself
+var weapon_index := 0
+var sensitivity := 1.0
+var save_enabled := true
+
+var _music: Array[AudioStreamPlayer] = []
+var _music_name := ""
+var _amb: AudioStreamPlayer
+var _sfx: Array[AudioStreamPlayer] = []
+var _sfx_next := 0
+var _streams := {}
+var _scenes := {}
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	forms = _json("res://data/avatars.json")
+	weapons = _json("res://data/weapons.json")
+	stages = _json("res://data/stages.json")
+	_setup_input()
+	for bus: String in ["Music", "SFX", "Voice"]:
+		if AudioServer.get_bus_index(bus) < 0:
+			AudioServer.add_bus()
+			AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"), -5.0)
+	for i in 2:
+		_music.append(_player("Music"))
+	_amb = _player("Music")
+	for i in 14:
+		_sfx.append(_player("SFX"))
+	load_game()
+
+func _player(bus: String) -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	p.bus = bus
+	add_child(p)
+	return p
+
+func _json(path: String) -> Variant:
+	return JSON.parse_string(FileAccess.get_file_as_string(path))
+
+func _setup_input() -> void:
+	var k := func(action: String, keys: Array, buttons: Array = [], mouse: Array = []) -> void:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action, 0.25)
+		for code: Key in keys:
+			var e := InputEventKey.new()
+			e.physical_keycode = code
+			InputMap.action_add_event(action, e)
+		for b: JoyButton in buttons:
+			var j := InputEventJoypadButton.new()
+			j.button_index = b
+			InputMap.action_add_event(action, j)
+		for m: MouseButton in mouse:
+			var me := InputEventMouseButton.new()
+			me.button_index = m
+			InputMap.action_add_event(action, me)
+	k.call("move_forward", [KEY_W, KEY_UP])
+	k.call("move_back", [KEY_S, KEY_DOWN])
+	k.call("move_left", [KEY_A, KEY_LEFT])
+	k.call("move_right", [KEY_D, KEY_RIGHT])
+	k.call("jump", [KEY_SPACE], [JOY_BUTTON_A])
+	k.call("dodge", [KEY_SHIFT], [JOY_BUTTON_B])
+	k.call("attack", [KEY_J], [JOY_BUTTON_X], [MOUSE_BUTTON_LEFT])
+	k.call("power", [KEY_K, KEY_R], [JOY_BUTTON_Y], [MOUSE_BUTTON_RIGHT])
+	k.call("form_prev", [KEY_Q], [JOY_BUTTON_LEFT_SHOULDER])
+	k.call("form_next", [KEY_E], [JOY_BUTTON_RIGHT_SHOULDER])
+	k.call("weapon_next", [KEY_C], [JOY_BUTTON_DPAD_RIGHT], [MOUSE_BUTTON_WHEEL_DOWN])
+	k.call("weapon_prev", [KEY_Z], [JOY_BUTTON_DPAD_LEFT], [MOUSE_BUTTON_WHEEL_UP])
+	k.call("interact", [KEY_F, KEY_ENTER], [JOY_BUTTON_DPAD_UP])
+	k.call("forms_menu", [KEY_TAB], [JOY_BUTTON_BACK])
+	k.call("pause", [KEY_ESCAPE], [JOY_BUTTON_START])
+	for i in 8:
+		k.call("weapon_%d" % (i + 1), [KEY_1 + i])
+	for a: Array in [["move_left", JOY_AXIS_LEFT_X, -1.0], ["move_right", JOY_AXIS_LEFT_X, 1.0],
+			["move_forward", JOY_AXIS_LEFT_Y, -1.0], ["move_back", JOY_AXIS_LEFT_Y, 1.0]]:
+		var ev := InputEventJoypadMotion.new()
+		ev.axis = a[1]
+		ev.axis_value = a[2]
+		InputMap.action_add_event(a[0], ev)
+
+# ---- data
+
+func form(id: String) -> Dictionary:
+	for f: Dictionary in forms:
+		if f.id == id:
+			return f
+	return {"id": "purushottama", "name": "Purushottama", "meaning": "The Eight-Armed", "stage": 0, "index": 0,
+		"skin": "#4a4fa3", "cloth": "#f4ead2", "sash": "#e2512f", "power": "Eightfold Ring", "kind": "eightfold",
+		"line": "I am here."}
+
+func forms_of_stage(n: int) -> Array:
+	return forms.filter(func(f: Dictionary) -> bool: return int(f.stage) == n)
+
+func unlock(id: String) -> void:
+	if not unlocked.has(id):
+		unlocked.append(id)
+		save_game()
+
+func save_game() -> void:
+	if not save_enabled:
+		return
+	var f := FileAccess.open(SAVE, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify({"unlocked": unlocked, "cleared": cleared, "opening": seen_opening, "sens": sensitivity}))
+
+func load_game() -> void:
+	if not FileAccess.file_exists(SAVE):
+		return
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
+	if d is Dictionary:
+		unlocked = (d.get("unlocked", []) as Array).filter(func(i: Variant) -> bool: return forms.any(func(f: Dictionary) -> bool: return f.id == i))
+		cleared = clampi(int(d.get("cleared", 0)), 0, stages.size())
+		seen_opening = bool(d.get("opening", false))
+		sensitivity = clampf(float(d.get("sens", 1.0)), 0.3, 3.0)
+
+func has_progress() -> bool:
+	return seen_opening or cleared > 0 or not unlocked.is_empty()
+
+func reset() -> void:
+	unlocked = []
+	cleared = 0
+	seen_opening = false
+	form_id = ""
+	weapon_index = 0
+	save_game()
+
+# ---- audio
+
+func _stream(path: String, loop: bool) -> AudioStream:
+	if not _streams.has(path):
+		var s: AudioStream = load(path) if ResourceLoader.exists(path) else null
+		if s is AudioStreamOggVorbis:
+			(s as AudioStreamOggVorbis).loop = loop
+		_streams[path] = s
+	return _streams[path]
+
+func music(track: String, ambience := "") -> void:
+	if track != _music_name:
+		_music_name = track
+		var old := _music[0]
+		var new := _music[1]
+		_music.reverse()
+		var t := create_tween().set_parallel()
+		if old.playing:
+			t.tween_property(old, "volume_db", -50.0, 1.4)
+			t.tween_callback(old.stop).set_delay(1.4)
+		new.stream = _stream("res://assets/audio/music/%s.ogg" % track, true) if track != "" else null
+		if new.stream:
+			new.volume_db = -30.0
+			new.play()
+			t.tween_property(new, "volume_db", 0.0, 1.2)
+	_amb.stop()
+	if ambience != "":
+		_amb.stream = _stream("res://assets/audio/sfx/%s.ogg" % ambience, true)
+		_amb.volume_db = -6.0
+		if _amb.stream:
+			_amb.play()
+
+func sfx(sound: String, volume := 0.0, pitch_spread := 0.06) -> void:
+	var s := _stream("res://assets/audio/sfx/%s.ogg" % sound, false)
+	if s == null:
+		return
+	var p := _sfx[_sfx_next]
+	_sfx_next = (_sfx_next + 1) % _sfx.size()
+	p.stream = s
+	p.volume_db = volume
+	p.pitch_scale = randf_range(1.0 - pitch_spread, 1.0 + pitch_spread)
+	p.play()
+
+# ---- models. They face +Z, stand on y = 0.
+
+func model(id: String, height := 1.8) -> Node3D:
+	var path := "res://assets/models/%s.glb" % id
+	if not _scenes.has(path):
+		_scenes[path] = load(path) if ResourceLoader.exists(path) else null
+	var ps: PackedScene = _scenes[path]
+	if ps == null:
+		var m := MeshInstance3D.new()
+		var c := CapsuleMesh.new()
+		c.height = height
+		c.radius = height * 0.22
+		m.mesh = c
+		m.position.y = height * 0.5
+		var n := Node3D.new()
+		n.add_child(m)
+		return n
+	var inst: Node3D = ps.instantiate()
+	for cam in inst.find_children("*", "Camera3D", true, false) + inst.find_children("*", "Light3D", true, false):
+		cam.free()
+	var ap := anim(inst)
+	if ap:
+		for a in ap.get_animation_list():
+			ap.get_animation(a).loop_mode = Animation.LOOP_LINEAR if LOOPING.has(String(a)) else Animation.LOOP_NONE
+	return inst
+
+func anim(n: Node) -> AnimationPlayer:
+	var l := n.find_children("*", "AnimationPlayer", true, false)
+	return l[0] as AnimationPlayer if not l.is_empty() else null
+
+func meshes(n: Node) -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = []
+	for m in n.find_children("*", "MeshInstance3D", true, false):
+		out.append(m as MeshInstance3D)
+	return out

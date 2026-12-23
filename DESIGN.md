@@ -4,7 +4,8 @@ Third-person 3D action game. Godot 4.7.2, GDScript, **GL Compatibility** rendere
 
 ## Rules of the story
 - **Purushottama** is an original deity *inspired by* Narayana. Do not copy Narayana's iconography onto him: no
-  conch/discus/mace/lotus set, no four arms, no peacock-feather crown, no retelling of a traditional avatar. His own signs:
+  conch/discus/mace/lotus set, no peacock-feather crown, no retelling of a traditional avatar. He has **eight arms** and
+  eight weapons of his own (`data/weapons.json`). His other signs:
   twilight-indigo skin, ivory and vermilion cloth, a tall petal crown, a crescent-and-flame dawn mark, and the **Dawn Ring**,
   a broken circle of sixteen rays behind his shoulders which he also throws as a weapon.
 - The 24 forms (`data/avatars.json`) are new. They are benevolent, dignified, protective. Never comic, never gory.

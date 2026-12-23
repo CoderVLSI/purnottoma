@@ -1,0 +1,13 @@
+# Wheat clump, 1 m tall
+
+def X(i) = 0.22*sqrt((i+0.5)/16)*cos(i*2.4)
+def Y(i) = 0.22*sqrt((i+0.5)/16)*sin(i*2.4)
+def Z(i) = 0.7+0.12*rand(i)
+stalks = join([tube([(X(i),Y(i),-0.02),(X(i)*1.15,Y(i)*1.15,0.4),(X(i)*1.45,Y(i)*1.45,Z(i))],[0.008,0.007,0.005],segs=3) for i in range(16)]+[loft([[(0.26*u,0.013*s*cos(2*pi*j/3),0.3*u-0.32*u*u+0.006*sin(2*pi*j/3)) for j in range(3)] for (u,s) in ((0,0.5),(0.5,1),(1,0.05))]) | rot(0,0,i*50) | move(X(i),Y(i),0.2+0.03*(i%4)) for i in range(12)]) | smooth(180) | mat("wheat_stalk",color=(0.72,0.66,0.3),roughness=0.85)
+ears = join([loft([[(X(i)*(1.45+0.35*u)+w*cos(2*pi*j/4+i),Y(i)*(1.45+0.35*u)+w*sin(2*pi*j/4+i),Z(i)-0.01+0.2*u) for j in range(4)] for (u,w) in ((0,0.006),(0.1,0.022),(0.24,0.015),(0.36,0.024),(0.5,0.015),(0.62,0.021),(0.75,0.012),(0.86,0.014),(1.05,0.001))]) for i in range(16)]) | smooth(40) | mat("wheat_gold",color=(0.95,0.75,0.3),roughness=0.8)
+
+# lights and camera would end up in the GLB: to render, remove the '#view ' marks
+#view camera((0.5,-2.3,0.9),(0,0,0.45),fov=36)
+#view world(top=(0.35,0.5,0.85),horizon=(1,0.85,0.75),strength=0.8)
+#view sun(dir=(-0.5,0.8,-0.8),strength=3)
+render(size=(640,480),spp=12,ground=false)

@@ -1,0 +1,74 @@
+[
+ {
+  "id": "dawn_ring",
+  "name": "Udaya-valaya",
+  "meaning": "The Dawn Ring",
+  "kind": "ring",
+  "color": "#ffcf66",
+  "text": "Thrown. Pierces every foe and returns.",
+  "index": 1
+ },
+ {
+  "id": "storm_fork",
+  "name": "Vidyut-danda",
+  "meaning": "The Storm Fork",
+  "kind": "chain",
+  "color": "#7fd4ff",
+  "text": "Lightning leaps between foes.",
+  "index": 2
+ },
+ {
+  "id": "crescent",
+  "name": "Chandra-dhara",
+  "meaning": "The Crescent Blade",
+  "kind": "sword",
+  "color": "#e8ecff",
+  "text": "Swift, wide cuts.",
+  "index": 3
+ },
+ {
+  "id": "star_flail",
+  "name": "Tara-shrinkhala",
+  "meaning": "The Star Flail",
+  "kind": "flail",
+  "color": "#c79bff",
+  "text": "Whirls all around you.",
+  "index": 4
+ },
+ {
+  "id": "earth_hammer",
+  "name": "Bhumi-ghana",
+  "meaning": "The Earth Hammer",
+  "kind": "hammer",
+  "color": "#9ad06a",
+  "text": "Slow. Shakes the ground and stuns.",
+  "index": 5
+ },
+ {
+  "id": "tide_whip",
+  "name": "Taranga-lata",
+  "meaning": "The Tide Whip",
+  "kind": "whip",
+  "color": "#4fd6c8",
+  "text": "Drags distant foes to you.",
+  "index": 6
+ },
+ {
+  "id": "sun_spear",
+  "name": "Arka-shalya",
+  "meaning": "The Sun Spear",
+  "kind": "spear",
+  "color": "#ff9a3c",
+  "text": "A long thrust through a whole line.",
+  "index": 7
+ },
+ {
+  "id": "refuge_shield",
+  "name": "Sharana-phalaka",
+  "meaning": "The Shield of Refuge",
+  "kind": "shield",
+  "color": "#ffe9b8",
+  "text": "Bashes, and halves harm while in hand.",
+  "index": 8
+ }
+]
