@@ -1,5 +1,5 @@
 extends Node
-## Automatic checks. Run: godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- <logic | stage N [first wave] | shots DIR hub 1 2 ...>
+## Automatic checks. Run: godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- <logic | stage N [first wave] | flow N | shots DIR hub 1 2 ... | reel cut ID from seconds | reel N form weapon wave seconds | cuts DIR id[:avatar] seconds...>
 ## Never touches the player's save file.
 
 var fails := 0
@@ -13,6 +13,12 @@ func _ready() -> void:
 			await _logic()
 		"stage":
 			await _stage(int(a[1]), int(a[2]) - 1 if a.size() > 2 else 0)
+		"flow":
+			await _flow(int(a[1]))
+		"reel":
+			await _reel(a.slice(1))
+		"cuts":
+			await _cuts(a[1], a[2], a.slice(3))
 		"shots":
 			await _shots(a[1], a.slice(2))
 	print("SMOKE %s fails=%d" % [a[0], fails])
@@ -108,6 +114,84 @@ func _stage(n: int, first := 0) -> void:
 			break
 	s.queue_free()
 	await _sleep(0.5)
+
+func _until(what: String, limit: float, test: Callable) -> bool:
+	var t := 0.0
+	while not test.call() and t < limit:
+		await _sleep(0.25)
+		t += 0.25
+	_check(test.call(), what)
+	print("  %s: %s after %.0f s" % [what, "ok" if test.call() else "NO", t])
+	return test.call()
+
+## The whole game as the player meets it: new journey, opening, Vaikuntha, stage N with its cutscenes, and back.
+func _flow(n: int) -> void:
+	Game.unlocked = []
+	Game.cleared = n - 1
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	await _sleep(0.2)
+	if n == 1:
+		main._chosen("new")
+		await _until("opening starts", 5.0, func() -> bool: return main._busy)
+	else:
+		main.hub()
+	if not await _until("Vaikuntha", 200.0, func() -> bool: return main.world is Hub and not main._busy):
+		return
+	main._chosen("stage_%d" % n)
+	if not await _until("battle", 60.0, func() -> bool: return main.world is Stage and not main._busy):
+		return
+	main.world.player.autopilot = true
+	for i in 3:
+		var want := i + 1
+		if not await _until("form %d awakens" % want, 200.0, func() -> bool: return Game.unlocked.size() >= want):
+			return
+	var end := "title" if n == 8 else "hub"
+	await _until("back to " + end, 300.0, func() -> bool: return main._mode == end and not main._busy)
+	_check(Game.cleared == n, "stage %d counted" % n)
+	await _sleep(3.0)
+	main.queue_free()
+	await _sleep(0.3)
+
+## For recording with --write-movie: part of a cutscene, or the autopilot fighting as one form.
+func _reel(a: Array) -> void:
+	if a[0] == "cut":
+		var c := CutscenePlayer.new()
+		add_child(c)
+		var part: PackedStringArray = (a[1] as String).split(":")
+		c.play(part[0], {"avatar": part[1]} if part.size() > 1 else {})
+		if float(a[2]) > 0.0:
+			c.seek(float(a[2]))
+		await _sleep(float(a[3]))
+		return
+	var hud := Hud.new()
+	add_child(hud)
+	hud._fade.color.a = 0.0
+	var w: World = Hub.new() if a[0] == "hub" else Stage.new()
+	if w is Stage:
+		(w as Stage).info = Game.stages[int(a[0]) - 1]
+	add_child(w)
+	hud.watch(w)
+	w.player.set_form(a[1], true)
+	w.player.set_weapon(int(a[2]), true)
+	if w is Stage:
+		w.player.autopilot = true
+		Game.music("boss" if a[3] == "3" else "battle")
+		(w as Stage).begin(int(a[3]))
+	else:
+		Game.music("vaikuntha", "amb_vaikuntha")
+	await _sleep(float(a[4]))
+
+func _cuts(dir: String, what: String, times: Array) -> void:
+	var c := CutscenePlayer.new()
+	add_child(c)
+	var part := what.split(":")
+	c.play(part[0], {"avatar": part[1]} if part.size() > 1 else {})
+	print("  %s lasts %.1f s" % [what, c.duration()])
+	for t: String in times:
+		c.seek(float(t))
+		await _sleep(0.4)
+		await _snap("%s/%s_%s.png" % [dir, what.replace(":", "_"), t])
 
 func _snap(path: String) -> void:
 	await RenderingServer.frame_post_draw

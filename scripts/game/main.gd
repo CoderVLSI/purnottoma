@@ -6,6 +6,7 @@ var world: World
 var stage_no := 0
 var _mode := "title"
 var _busy := false
+var _fell := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -160,6 +161,10 @@ func _wave_cleared(wave: int) -> void:
 func _lost(why: String) -> void:
 	_mouse(false)
 	await get_tree().create_timer(0.8).timeout
+	if not _fell:                 # the first fall is told; later ones go straight to the menu
+		_fell = true
+		await cutscene("defeat")
+		await hud.fade(0.0, 0.4)
 	hud.lost_menu(why)
 	get_tree().paused = true
 
