@@ -3,7 +3,10 @@ extends CanvasLayer
 
 const SPEAKERS: Dictionary = {
 	"narrator": ["", "#efe6d2"], "purushottama": ["Purushottama", "#ffd27a"], "bhumi": ["Bhumi", "#b9e08a"],
-	"deva_king": ["King of the Devas", "#a8d4ff"], "kshudhasura": ["Kshudhasura", "#ff9a5a"], "tamoraja": ["Tamoraja", "#c79bff"]}
+	"deva_king": ["King of the Devas", "#a8d4ff"], "kshudhasura": ["Kshudhasura", "#ff9a5a"], "tamoraja": ["Tamoraja", "#c79bff"],
+	"meera": ["Meera", "#f0b878"], "devan": ["Devan", "#9ad0d8"], "raghu": ["Raghu", "#e0c890"], "amma": ["Old Amma", "#d8c0e8"],
+	"kanu": ["Kanu", "#f0d080"], "gardener": ["Vanika, a gardener", "#a8d4ff"], "gatekeeper": ["Dvara, a gatekeeper", "#a8d4ff"],
+	"lavanyamayi": ["Lavanyamayi", "#ffb0d0"]}
 
 var bars: float = 0.0
 var fade: float = 1.0
@@ -65,7 +68,7 @@ func _ready() -> void:
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hint = _label(Color("#cfc6b6"))
-	_hint.text = "Hold Esc or press Enter twice to skip"
+	_hint.text = "Tap twice to skip" if Game.touch else "Hold Esc or press Enter twice to skip"
 	_hint_bar = _rect(Color("#ffcf7a"))
 	refresh()
 

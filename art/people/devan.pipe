@@ -1,0 +1,16 @@
+# Devan, a fisherman of the shore: broad, grey at the temples, a net over one shoulder.
+skin_c = "#6e4a34"
+cloth_c = "#4a7a86"
+sash_c = "#d8c08a"
+hair_c = "#3c3836"
+lip_c = "#5e362a"
+eye_c = "#2f2418"
+crown_n = 0
+hair_len = 0
+bulk = 1.02
+#--- parts
+hair = sphere(0.112,segs=24,rings=16) | scale(0.88,0.97,1.03) | move(0,0.014,1.748) | cut(box(0.4,0.2,0.26,at=(0,-0.150,1.655))) | hd() | mat("hair", color=hair_c, roughness=0.6)
+beard = join(sphere(0.062,segs=16,rings=12) | scale(1.05,0.80,0.85) | move(0,-0.055,1.632), both(tube([(0.082,-0.020,1.720),(0.078,-0.045,1.670),(0.050,-0.075,1.640)],[0.014,0.020,0.022],segs=8)), both(tube([(0.004,-0.110,1.695),(0.028,-0.102,1.690),(0.046,-0.088,1.672)],[0.007,0.008,0.004],segs=7))) | hd() | mat("hair", color="#5a5450", roughness=0.7)
+_nc = spline([(-0.17,-0.06,1.02),(-0.05,-0.140,1.22),(0.11,-0.110,1.42),(0.16,0.01,1.500),(0.09,0.125,1.38),(-0.06,0.150,1.18),(-0.17,0.06,1.02)],6)
+net = join([tube([(_nc[i][0]+0.028*cos(i*0.9+k),_nc[i][1]+0.012*sin(i*0.9+k),_nc[i][2]+0.028*sin(i*0.9+k)) for i in range(len(_nc))],0.0075,segs=5) for k in (0,1.57,3.14,4.71)]) | bind(p, ["hips","spine","chest"]) | cloth(sash_c)
+floats = join([sphere(0.024,segs=10,rings=8,at=(_nc[i][0],_nc[i][1]*1.18,_nc[i][2])) for i in range(4,34,6)]) | bind(p, ["hips","spine","chest"]) | mat("wood", color="#b8743a", roughness=0.7)

@@ -2,7 +2,7 @@ extends RefCounted
 ## Small helpers shared by the cutscene scripts: JSON values to Godot types, model loading with fallbacks.
 
 const MODEL_DIR := "res://assets/models/"
-const BEINGS: Array[String] = ["purushottama", "bhumi", "deva_king", "deva", "kshudhasura", "tamoraja"]
+const BEINGS: Array[String] = ["purushottama", "bhumi", "deva_king", "deva", "kshudhasura", "tamoraja", "meera", "raghu", "amma", "kanu", "devan"]
 const AVATARS := "res://data/avatars.json"
 
 static var _forms: Array = []
@@ -55,7 +55,8 @@ static func form(id: String) -> Dictionary:
 	for f: Dictionary in forms():
 		if f.get("id", "") == id:
 			return f
-	return {}
+	var u: Variant = read_json("res://data/uncounted.json")
+	return u if u is Dictionary and (u as Dictionary).get("id", "") == id else {}
 
 static func model_path(model: String) -> String:
 	return MODEL_DIR + model + ".glb"

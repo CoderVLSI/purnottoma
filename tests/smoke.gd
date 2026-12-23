@@ -43,7 +43,12 @@ func _logic() -> void:
 	_check(Game.weapons.size() == 8, "8 weapons")
 	for i in range(1, 9):
 		_check(Game.forms_of_stage(i).size() == 3, "3 forms in stage %d" % i)
-	for f: Dictionary in Game.forms:
+	_check(Game.people.size() == 24, "24 people")
+	for i in range(1, 9):
+		_check(Game.people_of_stage(i).size() == 3, "3 people in stage %d" % i)
+	for q: Dictionary in Game.people:
+		_check(ResourceLoader.exists("res://assets/models/%s.glb" % q.model), "model of " + q.id)
+	for f: Dictionary in Game.forms + [Game.uncounted]:
 		_check(Powers.COOLDOWN.has(f.kind), "cooldown of " + f.kind)
 		_check(ResourceLoader.exists("res://assets/models/%s.glb" % f.id), "model of " + f.id)
 	var s := _make(1)
@@ -62,7 +67,7 @@ func _logic() -> void:
 		_check(e.hp < e.max_hp, "weapon %s hits" % p.weapon.id)
 		s.enemies.erase(e)
 		e.free()
-	for f: Dictionary in [Game.form("")] + Game.forms:
+	for f: Dictionary in [Game.form("")] + Game.forms + [Game.uncounted]:
 		p.set_form(f.id, true)
 		p.position = Vector3(0, 0, 8)
 		p.hp = 50.0
@@ -87,8 +92,75 @@ func _logic() -> void:
 		if is_instance_valid(e):
 			s.enemies.erase(e)
 			e.free()
+	# two foes under the spell fight each other and leave the player alone
+	p.set_form(Game.uncounted.id, true)
+	p.position = Vector3(0, 0, 8)
+	p.hp = 60.0
+	p.cooldown = 0.0
+	var pair := [s.spawn("asura_brute"), s.spawn("asura_brute")]
+	pair[0].position = Vector3(0, 0, 11)
+	pair[1].position = Vector3(3.5, 0, 11)
+	await _sleep(0.2)
+	p.use_power()
+	await _sleep(6.0)
+	_check(p.hp >= 60.0, "the enchanted do no harm")
+	_check(pair.any(func(e: Variant) -> bool: return not is_instance_valid(e) or e.max_hp - e.hp > 40.0), "the enchanted fight each other")
+	for e: Variant in pair:
+		if is_instance_valid(e):
+			s.enemies.erase(e)
+			e.free()
+	s._bind(Game.people[0])
+	var soul := s.souls[0]
+	p.position = soul.position + Vector3(1.2, 0, 0)
+	await _sleep(1.6)
+	_check(soul.free and Game.freed.has(Game.people[0].id), "standing near frees a soul")
+	await _touch(s)
 	s.queue_free()
 	await _sleep(1.0)
+
+## Two thumbs on a screen: the left walks, the right strikes, turns and uses the power.
+func _touch(s: Stage) -> void:
+	Game.touch = true
+	var hud := Hud.new()
+	add_child(hud)
+	hud.watch(s)
+	s.player.control = true
+	var pad: TouchPad = null
+	for c in hud._play_ui.get_children():
+		if c is TouchPad:
+			pad = c
+	_check(pad != null, "touch pad exists")
+	await _sleep(0.2)
+	var tap := func(finger: int, at: Vector2, down: bool) -> void:
+		var e := InputEventScreenTouch.new()
+		e.index = finger
+		e.position = at
+		e.pressed = down
+		pad._input(e)
+	var from := s.player.position
+	tap.call(0, Vector2(150, 560), true)
+	var g := InputEventScreenDrag.new()
+	g.index = 0
+	g.position = Vector2(150, 480)
+	pad._input(g)
+	var b := pad.buttons()
+	s.player.set_form("", true)
+	s.player.cooldown = 0.0
+	tap.call(1, b.power[0], true)
+	await _sleep(0.6)
+	_check(s.player.position.distance_to(from) > 1.0, "the stick walks")
+	_check(s.player.cooldown > 0.0, "the power button works")
+	var was := s.player.cam_yaw
+	tap.call(2, Vector2(800, 300), true)
+	g.index = 2
+	g.relative = Vector2(50, 0)
+	pad._input(g)
+	_check(s.player.cam_yaw != was, "dragging turns the view")
+	tap.call(0, Vector2.ZERO, false)
+	await _sleep(0.1)
+	_check(not Input.is_action_pressed("move_forward"), "letting go stops")
+	hud.queue_free()
+	Game.touch = false
 
 ## The autopilot fights a whole stage.
 func _stage(n: int, first := 0) -> void:
@@ -127,6 +199,7 @@ func _until(what: String, limit: float, test: Callable) -> bool:
 ## The whole game as the player meets it: new journey, opening, Vaikuntha, stage N with its cutscenes, and back.
 func _flow(n: int) -> void:
 	Game.unlocked = []
+	Game.freed = []
 	Game.cleared = n - 1
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
@@ -149,6 +222,8 @@ func _flow(n: int) -> void:
 	var end := "title" if n == 8 else "hub"
 	await _until("back to " + end, 300.0, func() -> bool: return main._mode == end and not main._busy)
 	_check(Game.cleared == n, "stage %d counted" % n)
+	_check(Game.freed.size() == 3, "three people freed")
+	_check(Game.unlocked.has(Game.uncounted.id) == (n >= 2), "the uncounted form")
 	await _sleep(3.0)
 	main.queue_free()
 	await _sleep(0.3)

@@ -1,0 +1,15 @@
+# Kanu, a boy of eight. The game shows him at two thirds of a grown height; big head, tousled hair, a patched shirt.
+skin_c = "#9a6742"
+cloth_c = "#6a86a8"
+sash_c = "#d9a03a"
+hair_c = "#17100e"
+lip_c = "#8a463a"
+eye_c = "#3a2412"
+crown_n = 0
+hair_len = 0
+bulk = 0.90
+#--- parts
+_cap = sphere(0.116,segs=24,rings=16) | scale(0.90,0.98,1.05) | move(0,0.014,1.750) | cut(box(0.4,0.2,0.26,at=(0,-0.155,1.650)))
+hair = join([_cap] + [tube([(0.085*sin(q),0.01-0.085*cos(q)*0.9,1.80),(0.120*sin(q),0.01-0.120*cos(q),1.835+0.02*cos(5*q)),(0.140*sin(q+0.3),0.01-0.138*cos(q+0.3),1.815)],[0.034,0.024,0.005],segs=7) for q in [radians(d) for d in range(0,360,30)]]) | hd() | mat("hair", color=hair_c, roughness=0.55)
+shirt = join(loft([ring(0.95,0.172,0.128), ring(1.10,0.150,0.114), ring(1.30,0.178,0.124), ring(1.42,0.176,0.108), ring(1.49,0.092,0.076,0.004)]), both(tube([(0.10,0,1.430),(0.20,0,1.440),(0.33,0.003,1.350)],[0.068,0.070,0.066],segs=12))) | bind(p, ["hips","spine","chest","arm_l","arm_r"]) | cloth("#e8dcc0")
+patch = box(0.055,0.010,0.055) | rot(0,14,0) | move(0.060,-0.128,1.21) | bind(p, "spine") | cloth("#c2703a")

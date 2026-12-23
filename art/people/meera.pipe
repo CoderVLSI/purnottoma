@@ -1,0 +1,19 @@
+# Meera, a young mother of the forest edge: marigold sari end over the shoulder, her baby in a sling at her chest.
+skin_c = "#a8714a"
+cloth_c = "#c9682f"
+sash_c = "#f0b04a"
+gold_c = "#c98a3a"
+hair_c = "#1c1210"
+lip_c = "#8f4038"
+eye_c = "#4a2f18"
+crown_n = 0
+hair_len = 0.55
+bulk = 0.88
+#--- parts
+blouse = join(loft([ring(1.20,0.128,0.098,-0.004), ring(1.30,0.158,0.116,-0.008), ring(1.40,0.166,0.108,-0.002), ring(1.465,0.128,0.088,0.004)]), both(tube([(0.10,0,1.430),(0.185,0,1.440),(0.29,0.003,1.385)],[0.064,0.066,0.060],segs=12))) | bind(p, ["spine","chest","arm_l","arm_r"]) | cloth("#6b2f3a")
+_c = spline([(-0.15,0.0,1.02),(-0.09,-0.115,1.10),(0.02,-0.150,1.25),(0.10,-0.115,1.40),(0.13,0.0,1.485),(0.13,0.13,1.38),(0.14,0.165,1.10),(0.14,0.17,0.80)],4)
+pallu = sheet(rows=[[(q[0]+v*0.055,q[1]+0.01*abs(v),q[2]-v*0.045) for v in (-1,-0.5,0,0.5,1)] for q in _c], t=0.010) | bind(p, ["hips","spine","chest"]) | cloth(sash_c)
+baby_wrap = sphere(1,segs=18,rings=12) | scale(0.155,0.085,0.095) | rot(0,-24,0) | move(0.0,-0.165,1.215) | bind(p, "chest") | cloth("#f6ead0")
+baby_face = sphere(0.056,segs=14,rings=10) | move(0.112,-0.190,1.275) | bind(p, "chest") | mat("skin", color="#b8805a", roughness=0.5)
+baby_hair = sphere(0.058,segs=14,rings=10) | scale(1,1,0.9) | move(0.118,-0.178,1.289) | cut(box(0.2,0.1,0.2,at=(0.112,-0.250,1.255))) | bind(p, "chest") | mat("hair", color=hair_c, roughness=0.5)
+bangles = both(join([cyl(0.036,0.008,segs=16) | rot(0,-37,0) | move(0.545-0.012*k,-0.014,1.079+0.016*k) for k in range(3)])) | bind(p, ["forearm_l","forearm_r"]) | mat("glass", color="#3f9a5a", roughness=0.2)

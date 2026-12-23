@@ -22,6 +22,9 @@ var _weapon_label: Label
 var _msg: Label
 var _prompt: Label
 var _keys: Label
+var _who: Label
+var _said: Label
+var _said_tween: Tween
 var _vignette: ColorRect
 var _menu: Control
 var _msg_tween: Tween
@@ -125,6 +128,19 @@ func _ready() -> void:
 	_prompt.set_anchors_and_offsets_preset(Control.PRESET_HCENTER_WIDE)
 	_prompt.anchor_top = 0.68
 	_prompt.anchor_bottom = 0.68
+	var story := VBoxContainer.new()
+	story.modulate.a = 0.0
+	story.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_who = label("", 17, Color("#b9e08a"), true)
+	_said = label("", 23, Color("#fff8ea"), true)
+	_said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	story.add_child(_who)
+	story.add_child(_said)
+	_play_ui.add_child(story)
+	story.anchor_left = 0.24
+	story.anchor_right = 0.76
+	story.anchor_top = 0.69
+	story.anchor_bottom = 0.69
 	_vignette = ColorRect.new()
 	_vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -135,6 +151,11 @@ func _ready() -> void:
 	_vignette.material = vm
 	_play_ui.add_child(_vignette)
 	_play_ui.move_child(_vignette, 0)
+	if Game.touch:
+		var pad := TouchPad.new()
+		pad.hud = self
+		_play_ui.add_child(pad)
+		_keys.hide()
 	_fade = ColorRect.new()
 	_fade.color = Color(0.02, 0.015, 0.05, 1)
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -148,6 +169,8 @@ func watch(w: World) -> void:
 	_prompt.text = ""
 	_msg.text = ""
 	w.message.connect(say)
+	w.whisper.connect(whisper)
+	(_who.get_parent() as Control).modulate.a = 0.0
 	if w is Hub:
 		(w as Hub).prompt.connect(func(t: String) -> void: _prompt.text = t)
 	_keys.text = "WASD move · Mouse look · Space jump · Shift dodge\n" + ("Click attack · Right-click or R power · 1-8 or wheel weapon\nQ/E change form · Tab forms · Esc pause" if w.combat else "F interact · Q/E change form · Tab forms · Esc pause")
@@ -170,6 +193,18 @@ func say(text: String, seconds := 2.0) -> void:
 	_msg_tween.tween_property(_msg, "modulate:a", 1.0, 0.2)
 	_msg_tween.tween_interval(seconds)
 	_msg_tween.tween_property(_msg, "modulate:a", 0.0, 0.5)
+
+## A line of someone's story, low on the screen.
+func whisper(who: String, text: String) -> void:
+	var box := _who.get_parent() as Control
+	_who.text = who
+	_said.text = "“%s”" % text
+	if _said_tween:
+		_said_tween.kill()
+	_said_tween = create_tween()
+	_said_tween.tween_property(box, "modulate:a", 1.0, 0.3)
+	_said_tween.tween_interval(2.5 + text.length() / 18.0)
+	_said_tween.tween_property(box, "modulate:a", 0.0, 0.6)
 
 func _process(_dt: float) -> void:
 	if world == null or world.player == null:
@@ -286,12 +321,12 @@ func stage_menu() -> void:
 	_focus_first(g if Game.cleared == 0 else v)
 
 func forms_menu() -> void:
-	var v := _open("The Forms", "%d of 24 awakened" % Game.unlocked.size())
+	var v := _open("The Forms", "%d of 24 awakened" % Game.counted() + ("  ·  and one uncounted" if Game.unlocked.has(Game.uncounted.id) else ""))
 	var g := GridContainer.new()
 	g.columns = 5
 	g.add_theme_constant_override("h_separation", 8)
 	g.add_theme_constant_override("v_separation", 8)
-	for f: Dictionary in [Game.form("")] + Game.forms:
+	for f: Dictionary in [Game.form("")] + Game.forms + ([Game.uncounted] if Game.unlocked.has(Game.uncounted.id) else []):
 		var open: bool = f.index == 0 or Game.unlocked.has(f.id)
 		var b := _button("%s\n%s" % [f.name, f.power] if open else "· · ·\nunawakened", "form_" + (f.id as String), open, 15)
 		b.custom_minimum_size = Vector2(200, 58)
@@ -302,6 +337,32 @@ func forms_menu() -> void:
 	v.add_child(g)
 	v.add_child(_button("Close", "back"))
 	_focus_first(g)
+
+func teachings_menu() -> void:
+	var v := _open("The Lamp of Remembering", "%d of %d people freed from the dark" % [Game.freed.size(), Game.people.size()])
+	for t: Dictionary in Game.teachings:
+		var known := int(t.stage) <= Game.cleared
+		var b := _button("%s   ·   %s" % [t.title, (t.source as String).trim_prefix("after ")] if known else "· · ·", "teach_%d" % int(t.stage), known, 18)
+		b.custom_minimum_size.x = 760
+		v.add_child(b)
+	v.add_child(_button("Close", "back"))
+	_focus_first(v)
+
+## One question and its answer, to read slowly.
+func teaching_page(n: int) -> void:
+	var t: Dictionary = Game.teachings[n - 1]
+	var v := _open(t.title, t.source, 0.75)
+	var shots: Array = (Game._json("res://data/story.json").cutscenes["teach_%d" % n] as Dictionary).shots
+	for s: Dictionary in shots:
+		for l: Dictionary in s.lines:
+			var mine: bool = l.speaker == "purushottama"
+			var p := label(l.text, 21, Color("#fff4dc") if mine else Color("#b9e08a"), true)
+			p.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			p.custom_minimum_size.x = 820
+			v.add_child(p)
+	v.add_child(_button("Be there again", "replay_%d" % n))
+	v.add_child(_button("Back to the lamp", "lamp"))
+	_focus_first(v)
 
 func pause_menu(in_stage: bool) -> void:
 	var v := _open("Stillness", "The worlds wait.")

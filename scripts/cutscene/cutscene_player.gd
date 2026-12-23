@@ -1,6 +1,6 @@
 class_name CutscenePlayer
 extends Node3D
-## Plays the cutscenes of data/cutscenes.json.
+## Plays the cutscenes of data/cutscenes.json and data/story.json.
 ##   play(id, args)   ids: opening, stage_1..stage_8, boss_kshudhasura, boss_tamoraja, awaken {"avatar": id}, defeat, ending
 ##   finished(id)     emitted exactly once per play(), also after a skip or for an unknown id
 ##   seek(seconds)    jump to a time (used by the tests);  skip();  duration()
@@ -16,6 +16,7 @@ const FxScript := preload("res://scripts/cutscene/cutscene_fx.gd")
 const UiScript := preload("res://scripts/cutscene/cutscene_ui.gd")
 
 const DATA := "res://data/cutscenes.json"
+const STORY := "res://data/story.json"
 const STAGES := "res://data/stages.json"
 const VOICE := "res://assets/audio/voice/%s.ogg"
 const MUSIC := "res://assets/audio/music/%s.ogg"
@@ -127,6 +128,10 @@ func _prepare(id: String, args: Dictionary) -> bool:
 	if not data is Dictionary:
 		return false
 	var scripts: Dictionary = (data as Dictionary).get("cutscenes", {})
+	var more: Variant = U.read_json(STORY)
+	if more is Dictionary:
+		scripts.merge((more as Dictionary).get("cutscenes", {}) as Dictionary)
+		((data as Dictionary)["sets"] as Dictionary).merge((more as Dictionary).get("sets", {}) as Dictionary)
 	if not scripts.has(id):
 		return false
 	_sets = (data as Dictionary).get("sets", {})
@@ -556,7 +561,7 @@ func _input_skip(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not playing or _ui == null or _time < 0.4 or _out >= 0.0 or event.is_echo():
 		return
-	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("ui_accept"):
+	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("ui_accept") or (event is InputEventScreenTouch and event.is_pressed()):
 		get_viewport().set_input_as_handled()
 		_presses = _presses + 1 if _press_age < 1.6 else 1
 		_press_age = 0.0

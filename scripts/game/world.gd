@@ -3,11 +3,13 @@ extends Node3D
 ## A place with a player in it. Movement is on flat ground with round obstacles, so no physics bodies are needed.
 
 signal message(text: String, seconds: float)
+signal whisper(who: String, text: String)
 
 var radius := 24.0
 var obstacles: Array = []
 var player: Player
 var enemies: Array[Enemy] = []
+var souls: Array[Soul] = []     ## people held in the darkness, and those already freed here
 var heart: Node3D
 var heart_hp := 0.0
 var heart_max := 0.0
@@ -37,6 +39,9 @@ func settle(p: Vector3, r: float) -> Vector3:
 		p.x = flat.x
 		p.z = flat.y
 	return p
+
+func bound() -> Array[Soul]:
+	return souls.filter(func(s: Soul) -> bool: return not s.free)
 
 func foes_in(at: Vector3, r: float) -> Array[Enemy]:
 	var out: Array[Enemy] = []

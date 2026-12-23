@@ -4,9 +4,12 @@ extends World
 
 signal gate_used
 signal prompt(text: String)
+signal lamp_used
 
 var _shrines: Array = []        # [Vector3 stand point, form]
 var _near := -1
+var _people: Array = []        # [point, person]
+var _lamp := Vector3(8.5, 0, -8.5)
 var _gate := Vector3(0, 0, 24.0)
 
 func _ready() -> void:
@@ -36,8 +39,47 @@ func _ready() -> void:
 			wisp.position = at + Vector3.UP * 1.2
 			add_child(wisp)
 		_shrines.append([at - at.normalized() * 2.2, f])
+	_uncounted_shrine()
+	_freed_people()
+	Scenery.put(self, "deva_flame", _lamp, 0.0, 0.8)
+	obstacles.append([_lamp, 1.1])
 	spawn_player(Vector3(0, 0, 9.0))
 	player.yaw = PI
+
+## The enchantress was never one of the twenty-four, so she stands apart from them.
+func _uncounted_shrine() -> void:
+	var f := Game.uncounted
+	var at := Vector3(-8.5, 0, -8.5)
+	var turn := atan2(-at.x, -at.z)
+	Scenery.put(self, "vk_lotus", at, turn, 1.0)
+	obstacles.append([at, 1.5])
+	if Game.unlocked.has(f.id):
+		var ap := Game.anim(Scenery.put(self, f.id, at + Vector3.UP * 0.45, turn, 0.8, false))
+		if ap:
+			ap.play("bless")
+	else:
+		var wisp := Fx.particles(Color("#ff9ac4"), 16, 2.4, 0.12)
+		wisp.gravity = Vector3(0, 0.5, 0)
+		wisp.initial_velocity_max = 0.4
+		wisp.position = at + Vector3.UP * 1.2
+		add_child(wisp)
+	_shrines.append([at - at.normalized() * 2.4, f])
+
+## Those he freed come here in their dreams, and stand among the forms that came for them.
+func _freed_people() -> void:
+	for i in Game.people.size():
+		var p: Dictionary = Game.people[i]
+		if not Game.freed.has(p.id):
+			continue
+		var a := deg_to_rad(34.0 + 11.3 * (i % 12)) * (1.0 if i < 12 else -1.0)
+		var at := Vector3(sin(a), 0, cos(a)) * 15.5
+		var n := Scenery.put(self, p.model, at, atan2(-at.x, -at.z), Soul.height(p.model), false)
+		var ap := Game.anim(n)
+		if ap:
+			ap.play("bless" if ap.has_animation("bless") else "idle")
+			ap.seek(randf() * 3.0, true)
+		obstacles.append([at, 0.4])
+		_people.append([at, p])
 
 func _process(_dt: float) -> void:
 	var text := ""
@@ -48,16 +90,24 @@ func _process(_dt: float) -> void:
 	elif player.position.distance_to(Vector3(0, 0, -15.5)) < 2.6:
 		text = "The serpent throne. He rests here when the worlds are at peace.\n[F]  Return to the eight-armed form" if Game.form_id != "" else "The serpent throne. He rests here when the worlds are at peace."
 		_near = 98
+	elif player.position.distance_to(_lamp) < 2.8:
+		_near = 97
+		text = "The lamp of remembering. What was said on the road is kept here.\n" + ("[F]  Listen again" if Game.cleared > 0 else "It is waiting for the first question.")
 	else:
+		for q: Array in _people:
+			if player.position.distance_to(q[0]) < 1.9:
+				text = "%s\n“%s”" % [q[1].name, q[1].thanks]
 		for i in _shrines.size():
 			if player.position.distance_to(_shrines[i][0]) < 2.0:
 				_near = i
 				var f: Dictionary = _shrines[i][1]
 				if Game.unlocked.has(f.id):
 					text = "%s, %s\n“%s”\n[F]  Take this form   ·   Power: %s" % [f.name, f.meaning, f.line, f.power]
+				elif int(f.stage) == 0:
+					text = "No one counted this one.\nIt waits for a sorrow that no weapon can reach."
 				else:
 					text = "A form not yet awakened.\nIt waits in %s." % Game.stages[int(f.stage) - 1].name
-	prompt.emit(text)
+	prompt.emit(text.replace("[F]", "[ Touch ]") if Game.touch else text)
 
 func _unhandled_input(ev: InputEvent) -> void:
 	if not player.control or not ev.is_action_pressed("interact"):
@@ -65,7 +115,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 	if _near == 99:
 		Game.sfx("gate_open")
 		gate_used.emit()
+	elif _near == 97 and Game.cleared > 0:
+		lamp_used.emit()
 	elif _near == 98 and Game.form_id != "":
 		player.set_form("")
-	elif _near >= 0 and _near < 24 and Game.unlocked.has(_shrines[_near][1].id):
+	elif _near >= 0 and _near < _shrines.size() and Game.unlocked.has(_shrines[_near][1].id):
 		player.set_form(_shrines[_near][1].id)

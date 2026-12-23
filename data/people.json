@@ -1,0 +1,194 @@
+[
+ {
+  "id": "meera",
+  "stage": 1,
+  "name": "Meera",
+  "model": "meera",
+  "grief": "I hid my baby from the smoke. I have no milk left, and no song.",
+  "thanks": "She is laughing. Do you hear? She is laughing."
+ },
+ {
+  "id": "amma",
+  "stage": 1,
+  "name": "Old Amma",
+  "model": "amma",
+  "grief": "I planted these trees the day I was married. They screamed when they fell.",
+  "thanks": "Then I shall plant again. I am only eighty."
+ },
+ {
+  "id": "kanu",
+  "stage": 1,
+  "name": "Kanu",
+  "model": "kanu",
+  "grief": "I ran to bring help. I got lost. I was supposed to bring help.",
+  "thanks": "You came! So I did bring help!"
+ },
+ {
+  "id": "devan",
+  "stage": 2,
+  "name": "Devan",
+  "model": "devan",
+  "grief": "The black tide took my brother's boat. I keep mending his net.",
+  "thanks": "I will cast his net tomorrow, and mine beside it."
+ },
+ {
+  "id": "jala",
+  "stage": 2,
+  "name": "Jala",
+  "model": "meera",
+  "grief": "I sell salt. Now the sea leaves only ash. What does one do with ash?",
+  "thanks": "It tastes of salt again. Oh, it tastes of salt!"
+ },
+ {
+  "id": "bhola",
+  "stage": 2,
+  "name": "Bhola",
+  "model": "raghu",
+  "grief": "I left my neighbours in the water, and swam. I hear them every night.",
+  "thanks": "They are alive? All of them? Let me go to them."
+ },
+ {
+  "id": "raghu",
+  "stage": 3,
+  "name": "Raghu",
+  "model": "raghu",
+  "grief": "Three harvests gone. I gave my children my share and told them I had eaten.",
+  "thanks": "Tonight we will all eat, and I will not lie about it."
+ },
+ {
+  "id": "tara",
+  "stage": 3,
+  "name": "Tara",
+  "model": "meera",
+  "grief": "I sold my bangles, then the ox, then the seed. There was nothing else to sell.",
+  "thanks": "One seed was stuck in my hem. Look. One seed."
+ },
+ {
+  "id": "dada",
+  "stage": 3,
+  "name": "Dada Som",
+  "model": "devan",
+  "grief": "The young ones left to look for food. I stayed, so someone would be here if they came back.",
+  "thanks": "Footsteps on the road. I know those footsteps."
+ },
+ {
+  "id": "hima",
+  "stage": 4,
+  "name": "Hima",
+  "model": "amma",
+  "grief": "He ate the snow off the mountain. Our spring has been silent for nine years.",
+  "thanks": "Hush. Listen. Water."
+ },
+ {
+  "id": "bir",
+  "stage": 4,
+  "name": "Bir",
+  "model": "devan",
+  "grief": "I carried the sick up here to be safe. I could not carry them all.",
+  "thanks": "You carried the rest. Then I can put this down."
+ },
+ {
+  "id": "chhoti",
+  "stage": 4,
+  "name": "Chhoti",
+  "model": "kanu",
+  "grief": "I told my little sister that the thunder was only a hungry stomach. I was right.",
+  "thanks": "I will tell her it has eaten now, and gone to sleep."
+ },
+ {
+  "id": "vanika",
+  "stage": 5,
+  "name": "Vanika, a gardener",
+  "model": "deva",
+  "grief": "I knew every flower here by name. I am forgetting the names.",
+  "thanks": "Night jasmine. Sky lotus. I have them. I have them all."
+ },
+ {
+  "id": "madhu",
+  "stage": 5,
+  "name": "Madhu, a singer",
+  "model": "deva",
+  "grief": "They did not take my voice. They took the reason for it.",
+  "thanks": "Give me a moment. There is a song coming."
+ },
+ {
+  "id": "soma",
+  "stage": 5,
+  "name": "Soma, a cupbearer",
+  "model": "deva",
+  "grief": "I poured out the last light to a wounded friend. It was not enough.",
+  "thanks": "Our friend stands up! It was enough. It was only slow."
+ },
+ {
+  "id": "dvara",
+  "stage": 6,
+  "name": "Dvara, a gatekeeper",
+  "model": "deva",
+  "grief": "I opened the gate. It called to me in my mother's voice.",
+  "thanks": "I will keep it still. And I will know her true voice now."
+ },
+ {
+  "id": "vira",
+  "stage": 6,
+  "name": "Vira, a guard",
+  "model": "deva",
+  "grief": "I dropped my spear and ran. No one has said so. Everyone knows.",
+  "thanks": "Then let me stand here, at the place I ran from."
+ },
+ {
+  "id": "usha",
+  "stage": 6,
+  "name": "Usha, a lamplighter",
+  "model": "deva",
+  "grief": "A thousand lamps, and each one I lit they blew out laughing.",
+  "thanks": "A thousand and one."
+ },
+ {
+  "id": "megha",
+  "stage": 7,
+  "name": "Megha, a cloud-mason",
+  "model": "deva",
+  "grief": "I built this bridge so that no one would be alone. It broke under those who trusted it.",
+  "thanks": "It holds. Come across. Come, it holds."
+ },
+ {
+  "id": "pavan",
+  "stage": 7,
+  "name": "Pavan, a messenger",
+  "model": "deva",
+  "grief": "I carried one message all this way: we need you. Then I forgot to whom.",
+  "thanks": "To you. It was to you."
+ },
+ {
+  "id": "lost_boy",
+  "stage": 7,
+  "name": "A boy who will not say his name",
+  "model": "kanu",
+  "grief": "I was looking for my grandfather. They said that he went up. So I climbed.",
+  "thanks": "He is not here, is he? But I am not afraid now."
+ },
+ {
+  "id": "rishi",
+  "stage": 8,
+  "name": "Atri, a teacher",
+  "model": "devan",
+  "grief": "I taught them to say light, light, light. In the dark the word was no use at all.",
+  "thanks": "Now I shall teach them to strike a flame."
+ },
+ {
+  "id": "rani",
+  "stage": 8,
+  "name": "Rani, of the court",
+  "model": "deva",
+  "grief": "I bowed to Tamoraja. I told myself it was to keep the others safe.",
+  "thanks": "I will say it aloud, to all of them. Then I will help them mend the roof."
+ },
+ {
+  "id": "deepa",
+  "stage": 8,
+  "name": "Deepa, the last lamp",
+  "model": "meera",
+  "grief": "I am the last. If I close my eyes, there is no one left who remembers the sun.",
+  "thanks": "You remember it too. Then I may sleep a little."
+ }
+]

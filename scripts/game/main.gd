@@ -30,6 +30,8 @@ func _set_world(w: World) -> void:
 		hud.unwatch()
 
 func _mouse(captured: bool) -> void:
+	if Game.touch:
+		return
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if captured else Input.MOUSE_MODE_VISIBLE
 
 func title() -> void:
@@ -65,6 +67,10 @@ func hub() -> void:
 		h.player.control = false
 		_mouse(false)
 		hud.stage_menu())
+	h.lamp_used.connect(func() -> void:
+		h.player.control = false
+		_mouse(false)
+		hud.teachings_menu())
 	_set_world(h)
 	Game.music("vaikuntha", "amb_vaikuntha")
 	_mouse(true)
@@ -144,8 +150,16 @@ func _wave_cleared(wave: int) -> void:
 		await hud.fade(0.0, 0.5)
 		s.begin(wave + 1)
 		return
+	var first := Game.cleared < stage_no
 	Game.cleared = maxi(Game.cleared, stage_no)
 	Game.save_game()
+	if first or stage_no == 8:      # someone he freed asks him the question they carried through the dark
+		Game.music("")
+		await cutscene("teach_%d" % stage_no)
+	if stage_no >= 2 and not Game.unlocked.has(Game.uncounted.id):
+		Game.music("")
+		await cutscene("grace")
+		Game.unlock(Game.uncounted.id)
 	if stage_no == 8:
 		Game.music("")
 		await hud.fade(1.0, 0.8)
@@ -185,6 +199,11 @@ func _unhandled_input(ev: InputEvent) -> void:
 		_mouse(false)
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:         # the back button of a phone
+		var e := InputEventAction.new()
+		e.action = "pause"
+		e.pressed = true
+		Input.parse_input_event(e)
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and world and world.player and not _busy and not hud.menu_open() and OS.get_cmdline_user_args().is_empty():
 		hud.pause_menu(world is Stage)
 		get_tree().paused = true
@@ -200,6 +219,16 @@ func _chosen(id: String) -> void:
 		_mouse(true)
 		if world and world.player:
 			world.player.control = true
+	elif id == "lamp":
+		hud.teachings_menu()
+	elif id.begins_with("teach_"):
+		hud.teaching_page(int(id.trim_prefix("teach_")))
+	elif id.begins_with("replay_"):
+		Game.music("")
+		await cutscene("teach_" + id.trim_prefix("replay_"))
+		Game.music("vaikuntha", "amb_vaikuntha")
+		await hud.fade(0.0, 0.5)
+		hud.teachings_menu()
 	elif id == "quit":
 		get_tree().quit()
 	elif id == "title":
@@ -220,6 +249,7 @@ func _chosen(id: String) -> void:
 			Game.music("")
 			await hud.fade(1.0, 0.4)
 			_set_world(null)
+			await cutscene("creation")
 			await cutscene("opening")
 			Game.seen_opening = true
 			Game.save_game()

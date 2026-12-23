@@ -21,6 +21,8 @@ var alive := true
 var boss := false
 var held := 0.0                 ## rooted, frozen or stunned, seconds
 var burn := 0.0
+var charm := 0.0                ## seconds left under the enchantress's spell
+var _prey: Enemy
 var toughness := 1.0
 
 var _model: Node3D
@@ -65,7 +67,19 @@ func _play(clip: String, speed := 1.0) -> void:
 			_ap.stop(true)
 		_ap.play(clip, 0.15, speed)
 
+## For a while it no longer sees an enemy in the player.
+func enchant(time: float) -> void:
+	charm = time
+	_wind = 0.0
+	_rest = 0.4
+
 func _target() -> Vector3:
+	if charm > 0.0:
+		_prey = world.nearest(position, 30.0, [self])
+		if _prey:
+			return _prey.position
+		var away := (position - world.player.position) * Vector3(1, 0, 1)
+		return position - away.limit_length(0.5)       # alone: only stands and looks
 	if world.player.powers.decoy and not boss:
 		return world.player.powers.decoy.position
 	if _wants_heart and world.heart and position.distance_to(world.player.position) > 4.5:
@@ -94,6 +108,15 @@ func _process(real_dt: float) -> void:
 			hurt(4.0, Vector3.ZERO)
 			if not alive:
 				return
+	if charm > 0.0:
+		charm -= real_dt
+		_burn_tick -= real_dt
+		if _burn_tick <= 0.0:       # the armour of fear falls away piece by piece
+			_burn_tick = 0.7
+			Fx.burst(world, middle() + Vector3.UP * 0.7, Color("#ff9ac4"), 3, 1.2, 0.9, 0.13, 1.5)
+			hurt(4.0, Vector3.ZERO)
+			if not alive:
+				return
 	if held > 0.0:
 		held -= real_dt
 		return
@@ -114,7 +137,10 @@ func _process(real_dt: float) -> void:
 		if _special_t <= 0.0:
 			_special()
 			return
-	if dist < float(d.reach):
+	if charm > 0.0 and _prey == null:
+		_play("idle")
+		return
+	if dist < float(d.reach) + (_prey.body if charm > 0.0 else 0.0):
 		if _rest <= 0.0 and (boss or world.enemies.filter(func(e: Enemy) -> bool: return e._wind > 0.0).size() < 3):
 			_wind = d.wind
 			_rest = d.rest
@@ -135,6 +161,11 @@ func _process(real_dt: float) -> void:
 		position = world.settle(position + v * dt, body)
 
 func _land(at: Vector3, dist: float) -> void:
+	if charm > 0.0:
+		if is_instance_valid(_prey) and _prey.alive:
+			Fx.beam(world, middle(), _prey.middle(), Color("#ff9ac4"), 0.08, 0.25)
+			_prey.hurt(float(d.damage) * 2.2, to_local(_prey.global_position), 3.0, 0.3)
+		return
 	if d.has("ranged"):
 		_shoot((at + Vector3.UP * 1.1 - middle()).normalized())
 		return

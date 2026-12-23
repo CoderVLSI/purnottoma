@@ -1,0 +1,16 @@
+# Amma, a grandmother: white hair in a knot, a white cotton wrap over the shoulders, a string of wooden beads.
+skin_c = "#94684a"
+cloth_c = "#efe8da"
+sash_c = "#b9a8c4"
+hair_c = "#dcd8d2"
+lip_c = "#7a4a40"
+eye_c = "#4a3a2a"
+crown_n = 0
+hair_len = 0
+bulk = 0.90
+#--- parts
+_cap = sphere(0.112,segs=24,rings=16) | scale(0.88,0.97,1.05) | move(0,0.014,1.748) | cut(box(0.4,0.2,0.26,at=(0,-0.150,1.655)))
+hair = join(_cap, sphere(0.060,segs=16,rings=12) | move(0,0.135,1.735)) | hd() | mat("hair", color=hair_c, roughness=0.6)
+shawl = loft([ring(1.13,0.176,0.138,0.004), ring(1.25,0.205,0.146,0.000), ring(1.38,0.222,0.130,0.004), ring(1.46,0.180,0.105,0.010), ring(1.53,0.090,0.078,0.010)]) | bind(p, ["spine","chest","shoulder_l","shoulder_r","arm_l","arm_r"]) | cloth("#f4efe4")
+border = tube(ring(1.135,0.180,0.142,0.004)+[ring(1.135,0.180,0.142,0.004)[0]],0.010,segs=6) | bind(p, "spine") | cloth("#7a4a8a")
+beads = join([sphere(0.010,segs=8,rings=6,at=(0.095*sin(q),-0.055-0.105*cos(q),1.42-0.10*cos(q))) for q in [radians(d) for d in range(-78,79,12)]]) | bind(p, "chest") | mat("wood", color="#6a4226", roughness=0.6)

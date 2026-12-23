@@ -347,6 +347,10 @@ func heal(v: float) -> void:
 
 func _auto() -> Vector3:
 	var e := world.nearest(position)
+	var held := world.bound()
+	if not held.is_empty() and (e == null or e.position.distance_to(position) > 7.0):
+		var way := (held[0].position - position) * Vector3(1, 0, 1)
+		return way.normalized() if way.length() > 1.8 else Vector3.ZERO
 	if e == null:
 		return Vector3.ZERO
 	for f in world.enemies:     # dodges two blows in three, a little late, like a person

@@ -6,6 +6,7 @@ config_version=5
 config/name="Purushottama: The Twenty-Four Forms"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+config/quit_on_go_back=false
 config/icon="res://icon.svg"
 boot_splash/bg_color=Color(0.03, 0.02, 0.07, 1)
 
@@ -17,6 +18,7 @@ Game="*res://scripts/game/game.gd"
 
 window/size/viewport_width=1280
 window/size/viewport_height=720
+window/handheld/orientation=4
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 

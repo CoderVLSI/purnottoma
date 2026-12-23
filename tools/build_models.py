@@ -4,12 +4,12 @@ import argparse, os, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A = argparse.ArgumentParser(); A.add_argument('names', nargs='*'); A.add_argument('--render'); A.add_argument('--no-glb', action='store_true')
-A.add_argument('--bob', default=os.environ.get('BOB', 'bob')); A.add_argument('-j', type=int, default=3); A.add_argument('--view', default='front')
+A.add_argument('--bob', default=os.environ.get('BOB', 'bob')); A.add_argument('-j', type=int, default=3); A.add_argument('--view', default='front'); A.add_argument('--clip', default='bless')
 a = A.parse_args()
 rd = lambda p: open(os.path.join(R, 'art', p)).read()
 CAM = {'front': '(1.3,-3.6,1.5)', 'back': '(-1.6,3.4,1.7)', 'face': '(0.25,-1.0,1.78)', 'side': '(3.6,-0.5,1.4)'}
-def avatar(name):
-    head, _, extra = rd(f'avatars/{name}.pipe').partition('#--- parts')
+def avatar(name, kind='avatars'):
+    head, _, extra = rd(f'{kind}/{name}.pipe').partition('#--- parts')
     s = rd('lib/head.pipe')
     # a header line replaces the default of the same name
     names = set(re.findall(r'^(\w+)\s*=', head, re.M))
@@ -19,27 +19,32 @@ def avatar(name):
     if val('human'): s += rd('lib/face.pipe')
     if val('human') and val('hair_len') > 0: s += rd('lib/hair.pipe')
     if val('crown_n') > 0: s += rd('lib/crown.pipe')
+    if kind == 'people':        # plain folk: lighter meshes, no gold, their own clips and poses
+        s = re.sub(r'^clips\(.*$', 'clips("idle", "run", bless=3.0, sorrow=4.0)', s, flags=re.M)
+        s = re.sub(r'^p = if_cast.*$', lambda m: rd('lib/people.pipe').strip(), s, flags=re.M)
+        s = re.sub(r'^(armlets|collar|belt|anklets|bracelets|sash_trim|earrings|mark)\s*=.*\n', '', s, flags=re.M)
+        s = s.replace('remesh(0.016)', 'remesh(0.022)').replace('remesh(0.017)', 'remesh(0.024)')
     return s + extra
 def one(path):
     kind, name = os.path.split(path)
-    s = avatar(name) if kind == 'avatars' else rd(path + '.pipe')
+    s = avatar(name, kind) if kind in ('avatars', 'people') else rd(path + '.pipe')
     with tempfile.TemporaryDirectory() as d:
         out = os.path.join(R, 'assets/models', name + '.glb'); f = os.path.join(d, name + '.pipe'); err = ''
         open(f, 'w').write(s)
         if not a.no_glb:
-            p = subprocess.run([a.bob, 'eval', '-q', '--fps', '20', '--out', out] + ([] if kind == 'avatars' or 'clips(' in s else ['--scene']) + [f], capture_output=True, text=True); err += p.stdout + p.stderr
+            p = subprocess.run([a.bob, 'eval', '-q', '--fps', '20', '--out', out] + ([] if 'clips(' in s else ['--scene']) + [f], capture_output=True, text=True); err += p.stdout + p.stderr
             if p.returncode: return f'FAIL {name}\n{err}'
         if a.render:
             os.makedirs(a.render, exist_ok=True)
-            if kind == 'avatars':
-                s2 = re.sub(r'^clips\(.*$', 'clip="bless"', s, flags=re.M).replace('p = jiggle', '#p = jiggle')
+            if 'clips(' in s:
+                s2 = re.sub(r'^clips\(.*$', f'clip="{a.clip}"', s, flags=re.M).replace('p = jiggle', '#p = jiggle')
                 look = '(0,0,1.72)' if a.view == 'face' else '(0,0,1.05)'
                 s2 += f'\nworld(top=(0.35,0.4,0.6),horizon=(0.8,0.75,0.7),strength=0.8)\nsun(dir=(0.5,0.9,-0.9),strength=3)\ncamera({CAM[a.view]},{look},fov=36)\nrender(size=(480,640),spp=12)\n'
                 open(f, 'w').write(s2)
             p = subprocess.run([a.bob, 'eval', '-q', '--frames', '1', '--render', os.path.join(a.render, f'{name}_{a.view}.png'), f], capture_output=True, text=True); err += p.stdout + p.stderr
             if p.returncode: return f'FAIL {name}\n{err}'
         return f'ok {name} {os.path.getsize(out)//1024 if os.path.exists(out) else 0} KB {err.strip()}'
-allp = [f'{k}/{f[:-5]}' for k in sorted(os.listdir(os.path.join(R, 'art'))) if k != 'lib' for f in sorted(os.listdir(os.path.join(R, 'art', k))) if f.endswith('.pipe')]
+allp = [f'{k}/{f[:-5]}' for k in sorted(os.listdir(os.path.join(R, 'art'))) if k != 'lib' and os.path.isdir(os.path.join(R, 'art', k)) for f in sorted(os.listdir(os.path.join(R, 'art', k))) if f.endswith('.pipe')]
 todo = [p for p in allp if not a.names or os.path.basename(p) in a.names]
 bad = 0
 with ThreadPoolExecutor(a.j) as ex:

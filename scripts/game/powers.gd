@@ -4,7 +4,7 @@ extends Node
 
 const COOLDOWN := {"eightfold": 12.0, "nova": 9.0, "roots": 12.0, "dash": 4.0, "wave": 10.0, "dive": 7.0, "rain": 16.0, "furrow": 9.0,
 	"turret": 16.0, "heal": 15.0, "slam": 9.0, "charge": 7.0, "flurry": 9.0, "fan": 7.0, "orbs": 10.0, "cone": 9.0, "shield": 14.0,
-	"beam": 9.0, "clones": 15.0, "tornado": 13.0, "freeze": 13.0, "aura": 14.0, "meteor": 14.0, "slowtime": 17.0, "dawn": 24.0}
+	"beam": 9.0, "clones": 15.0, "tornado": 13.0, "freeze": 13.0, "aura": 14.0, "meteor": 14.0, "slowtime": 17.0, "enchant": 15.0, "dawn": 24.0}
 
 var player: Player
 var decoy: Node3D               ## what lesser foes chase while the mirror-selves stand
@@ -227,6 +227,18 @@ func use(kind: String, c: Color) -> void:
 			Fx.sphere(w, chest, c, 26.0, 1.0, 0.25)
 			await Fx.wait(self, 6.5)
 			w.foe_speed = 1.0
+		"enchant":              # they lay down their anger, or turn it on one another
+			Fx.ring(w, pos, c, 14.0, 1.2, 0.05)
+			Fx.sphere(w, chest, Color("#ffc0dc"), 14.0, 1.2, 0.16)
+			for e in w.foes_in(pos, 14.0):
+				Fx.burst(w, e.middle(), Color("#ff9ac4"), 18, 2.5, 1.4, 0.16, -0.6)
+				if e.boss:
+					e.hurt(60.0, Vector3.ZERO, 0.0, 9.0)
+				else:
+					e.enchant(8.0)
+			_every(0.35, 20, func(_i: int) -> void:
+				Fx.burst(w, p.position + Vector3(randf_range(-2, 2), 2.6, randf_range(-2, 2)), Color("#ff9ac4"), 4, 1.2, 1.6, 0.14, -2.0)
+				p.heal(1.0))
 		"dawn":                 # all forms at once: the light of each strikes in turn
 			p.invulnerable = 4.0
 			_every(0.13, 24, func(i: int) -> void:

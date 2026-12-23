@@ -2,11 +2,16 @@ extends Node
 ## Autoload: data, save file, input map, audio and model loading.
 
 const SAVE := "user://purushottama.save"
-const LOOPING := ["idle", "run", "bless", "flap", "glide"]
+const LOOPING := ["idle", "run", "bless", "sorrow", "flap", "glide"]
 
 var forms: Array = []
 var weapons: Array = []
 var stages: Array = []
+var uncounted: Dictionary       ## the form that is not one of the twenty-four
+var people: Array = []          ## everyone who waits to be freed, three in each stage
+var teachings: Array = []
+var freed: Array = []           ## ids of the people already freed
+var touch := OS.has_feature("mobile")
 var unlocked: Array = []        ## ids of awakened forms, in order
 var cleared := 0                ## stages completed
 var seen_opening := false
@@ -28,6 +33,15 @@ func _ready() -> void:
 	forms = _json("res://data/avatars.json")
 	weapons = _json("res://data/weapons.json")
 	stages = _json("res://data/stages.json")
+	uncounted = _json("res://data/uncounted.json")
+	people = _json("res://data/people.json")
+	teachings = _json("res://data/story.json").teachings
+	if OS.has_feature("mobile"):        # kinder to a phone's battery
+		var v := get_viewport()
+		v.scaling_3d_scale = 0.8
+		v.mesh_lod_threshold = 3.0
+		v.msaa_3d = Viewport.MSAA_2X
+		RenderingServer.directional_shadow_atlas_set_size(1024, true)
 	_setup_input()
 	for bus: String in ["Music", "SFX", "Voice"]:
 		if AudioServer.get_bus_index(bus) < 0:
@@ -65,6 +79,8 @@ func _setup_input() -> void:
 			InputMap.action_add_event(action, j)
 		for m: MouseButton in mouse:
 			var me := InputEventMouseButton.new()
+			if OS.has_feature("mobile"):    # taps arrive as mouse clicks, for the menus only
+				continue
 			me.button_index = m
 			InputMap.action_add_event(action, me)
 	k.call("move_forward", [KEY_W, KEY_UP])
@@ -97,12 +113,21 @@ func form(id: String) -> Dictionary:
 	for f: Dictionary in forms:
 		if f.id == id:
 			return f
+	if id == uncounted.id:
+		return uncounted
 	return {"id": "purushottama", "name": "Purushottama", "meaning": "The Eight-Armed", "stage": 0, "index": 0,
 		"skin": "#4a4fa3", "cloth": "#f4ead2", "sash": "#e2512f", "power": "Eightfold Ring", "kind": "eightfold",
 		"line": "I am here."}
 
 func forms_of_stage(n: int) -> Array:
 	return forms.filter(func(f: Dictionary) -> bool: return int(f.stage) == n)
+
+## The three who are caught in a stage.
+func people_of_stage(n: int) -> Array:
+	return people.filter(func(p: Dictionary) -> bool: return int(p.stage) == n)
+
+func counted() -> int:
+	return unlocked.filter(func(i: String) -> bool: return i != uncounted.id).size()
 
 func unlock(id: String) -> void:
 	if not unlocked.has(id):
@@ -114,14 +139,15 @@ func save_game() -> void:
 		return
 	var f := FileAccess.open(SAVE, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"unlocked": unlocked, "cleared": cleared, "opening": seen_opening, "sens": sensitivity}))
+		f.store_string(JSON.stringify({"unlocked": unlocked, "freed": freed, "cleared": cleared, "opening": seen_opening, "sens": sensitivity}))
 
 func load_game() -> void:
 	if not FileAccess.file_exists(SAVE):
 		return
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
 	if d is Dictionary:
-		unlocked = (d.get("unlocked", []) as Array).filter(func(i: Variant) -> bool: return forms.any(func(f: Dictionary) -> bool: return f.id == i))
+		unlocked = (d.get("unlocked", []) as Array).filter(func(i: Variant) -> bool: return i == uncounted.id or forms.any(func(f: Dictionary) -> bool: return f.id == i))
+		freed = (d.get("freed", []) as Array).filter(func(i: Variant) -> bool: return people.any(func(p: Dictionary) -> bool: return p.id == i))
 		cleared = clampi(int(d.get("cleared", 0)), 0, stages.size())
 		seen_opening = bool(d.get("opening", false))
 		sensitivity = clampf(float(d.get("sens", 1.0)), 0.3, 3.0)
@@ -131,6 +157,7 @@ func has_progress() -> bool:
 
 func reset() -> void:
 	unlocked = []
+	freed = []
 	cleared = 0
 	seen_opening = false
 	form_id = ""

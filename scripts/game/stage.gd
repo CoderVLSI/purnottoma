@@ -4,6 +4,7 @@ extends World
 
 signal wave_cleared(wave: int)
 signal lost(why: String)
+signal soul_freed(id: String)
 
 const WAVES := [        # grunt, runner, brute, seer
 	[[6, 0, 0, 0], [4, 4, 0, 0], [6, 3, 0, 1]],
@@ -24,6 +25,7 @@ var boss: Enemy
 var _queue: Array[String] = []
 var _spawn_t := 0.0
 var _toll := 0.0
+var _remind := 0.0
 var _live := false
 var _over := false
 
@@ -59,11 +61,29 @@ func begin(n: int) -> void:
 	else:
 		player.heal(Player.MAX_HP)
 		boss = spawn(info.boss)
+	if n < 3:
+		_bind(Game.people_of_stage(int(info.index))[n])
 	_live = true
 	_spawn_t = 1.0
 	player.control = true
 	Game.sfx("wave_start")
 	message.emit("Wave %d of %d" % [n + 1, waves()] if n < 3 else Game.stages[int(info.index) - 1].intro, 2.5)
+
+## Someone waits in the darkness of every wave. It does not lift until they are free.
+func _bind(who: Dictionary) -> void:
+	var s := Soul.new()
+	s.info = who
+	s.world = self
+	var a := player.yaw + randf_range(1.2, 5.0)
+	s.position = settle(settle(Vector3(sin(a), 0, cos(a)) * 13.0, 1.6), 1.6)
+	s.freed.connect(func(_s: Soul) -> void:
+		player.heal(20.0)
+		heal_heart(heart_max * 0.1)
+		if not Game.freed.has(who.id):
+			Game.freed.append(who.id)
+		soul_freed.emit(who.id))
+	souls.append(s)
+	add_child(s)
 
 func spawn(kind: String) -> Enemy:
 	var e := Enemy.new()
@@ -89,13 +109,18 @@ func _process(dt: float) -> void:
 	if not _queue.is_empty() and _spawn_t <= 0.0 and enemies.size() < AT_ONCE:
 		spawn(_queue.pop_back())
 		_spawn_t = 0.45
-	if _queue.is_empty() and enemies.is_empty():
+	if _queue.is_empty() and enemies.is_empty() and not bound().is_empty():
+		_remind -= dt
+		if _remind <= 0.0:
+			_remind = 9.0
+			message.emit("%s is still bound. Go near." % (bound()[0].info.name as String).get_slice(",", 0), 3.0)
+	elif _queue.is_empty() and enemies.is_empty():
 		_live = false
 		Game.sfx("wave_clear")
 		message.emit("The darkness lifts", 2.0)
 		player.heal(35.0)
 		heal_heart(heart_max * 0.25)
-		await Fx.wait(self, 2.0)
+		await Fx.wait(self, 3.0)
 		if not _over:
 			wave_cleared.emit(wave)
 
