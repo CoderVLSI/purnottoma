@@ -122,6 +122,7 @@ T = [
   ["Stir salt into water, and look for it. You will not see it. Yet taste from the top, the middle, the bottom: salt.", "So it is with what is real. It is hidden in all of this, and all of this has it for its self. And that is what you are.", "Then pray as the first people prayed. From the unreal, lead me to the real. From darkness, lead me to light. From death, lead me to what does not die."], ["deva", "bhumi"]),
 ]
 teach, index = {}, []
+slope = lambda c: {**c, **{k: [c[k][0], round(c[k][1] + 1.85, 2), c[k][2]] for k in ("from", "to", "look_from", "look_to")}}      # the shore stands higher here
 OFF = {"earth_mountain": [0, 0, 0], "earth_shore": [0, 0, 1]}
 for n, st, who, kneel, title, src, q, ans, others in T:
     ox, _, oz = OFF.get(st, [0, 0, 0]); z = 4.4 + oz
@@ -133,7 +134,7 @@ for n, st, who, kneel, title, src, q, ans, others in T:
     risen = {**asker, "clip": "bless" if who != "deva_king" else "idle", "yaw": 62}
     crowd = [{"model": m, "name": f"o{i}", "at": at(-2.5 - 1.2 * i, 0, -0.9 - 0.5 * i), "yaw": 60, "clip": "bless", "snap": True, "rim": 0.3, "offset": 0.8 + i, "scale": 0.68 if m == "kanu" else 1.0} for i, m in enumerate(others)]
     teach[f"teach_{n}"] = {"stage": n, "shots": [
-      {"set": st, "music": "vaikuntha", "dur": 8, "fade_in": 0.7, "cam": cam(at(0.9, eye + 0.1, 3.9), at(0.35, eye, 2.9), at(-0.75, eye - 0.1, 0.2), at(-0.85, eye - 0.05, 0.2), (40, 34)),
+      {"set": st, "music": "vaikuntha", "dur": 8, "fade_in": 0.7, "cam": cam(at(0.8, eye + 0.1, 5.2), at(0.35, eye, 2.9), at(-0.75, eye + 1.15, 0.2), at(-0.85, eye - 0.05, 0.2), (44, 34), ease="inout"),
        "title": {"text": title, "sub": src, "at": 0.5, "dur": 4.4, "place": "top"}, "actors": [asker, him] + crowd, "lines": [L(pre + "_q", who if who != "deva" else ("gardener" if n == 5 else "gatekeeper"), q, 1.4)],
        "fx": [fx("motes", count=60, area=[12, 5, 10], pos=at(0, 0, 0))]},
       {"set": st, "dur": 10, "cam": cam(at(-0.9, 1.25, 3.1), at(-0.35, 1.5, 2.3), at(0.95, 1.6, -0.5), at(1.0, 1.66, -0.5), (40, 34)),
@@ -143,8 +144,15 @@ for n, st, who, kneel, title, src, q, ans, others in T:
        "actors": [risen, him] + crowd, "lines": [L(pre + "_a3", P, ans[2], 0.5)],
        "fx": [fx("halo", pos=at(1.1, 1.75, -1.4), size=4.2, amount=0.65, rise=1), fx("petals", count=90, area=[14, 8, 11], pos=at(0, 0, 0), color="#ffd0b0", color2="#fff0e0"), fx("motes", count=110, area=[14, 6, 11], pos=at(0, 0, 0)), fx("sfx", at="end-2.5", name="heal", db=-9)]},
     ]}
+    if st == "earth_shore":
+        for sh in teach[f"teach_{n}"]["shots"]: sh["cam"] = slope(sh["cam"])
     index.append({"stage": n, "title": title, "source": src})
 
+for sh in grace["shots"][:2]:        # further up the beach, away from the Earth-Heart
+    sh["cam"] = slope(sh["cam"])
+    for v in [sh["cam"][k] for k in ("from", "to", "look_from", "look_to")] + [a["at"] for a in sh["actors"]]: v[0] += 3.4; v[2] += 4.5
+    for f in sh["fx"]:
+        if "pos" in f or "area" in f: q = f.get("pos", [0, 0, 0]); f["pos"] = [q[0] + 3.4, q[1], q[2] + 4.5]; f["snap"] = True
 story = {"_about": "Written by tools/write_story.py. Same format as cutscenes.json, which it adds to.", "teachings": index, "cutscenes": {"creation": creation, "grace": grace, **teach}, "sets": sets}
 def dump(o, d=0):
     if isinstance(o, dict) and d < 3: return "{\n" + ",\n".join(" " * (d + 1) + json.dumps(k) + ": " + dump(v, d + 1) for k, v in o.items()) + "\n" + " " * d + "}"

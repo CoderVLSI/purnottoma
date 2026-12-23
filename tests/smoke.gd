@@ -1,5 +1,5 @@
 extends Node
-## Automatic checks. Run: godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- <logic | stage N [first wave] | flow N | shots DIR hub 1 2 ... | reel cut ID from seconds | reel N form weapon wave seconds | cuts DIR id[:avatar] seconds...>
+## Automatic checks. Run: godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- <logic | touch | stage N [first wave] | flow N | shots DIR hub 1 2 ... | reel cut ID from seconds | reel N form weapon wave seconds | cuts DIR id[:avatar] seconds...>
 ## Never touches the player's save file.
 
 var fails := 0
@@ -11,6 +11,10 @@ func _ready() -> void:
 	match a[0]:
 		"logic":
 			await _logic()
+		"touch":
+			var t := _make(1)
+			t._live = false
+			await _touch(t)
 		"stage":
 			await _stage(int(a[1]), int(a[2]) - 1 if a.size() > 2 else 0)
 		"flow":
@@ -148,6 +152,7 @@ func _touch(s: Stage) -> void:
 	s.player.cooldown = 0.0
 	tap.call(1, b.power[0], true)
 	await _sleep(0.6)
+	print("  walked %.2f m" % s.player.position.distance_to(from))
 	_check(s.player.position.distance_to(from) > 1.0, "the stick walks")
 	_check(s.player.cooldown > 0.0, "the power button works")
 	var was := s.player.cam_yaw
@@ -274,14 +279,23 @@ func _snap(path: String) -> void:
 	print("  ", path)
 
 func _shots(dir: String, which: Array) -> void:
-	for id: String in which:
+	for name: String in which:      # "3t": stage 3 with the touch controls; "hub:x:z": Vaikuntha from a place; "lamp", "page"
+		var id := name.trim_suffix("t") if name != "lamp" else name
+		Game.touch = name.ends_with("t") and name != "lamp"
+		Game.cleared = 8
+		Game.freed = Game.people.map(func(p: Dictionary) -> String: return p.id)
+		Game.unlocked.append(Game.uncounted.id)
 		var hud := Hud.new()
 		add_child(hud)
 		hud._fade.color.a = 0.0
 		var w: World
-		if id == "hub":
+		if id.begins_with("hub") or id == "lamp" or id == "page":
 			w = Hub.new()
 			add_child(w)
+			if id.contains(":"):
+				w.player.position = Vector3(float(id.get_slice(":", 1)), 0, float(id.get_slice(":", 2)))
+				w.player.cam_yaw = atan2(w.player.position.x, w.player.position.z) + PI
+				w.player.yaw = w.player.cam_yaw + PI
 		elif id == "title":
 			w = World.new()
 			add_child(w)
@@ -300,6 +314,10 @@ func _shots(dir: String, which: Array) -> void:
 			w = _make(n)
 			w.player.set_form(Game.forms_of_stage(n)[n % 3].id if n % 2 == 0 else "", true)
 			w.player.set_weapon(n % 8, true)
+			if n == 3:
+				w.player.set_form(Game.uncounted.id, true)
+			(w as Stage)._bind(Game.people_of_stage(n)[n % 3])
+			w.souls[0].position = w.player.position + Vector3(-2.9, 0, -2.2)
 			for k in 5:
 				var e := (w as Stage).spawn(Stage.TYPES[k % 4])
 				e.position = Vector3((k - 2) * 2.6, 0, -2.5 - 1.2 * (k % 2))
@@ -307,12 +325,16 @@ func _shots(dir: String, which: Array) -> void:
 				(w as Stage).boss = (w as Stage).spawn((w as Stage).info.boss)
 		if id != "title":
 			hud.watch(w)
+		if id == "lamp":
+			hud.teachings_menu()
+		elif id == "page":
+			hud.teaching_page(8)
 		await _sleep(1.2)
 		if w is Stage:
 			w.player.cooldown = 0.0
 			w.player.use_power()
 			await _sleep(0.35)
-		await _snap("%s/%s.png" % [dir, id])
+		await _snap("%s/%s.png" % [dir, name.replace(":", "_")])
 		w.queue_free()
 		hud.queue_free()
 		await get_tree().process_frame

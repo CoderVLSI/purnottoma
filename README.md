@@ -5,9 +5,15 @@ From Vaikuntha he goes out to protect Earth and the devas, and awakens twenty-fo
 
 - **Eight arms, eight new weapons**, each with its own attack
 - **Twenty-four original forms**, each with its own model and power
+- **Lavanyamayi**, a form no one counted: an enchantress whose power makes foes lay down their anger or turn it on each other
+- **A creation story:** from the silence before anything, to the first people, to the fear that gave birth to the asuras
+- **Twenty-four people to free**, each with a name and a story. No wave ends while someone is still bound; the freed gather in Vaikuntha
+- **Eight teachings:** after each battle someone asks a hard question and is answered. They can be read again at the lamp in Vaikuntha
 - **Three places only:** Vaikuntha (the hub), Earth (4 battles) and Svarga (4 battles), with two bosses
 - **In-engine cutscenes:** opening, every stage, both bosses, an awakening for each form, and an ending
 - **Everything 3D is modelled in code** with [Bob](https://github.com/bndrwe/bob); music and effects are synthesised by a script
+
+![Scenes from the story](docs/story.png)
 
 ## Play
 Open the folder in Godot 4.7 or newer (standard build) and press F5.
@@ -23,13 +29,24 @@ Open the folder in Godot 4.7 or newer (standard build) and press F5.
 
 Keep the Earth-Heart (or the Deva-Flame) alight. A form awakens after each of a stage's three waves.
 
+On a phone: left thumb walks, right side of the screen turns the view, round buttons strike, dodge, jump and use the power;
+tap a weapon to take it up. Stand beside someone who is bound to free them.
+
+## Android
+`export_presets.cfg` builds an APK (arm64 and armv7, Android 7 or newer). Give Godot the export templates, a JDK and the Android
+build tools, set `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` and `_PASSWORD`, then:
+```sh
+godot --headless --export-release Android dist/purushottama.apk
+```
+
 ## Rebuild the assets
 ```sh
 BOB=/path/to/bob python3 tools/build_models.py              # all models from art/
 BOB=/path/to/bob python3 tools/build_models.py vajrakaya    # one
+python3 tools/write_story.py                                # creation, teachings, people
 python3 tools/make_audio.py                                 # music and effects (numpy, ffmpeg)
 ```
-Voice acting is optional: put `assets/audio/voice/<line id>.ogg` in place (ids in `data/cutscenes.json`) and the cutscenes
+Voice acting is optional: put `assets/audio/voice/<line id>.ogg` in place (ids in `data/cutscenes.json` and `data/story.json`) and the cutscenes
 time themselves to it. Without it they run with subtitles.
 
 ## Test
@@ -39,4 +56,9 @@ godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- logic     # w
 godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- stage 1   # a bot plays a stage
 ```
 
-This is a new story, not scripture. Design notes: [DESIGN.md](DESIGN.md). Bob is MIT licensed by its author.
+## Sources of the teachings
+The words are this game's own retelling, not translations. Each scene names the verses it follows: Bhagavad Gita 2.14, 2.22 to 2.25,
+2.47, 2.48, 2.70, 6.5, 6.6, 9.29; Isha Upanishad 1 and 6; Katha Upanishad 1.1.20, 1.2.18 to 20, 1.3.14; Chandogya Upanishad 6.13;
+Brihadaranyaka Upanishad 1.3.28. The creation draws on Rig Veda 10.129 and Taittiriya Upanishad 2.1 and 2.6.
+
+The rest is a new story, not scripture. Design notes: [DESIGN.md](DESIGN.md). Bob is MIT licensed by its author.

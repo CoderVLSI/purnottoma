@@ -48,7 +48,7 @@ func _ready() -> void:
 	_ring = Fx.mesh(self, tm, Fx.glow(Color("#ffd890"), 1.6), Vector3.UP * 0.1)
 	_ring.scale = Vector3.ONE * 0.01
 	var beam := Fx.mesh(_cage, bar, Fx.glow(Color("#b9a0ff"), 1.0, 0.4), Vector3.UP * 7.0)
-	beam.scale = Vector3(4.0, 5.0, 4.0)
+	beam.scale = Vector3(1.8, 5.0, 1.8)
 	_smoke = Fx.particles(Color("#6a48b8"), 14, 1.8, 0.22)
 	_smoke.gravity = Vector3(0, 0.8, 0)
 	_smoke.initial_velocity_max = 0.6

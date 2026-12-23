@@ -14,8 +14,8 @@ Third-person 3D action game. Godot 4.7.2, GDScript, **GL Compatibility** rendere
 - Asuras are smoke and cracked stone; when beaten they dissolve into light (released, not killed).
 
 ## Flow
-Title > opening cutscene > Vaikuntha hub (walk, 24 shrines, gate) > stage intro cutscene > 3 waves, an awakening of one form
-after each wave (short cutscene) > boss in 4 and 8 with intro cutscene > back to Vaikuntha > ending cutscene after stage 8.
+Title > creation and opening cutscenes > Vaikuntha hub (walk, 24 shrines, gate) > stage intro cutscene > 3 waves, an awakening of one form
+after each wave (short cutscene) > boss in 4 and 8 with intro cutscene > a teaching > (after stage 2: Lavanyamayi awakens) > back to Vaikuntha > ending cutscene after stage 8.
 The player protects the **Earth-Heart** (Earth) or **Deva-Flame** (Svarga) in the middle of the arena.
 
 ## Files and owners
@@ -25,6 +25,6 @@ The player protects the **Earth-Heart** (Earth) or **Deva-Flame** (Svarga) in th
 | `art/world/*.pipe`, `art/foes/*.pipe`, `art/beings/*.pipe` | scenery, asuras, other beings |
 | `assets/models/<name>.glb` | built models. Metres; face +Z in glTF; feet on y=0. Rigged ones have clips idle, run, attack, cast, bless (foes: idle, run, attack) |
 | `assets/audio/{music,sfx,voice}/*.ogg` | audio. Voice files are optional: `voice/<line id>.ogg` |
-| `data/*.json` | forms, stages, cutscene scripts |
+| `data/*.json` | forms, stages, cutscene scripts; `story.json` and `people.json` are written by `tools/write_story.py` |
 | `scripts/`, `scenes/` | game code |
 Budget: a character under 1.8 MB and 48k triangles, a prop under 400 KB. No textures (vertex/plain materials only).
