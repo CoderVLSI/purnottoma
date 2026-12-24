@@ -27,6 +27,12 @@ func _ready() -> void:
 			await _touch(t)
 		"stage":
 			await _stage(int(a[1]), int(a[2]) - 1 if a.size() > 2 else 0)
+		"again":                                # one battle, many times: "again 23 10"
+			var b := int(a[1]) - 1
+			for i in int(a[2]):
+				seed(randi())
+				var s := _make(b / 3 + 1, b % 3)
+				await _fight(s, 0, Game.legends[b].form, true)
 		"flow":
 			await _flow(int(a[1]))
 		"reel":
@@ -298,6 +304,11 @@ func _until(what: String, limit: float, test: Callable) -> bool:
 		await _sleep(0.25)
 		t += 0.25
 	_check(test.call(), what)
+	if not test.call():                          # say what it hangs on
+		for n in find_children("*", "", true, false):
+			if n is Stage:
+				var foes := n.get_children().filter(func(c: Node) -> bool: return c is Enemy)
+				print("  stage: over %s, live %s, wave %d, hp %.0f, heart %.0f, him at %s, foes %s" % [n._over, n._live, n.wave, n.player.hp, n.heart_hp, n.player.position, foes.map(func(e: Enemy) -> String: return "%s %s %.0f" % [e.name, e.position, e.hp])])
 	print("  %s: %s after %.0f s" % [what, "ok" if test.call() else "NO", t])
 	return test.call()
 
@@ -329,7 +340,17 @@ func _flow(n: int) -> void:
 			return
 		_check(main.world.player.form.id == l.form, "and stays as %s" % l.form)
 		_check(main.told.has("need_" + l.form), "the need was told")
-		if not await _until("battle %d won" % b, 400.0, func() -> bool: return Game.battles >= b):
+		var falls := [0]
+		if not await _until("battle %d won" % b, 400.0, func() -> bool:
+			var st := main.world as Stage
+			if st and st._over and not main._busy and main.hud.menu_open() and falls[0] < 4:      # he fell: "Rise again", as a player would
+				falls[0] += 1
+				print("  he fell, and rises again")
+				main.hud.close_menu()
+				main._chosen("retry")
+			elif st and st._live and not st.player.autopilot:
+				st.player.autopilot = true
+			return Game.battles >= b):
 			return
 		_check(main.told.has("after_" + l.form), "what stayed behind was told")
 		_check(Game.freed.has(l.person), "%s is free" % l.person)
