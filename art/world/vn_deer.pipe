@@ -1,0 +1,15 @@
+# A spotted deer of the forest with small antlers, 0.95 m at the shoulder
+clips("idle","walk","run")
+rig = skeleton("quadruped",0.95)
+p = cycle(rig, clip)
+def both(m) = m | mirror(x)
+_b = join([tube([(0,0.45,0.76),(0,0.36,0.77),(0,0.10,0.74),(0,-0.18,0.74),(0,-0.34,0.80),(0,-0.45,0.92),(0,-0.56,1.06)],[0.09,0.150,0.150,0.165,0.130,0.085,0.070],segs=14), sphere(0.085,segs=14,rings=10) | scale(0.85,1.15,0.95) | move(0,-0.63,1.09), tube([(0,-0.66,1.07),(0,-0.77,1.02),(0,-0.82,1.00)],[0.062,0.042,0.030],segs=10),
+ both(tube([(0.085,-0.36,0.68),(0.095,-0.33,0.44),(0.095,-0.35,0.20),(0.095,-0.36,0.03)],[0.070,0.036,0.024,0.026],segs=9)), both(tube([(0.085,0.36,0.72),(0.10,0.29,0.46),(0.095,0.43,0.23),(0.095,0.41,0.03)],[0.100,0.050,0.026,0.026],segs=9)), tube([(0,0.45,0.80),(0,0.53,0.80),(0,0.56,0.72)],[0.035,0.035,0.012],segs=8)]) | remesh(0.028)
+body = _b | bind(p) | smooth(60) | mat("fur", color="#b8743c", roughness=0.9)
+spots = both(join([sphere(0.016,segs=6,rings=4) | scale(0.5,1,1) | move(0.139-0.05*((k%3)-0.6)**2*0.9,-0.12+0.085*k-0.03*(k%2),0.79+0.032*((k*2)%3)) for k in range(6)])) | bind(p, ["spine","chest","hips"]) | mat("cream", color="#fbeed4", roughness=0.9)
+belly = join([sphere(1,segs=12,rings=8) | scale(0.10,0.26,0.05) | move(0,0.02,0.605), sphere(0.03,segs=8,rings=6) | scale(1,0.8,0.7) | move(0,-0.815,0.985)]) | bind(p, ["spine","chest","head"]) | mat("cream", color="#fbeed4", roughness=0.9)
+ears = both(tube([(0.045,-0.60,1.14),(0.115,-0.585,1.18),(0.175,-0.58,1.19)],[0.018,0.034,0.005],segs=8) | scale(1,0.6,1) | move(0,-0.236,0)) | bind(p, "head") | mat("fur", color="#b8743c", roughness=0.9)
+antlers = both(join([tube([(0.030,-0.62,1.16),(0.065,-0.57,1.28),(0.10,-0.60,1.40)],[0.013,0.011,0.004],segs=6), tube([(0.060,-0.578,1.265),(0.055,-0.66,1.33)],[0.009,0.003],segs=6)])) | bind(p, "head") | mat("horn", color="#e2cfa8", roughness=0.6)
+eyes = both(sphere(0.015,segs=8,rings=6,at=(0.064,-0.675,1.105))) | bind(p, "head") | mat("eye", color="#120c0a", roughness=0.15)
+nose = sphere(0.014,segs=8,rings=6,at=(0,-0.848,1.005)) | bind(p, "head") | mat("eye", color="#120c0a", roughness=0.15)
+hooves = both(join([cyl(0.029,0.045,segs=8,z0=0) | move(0.095,y,0) for y in (-0.36,0.41)])) | bind(p, ["hand_l","hand_r","foot_l","foot_r"]) | mat("eye", color="#120c0a", roughness=0.15)

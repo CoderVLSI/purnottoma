@@ -1,0 +1,1002 @@
+{
+ "name": "Vanapura",
+ "meaning": "The City of Groves",
+ "size": 180,
+ "tree": [
+  0,
+  0
+ ],
+ "nodes": {
+  "G": [
+   0,
+   76
+  ],
+  "M0": [
+   0,
+   62
+  ],
+  "M1": [
+   0,
+   48
+  ],
+  "M2": [
+   0,
+   34
+  ],
+  "PS": [
+   0,
+   12
+  ],
+  "PE": [
+   12,
+   0
+  ],
+  "PN": [
+   0,
+   -12
+  ],
+  "PW": [
+   -12,
+   0
+  ],
+  "SE": [
+   8.5,
+   8.5
+  ],
+  "NE": [
+   8.5,
+   -8.5
+  ],
+  "NW": [
+   -8.5,
+   -8.5
+  ],
+  "SW": [
+   -8.5,
+   8.5
+  ],
+  "HN": [
+   0,
+   -27
+  ],
+  "H": [
+   0,
+   -41
+  ],
+  "T1": [
+   26,
+   -2
+  ],
+  "TN": [
+   40,
+   -18
+  ],
+  "TE": [
+   54,
+   -4
+  ],
+  "TS": [
+   40,
+   10
+  ],
+  "G1": [
+   -26,
+   0
+  ],
+  "GS": [
+   -40,
+   13
+  ],
+  "GE": [
+   -53,
+   0
+  ],
+  "GN": [
+   -40,
+   -13
+  ],
+  "E1": [
+   18,
+   36
+  ],
+  "E2": [
+   34,
+   28
+  ],
+  "W1": [
+   -18,
+   36
+  ],
+  "W2": [
+   -34,
+   27
+  ],
+  "N1": [
+   18,
+   -30
+  ],
+  "N2": [
+   34,
+   -30
+  ],
+  "V1": [
+   -18,
+   -30
+  ],
+  "V2": [
+   -34,
+   -28
+  ],
+  "K1": [
+   -12,
+   63
+  ]
+ },
+ "roads": [
+  [
+   "G",
+   "M0",
+   3.0
+  ],
+  [
+   "M0",
+   "M1",
+   3.2
+  ],
+  [
+   "M1",
+   "M2",
+   3.2
+  ],
+  [
+   "M2",
+   "PS",
+   3.2
+  ],
+  [
+   "PS",
+   "SE",
+   2.4
+  ],
+  [
+   "SE",
+   "PE",
+   2.4
+  ],
+  [
+   "PE",
+   "NE",
+   2.4
+  ],
+  [
+   "NE",
+   "PN",
+   2.4
+  ],
+  [
+   "PN",
+   "NW",
+   2.4
+  ],
+  [
+   "NW",
+   "PW",
+   2.4
+  ],
+  [
+   "PW",
+   "SW",
+   2.4
+  ],
+  [
+   "SW",
+   "PS",
+   2.4
+  ],
+  [
+   "PN",
+   "HN",
+   3.0
+  ],
+  [
+   "HN",
+   "H",
+   3.4
+  ],
+  [
+   "PE",
+   "T1",
+   2.2
+  ],
+  [
+   "T1",
+   "TN",
+   1.8
+  ],
+  [
+   "TN",
+   "TE",
+   1.6
+  ],
+  [
+   "TE",
+   "TS",
+   1.6
+  ],
+  [
+   "TS",
+   "T1",
+   1.8
+  ],
+  [
+   "PW",
+   "G1",
+   2.2
+  ],
+  [
+   "G1",
+   "GS",
+   1.6
+  ],
+  [
+   "GS",
+   "GE",
+   1.4
+  ],
+  [
+   "GE",
+   "GN",
+   1.4
+  ],
+  [
+   "GN",
+   "G1",
+   1.6
+  ],
+  [
+   "M2",
+   "E1",
+   2.0
+  ],
+  [
+   "E1",
+   "E2",
+   2.0
+  ],
+  [
+   "E2",
+   "TS",
+   1.8
+  ],
+  [
+   "M2",
+   "W1",
+   2.0
+  ],
+  [
+   "W1",
+   "W2",
+   2.0
+  ],
+  [
+   "W2",
+   "GS",
+   1.8
+  ],
+  [
+   "HN",
+   "N1",
+   2.0
+  ],
+  [
+   "N1",
+   "N2",
+   2.0
+  ],
+  [
+   "N2",
+   "TN",
+   1.8
+  ],
+  [
+   "HN",
+   "V1",
+   2.0
+  ],
+  [
+   "V1",
+   "V2",
+   2.0
+  ],
+  [
+   "V2",
+   "GN",
+   1.8
+  ],
+  [
+   "M0",
+   "K1",
+   1.4
+  ]
+ ],
+ "paving": [
+  [
+   0,
+   0,
+   6.0,
+   13.6
+  ],
+  [
+   40,
+   -4,
+   10.8,
+   13.2
+  ],
+  [
+   0,
+   -44,
+   0,
+   5.5
+  ]
+ ],
+ "buildings": [
+  [
+   "house",
+   15,
+   50
+  ],
+  [
+   "house2",
+   27,
+   46
+  ],
+  [
+   "house",
+   39,
+   38
+  ],
+  [
+   "house2",
+   50,
+   26
+  ],
+  [
+   "treehouse",
+   27,
+   20
+  ],
+  [
+   "house",
+   16,
+   24
+  ],
+  [
+   "house2",
+   -16,
+   51
+  ],
+  [
+   "house",
+   -27,
+   46
+  ],
+  [
+   "house",
+   -40,
+   37
+  ],
+  [
+   "house",
+   -51,
+   25
+  ],
+  [
+   "treehouse",
+   -27,
+   18
+  ],
+  [
+   "house2",
+   -16,
+   24
+  ],
+  [
+   "house2",
+   16,
+   -20
+  ],
+  [
+   "house",
+   26,
+   -40
+  ],
+  [
+   "house",
+   39,
+   -38
+  ],
+  [
+   "house2",
+   51,
+   -28
+  ],
+  [
+   "treehouse",
+   60,
+   -14
+  ],
+  [
+   "house",
+   59,
+   8
+  ],
+  [
+   "house",
+   -16,
+   -20
+  ],
+  [
+   "house2",
+   -26,
+   -39
+  ],
+  [
+   "house",
+   -39,
+   -37
+  ],
+  [
+   "treehouse",
+   -52,
+   -26
+  ],
+  [
+   "house2",
+   60,
+   42
+  ],
+  [
+   "house",
+   -62,
+   8
+  ]
+ ],
+ "stalls": [
+  [
+   5.9,
+   21
+  ],
+  [
+   5.9,
+   28
+  ],
+  [
+   5.9,
+   42
+  ],
+  [
+   5.9,
+   49
+  ],
+  [
+   5.9,
+   56
+  ],
+  [
+   -5.9,
+   21
+  ],
+  [
+   -5.9,
+   28
+  ],
+  [
+   -5.9,
+   42
+  ],
+  [
+   -5.9,
+   49
+  ],
+  [
+   -5.9,
+   56
+  ]
+ ],
+ "hall": [
+  0,
+  -54
+ ],
+ "tank": [
+  40,
+  -4
+ ],
+ "grove": [
+  -40,
+  0
+ ],
+ "gate": [
+  0,
+  70
+ ],
+ "lamps": [
+  [
+   -4.2,
+   65
+  ],
+  [
+   4.4,
+   36.5
+  ],
+  [
+   -10.4,
+   10.4
+  ],
+  [
+   10.6,
+   -10.6
+  ],
+  [
+   25,
+   3
+  ],
+  [
+   -25,
+   -4.5
+  ],
+  [
+   6.2,
+   -39
+  ]
+ ],
+ "more_lamps": [
+  [
+   4.2,
+   65
+  ],
+  [
+   -4.4,
+   36.5
+  ],
+  [
+   10.4,
+   10.4
+  ],
+  [
+   -10.6,
+   -10.6
+  ],
+  [
+   -6.2,
+   -39
+  ],
+  [
+   18,
+   33
+  ],
+  [
+   34,
+   31
+  ],
+  [
+   -18,
+   33
+  ],
+  [
+   -34,
+   30
+  ],
+  [
+   18,
+   -33
+  ],
+  [
+   34,
+   -33
+  ],
+  [
+   -18,
+   -33
+  ],
+  [
+   -34,
+   -31
+  ],
+  [
+   25,
+   -6
+  ],
+  [
+   -25,
+   4.5
+  ],
+  [
+   4.2,
+   -24
+  ],
+  [
+   -4.2,
+   -24
+  ],
+  [
+   54,
+   9
+  ],
+  [
+   -55,
+   12
+  ]
+ ],
+ "troubles": [
+  [
+   -34,
+   33
+  ],
+  [
+   -40,
+   6.5
+  ],
+  [
+   -13.5,
+   63.5
+  ]
+ ],
+ "plots": [
+  [
+   -33.5,
+   -5
+  ],
+  [
+   -45,
+   -6.5
+  ],
+  [
+   -47,
+   4.5
+  ],
+  [
+   -34.5,
+   6
+  ],
+  [
+   -39,
+   -8.5
+  ]
+ ],
+ "hiding": [
+  [
+   63,
+   34
+  ],
+  [
+   -64,
+   -32
+  ],
+  [
+   66,
+   -26
+  ],
+  [
+   -22,
+   -62
+  ]
+ ],
+ "stones": [
+  {
+   "at": [
+    8,
+    63
+   ],
+   "title": "The First Wedding",
+   "text": "Two people married here who had no house. They planted a tree, and sat in its shade, and called that a house. The guests thought it a fine idea. That was the first street."
+  },
+  {
+   "at": [
+    -28,
+    9.5
+   ],
+   "title": "The Law of the Axe",
+   "text": "No tree is cut while someone remembers who planted it. So in Vanapura the children learn the names of the planters before they learn their letters."
+  },
+  {
+   "at": [
+    28,
+    -12.5
+   ],
+   "title": "The Crown of Water",
+   "text": "Whoever rules here carries water to the Mother Tree each morning, on their own head, before anyone calls them king or queen. The day it is too heavy, they may rest. The day it is beneath them, they no longer rule."
+  },
+  {
+   "at": [
+    -9.5,
+    -37
+   ],
+   "title": "The Night of the Smoke",
+   "text": "We thought the forest was ours to save, and we could not. Then one came who did not ask what he should fight. He asked who was calling. Write that down, we said. So it is written.",
+   "blank": "The last stone is still blank. The keeper says it is waiting to learn how the story ends.",
+   "need": 3
+  }
+ ],
+ "speakers": [
+  {
+   "id": "pallavi",
+   "name": "Queen Pallavi",
+   "at": [
+    2.6,
+    -39.5
+   ],
+   "lines": [
+    [
+     "You find a queen with empty streets. Those who could run have run. I told them to.",
+     "I still carry the water every morning. The Mother Tree does not know that there is a war."
+    ],
+    [
+     "Smoke has left one street. I heard someone laugh there. I had forgotten the sound had an echo.",
+     "Three calls went up from my forest. You have answered one. I do not count, but the children do."
+    ],
+    [
+     "They are coming home by the south road, with their pots on their heads, and scolding each other. It is the loveliest noise.",
+     "My grandmother ruled here in peace, and said it was harder. I should like to find out."
+    ],
+    [
+     "Vanapura is full again. Look at them. Not one of them is standing in a straight line.",
+     "You owe us nothing more. But if you would stay an hour: there are lamps to light, trees to plant, and a few children who do not know yet that it is over."
+    ],
+    [
+     "Three times you came for one person, and each time I got back a street.",
+     "When you are gone we will go on lighting them. That is the whole of our religion, really."
+    ]
+   ]
+  },
+  {
+   "id": "vira",
+   "name": "Captain Vira",
+   "at": [
+    -4.0,
+    57.5
+   ],
+   "lines": [
+    [
+     "Halt! ...No. You are not one of them. They cast no shadow at noon, and you cast eight arms of it.",
+     "I have forty spears and the dark has no heart to put them in. Tell me what use a captain is."
+    ],
+    [
+     "My watch sleeps in turns now. Before you came we did not sleep.",
+     "I asked the smoke for its name. It had mine instead."
+    ],
+    [
+     "The boy Kanu ran past me to fetch help. I called him back. I am glad that he is disobedient."
+    ],
+    [
+     "Quiet on the south road. I am not used to it. I keep polishing the spear.",
+     "If you are looking for work: we are missing some little ones. They hide well. We taught them to."
+    ],
+    [
+     "A drummer asked me to dance. I said a captain does not dance. Then it turned out that he does."
+    ]
+   ]
+  },
+  {
+   "id": "vriddha",
+   "name": "Vriddha, keeper of the stones",
+   "at": [
+    -13.6,
+    13.2
+   ],
+   "lines": [
+    [
+     "Four stones, and I keep them. By the gate, by the grove, by the water, by the hall. Three are written.",
+     "Read them if you like. No one has, for a while. They have been busy being afraid."
+    ],
+    [
+     "I am a hundred and one. I have seen this forest burn twice. It is a slow way of clearing the throat."
+    ],
+    [
+     "Do you know why we give the trees names? So that there is someone to apologise to."
+    ],
+    [
+     "The fourth stone is cut. I did it this morning, and my hands did not shake.",
+     "A story should be written by someone who was frightened in it. That way it stays honest."
+    ],
+    [
+     "At my age every festival might be the last. That is not sad. It is why I am dancing."
+    ]
+   ]
+  },
+  {
+   "id": "lata",
+   "name": "Lata, who brings the water",
+   "at": [
+    29.5,
+    2.5
+   ],
+   "lines": [
+    [
+     "The tank was black this morning. I drew the water anyway. You cannot tell a thirsty house that it is black."
+    ],
+    [
+     "It is clearing from the middle. See the first lotus? It opened as if nothing had happened."
+    ],
+    [
+     "Nine houses on my round again! I have not been so tired in a year. I am so happy."
+    ],
+    [
+     "One pot for the Mother Tree, one for the old man, one for whoever forgot. There is always someone who forgot.",
+     "The trick is not to think about the pot."
+    ],
+    [
+     "We float a lamp for each one who did not come home. And then we eat too much. Both are important."
+    ]
+   ]
+  },
+  {
+   "id": "gopal",
+   "name": "Gopal, who sells fruit",
+   "at": [
+    3.3,
+    31.5
+   ],
+   "lines": [
+    [
+     "Take one. Take ten. Who is going to buy them? The crows are not even hungry."
+    ],
+    [
+     "Two customers today! One of them only wanted to talk. I gave her a discount on that."
+    ],
+    [
+     "Oranges! Oranges from the tree of Dadi Kamala, who planted it in anger! That is why they are sour!"
+    ],
+    [
+     "Business is terrible: everyone is so glad to be alive that I keep giving things away.",
+     "For you, no charge. For you with all eight hands... well. One hand's worth."
+    ],
+    [
+     "Tonight nobody pays! Ask me again tomorrow, and I will deny it."
+    ]
+   ]
+  },
+  {
+   "id": "dhola",
+   "name": "Dhola, the drummer",
+   "at": [
+    8.8,
+    4.6
+   ],
+   "lines": [
+    [
+     "I do not play now. A drum tells the dark where the people are."
+    ],
+    [
+     "I tapped it once today, very softly. Somebody tapped back, from inside a house."
+    ],
+    [
+     "Every village has its own beat. Ours is how a woman walks with a full pot. Listen: dha, dhin, dha, and do not spill."
+    ],
+    [
+     "Say the word, and I will wake the whole forest. But the queen says: first the lamps, then the trees, then the children. Then drums."
+    ],
+    [
+     "Dha dhin dha! Do not stand there, eight arms! With so many you could clap for all of us!"
+    ]
+   ]
+  }
+ ],
+ "saved": [
+  {
+   "id": "meera",
+   "form": "dipadhara",
+   "name": "Meera",
+   "lines": [
+    "My daughter sleeps through anything now. It is I who wake, and look for smoke.",
+    "The street lamps went out that night, and no one wants to be the first to light one. Seven of them. Would the one with the flame go round?"
+   ],
+   "after": "All seven. From my door I can see every one. She pointed at them, and said her first word. It was \"more\"."
+  },
+  {
+   "id": "amma",
+   "form": "vrikshapala",
+   "name": "Old Amma",
+   "lines": [
+    "Five of the wedding trees will not come back. I know each couple. Two of them are still married, the poor things.",
+    "I have five seedlings, and knees that do not bend. Would the one who holds the earth plant them with me?"
+   ],
+   "after": "Straight as brides. They will want forty years. I told them I would wait."
+  },
+  {
+   "id": "kanu",
+   "form": "harinaksha",
+   "name": "Kanu",
+   "lines": [
+    "Four of my friends hid at the edge of the forest, and they will not come out for grown-ups. They run!",
+    "But no one is afraid of a deer. If the deer goes, they will come."
+   ],
+   "after": "All of them! We counted twice. Now we are going to play hiding again, but the good kind."
+  }
+ ],
+ "deeds": [
+  {
+   "id": "lamps",
+   "title": "The Seven Lamps",
+   "form": "dipadhara",
+   "battle": 1,
+   "total": 7,
+   "prompt": "Light the lamp",
+   "done": "The streets of Vanapura are lit again"
+  },
+  {
+   "id": "trees",
+   "title": "Five Seedlings",
+   "form": "vrikshapala",
+   "battle": 2,
+   "total": 5,
+   "prompt": "Plant a wedding tree",
+   "done": "The grove is whole again"
+  },
+  {
+   "id": "children",
+   "title": "Those Who Hid",
+   "form": "harinaksha",
+   "battle": 3,
+   "total": 4,
+   "prompt": "Come, it is over",
+   "done": "Every child is home"
+  }
+ ],
+ "chatter": [
+  [
+   "Do not stand in the open.",
+   "Have you seen my brother? He went for wood.",
+   "We leave in the morning. If there is one.",
+   "Is it you they called?"
+  ],
+  [
+   "They say a man with a flame walked into the smoke.",
+   "I came back for the cow. Then I stayed.",
+   "My house is standing! Half of it!"
+  ],
+  [
+   "We carried the door all the way back, and it is the wrong door.",
+   "Mind the pot!",
+   "Someone has to feed that captain.",
+   "I smelled bread, and thought I was dreaming."
+  ],
+  [
+   "Good morning, and good morning to the other arms.",
+   "That tree there? My great-grandmother. Well. She planted it.",
+   "Did you eat? You look like someone who forgets to eat.",
+   "My mother says I may not stare at you. So I am not staring.",
+   "The mangoes are early. Everything is early this year.",
+   "He sings to his goats. The goats asked him to stop.",
+   "If you see a small girl with one shoe, I have the other one."
+  ],
+  [
+   "Look up! Look how many!",
+   "Hold my hand, or you will lose me.",
+   "My feet hurt. One more dance.",
+   "I made that lantern. The crooked one."
+  ]
+ ],
+ "arrival": [
+  [
+   "Vanapura, the City of Groves. In place of walls it has weddings: every couple plants a tree, and the streets run between them.",
+   5.5
+  ]
+ ],
+ "festival": [
+  [
+   "Queen Pallavi",
+   "In my grandmother's time we lit the lamps because it was dark. Tonight we light them because we can.",
+   6.5
+  ],
+  [
+   "Queen Pallavi",
+   "This one is for the smoke that is gone. This one is for those it took.",
+   6.0
+  ],
+  [
+   "Queen Pallavi",
+   "And this one is for whoever is calling, somewhere, and has not been heard yet. Go to them. But first, dance.",
+   7.0
+  ]
+ ]
+}

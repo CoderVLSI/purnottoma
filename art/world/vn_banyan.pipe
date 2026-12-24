@@ -1,0 +1,14 @@
+# The Mother Tree of Vanapura, 21 m tall: many trunks grown from hanging roots, a round seat of stone about it
+#include vn
+stone_ = stone(join([cyl(6.2,0.45,segs=36,z0=0) - cyl(5.2,2,segs=36), cyl(6.6,0.2,segs=36,z0=0) - cyl(5.2,2,segs=36)]))
+earth_ = cyl(5.3,0.35,segs=30,z0=0) | mat("vn_earth",color=(0.30,0.21,0.13),roughness=1)
+trunk_ = bark(join([tube([(0,0,-0.2),(0.2,0,2.5),(-0.1,0.2,5),(0,0,8),(0.2,0.1,12)],[2.3,1.55,1.45,1.25,0.5],segs=16)]+[tube([(1.1*cos(radians(a)),1.1*sin(radians(a)),-0.1),(0.9*cos(radians(a+8)),0.9*sin(radians(a+8)),3),(0.7*cos(radians(a+16)),0.7*sin(radians(a+16)),7)],[0.75,0.6,0.5],segs=8) for a in range(0,360,45)]
+ +[tube([(0,0,1.4),(2.2*cos(radians(a)),2.2*sin(radians(a)),0.75),(4.4*cos(radians(a+10)),4.4*sin(radians(a+10)),0.2)],[0.9,0.5,0.14],segs=8) for a in range(12,360,40)]
+ +[tube([(0,0,6+(a%3)*0.7),(3.4*cos(radians(a)),3.4*sin(radians(a)),8.6),(7.6*cos(radians(a+8)),7.6*sin(radians(a+8)),9.6+(a%4)*0.5)],[0.95,0.62,0.25],segs=8) for a in range(0,360,36)]
+ +[tube([(r*cos(radians(a)),r*sin(radians(a)),9.2),(r*1.01*cos(radians(a+2)),r*1.01*sin(radians(a+2)),5),(r*0.99*cos(radians(a)),r*0.99*sin(radians(a)),0.1)],[0.16,0.12,0.26],segs=6) for (a,r) in ((18,4.3),(75,4.6),(130,4.2),(190,4.7),(246,4.3),(312,4.6))]
+ +[tube([(r*cos(radians(a)),r*sin(radians(a)),9),(r*cos(radians(a+3)),r*sin(radians(a+3)),z)],[0.05,0.03],segs=4) for (a,r,z) in [(i*17,3.5+3.4*rand(i),4.2+2.6*rand(i+30)) for i in range(26)]]))
+leaf_ = leafy(join([puff(q*cos(i*2.399),q*sin(i*2.399),11.2+6.6*(1-(q/9.6)**2)*(0.55+0.45*rand(i+5)),2.0+0.9*rand(i),i) for i in range(46) for q in [9.6*sqrt((i+0.5)/46)]]),(0.24,0.44,0.15))
+leaf2_ = leafy(join([puff(q*cos(i*2.399+1),q*sin(i*2.399+1),12.4+7.2*(1-(q/9)**2),1.2+0.6*rand(i),i+60) for i in range(26) for q in [8.6*sqrt((i+0.5)/26)]]),(0.42,0.60,0.20))
+cloth_ = join([sheet(rows=[[(1.75*cos(radians(a))*(1+0.02*(j%2)),1.75*sin(radians(a))*(1+0.02*(j%2)),z-0.06*sin(radians(a*4))) for (j,a) in enumerate_] for z in (2.2,2.75)],t=0.03) for enumerate_ in [[(k,k*10) for k in range(37)]]]) | smooth(60) | mat("vn_red",color=(0.80,0.20,0.12),roughness=0.8)
+bell_ = brass(join([revolve([(0,0.3),(0.05,0.3),(0.11,0.2),(0.14,0.03),(0.17,0),(0,0)],segs=10) | move(5.4*cos(radians(a)),5.4*sin(radians(a)),4.4+0.5*(a%3)) for a in range(8,360,29)]))
+rope_ = timber(join([tube([(5.4*cos(radians(a)),5.4*sin(radians(a)),4.65),(5.4*cos(radians(a)),5.4*sin(radians(a)),9.3)],0.018,segs=4) for a in range(8,360,29)]))

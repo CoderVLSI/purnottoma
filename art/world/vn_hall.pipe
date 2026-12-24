@@ -1,0 +1,18 @@
+# The queen's hall of Vanapura: living trees for pillars, three green roofs, steps toward -y. 26 m wide, 17 m tall
+#include vn
+stone_ = stone(join([box(26,15,1.2,z0=0)]+[box(9,0.6,0.2*(6-k),z0=0) | move(0,-7.7-0.55*k,0) for k in range(6)]))
+wall_ = plaster(join([box(20,8.4,5,z0=1.2) - (pane(2.8,4.3,3) | move(0,-5.2,1.2)) - join([pane(1.6,2.9,3) | move(x,-5.2,1.9) for x in (-7.6,-4.6,4.6,7.6)]) | move(0,1.2,0), box(12,6,3.4,z0=8) | move(0,1.2,0)]))
+glow_ = warm(join([pane(2.8,4.3,0.05) | move(0,-1.2,1.2)]+[pane(1.6,2.9,0.05) | move(x,-1.4,1.9) for x in (-7.6,-4.6,4.6,7.6)]+[pane(1.1,1.9,0.08) | move(x,-1.86,8.8) for x in (-4.4,-2.2,0,2.2,4.4)]))
+_px = (-11.6,-8.2,-4.9,-2.2,2.2,4.9,8.2,11.6)
+trunk_ = bark(join([tube([(x,-6.4,1.1),(x+0.12*sin(x),-6.35,3.4),(x,-6.4,6.4)],[0.52,0.34,0.44],segs=9) for x in _px]+[tube([(x,-6.4,1.6),(x+0.8*cos(a),-6.4+0.8*sin(a),1.15)],[0.3,0.08],segs=6) for x in _px for a in (0.4,2.2,4.0,5.4)]
+ +[tube([(x,-6.4,5.4),(x+s*0.8,-6.4,6.2),(x+s*1.5,-6.4,6.55)],[0.26,0.18,0.09],segs=6) for x in _px for s in (-1,1)]))
+wood_ = timber(join([box(26,0.4,0.4) | move(0,-6.4,6.6), box(26,0.4,0.4) | move(0,6.4,6.4)]+[box(0.4,13,0.4) | move(x,0,6.5) for x in (-12.6,12.6)]+[box(0.35,0.35,5.2,z0=1.2) | move(x,y,0) for x in (-12.3,12.3) for y in (0,6.2)]
+ +[rim(3.0,4.5,0.13) | move(0,-3.1,1.2)]+[rim(1.7,3.05,0.09) | move(x,-3.08,1.85) for x in (-7.6,-4.6,4.6,7.6)]+[rim(1.2,2.0,0.07) | move(x,-1.9,8.75) for x in (-4.4,-2.2,0,2.2,4.4)]
+ +[gable(29,16.5,3.4,0.16) | rot(0,0,90) | move(0,0,6.5), gable(15,9.5,3.0,0.14) | rot(0,0,90) | move(0,1.2,11.2), ridge(15,9.5,3.0,0.16) | rot(0,0,90) | move(0,1.2,11.2)]))
+roof_ = tiles(join([roof(29.5,17,3.4,7) | rot(0,0,90) | move(0,0,6.6), roof(15.5,10,3.0,5) | rot(0,0,90) | move(0,1.2,11.25)]))
+porch_ = tiles(join([roof(6.5,8.4,2.4,5) | move(0,-7.2,6.9)]),(0.62,0.28,0.16))
+gab_ = plaster(extrude2d([(-3.7,0),(3.7,0),(1.7,0.95),(0,2.2),(-1.7,0.95)],0.15) | rot(90,0,0) | move(0,-9.9,6.95),(0.80,0.50,0.34))
+gab2_ = plaster(join([extrude2d([(-4.2,0),(4.2,0),(2,1.1),(0,2.8),(-2,1.1)],0.15) | rot(90,0,0) | rot(0,0,90) | move(x,1.2,11.2) for x in (-6.8,6.9)]+[extrude2d([(-7.4,0),(7.4,0),(3.6,1.2),(0,3.1),(-3.6,1.2)],0.15) | rot(90,0,0) | rot(0,0,90) | move(x,0,6.55) for x in (-13.6,13.7)]),(0.80,0.50,0.34))
+gold_ = brass(join([fin(0.4,2.0,10) | move(x,1.2,14.4) for x in (-6.5,-2.2,2.2,6.5)]+[fin(0.6,2.8,10) | move(0,1.2,14.3)]+[fin(0.3,1.5,8) | move(0,-10.3,9.4)]+[cyl(0.95,0.14,segs=20,axis=y) | move(0,-10.05,7.95)]+[tube([(0,-10.1,7.95),(1.35*cos(radians(a)),-10.1,7.95+1.35*sin(radians(a)))],[0.1,0.02],segs=4) for a in range(0,360,30)]))
+vine_ = leafy(join([puff(-13+26*i/33,-6.75+0.2*sin(i*1.3),6.75+0.2*sin(i*2.1),0.42+0.2*rand(i),i) for i in range(34)]+[puff(x+0.3*sin(j*2),-6.7,2.2+0.75*j,0.32,j+int(x)) for x in (-11.6,-4.9,4.9,11.6) for j in range(6)]))
+flow_ = bloom(join([icosphere(0.11,1) | move(-12.9+25.8*rand(i),-7.15,6.6+0.45*rand(i+50)) for i in range(60)]),(0.98,0.78,0.30))

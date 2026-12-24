@@ -606,6 +606,56 @@ def earth():
         s.bell(b, 0, n, .05, 1, .4)
     return s.done()
 
+def kingdom():
+    s = Song("kingdom", 196.0, 92, 28, 4, scale="SRGMPDn", rt=2.4)
+    A = """S:.5 R:.5 G:1 ^P:1.5 M:.5 | G:.5 M:.5 G:.5 R:.5 S:2 | R:.5 G:.5 M:1 D:1 P:1 | ^G:3 -:1 |
+           P:.5 D:.5 S':1 n:1 D:1 | P:1.5 M:.5 G:1 R:1 | S:.5 R:.5 G:.5 M:.5 R:1 n,:1 | S:3 -:1"""
+    B = """^S':1.5 R':.5 S':1 n:1 | D:1 P:1 M:1 G:1 | M:.5 P:.5 D:1 n:1 S':1 | ^D:3 -:1 |
+           n:1 D:.5 P:.5 D:1 M:1 | P:1 G:1 R:1 G:1 | M:.5 G:.5 R:.5 S:.5 R:1 n,:1 | S:3 -:1"""
+    ca, cb = "I I IV I vi IV bVII I", "IV I IV vi bVII I bVII I"
+    al = "I IV I bVII " + ca + " " + cb + " " + ca
+    s.drone("P, S S S,", 1, .07)
+    s.chords(0, al, "strings", .018, att=.4, rel=.7, bass=.045)
+    s.arp(0, al, (0, 2, 3, 4, 3, 2, 3, 1), gain=.085, oct=0)
+    s.melody(4, A, "flute", 1, .27, glide=.06)
+    s.melody(12, B, "flute", 1, .27, glide=.06)
+    s.melody(20, A, "lead", 1, .10)
+    s.melody(20, A, "flute", 1, .24, .2, glide=.06)
+    s.gliss(3, 2, "S R G M P n S' R'", 1.0, "santoor", .08)
+    s.gliss(11, 2, "S G P n S' G'", .9, "sitar", .06)
+    s.beats(2, 26, "dha . na dhin . na tin na dha . na dhin . ke na na", step=.25, gain=.15)
+    s.beats(4, 24, "s . c . s . c .", gain=.09)
+    return s.done()
+
+def festival():
+    s = Song("festival", 174.61, 126, 32, 4, scale="SRGMPDn", rt=1.8)
+    A = """S:.5 S:.5 G:.5 M:.5 P:1 P:1 | D:.5 P:.5 M:.5 G:.5 M:2 | R:.5 R:.5 G:.5 M:.5 G:1 R:1 | S:1 G:1 ^P:2 |
+           S':.5 S':.5 n:.5 D:.5 P:1 D:1 | n:.5 D:.5 P:.5 M:.5 G:2 | M:.5 G:.5 R:.5 G:.5 M:.5 G:.5 R:1 | S:3 -:1"""
+    B = """^S':1 S':.5 R':.5 G':1 R':1 | S':.5 n:.5 D:.5 n:.5 S':2 | n:1 n:.5 S':.5 R':1 S':1 | n:.5 D:.5 P:1 D:2 |
+           ^G':1 R':.5 S':.5 R':1 n:1 | S':.5 n:.5 D:1 P:2 | M:.5 P:.5 D:.5 P:.5 M:.5 G:.5 R:1 | S:3 -:1"""
+    ca, cb = "I IV bVII I I IV bVII I", "I IV bVII IV I IV bVII I"
+    al = ca + " " + ca + " " + cb + " " + ca
+    s.drone("P, S S S,", 1, .06)
+    s.chords(0, al, "strings", .022, att=.12, rel=.3, bass=.05)
+    s.chords(16, cb + " " + ca, "aah", .040, att=.15, rel=.4)
+    s.arp(0, al, (0, 2, 4, 2, 3, 4, 5, 3), gain=.10, oct=0)
+    s.melody(4, A.split("|")[0] + "|" + "|".join(A.split("|")[1:4]), "flute", 1, .28, glide=.04, attack=.03)
+    s.melody(8, A, "flute", 1, .30, glide=.04, attack=.03)
+    s.melody(16, B, "lead", 1, .15)
+    s.melody(16, B, "flute", 1, .26, .2, glide=.04, attack=.03)
+    s.melody(24, A, "lead", 1, .17)
+    s.melody(24, A, "flute", 1, .27, -.2, glide=.04, attack=.03)
+    s.beats(0, 32, "D . . d . . d . D . d . . . d .", step=.25, gain=.24, skip=(15, 31))
+    s.beats(0, 32, "dha . na ke dhin . na na dha ke na na tin . na ke", step=.25, gain=.17)
+    s.beats(4, 28, "c . c s c . c s", gain=.13)
+    for b in (15, 31):
+        s.beats(b, 1, "D . d d D . d d t t d d t+D t+d t+D d+D", step=.25, gain=.28)
+    for b in (0, 8, 16, 24):
+        s.bell(b, 0, "S", .06, 1, .3, 4)
+    s.gliss(7, 2, "S R G M P D n S'", .9, "santoor", .10)
+    s.gliss(23, 2, "S' n D P M G R S", .9, "santoor", .09)
+    return s.done(-17.0)
+
 def svarga():
     s = Song("svarga", 164.81, 96, 28, 4, scale="SRGPN", rt=3.6)
     A = "S:1 R:.5 G:.5 ^P:2 | N:1 P:1 G:2 | R:.5 G:.5 P:1 N:1 S':1 | ^R':3 -:1 | R':.5 S':.5 N:1 P:2 | G:1 P:1 R:2 | G:.5 R:.5 N,:1 R:1 G:1 | S:3 -:1"
@@ -761,7 +811,7 @@ def ending():
     s.m.add("big", s.v.dhol(50, 2.0), s.at(17), .25)
     return s.done(-17.5)
 
-MUSIC = dict(title=title, vaikuntha=vaikuntha, earth=earth, svarga=svarga, battle=battle, boss=boss,
+MUSIC = dict(title=title, vaikuntha=vaikuntha, earth=earth, svarga=svarga, kingdom=kingdom, festival=festival, battle=battle, boss=boss,
              awakening=awakening, ending=ending)
 ONCE = {"awakening", "ending"}
 

@@ -24,6 +24,13 @@ light, Vishvarupa comes. After the third battle of a place: a teaching; after pl
 chapter of a human life; after battle 24 the ending. The eight weapons belong to Purushottama alone.
 The player protects the **Earth-Heart** (Earth) or **Deva-Flame** (Svarga) in the middle of the arena.
 
+## The forest kingdom
+Vanapura is on Earth, around the ground of battles 1 to 3; it changes nothing in the order of the story. It opens from the place menu of the
+gate. `data/kingdom.json` holds all of it: crossings and streets, buildings, people, words, tasks. `kingdom.gd` builds it at the level
+`Game.battles` (0 to 3): sky, dead trees, stalls, size of the crowd. `Game.kingdom` saves what was done. A battle begun there returns there.
+The crowd (`crowd.gd`, `shaders/crowd.gdshader`) is one MultiMesh for each kind of person, with the bones in a texture; phones show fewer
+people, without shadows. Budget on a phone: about as many draw calls as a battle (800).
+
 ## Files and owners
 | Path | What |
 |---|---|
@@ -33,5 +40,7 @@ The player protects the **Earth-Heart** (Earth) or **Deva-Flame** (Svarga) in th
 | `assets/audio/{music,sfx,voice}/*.ogg` | audio. Voice files are optional: `voice/<line id>.ogg` |
 | `data/*.json` | forms, stages, cutscene scripts; `story.json` and `people.json` are written by `tools/write_story.py` |
 | `tools/legends.py` | the 24 battles, every weapon with its numbers, and the mortals; written to `data/legends.json` and `data/arms.json` |
+| `art/world/vn_*.pipe`, `art/lib/vn.pipe`, `art/lib/crowd.pipe` | the buildings of the kingdom; the poses of its crowd |
+| `assets/crowd/*.res` | light people for the crowd, from `tools/bake_crowd.gd` |
 | `scripts/`, `scenes/` | game code. `arms.gd` and `shot.gd`: the weapons of the forms, `reticle.gd`: the aim |
 Budget: a character under 1.8 MB and 48k triangles, a prop under 400 KB. No textures (vertex/plain materials only).

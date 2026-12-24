@@ -1,5 +1,5 @@
 extends Node
-## Automatic checks. Run: godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- <logic | arms | replay | touch | lives | stage N [first wave] (three battles of a place) | mortal ID | flow N | shots DIR hub 1 2 ... | reel cut ID from seconds | reel N form weapon wave seconds | cuts DIR id[:avatar] seconds...>
+## Automatic checks. Run: godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- <logic | arms | replay | touch | lives | kingdom | stage N [first wave] (three battles of a place) | mortal ID | flow N | shots DIR hub 1 2 ... | reel cut ID from seconds | reel N form weapon wave seconds | cuts DIR id[:avatar] seconds...>
 ## Never touches the player's save file.
 
 var fails := 0
@@ -19,6 +19,8 @@ func _ready() -> void:
 			await _mortal(a[1])
 		"lives":
 			await _lives()
+		"kingdom":
+			await _kingdom()
 		"touch":
 			var t := _make(1)
 			t._live = false
@@ -428,6 +430,142 @@ func _lives() -> void:
 	main.queue_free()
 	await _sleep(0.3)
 
+## The forest kingdom: it can be walked, it grows with every battle, its three tasks can be finished, and a battle begun there ends there.
+func _kingdom() -> void:
+	var K := Game.kingdom_data
+	Game.kingdom = Game._new_kingdom()
+	Game.unlocked = []
+	for kind: String in Crowd.KINDS:
+		_check(ResourceLoader.exists("res://assets/crowd/%s.res" % kind), "crowd of " + kind)
+	for q: Dictionary in K.speakers + K.saved:
+		_check(ResourceLoader.exists("res://assets/models/%s.glb" % q.id), "model of " + q.id)
+	for q: Dictionary in K.speakers:
+		_check((q.lines as Array).size() == 5, "%s has words for every time" % q.name)
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	await _sleep(0.2)
+	var sizes := []
+	for n in 4:
+		Game.battles = n
+		main._chosen("kingdom")
+		await _until("the kingdom with %d battles won" % n, 20.0, func() -> bool: return main.world is Kingdom and main.world.level == n and main.hud._fade.color.a < 0.1)
+		var k: Kingdom = main.world
+		if n == 0:
+			_check(k.filming, "the first visit is shown from above")
+			_press("interact")
+			await _sleep(0.3)
+		_check(not k.filming and k.player.control, "and then he walks")
+		sizes.append(k.crowd.folk.size())
+		for q: Dictionary in k._spots:          # everything can be reached on foot
+			var near := false
+			for a in 24:
+				var at: Vector3 = q.at + Vector3(sin(TAU * a / 24.0), 0, cos(TAU * a / 24.0)) * (float(q.r) - 0.3)
+				near = near or k.settle(k.settle(at, 0.5), 0.5).distance_to(q.at) < float(q.r)
+			_check(near, "a place at %s can be reached" % q.at)
+		await _sleep(20.0)
+		var lost := 0
+		for f in k.crowd.folk:
+			for o: Array in k.obstacles:
+				if f.pace > 0.0 and f.ring == 0.0 and o.size() > 2 and Vector2(f.at.x - o[0].x, f.at.z - o[0].z).length() < float(o[1]) - 0.6:
+					lost += 1
+			_check(f.at.length() < 95.0, "%s stays in the town" % f.kind)
+		_check(lost == 0, "no one walks through a house (%d)" % lost)
+	print("  people: ", sizes)
+	_check(sizes[0] < sizes[1] and sizes[1] < sizes[2] and sizes[2] < sizes[3] and sizes[3] > 100, "the kingdom fills with people")
+	# the three tasks, each done as the form that fits it
+	var k: Kingdom = main.world
+	for d: Dictionary in K.deeds:
+		for i in int(d.total):
+			var at := k.v3({"lamps": K.lamps, "trees": K.plots, "children": K.hiding}[d.id][i])
+			k.player.position = k.settle(at + Vector3(0.9, 0, 0.9), 0.5)
+			k.player.velocity = Vector3.ZERO
+			await _sleep(0.6)
+			if k.player.form.id != d.form:
+				_press("interact")
+				await _sleep(0.6)
+			_check(k.player.form.id == d.form, "%s is work for %s" % [d.title, d.form])
+			_press("interact")
+			await _sleep(0.3)
+		if d.id == "children":
+			_check(k._followers.size() == 4, "four children follow")
+			k.player.position = Vector3(12, 0, 9)
+			await _until("the children come home", 40.0, func() -> bool: return k._followers.is_empty())
+		_check(k.done(d.id), "%s is finished" % d.title)
+		_check(k.player.position.length() < 80.0, "he stands in the town")
+	_check(Game.kingdom_done(), "all three tasks are finished")
+	var kept: Variant = JSON.parse_string(JSON.stringify({"battles": 3, "unlocked": Game.unlocked, "opening": true, "kingdom": Game.kingdom}))
+	Game.kingdom = {}
+	Game.restore(kept)
+	_check(Game.kingdom_done(), "and are remembered")
+	# the queen calls the festival
+	var queen := k.v3(K.speakers[0].at)
+	k.player.position = queen + Vector3(0.4, 0, 1.6)
+	await _sleep(0.5)
+	_press("interact")
+	await _until("the Night of Lamps", 20.0, func() -> bool: return main.world is Kingdom and main.world.night)
+	await _until("the queen has spoken", 40.0, func() -> bool: return not main.world.filming and main.world.player.control)
+	_check(Game.kingdom.fest and main.world.crowd.folk.size() > 100, "they dance")
+	main.world.player.position = Vector3(0.3, 0, 12.4)
+	await _sleep(0.6)
+	_press("interact")
+	await _until("morning", 20.0, func() -> bool: return main.world is Kingdom and not main.world.night and main.hud._fade.color.a < 0.1)
+	# a battle that begins in the street ends in the street
+	Game.unlocked = []
+	Game.battles = 1
+	main.kingdom()
+	await _until("the kingdom needs him again", 20.0, func() -> bool: return main.world is Kingdom and main.world.level == 1 and main.hud._fade.color.a < 0.1)
+	main.world.player.position = main.world.settle(main.world.v3(K.troubles[1]) + Vector3(1, 0, 1), 0.5)
+	await _sleep(0.6)
+	_press("interact")
+	if await _until("battle 2 from the street", 90.0, func() -> bool: return main.world is Stage and not main._busy and main.world._live):
+		main.world.player.autopilot = true
+		await _until("back in the street", 500.0, func() -> bool: return main._mode == "kingdom" and main.world is Kingdom and not main._busy)
+		_check(Game.battles == 2 and main.world.level == 2, "and another street is free")
+	main.queue_free()
+	await _sleep(0.3)
+	# with thumbs instead of keys: skip the flight, talk, and take up a task
+	Game.touch = true
+	Game.battles = 1
+	Game.kingdom = Game._new_kingdom()
+	main = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	await _sleep(0.2)
+	main._chosen("kingdom")
+	await _until("the kingdom on a phone", 20.0, func() -> bool: return main.world is Kingdom and main.world.filming and main.hud._fade.color.a < 0.1)
+	var pads: Array = main.hud.find_children("*", "TouchPad", true, false) + main.hud._play_ui.get_children().filter(func(c: Node) -> bool: return c is TouchPad)
+	_check(not pads.is_empty(), "the kingdom has thumb controls")
+	var tap := func(what: String) -> void:
+		var b: Dictionary = pads[0].buttons()
+		_check(b.has(what), "the button for %s is there" % what)
+		if b.has(what):
+			for down: bool in [true, false]:
+				var e := InputEventScreenTouch.new()
+				e.index = 4
+				e.position = b[what][0]
+				e.pressed = down
+				pads[0]._input(e)
+				await _sleep(0.2)
+	var any := InputEventScreenTouch.new()
+	any.position = Vector2(600, 300)
+	any.pressed = true
+	Input.parse_input_event(any)
+	await _sleep(0.3)
+	k = main.world
+	_check(not k.filming, "a thumb skips the flight")
+	k.player.position = k.v3(K.speakers[1].at) + Vector3(0.5, 0, 1.4)
+	await _sleep(0.5)
+	await tap.call("interact")
+	_check(k._said.get("vira", 0) == 1, "a thumb goes on listening")
+	k.player.position = k.v3(K.lamps[0]) + Vector3(0.9, 0, 0.9)
+	await _sleep(0.5)
+	await tap.call("interact")
+	await _sleep(0.5)
+	await tap.call("interact")
+	_check((Game.kingdom.lamps as Array).size() == 1, "a thumb lights a lamp")
+	Game.touch = false
+	main.queue_free()
+	await _sleep(0.3)
+
 func _press(action: String) -> void:
 	var e := InputEventAction.new()
 	e.action = action
@@ -525,7 +663,28 @@ func _shots(dir: String, which: Array) -> void:
 		add_child(hud)
 		hud._fade.color.a = 0.0
 		var w: World
-		if id in ["gate", "place", "book", "leaf", "between"] or id.begins_with("hub") or id == "lamp" or id == "page" or id == "lives":
+		if id.begins_with("town"):              # "town:battles won:x:z:yaw in degrees[:n for night, a for an overview]"
+			var q := id.split(":")
+			Game.battles = int(q[1])
+			Game.kingdom.night = q.size() > 5 and q[5].contains("n")
+			if Game.kingdom.night or int(q[1]) > 3:
+				Game.kingdom.lamps = range(7)
+				Game.kingdom.trees = range(5)
+				Game.kingdom.children = range(4)
+			w = Kingdom.new()
+			add_child(w)
+			w.player.position = Vector3(float(q[2]), 0, float(q[3]))
+			w.player.cam_yaw = deg_to_rad(float(q[4]))
+			w.player.yaw = w.player.cam_yaw + PI
+			if q.size() > 5 and q[5].contains("a"):
+				var cam := Camera3D.new()
+				cam.far = 900.0
+				cam.fov = 58.0
+				w.add_child(cam)
+				cam.position = Vector3(float(q[2]), 62, float(q[3]))
+				cam.look_at(Vector3(0, 0, -6))
+				cam.make_current()
+		elif id in ["gate", "place", "book", "leaf", "between"] or id.begins_with("hub") or id == "lamp" or id == "page" or id == "lives":
 			w = Hub.new()
 			add_child(w)
 			if id.contains(":"):

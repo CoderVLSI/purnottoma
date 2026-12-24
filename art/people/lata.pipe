@@ -1,0 +1,19 @@
+# Lata, who brings the water: a clay pot on her head, one hand up to steady it.
+skin_c = "#9a6440"
+cloth_c = "#2f8a86"
+sash_c = "#f2d06a"
+gold_c = "#c98a3a"
+hair_c = "#1c1210"
+lip_c = "#8f4038"
+eye_c = "#4a2f18"
+crown_n = 0
+hair_len = 0.6
+bulk = 0.88
+grip = ["hand_l",(0.205,-0.02,1.93),(1,-0.2,0.2)]
+#--- parts
+blouse = join(loft([ring(1.20,0.128,0.098,-0.004), ring(1.30,0.158,0.116,-0.008), ring(1.40,0.166,0.108,-0.002), ring(1.465,0.128,0.088,0.004)]), both(tube([(0.10,0,1.430),(0.185,0,1.440),(0.29,0.003,1.385)],[0.064,0.066,0.060],segs=12))) | bind(p, ["spine","chest","arm_l","arm_r"]) | cloth("#b8452f")
+_c = spline([(-0.15,0.0,1.02),(-0.09,-0.115,1.10),(0.02,-0.150,1.25),(0.10,-0.115,1.40),(0.13,0.0,1.485),(0.13,0.13,1.38),(0.14,0.165,1.10),(0.14,0.17,0.80)],4)
+pallu = sheet(rows=[[(q[0]+v*0.055,q[1]+0.01*abs(v),q[2]-v*0.045) for v in (-1,-0.5,0,0.5,1)] for q in _c], t=0.010) | bind(p, ["hips","spine","chest"]) | cloth(sash_c)
+pad = torus(0.07,0.028,segs=20,rings=8,at=(0,0.01,1.855)) | hd() | cloth("#c2502c")
+pot = revolve([(0,0),(0.08,0),(0.165,0.10),(0.170,0.16),(0.10,0.235),(0.075,0.25),(0.10,0.285),(0.085,0.29),(0,0.25)],segs=22) | move(0,0.01,1.86) | hd() | mat("clay", color="#b86a3c", roughness=0.75)
+stripe = torus(0.171,0.007,segs=24,rings=5,at=(0,0.01,2.005)) | hd() | mat("paint", color="#f6ead0", roughness=0.8)

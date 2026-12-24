@@ -16,4 +16,6 @@ crown_n = 9             # petals of the crown, 0 for none
 crown_h = 0.20
 extra_bones = []        # more bones for a form: (name, head, tail, parent)
 extra_pose = []         # more turns: (bone, turn)
+grip = []               # a hand held to something in every clip: [bone, point, bend]
+staff = 0               # 1: a staff in the hand, so no joined palms
 human = 1            # 0: the form supplies its own head

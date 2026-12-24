@@ -1,0 +1,7 @@
+_w = sin(2*pi*t/1.2)
+_v = sin(2*pi*t/2.4)
+_ix = cycle(rig, "idle")
+_pc = pose(rig, move=(0,0,0.035*abs(_w)), arm_l=(0,-88-14*_w,0), arm_r=(0,88-14*_w,0), forearm_l=(0,-30,0), forearm_r=(0,30,0), chest=(-4,0,0), head=(-6,0,5*_w))
+_pt = pose(rig, move=(0,0,0.006*_v), arm_l=(-14,26,0), forearm_l=(-70+16*_v,0,0), arm_r=(0,-30,0), forearm_r=(-14,0,0), head=(3*_v,0,6*_v), chest=(0,0,3*_v))
+_pq = pose(rig, move=(0,0,-0.78), thigh_l=(-84,0,38), thigh_r=(-84,0,-38), shin_l=(128,0,0), shin_r=(128,0,0), foot_l=(40,0,0), foot_r=(40,0,0), arm_l=(-22,30,0), arm_r=(-22,-30,0), forearm_l=(-45,0,0), forearm_r=(-45,0,0), chest=(3+_v,0,0), head=(4*_v,0,8*_v), sash=(-70,0,0), sash2=(-10,0,0))
+p = _pb if clip=="bless" else (_pc if clip=="cheer" else (_pt if clip=="talk" else (_pq if clip=="sit" else cycle(rig, "walk" if clip=="walk" else "idle"))))

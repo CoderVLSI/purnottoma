@@ -23,6 +23,7 @@ var _weapon_label: Label
 var _msg: Label
 var _prompt: Label
 var _keys: Label
+var _task: Label
 var _who: Label
 var _said: Label
 var _said_tween: Tween
@@ -131,6 +132,13 @@ func _ready() -> void:
 	_prompt.set_anchors_and_offsets_preset(Control.PRESET_HCENTER_WIDE)
 	_prompt.anchor_top = 0.68
 	_prompt.anchor_bottom = 0.68
+	_prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_prompt.offset_left = 230.0
+	_prompt.offset_right = -230.0
+	_task = label("", 16, Color("#ffe9bc"))
+	_task.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_place(_task, Control.PRESET_TOP_RIGHT)
+	_task.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	var story := VBoxContainer.new()
 	story.modulate.a = 0.0
 	story.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -174,8 +182,10 @@ func watch(w: World) -> void:
 	w.message.connect(say)
 	w.whisper.connect(whisper)
 	(_who.get_parent() as Control).modulate.a = 0.0
-	if w is Hub:
-		(w as Hub).prompt.connect(func(t: String) -> void: _prompt.text = t)
+	w.prompt.connect(func(t: String) -> void: _prompt.text = t)
+	var low := 0.84 if w is Kingdom else 0.68       # in the kingdom people talk: below him, not across him
+	_prompt.anchor_top = low
+	_prompt.anchor_bottom = low
 	_key_help()
 
 func unwatch() -> void:
@@ -201,7 +211,7 @@ func say(text: String, seconds := 2.0) -> void:
 func whisper(who: String, text: String) -> void:
 	var box := _who.get_parent() as Control
 	_who.text = who
-	_said.text = "“%s”" % text
+	_said.text = "“%s”" % text if who != "" else text
 	if _said_tween:
 		_said_tween.kill()
 	_said_tween = create_tween()
@@ -220,6 +230,7 @@ func _process(_dt: float) -> void:
 	(_vignette.material as ShaderMaterial).set_shader_parameter("hurt", clampf(1.0 - p.hp / 45.0, 0.0, 1.0) if world.combat else 0.0)
 	var st := world as Stage
 	_heart.visible = st != null
+	_task.text = (world as Kingdom).task if world is Kingdom and not (world as Kingdom).filming else ""
 	_heart_label.visible = st != null
 	_weapon_label.get_parent().visible = st != null
 	var b: Enemy = st.boss if st else null
@@ -363,6 +374,11 @@ func place_menu(n: int) -> void:
 		if won:
 			t.add_theme_stylebox_override("normal", panel(Color(Color(Game.form(l.form).sash as String).darkened(0.62), 0.9), Color(Game.form(l.form).sash as String).lightened(0.2)))
 		v.add_child(t)
+	if n == 1:
+		var k := _button("Walk in Vanapura, the forest kingdom", "kingdom", true, 19)
+		k.custom_minimum_size = Vector2(560, 60)
+		k.add_theme_stylebox_override("normal", panel(Color(0.10, 0.27, 0.13, 0.94), GOLD, 2))
+		v.add_child(k)
 	v.add_child(_button("Back to the gate", "gate"))
 	_focus_first(v)
 

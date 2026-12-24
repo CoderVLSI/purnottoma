@@ -4,6 +4,9 @@ uniform vec3 col_a : source_color = vec3(0.25, 0.35, 0.15);
 uniform vec3 col_b : source_color = vec3(0.45, 0.36, 0.22);
 uniform float freq = 0.12;
 uniform float tiles = 0.0;
+uniform sampler2D streets : filter_linear_mipmap, repeat_disable, hint_default_black;	// red: trodden earth, green: paving, blue: lamplight
+uniform float street_size = 0.0;
+uniform float lamplight = 0.0;
 varying vec3 wp;
 float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -13,6 +16,20 @@ void fragment() {
 	vec2 p = wp.xz * freq;
 	float f = n(p) * 0.5 + n(p * 2.7) * 0.3 + n(p * 9.0) * 0.2;
 	vec3 c = mix(col_a, col_b, smoothstep(0.3, 0.7, f)) * (0.85 + 0.3 * n(p * 40.0));
+	if (street_size > 0.0) {
+		vec2 uv = wp.xz / street_size + 0.5;
+		if (uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0) {
+			vec3 s = texture(streets, uv).rgb;
+			c = mix(c, vec3(0.42, 0.27, 0.14) * (0.8 + 0.35 * n(p * 22.0)) * (0.9 + 0.2 * f), s.r);
+			vec2 g = wp.xz * 0.9 + vec2(0.0, n(floor(wp.xz * 0.9)) * 0.0);
+			vec2 cell = vec2(g.x + 0.5 * mod(floor(g.y), 2.0), g.y);
+			vec2 e = min(fract(cell), 1.0 - fract(cell));
+			vec3 slab = vec3(0.40, 0.36, 0.29) * (0.8 + 0.35 * h(floor(cell)));
+			slab *= mix(0.55, 1.0, smoothstep(0.02, 0.02 + max(0.05, fwidth(g.x) * 1.5), min(e.x, e.y)));
+			c = mix(c, slab, s.g);
+			EMISSION = c * vec3(1.0, 0.55, 0.2) * s.b * lamplight * 1.6;
+		}
+	}
 	if (tiles > 0.0) {          // rings of marble slabs with gold between them
 		float r = length(wp.xz);
 		float ring = floor(r / tiles);

@@ -24,6 +24,8 @@ var cleared: int:               ## places at peace
 var legends: Array = []         ## why each form came, one for each battle
 var arms := {}                  ## the weapon of each form, by its id
 var mortals: Array = []         ## he as a mortal, and as the form of all forms: only in the battles that call for them
+var kingdom_data := {}           ## the forest kingdom: places, people, words
+var kingdom := {}                ## what was done there
 var beheld := false             ## the form of all forms was seen
 var seen_opening := false
 var form_id := ""               ## "" is Purushottama himself
@@ -49,6 +51,8 @@ func _ready() -> void:
 	teachings = _json("res://data/story.json").teachings
 	lives = _json("res://data/story.json").lives
 	legends = _json("res://data/legends.json")
+	kingdom_data = _json("res://data/kingdom.json")
+	kingdom = _new_kingdom()
 	var a: Dictionary = _json("res://data/arms.json")
 	arms = a.arms
 	mortals = a.mortals
@@ -174,7 +178,7 @@ func save_game() -> void:
 		return
 	var f := FileAccess.open(SAVE, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"unlocked": unlocked, "freed": freed, "heard": heard, "battles": battles, "beheld": beheld, "opening": seen_opening, "sens": sensitivity}))
+		f.store_string(JSON.stringify({"unlocked": unlocked, "freed": freed, "heard": heard, "battles": battles, "beheld": beheld, "kingdom": kingdom, "opening": seen_opening, "sens": sensitivity}))
 
 func load_game() -> void:
 	if not FileAccess.file_exists(SAVE):
@@ -191,7 +195,23 @@ func restore(d: Dictionary) -> void:
 	battles = clampi(int(d.get("battles", int(d.get("cleared", 0)) * 3)), 0, legends.size())      # older saves counted places
 	beheld = bool(d.get("beheld", false))
 	seen_opening = bool(d.get("opening", false))
+	kingdom = _new_kingdom()
+	var k: Variant = d.get("kingdom", {})
+	if k is Dictionary:
+		for i: String in ["seen", "night", "fest"]:
+			kingdom[i] = bool(k.get(i, false))
+		for t: Dictionary in kingdom_data.deeds:
+			for i: Variant in k.get(t.id, []):
+				if int(i) >= 0 and int(i) < int(t.total) and not (kingdom[t.id] as Array).has(int(i)):
+					(kingdom[t.id] as Array).append(int(i))
 	sensitivity = clampf(float(d.get("sens", 1.0)), 0.3, 3.0)
+
+func _new_kingdom() -> Dictionary:
+	return {"seen": false, "night": false, "fest": false, "lamps": [], "trees": [], "children": []}
+
+## All three tasks in the forest kingdom are finished.
+func kingdom_done() -> bool:
+	return battles >= 3 and (kingdom_data.deeds as Array).all(func(t: Dictionary) -> bool: return (kingdom[t.id] as Array).size() >= int(t.total))
 
 func has_progress() -> bool:
 	return seen_opening or battles > 0 or not unlocked.is_empty()
@@ -202,6 +222,7 @@ func reset() -> void:
 	heard = []
 	battles = 0
 	beheld = false
+	kingdom = _new_kingdom()
 	seen_opening = false
 	form_id = ""
 	weapon_index = 0

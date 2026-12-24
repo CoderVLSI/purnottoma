@@ -19,11 +19,18 @@ From Vaikuntha he goes out to protect Earth and the devas, and awakens twenty-fo
   Can Hold*: a deaf mother's son, a friend and a guide (seven chapters). Each of the two has a battle fought as a mortal, without powers. Halayogi, *The King Who Held the Plough*: a ploughman who teaches a king (one short tale). Whoever has heard all
   of Dipadhara's life sees one more scene after the ending. The stories are original; the lamp of remembering replays them
 - **Eight teachings:** after each battle someone asks a hard question and is answered. They can be read again at the lamp in Vaikuntha
+- **A kingdom to walk in:** Vanapura, the City of Groves, on Earth: a gate, a market street, the Mother Tree, a lotus tank, the wedding
+  grove, the queen's hall, and more than a hundred people who walk, trade, talk, sit and greet him. It is empty and smoky at first and
+  fills with life with each of the first three battles, which can be begun from its streets. Nine people have a story to tell, four stones hold
+  the history, and the three forms that came for its people each have a peaceful task: lamps to light, trees to plant, hidden children to bring
+  home. Then the queen calls the Night of Lamps
 - **Three places only:** Vaikuntha (the hub), Earth and Svarga (four places each, three battles in each place), with two bosses
 - **In-engine cutscenes:** opening, every place, before and after each of the 24 battles, both bosses, an awakening for each form, and an ending
 - **Everything 3D is modelled in code** with [Bob](https://github.com/bndrwe/bob); music and effects are synthesised by a script
 
 ![Scenes from the story](docs/story.png)
+
+![Vanapura, the forest kingdom](docs/vanapura.png)
 
 ## Play
 Open the folder in Godot 4.7 or newer (standard build) and press F5.
@@ -63,9 +70,12 @@ BOB=/path/to/bob python3 tools/build_models.py              # all models from ar
 BOB=/path/to/bob python3 tools/build_models.py vajrakaya    # one
 python3 tools/write_story.py                                # creation, teachings, people, legends, lives
 python3 tools/make_audio.py                                 # music and effects (numpy, ffmpeg)
+python3 tools/kingdom_map.py                                # the streets of the kingdom, from data/kingdom.json
+BOB=/path/to/bob python3 tools/build_models.py --crowd /tmp/crowd meera raghu    # the people of the crowd, then
+godot --headless --path . -s tools/bake_crowd.gd -- /tmp/crowd                   # their light meshes in assets/crowd
 ```
 The cutscenes are voiced with ElevenLabs. The cast and every line are in `tools/voice_cast.json`; the scenes time themselves to the
-recordings, and a line without one shows as a subtitle (the human lives, the scenes around the 24 battles and Vishvarupa are cast, but not recorded yet; Sumati speaks with her hands). To record a line again, delete its file in `assets/audio/voice` and run:
+recordings, and a line without one shows as a subtitle (the human lives, the kingdom, the scenes around the 24 battles and Vishvarupa are cast, but not recorded yet; Sumati speaks with her hands). To record a line again, delete its file in `assets/audio/voice` and run:
 ```sh
 ELEVENLABS_API_KEY=... python3 tools/make_voices.py          # --dry shows how many characters it would use
 ```
@@ -77,6 +87,7 @@ godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- logic     # w
 godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- stage 1   # a bot plays the three battles of a place
 godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- arms      # every weapon of every form
 godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- flow 1    # the whole game around a place
+godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- kingdom   # the forest kingdom, its tasks and its festival
 ```
 
 ## Sources of the teachings

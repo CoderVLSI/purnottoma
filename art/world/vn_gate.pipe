@@ -1,0 +1,10 @@
+# The south gate of Vanapura: two trees that were bent toward each other as saplings, and have held hands since. 11 m tall
+#include vn
+def side(s) = [tube([(s*4.6,0,-0.2),(s*4.7,0,2.4),(s*4.3,0,5),(s*2.8,0,7.6),(0,0,8.8),(-s*1.4,0,9.3)],[0.95,0.62,0.55,0.45,0.34,0.12],segs=11),tube([(s*4.4,0,3),(s*4.9,0.1,5.6),(s*5.6,0,8.4)],[0.4,0.3,0.12],segs=8)]+[tube([(s*4.6,0,0.8),(s*4.6+1.6*cos(radians(a)),1.6*sin(radians(a)),-0.1)],[0.45,0.12],segs=6) for a in range(0,360,60)]
+trunk_ = bark(join(side(-1)+side(1)))
+leaf_ = leafy(join([puff(5.9*cos(radians(a)),0.9*sin(i*2),4.6+5.4*sin(radians(a)),1.05+0.4*rand(i),i) for (i,a) in [(k,20+140*k/14) for k in range(15)]]+[puff(s*5.7,0.6*k,8.6+0.5*k,1.3,k+30) for s in (-1,1) for k in (-1,0,1)]))
+flow_ = bloom(join([icosphere(0.13,1) | move((5.9+0.5*rand(i))*cos(radians(20+2.7*i)),-1.05-0.25*rand(i+9),4.4+5.4*sin(radians(20+2.7*i))+0.8*(rand(i+3)-0.5)) for i in range(52)]),(0.98,0.70,0.30))
+beam_ = timber(join([box(6.4,0.35,0.5) | move(0,0,5.6), box(0.12,0.12,1.4) | move(-2.4,0,6.4), box(0.12,0.12,1.7) | move(2.4,0,6.4)]))
+sign_ = paint(join([extrude2d([(0,-0.14),(0.12,0),(0,0.14),(-0.12,0)],0.05) | rot(90,0,0) | move(-2.8+0.4*i,-0.17,5.6) for i in range(15)]))
+lamp_ = brass(join([revolve([(0,0.5),(0.05,0.5),(0.2,0.34),(0.2,0.08),(0.1,0),(0,0)],segs=10) | move(x,0,4.6) for x in (-2.4,-0.8,0.8,2.4)]+[tube([(x,0,5.0),(x,0,5.5)],0.02,segs=4) for x in (-2.4,-0.8,0.8,2.4)]))
+glow_ = warm(join([sphere(0.13,segs=10,rings=8,at=(x,-0.12,4.8)) for x in (-2.4,-0.8,0.8,2.4)]))

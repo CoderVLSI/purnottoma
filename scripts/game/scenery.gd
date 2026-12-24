@@ -108,7 +108,7 @@ static func put(root: Node3D, id: String, pos: Vector3, yaw := 0.0, s := 1.0, sh
 	return n
 
 ## Copies of one model as MultiMeshes: many plants for a few draw calls.
-static func scatter(root: Node3D, id: String, places: Array[Transform3D]) -> void:
+static func scatter(root: Node3D, id: String, places: Array[Transform3D], shadow := true) -> void:
 	var src := Game.model(id)
 	for m in Game.meshes(src):
 		if m.mesh == null:
@@ -127,6 +127,8 @@ static func scatter(root: Node3D, id: String, places: Array[Transform3D]) -> voi
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
 		mi.material_override = m.material_override
+		if not shadow:
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(mi)
 	src.free()
 
@@ -140,6 +142,11 @@ static func arena(root: Node3D, stage: Dictionary, radius: float) -> Array:
 	var heaven: bool = stage.realm == "svarga"
 	light(root, th, -24.0 if stage.id in ["mountain", "court", "fields", "pass", "field_night"] else -42.0, 1.0 if stage.id in ["mountain", "court", "pass", "field_night"] else 0.0, 0.0045, 0.62 if stage.id == "court" else (0.68 if heaven else 1.0))
 	ground(root, th["a"], th["b"], radius + (7.0 if heaven else 90.0), 3.2 if heaven else 0.0)
+	if stage["id"] == "forest":                    # the roofs of Vanapura between the trees
+		for i in 11:
+			var a := TAU * (i + 0.5) / 11.0
+			var at := Vector3(sin(a), 0, cos(a)) * (radius + 13.0 + 5.0 * (i % 3))
+			put(root, ["vn_house", "vn_house2", "vn_house", "vn_treehouse"][i % 4], at, a + PI, 1.0, i % 2 == 0)
 	if th.has("sea"):
 		water(root, 0.18, "#2b7f95", "#dff4ee", 300.0, Vector3(0, 0, -150.0 - radius - 4.0))
 	var obstacles: Array = []

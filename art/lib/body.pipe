@@ -9,6 +9,7 @@ if_cast = pose(cycle(rig,"idle"), arm_l=(20*_c,-75*_c,0), arm_r=(20*_c,75*_c,0),
 if_bless = pose(rig, arm_r=(-25,-8,0), forearm_r=(-105,0,0), arm_l=(0,28,0), forearm_l=(-20,0,0), chest=(1.5*_br,0,0), head=(3+1.5*_br,0,0), move=(0,0,0.02*_br))
 p = if_cast if clip=="cast" else (if_bless if clip=="bless" else cycle(rig, clip))
 p = pose(p, extra_pose)
+p = reach(p, grip[0], grip[1], bend=grip[2]) if len(grip)>0 else p
 p = pose(p, sash=26, sash2=-10) if clip=="run" else p
 p = jiggle(p, ["hair","sash"], stiffness=1.8, damping=0.25, bend=40)
 

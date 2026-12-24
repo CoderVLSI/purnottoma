@@ -210,6 +210,9 @@ func _camera(dt: float) -> void:
 	_cam.fov = lerpf(_cam.fov, 62.0 - 14.0 * near, 1.0 - exp(-10.0 * dt))
 	var target := position + Vector3.UP * 1.75 * (big * 0.8 if big > 1.0 else 1.0)
 	var want := target + b * Vector3(0.55 + 0.45 * near, 0.35, (5.6 - 2.2 * near) * (big * 0.8 if big > 1.0 else 1.0))
+	if big > 1.0:                   # the form of all forms is so large that he would hide his foe: look past his shoulder
+		want += Basis(Vector3.UP, cam_yaw) * Vector3(2.6, 1.6, 1.5)
+	want = world.in_sight(target, want)
 	want.y = maxf(want.y, 0.35)
 	_cam.global_position = _cam.global_position.lerp(want, 1.0 - exp(-16.0 * dt)) if _cam.global_position.distance_to(want) < 15.0 else want
 	_cam.global_basis = b

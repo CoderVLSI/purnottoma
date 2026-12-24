@@ -1,0 +1,8 @@
+# The lotus tank: a ring of stone steps, 22 m across, water is added by the game
+#include vn
+def rg(a,b,h) = cyl(b,h,segs=48,z0=0) - cyl(a,3,segs=48)
+stone_ = stone(join([rg(9.6,11.2,0.22),rg(8.9,10.2,0.45)]))
+posts_ = stone(join([revolve([(0,0),(0.3,0),(0.3,0.5),(0.2,0.6),(0.24,0.95),(0,1.15)],segs=10) | move(10.7*cos(radians(a)),10.7*sin(radians(a)),0) for a in range(0,360,30)]))
+pads_ = leafy(join([cyl(0.5+0.3*rand(i),0.03,segs=14) | move((2+6*rand(i+9))*cos(i*2.4),(2+6*rand(i+9))*sin(i*2.4),0.36) for i in range(26)]),(0.22,0.46,0.24))
+def pet(a,o,h) = tube([(0,0,0),(o*0.7*cos(a),o*0.7*sin(a),h*0.5),(o*cos(a),o*sin(a),h)],[0.05,0.11,0.015],segs=6)
+flow_ = bloom(join([join([pet(2*pi*k/7,0.30,0.26) for k in range(7)]+[pet(2*pi*k/5+0.3,0.14,0.34) for k in range(5)]) | move((2.5+5*rand(i+3))*cos(i*2.4+0.4),(2.5+5*rand(i+3))*sin(i*2.4+0.4),0.38) for i in range(13)]),(0.96,0.55,0.66))

@@ -1,0 +1,17 @@
+# Gopal, a fruit seller: round, cheerful, a yellow turban, a basket held on his shoulder.
+skin_c = "#85573a"
+cloth_c = "#efe6d0"
+sash_c = "#b03a4a"
+hair_c = "#221a18"
+lip_c = "#7a3e30"
+eye_c = "#38240f"
+crown_n = 0
+hair_len = 0
+bulk = 1.12
+grip = ["hand_r",(-0.40,-0.14,1.50),(-1,-0.2,-1)]
+#--- parts
+shirt = join(loft([ring(0.95,0.198,0.150), ring(1.10,0.175,0.133), ring(1.30,0.205,0.145), ring(1.42,0.202,0.126), ring(1.49,0.106,0.089,0.004)]), both(tube([(0.10,0,1.430),(0.20,0,1.440),(0.33,0.003,1.350)],[0.080,0.082,0.078],segs=12))) | bind(p, ["hips","spine","chest","arm_l","arm_r"]) | cloth("#d98a2a")
+turban = join([torus(0.090+0.010*k,0.036,segs=28,rings=8) | scale(0.95,1.02,1) | rot(10-7*k,8*(1-2*(k%2)),0) | move(0,0.014,1.808+0.032*k) for k in (0,1,2)], sphere(0.088,segs=18,rings=12) | scale(1,1.05,0.8) | move(0,0.02,1.87)) | hd() | cloth("#eec23e")
+moustache = both(tube([(0.004,-0.112,1.697),(0.034,-0.104,1.694),(0.062,-0.086,1.712)],[0.009,0.009,0.003],segs=7)) | hd() | mat("hair", color=hair_c, roughness=0.6)
+basket = revolve([(0,0),(0.12,0),(0.19,0.15),(0.17,0.15),(0.10,0.03),(0,0.03)],segs=18) | move(-0.24,0.0,1.52) | bind(p, "chest") | mat("basket", color="#b88a48", roughness=1)
+fruit = join([sphere(0.045,segs=8,rings=6,at=(-0.24+0.11*sqrt((i+0.5)/14)*cos(i*2.4),0.11*sqrt((i+0.5)/14)*sin(i*2.4),1.66+0.05*(1-i/14))) for i in range(14)]) | bind(p, "chest") | mat("fruit", color="#ee8a24", roughness=0.6)

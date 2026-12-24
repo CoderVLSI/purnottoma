@@ -1,0 +1,17 @@
+# Vriddha, keeper of the stones: very old, a white beard to his chest, a bark-brown wrap and a staff.
+skin_c = "#7f5638"
+cloth_c = "#a8794a"
+sash_c = "#e8dcc0"
+hair_c = "#eeeae2"
+lip_c = "#6a4030"
+eye_c = "#3a2c1c"
+crown_n = 0
+hair_len = 0.7
+bulk = 0.84
+staff = 1
+grip = ["hand_l",(0.40,-0.19,1.14),(1,0.6,-0.4)]
+extra_pose = [("spine",6),("chest",6),("head",-8)]
+#--- parts
+beard = join(sphere(0.066,segs=16,rings=12) | scale(1.0,0.75,0.9) | move(0,-0.060,1.632), tube([(0,-0.085,1.64),(0,-0.130,1.52),(0,-0.135,1.40),(0,-0.120,1.31)],[0.060,0.062,0.045,0.010],segs=12) | scale(1,0.8,1) | move(0,-0.016,0), both(tube([(0.082,-0.020,1.720),(0.078,-0.045,1.670),(0.050,-0.075,1.640)],[0.014,0.022,0.026],segs=8)), both(tube([(0.004,-0.114,1.695),(0.030,-0.108,1.686),(0.052,-0.092,1.655)],[0.010,0.012,0.004],segs=7))) | hd() | mat("hair", color=hair_c, roughness=0.7)
+wrap = loft([ring(1.02,0.160,0.120,0.004), ring(1.20,0.165,0.122,0.000), ring(1.36,0.190,0.124,0.004), ring(1.45,0.150,0.100,0.010)]) | bind(p, ["hips","spine","chest"]) | cloth("#c9b48a")
+stick = tube([(0.415,-0.255,0.02),(0.42,-0.26,0.9),(0.41,-0.255,1.55),(0.45,-0.26,1.70),(0.39,-0.26,1.76)],[0.016,0.018,0.020,0.022,0.012],segs=8) | bind(p, "hips") | mat("wood", color="#6a4a2c", roughness=0.8)

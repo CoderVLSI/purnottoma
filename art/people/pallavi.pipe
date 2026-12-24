@@ -1,0 +1,19 @@
+# Queen Pallavi of Vanapura: a leaf-green sari with a marigold border, a crown that is a living vine.
+skin_c = "#8a5a3a"
+cloth_c = "#2f7a46"
+sash_c = "#f0a83a"
+gold_c = "#e8b04a"
+hair_c = "#15100f"
+lip_c = "#8a3a34"
+eye_c = "#3e2a16"
+crown_n = 0
+hair_len = 0.9
+bulk = 0.90
+#--- parts
+blouse = join(loft([ring(1.20,0.128,0.098,-0.004), ring(1.30,0.158,0.116,-0.008), ring(1.40,0.166,0.108,-0.002), ring(1.465,0.128,0.088,0.004)]), both(tube([(0.10,0,1.430),(0.185,0,1.440),(0.29,0.003,1.385)],[0.064,0.066,0.060],segs=12))) | bind(p, ["spine","chest","arm_l","arm_r"]) | cloth("#8c2f2a")
+_c = spline([(-0.15,0.0,1.02),(-0.09,-0.115,1.10),(0.02,-0.150,1.25),(0.10,-0.115,1.40),(0.13,0.0,1.485),(0.13,0.13,1.38),(0.14,0.165,1.10),(0.14,0.17,0.80)],4)
+pallu = sheet(rows=[[(q[0]+v*0.055,q[1]+0.01*abs(v),q[2]-v*0.045) for v in (-1,-0.5,0,0.5,1)] for q in _c], t=0.010) | bind(p, ["hips","spine","chest"]) | cloth(sash_c)
+necklace = join([tube([(0.085*sin(radians(a))*1.1,-0.075-0.045*cos(radians(a)),1.475-0.055*cos(radians(a))) for a in range(-80,81,16)],0.008,segs=6)]+[sphere(0.012,segs=8,rings=6,at=(0.095*sin(radians(a)),-0.082-0.045*cos(radians(a)),1.445-0.055*cos(radians(a)))) for a in range(-64,65,16)]) | bind(p, "chest") | gold()
+vine = join([tube([(0.098*cos(radians(a)),0.012+0.108*sin(radians(a)),1.800+0.008*sin(radians(a*4))) for a in range(0,361,20)],0.010,segs=6)]+[tube([(0.10*cos(radians(a)),0.012+0.11*sin(radians(a)),1.80),(0.118*cos(radians(a+6)),0.012+0.128*sin(radians(a+6)),1.835+0.03*max(0,-sin(radians(a)))),(0.112*cos(radians(a+10)),0.012+0.122*sin(radians(a+10)),1.875+0.05*max(0,-sin(radians(a))))],[0.008,0.022,0.003],segs=6) | scale(1,1,1) for a in range(0,360,24)]) | hd() | mat("leaf", color="#6fae3a", roughness=0.7)
+buds = join([sphere(0.015,segs=8,rings=6,at=(0.106*cos(radians(a)),0.012+0.118*sin(radians(a)),1.812)) for a in range(12,360,24)]) | hd() | mat("bud", color="#ffd25a", roughness=0.5)
+bangles = both(join([cyl(0.036,0.009,segs=16) | rot(0,-37,0) | move(0.545-0.013*k,-0.014,1.079+0.017*k) for k in range(4)])) | bind(p, ["forearm_l","forearm_r"]) | gold()

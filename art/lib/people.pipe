@@ -1,6 +1,6 @@
 _pw = sin(pi*t/2)
 _pj = pose(rig, move=(0,0,0.004*_br), chest=(2+1.2*_br,0,0), head=(10+1.5*_br,0,0))
-_pb = reach(reach(_pj, "hand_l", (0.024,-0.225,1.265), bend=(1,0.25,-0.75), turn=(172,-31,0)), "hand_r", (-0.024,-0.225,1.265), bend=(-1,0.25,-0.75), turn=(172,31,0))
+_pb = pose(cycle(rig,"idle"), chest=(5+2*_br,0,0), head=(12+2*_br,0,0)) if staff else reach(reach(_pj, "hand_l", (0.024,-0.225,1.265), bend=(1,0.25,-0.75), turn=(172,-31,0)), "hand_r", (-0.024,-0.225,1.265), bend=(-1,0.25,-0.75), turn=(172,31,0))
 _pk = pose(rig, move=(0,0,-0.70+0.004*_pw), thigh_l=(-68,-6,0), thigh_r=(-68,6,0), shin_l=(152,0,0), shin_r=(152,0,0), foot_l=(48,0,0), foot_r=(48,0,0), spine=(16+1.5*_pw,0,0), chest=(16+1.5*_pw,0,0), head=(20+2*_pw,3*_pw,0), sash=(-62,0,0), sash2=(-20,0,0))
 _ps = reach(reach(_pk, "hand_l", (0.050,-0.470,0.860+0.006*_pw), bend=(0.8,-0.2,-0.8), turn=(200,-31,0)), "hand_r", (-0.050,-0.470,0.860+0.006*_pw), bend=(-0.8,-0.2,-0.8), turn=(200,31,0))
 p = _ps if clip=="sorrow" else (_pb if clip=="bless" else cycle(rig, clip))

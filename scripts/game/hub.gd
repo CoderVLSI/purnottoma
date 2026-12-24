@@ -3,7 +3,6 @@ extends World
 ## Vaikuntha: a shrine for every form, and the gate to Earth and Svarga.
 
 signal gate_used
-signal prompt(text: String)
 signal lamp_used
 signal teller_used(life: Dictionary)
 

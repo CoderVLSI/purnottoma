@@ -1,0 +1,5 @@
+# A street lamp of Vanapura, unlit; the flame is added by the game. 2.7 m
+#include vn
+wood_ = timber(join([tube([(0,0,0),(0.03,0,1.2),(0,0,2.2)],[0.11,0.07,0.08],segs=7), tube([(0,0,1.7),(0.25,0,1.95),(0.05,0,2.2)],0.035,segs=5), tube([(0,0,1.7),(-0.25,0,1.95),(-0.05,0,2.2)],0.035,segs=5)]))
+bowl_ = brass(join([revolve([(0,0),(0.08,0),(0.24,0.12),(0.30,0.24),(0.26,0.24),(0.2,0.14),(0,0.08)],segs=16) | move(0,0,2.18), torus(0.29,0.02,segs=18,rings=5,at=(0,0,2.42))]))
+stone_ = stone(cyl(0.3,0.18,segs=10,z0=0))

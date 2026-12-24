@@ -1,0 +1,5 @@
+# A standing stone with a carved face toward -y, 2.4 m
+#include vn
+stone_ = stone(join([loft([(0,[(0.62*cos(2*pi*i/14),0.26*sin(2*pi*i/14)) for i in range(14)]),(1.2,[(0.60*cos(2*pi*i/14),0.23*sin(2*pi*i/14)) for i in range(14)]),(2.05,[(0.46*cos(2*pi*i/14),0.19*sin(2*pi*i/14)) for i in range(14)]),(2.4,[(0.16*cos(2*pi*i/14),0.1*sin(2*pi*i/14)) for i in range(14)])]), cyl(0.95,0.2,segs=14,z0=0)]))
+carve_ = brass(join([box(0.55-0.05*(k%3),0.03,0.035) | move(0.02*(k%2),-0.245+0.006*k,0.75+0.14*k) for k in range(6)]+[torus(0.15,0.02,segs=18,rings=5) | rot(90,0,0) | move(0,-0.205,1.85)]+[tube([(0,-0.215,1.72),(0,-0.205,1.95)],0.018,segs=5)]))
+moss_ = leafy(join([puff(0.75*cos(i*1.9),0.6*sin(i*1.9),0.16,0.16+0.08*rand(i),i) for i in range(9)]))

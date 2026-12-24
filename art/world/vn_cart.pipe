@@ -1,0 +1,6 @@
+# An ox cart with pots and hay, 3 m long
+#include vn
+def wheel(x) = join([torus(0.52,0.06,segs=20,rings=6)]+[tube([(0,0,0),(0.5*cos(radians(a)),0.5*sin(radians(a)),0)],0.03,segs=5) for a in range(0,360,45)]+[cyl(0.1,0.16,segs=10)]) | rot(0,90,0) | move(x,0,0.55)
+wood_ = timber(join([wheel(-0.85),wheel(0.85),box(1.4,2.4,0.1) | move(0,0,0.85)]+[box(0.07,2.4,0.4) | move(x,0,1.1) for x in (-0.68,0.68)]+[tube([(x,-1.1,0.8),(x*0.4,-2.6,0.55)],0.05,segs=6) for x in (-0.5,0.5)]))
+hay_ = join([puff(0.3*sin(i*2),0.35+0.16*i,1.15,0.42,i) for i in range(5)]) | smooth(60) | mat("vn_hay",color=(0.86,0.70,0.36),roughness=1)
+pots_ = join([revolve([(0,0),(0.12,0),(0.25,0.18),(0.22,0.34),(0.12,0.42),(0.16,0.48),(0,0.48)],segs=14) | move(x,y,0.9) for (x,y) in ((-0.33,-0.8),(0.3,-0.75),(0,-0.35))]) | smooth(50) | mat("vn_clay",color=(0.76,0.38,0.22),roughness=0.8)

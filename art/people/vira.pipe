@@ -1,0 +1,21 @@
+# Vira, captain of the forest watch: a leaf cape, a leather band, a long spear.
+skin_c = "#7a4d30"
+cloth_c = "#8a6a3a"
+sash_c = "#3f6a34"
+hair_c = "#1a1412"
+lip_c = "#6a3a2c"
+eye_c = "#2f2012"
+crown_n = 0
+hair_len = 0
+bulk = 1.06
+staff = 1
+grip = ["hand_l",(0.42,-0.17,1.12),(1,0.6,-0.4)]
+#--- parts
+_cap = sphere(0.112,segs=24,rings=16) | scale(0.88,0.97,1.05) | move(0,0.014,1.748) | cut(box(0.4,0.2,0.26,at=(0,-0.150,1.655)))
+hair = join(_cap, sphere(0.045,segs=14,rings=10) | move(0,0.09,1.835)) | hd() | mat("hair", color=hair_c, roughness=0.6)
+beard = both(tube([(0.004,-0.110,1.695),(0.030,-0.101,1.690),(0.052,-0.084,1.668)],[0.008,0.009,0.003],segs=7)) | hd() | mat("hair", color=hair_c, roughness=0.6)
+shirt = join(loft([ring(0.95,0.186,0.138), ring(1.10,0.164,0.123), ring(1.30,0.192,0.134), ring(1.42,0.190,0.117), ring(1.49,0.099,0.082,0.004)]), both(tube([(0.10,0,1.430),(0.20,0,1.440),(0.33,0.003,1.350)],[0.068,0.070,0.066],segs=12))) | bind(p, ["hips","spine","chest","arm_l","arm_r"]) | cloth("#5a4a34")
+cape = join([sheet(rows=[[((0.195+0.030*k)*sin(radians(a+12*(k%2)))*(1+0.25*u),0.02+(0.15+0.022*k)*cos(radians(a+12*(k%2)))*(1+0.25*u)*0.95,1.50-0.075*k-0.13*u) for a in (c-13*(1-0.8*u),c,c+13*(1-0.8*u))] for u in (0,0.5,1)],t=0.012) for k in range(4) for c in range(-88,89,22)]) | bind(p, ["chest","shoulder_l","shoulder_r","arm_l","arm_r"]) | cloth("#4f7f36")
+band = tube(ring(1.79,0.099,0.112,0.012)+[ring(1.79,0.099,0.112,0.012)[0]],0.010,segs=6) | hd() | cloth("#c2502c")
+spear = tube([(0.435,-0.235,0.02),(0.435,-0.235,2.05)],0.016,segs=8) | bind(p, "hips") | mat("wood", color="#6a4526", roughness=0.7)
+tip = loft([(2.03,[(0.435+0.02*cos(q),-0.235+0.012*sin(q)) for q in (0,1.57,3.14,4.71)]),(2.10,[(0.435+0.045*cos(q),-0.235+0.012*sin(q)) for q in (0,1.57,3.14,4.71)]),(2.32,[(0.435+0.003*cos(q),-0.235+0.003*sin(q)) for q in (0,1.57,3.14,4.71)])]) | bind(p, "hips") | mat("steel", color="#b8c0c8", metallic=0.7, roughness=0.35)

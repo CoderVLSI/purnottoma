@@ -4,6 +4,7 @@ extends Node3D
 
 signal message(text: String, seconds: float)
 signal whisper(who: String, text: String)
+signal prompt(text: String)      ## what can be done here
 
 var radius := 24.0
 var obstacles: Array = []
@@ -39,6 +40,25 @@ func settle(p: Vector3, r: float) -> Vector3:
 		p.x = flat.x
 		p.z = flat.y
 	return p
+
+## Where the camera can stand on the way from `from` to `to`: before the first house (an obstacle with a height).
+func in_sight(from: Vector3, to: Vector3) -> Vector3:
+	var d := Vector2(to.x - from.x, to.z - from.z)
+	var l := d.length()
+	if l < 0.01:
+		return to
+	d /= l
+	var free := l
+	for o: Array in obstacles:
+		if o.size() < 3:
+			continue
+		var c := Vector2((o[0] as Vector3).x - from.x, (o[0] as Vector3).z - from.z)
+		var along := c.dot(d)
+		var off := absf(c.cross(d))
+		var r: float = o[1] + 0.35
+		if off < r and along > 0.0:
+			free = minf(free, along - sqrt(r * r - off * off))
+	return from.lerp(to, clampf(free / l, 0.12, 1.0))
 
 func bound() -> Array[Soul]:
 	return souls.filter(func(s: Soul) -> bool: return not s.free)

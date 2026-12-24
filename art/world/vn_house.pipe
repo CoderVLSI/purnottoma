@@ -1,0 +1,14 @@
+# A house of Vanapura, 5 m wide, veranda and door toward -y
+#include vn
+stone_ = stone(join([box(5.6,6.6,0.4,z0=0), box(1.6,0.5,0.2,z0=0) | move(0,-3.5,0)]))
+wall_ = plaster(box(4.4,4.2,2.6,z0=0.4) - (pane(1.05,2.05,1) | move(0,1.4,0.42) | move(0,-3.7,0)) | move(0,0.7,0))
+dark_ = warm(join([pane(1.0,2.0,0.05) | move(0,-1.18,0.42)]+[pane(0.7,0.95,0.06) | move(x,-1.43,1.25) for x in (-1.45,1.45)]+[pane(0.7,0.95,0.06) | move(y,-2.23,1.25) | rot(0,0,a) | move(0,0.7,0) for a in (90,-90) for y in (-0.9,0.9)]))
+wood_ = timber(join([col(0.12,2.45) | move(x,-2.95,0.4) for x in (-2.3,-0.85,0.85,2.3)]+[box(5.1,0.18,0.2) | move(0,-2.95,2.92), box(5.0,0.16,0.18) | move(0,2.85,2.95)]+[box(0.2,6.2,0.2) | move(x,-0.1,2.95) for x in (-2.3,2.3)]
+ +[box(0.16,0.16,2.6,z0=0.4) | move(x,y,0) for x in (-2.2,2.2) for y in (-1.4,2.8)]+[rim(1.1,2.1,0.07) | move(0,-1.42,0.42)]+[rim(0.74,1.0,0.05) | move(x,-1.46,1.24) for x in (-1.45,1.45)]+[rim(0.74,1.0,0.05) | move(y,-2.26,1.24) | rot(0,0,a) | move(0,0.7,0) for a in (90,-90) for y in (-0.9,0.9)]
+ +[box(1.25,0.07,0.07) | move(x,-2.95,z) for x in (-1.58,1.58) for z in (0.95,0.6)]+[gable(6.9,6.0,1.9,0.09) | move(0,-0.1,2.95), ridge(6.9,6.0,1.9) | move(0,-0.1,2.95)]))
+gab_ = plaster(join([extrude2d([(-2.3,0),(2.3,0),(1.1,0.75),(0,1.7),(-1.1,0.75)],0.12) | rot(90,0,0) | move(0,y,2.95) for y in (-2.85,2.9)]),(0.78,0.52,0.32))
+roof_ = tiles(roof(7.1,6.3,1.95) | move(0,-0.1,2.98))
+fin_ = brass(join([fin(0.1,0.55,6) | move(0,y,5.1) for y in (-3.5,3.3)]+[sphere(0.13,segs=10,rings=8,at=(0,-3.0,2.45))]))
+paint_ = paint(join([extrude2d([(0,-0.1),(0.08,0),(0,0.1),(-0.08,0)],0.02) | rot(90,0,0) | move(-2.0+0.25*i,-1.41,0.62) for i in range(17) if abs(i-8)>2]+[sphere(0.035,segs=6,rings=4,at=(-2.0+0.25*i,-1.41,2.72)) for i in range(17)]))
+vine_ = leafy(join([puff(-2.35+0.12*sin(i*2),-2.9+0.4*i,3.05+0.10*sin(i*1.7),0.20+0.08*rand(i),i) for i in range(8)]+[puff(2.3,-3.0,0.6+0.35*i,0.17+0.05*rand(i),i+9) for i in range(7)]))
+flow_ = bloom(join([icosphere(0.055,1) | move(-2.5+0.2*rand(i),-3.05+0.4*(i%8),3.05+0.25*rand(i+5)) for i in range(14)]+[icosphere(0.05,1) | move(2.3+0.22*(rand(i)-0.5),-3.2,0.6+0.2*i) for i in range(11)]))

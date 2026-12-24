@@ -9,6 +9,7 @@ var chapter := {}               ## the chapter whose battle is being fought
 var _first := true              ## this battle was not won before
 var _turns := true              ## the form of this battle comes forth in it: always the first time, and later if he goes as himself
 var _chosen_form := ""
+var _from_kingdom := false     ## the battle was begun in the streets of the forest kingdom, and ends there
 var _life_at := Vector3.INF     ## where he stood in Vaikuntha when he sat down to listen
 const LIFE_AFTER := {1: "dipadhara", 3: "halayogi", 5: "nadatanu"}      ## he is born a mortal once these places are at peace
 var _mode := "title"
@@ -95,6 +96,45 @@ func hub(at := Vector3.INF) -> void:
 			if world == h and not _busy and not hud.menu_open():
 				hud.say("Someone is waiting beside %s's shrine" % Game.form(l.form).name, 3.5)
 			return
+
+## Vanapura, the forest kingdom.
+func kingdom(at := Vector3.INF, dance := false) -> void:
+	_mode = "kingdom"
+	_from_kingdom = false
+	get_tree().paused = false
+	await hud.fade(1.0, 0.4)
+	var k := Kingdom.new()
+	k.gate_used.connect(hub)
+	k.battle_wanted.connect(func(b: int) -> void:
+		if not _busy:
+			k.player.control = false
+			start_battle(b)
+			_from_kingdom = true)
+	k.night_wanted.connect(func(on: bool, dancing: bool) -> void:
+		k.player.control = false
+		Game.kingdom.night = on
+		kingdom(Vector3(0, 0, 16.0) if on else Vector3(0, 0, -34.0), on and dancing and not Game.kingdom.fest))
+	_set_world(k)
+	if at.is_finite():
+		k.player.position = at
+	if k.night:
+		k.player.cam_yaw = 0.0
+	Game.music("festival" if k.night else ("earth" if k.level < 2 else "kingdom"), "amb_forest")
+	_mouse(true)
+	if not Game.kingdom.seen or dance:
+		var first: bool = not Game.kingdom.seen
+		k.film("festival" if dance else "arrival")
+		await hud.fade(0.0, 1.0)
+		if first:
+			hud.say(Game.kingdom_data.name, 3.0)
+		Game.kingdom.seen = true
+		if dance:
+			Game.kingdom.fest = true
+			k._count()
+		Game.save_game()
+	else:
+		await hud.fade(0.0, 0.8)
+		hud.say(Game.kingdom_data.name if not k.night else "The Night of Lamps", 2.5)
 
 ## Someone who loved him tells the next part of his life; when all of it was told, he may choose a part to hear again.
 func _listen(life: Dictionary) -> void:
@@ -303,7 +343,11 @@ func _wave_cleared(wave: int) -> void:
 	await hud.fade(0.0, 0.3)
 	hud.say(("%s is at peace" if whole else "%s is not at peace yet") % s.info.name, 2.0)
 	await get_tree().create_timer(2.4).timeout
-	hub()
+	if _from_kingdom:
+		var t: Array = Game.kingdom_data.troubles[battle - 1]
+		kingdom(Vector3(t[0], 0, t[1]) * 0.93)
+	else:
+		hub()
 
 func _lost(why: String) -> void:
 	_mouse(false)
@@ -323,7 +367,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 			if world.player.hp > 0.0 and get_tree().paused:
 				_chosen("back")
 		else:
-			hud.pause_menu(world is Stage)
+			hud.pause_menu(not world is Hub)
 			get_tree().paused = true
 			_mouse(false)
 	elif ev.is_action_pressed("forms_menu") and not hud.menu_open() and world.player.control and not world.combat:
@@ -338,7 +382,7 @@ func _notification(what: int) -> void:
 		e.pressed = true
 		Input.parse_input_event(e)
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and world and world.player and not _busy and not hud.menu_open() and OS.get_cmdline_user_args().is_empty():
-		hud.pause_menu(world is Stage)
+		hud.pause_menu(not world is Hub)
 		get_tree().paused = true
 		_mouse(false)
 
@@ -358,6 +402,8 @@ func _chosen(id: String) -> void:
 	elif id.begins_with("place_"):
 		world.player.control = false
 		hud.place_menu(int(id.trim_prefix("place_")))
+	elif id == "kingdom":
+		kingdom()
 	elif id == "book":
 		hud.book_menu()
 	elif id.begins_with("page_"):
@@ -386,6 +432,7 @@ func _chosen(id: String) -> void:
 		if world is Stage:
 			Game.form_id = _chosen_form
 		chapter = {}
+		_from_kingdom = false
 		hub()
 	elif id == "retry":
 		var wave := (world as Stage).wave

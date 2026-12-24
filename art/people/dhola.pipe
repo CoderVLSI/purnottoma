@@ -1,0 +1,18 @@
+# Dhola, the drummer of the Mother Tree: a long drum slung across the waist.
+skin_c = "#6e472e"
+cloth_c = "#f0ead8"
+sash_c = "#7a3a8a"
+hair_c = "#14100f"
+lip_c = "#66382a"
+eye_c = "#2c1c10"
+crown_n = 0
+hair_len = 0
+bulk = 0.98
+extra_pose = [("forearm_l",(-52,0,0)),("forearm_r",(-52,0,0))]
+#--- parts
+_cap = sphere(0.112,segs=24,rings=16) | scale(0.88,0.97,1.05) | move(0,0.014,1.748) | cut(box(0.4,0.2,0.26,at=(0,-0.150,1.655)))
+hair = _cap | hd() | mat("hair", color=hair_c, roughness=0.6)
+shirt = join(loft([ring(0.95,0.172,0.128), ring(1.10,0.152,0.114), ring(1.30,0.178,0.124), ring(1.42,0.176,0.108), ring(1.49,0.092,0.076,0.004)]), both(tube([(0.10,0,1.430),(0.20,0,1.440),(0.33,0.003,1.350)],[0.068,0.070,0.066],segs=12))) | bind(p, ["hips","spine","chest","arm_l","arm_r"]) | cloth("#7a3a8a")
+drum = revolve([(0,-0.30),(0.105,-0.30),(0.125,-0.22),(0.155,0),(0.125,0.22),(0.105,0.30),(0,0.30)],segs=20) | rot(0,90,0) | move(0,-0.30,1.02) | bind(p, "hips") | mat("drumwood", color="#9a4a26", roughness=0.6)
+skins = join([cyl(0.108,0.012,segs=20) | rot(0,90,0) | move(s*0.304,-0.30,1.02) for s in (-1,1)]) | bind(p, "hips") | mat("drumskin", color="#f2e6cc", roughness=0.8)
+strap = tube([(0.26,-0.27,1.12),(0.20,-0.14,1.36),(0.10,0.02,1.51),(-0.06,0.13,1.34),(-0.20,0.06,1.14),(-0.26,-0.24,1.10)],0.014,segs=6) | bind(p, ["hips","spine","chest"]) | cloth("#c2502c")

@@ -1,0 +1,14 @@
+# A house in a living tree, 13 m tall, with a winding stair
+#include vn
+_t = [(0,0,-0.2),(0.1,0.05,2),(-0.1,0.1,4.5),(0.05,0,7.2),(0.1,0.1,9.2)]
+trunk_ = bark(join([tube(_t,[1.15,0.80,0.72,0.55,0.32],segs=12)]+[tube([(0,0,0.9),(0.95*cos(radians(a)),0.95*sin(radians(a)),0.45),(1.9*cos(radians(a+9)),1.9*sin(radians(a+9)),-0.1)],[0.42,0.32,0.12],segs=7) for a in range(0,360,60)]
+ +[tube([(0,0,z),(1.3*cos(radians(a)),1.3*sin(radians(a)),z+0.9),(2.6*cos(radians(a+15)),2.6*sin(radians(a+15)),z+1.5)],[0.34,0.22,0.10],segs=7) for (a,z) in ((20,8),(110,7.6),(200,8.1),(290,7.7))]))
+wood_ = timber(join([cyl(2.7,0.18,segs=20,z0=4.4)]+[torus(2.6,0.05,segs=24,rings=5,at=(0,0,5.15))]+[tube([(2.6*cos(radians(a)),2.6*sin(radians(a)),4.4),(2.6*cos(radians(a)),2.6*sin(radians(a)),5.17)],0.04,segs=5) for a in range(0,360,24)]
+ +[tube([(0.7*cos(radians(a)),0.7*sin(radians(a)),3.1),(2.4*cos(radians(a)),2.4*sin(radians(a)),4.42)],0.09,segs=5) for a in range(0,360,45)]
+ +[box(0.95,0.34,0.08) | move(1.25,0,0.25+0.235*i) | rot(0,0,-90+17*i) for i in range(18)]+[rim(0.8,1.5,0.06) | move(0,-1.76,4.6)]))
+wall_ = plaster(cyl(1.72,1.9,segs=20,z0=4.5))
+glow_ = warm(join([pane(0.75,1.45,0.08) | move(0,-1.76,4.6)]+[pane(0.5,0.8,0.08) | move(0,-1.75,5.15) | rot(0,0,a) for a in (70,140,215,290)]))
+roof_ = tiles(join([loft([(6.3+0.42*k,[(r*(1+0.05*(i%2))*cos(2*pi*i/24),r*(1+0.05*(i%2))*sin(2*pi*i/24)) for i in range(24)]),(6.3+0.42*(k+1.2),[((r-0.68)*cos(2*pi*i/24),(r-0.68)*sin(2*pi*i/24)) for i in range(24)])]) for (k,r) in ((0,2.65),(1,2.05),(2,1.45))]),(0.52,0.42,0.18))
+leaf_ = leafy(join([puff(3.0*cos(i*2.4)*(0.35+0.65*rand(i)),3.0*sin(i*2.4)*(0.35+0.65*rand(i)),9.3+2.3*rand(i+40),1.25+0.55*rand(i+80),i) for i in range(17)]))
+flow_ = bloom(join([icosphere(0.11,1) | move(3.9*cos(i*2.4),3.9*sin(i*2.4)*0.95,9.2+1.8*rand(i)) for i in range(26)]),(0.98,0.62,0.42))
+lamp_ = brass(join([sphere(0.14,segs=8,rings=6,at=(2.6*cos(radians(a)),2.6*sin(radians(a)),4.1)) for a in range(30,360,60)]))

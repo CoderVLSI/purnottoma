@@ -1,0 +1,19 @@
+# A white cow with painted horns and a bell, 1.3 m at the shoulder
+clips("idle","walk")
+rig = skeleton("quadruped",1.3)
+p = cycle(rig, clip)
+def both(m) = m | mirror(x)
+_b = join([tube([(0,0.62,1.05),(0,0.48,1.03),(0,0.10,0.97),(0,-0.28,0.99),(0,-0.48,1.08),(0,-0.64,1.17),(0,-0.80,1.28)],[0.14,0.27,0.31,0.30,0.22,0.17,0.13],segs=16), sphere(0.17,segs=12,rings=9) | scale(0.8,1,0.9) | move(0,-0.40,1.30), sphere(0.13,segs=14,rings=10) | scale(0.95,1.1,1) | move(0,-0.88,1.36), tube([(0,-0.92,1.33),(0,-1.08,1.22),(0,-1.15,1.17)],[0.115,0.090,0.080],segs=12),
+ tube([(0,-0.62,1.04),(0,-0.55,0.86),(0,-0.40,0.74)],[0.05,0.06,0.03],segs=8),
+ both(tube([(0.13,-0.52,0.90),(0.14,-0.46,0.60),(0.14,-0.49,0.27),(0.14,-0.49,0.04)],[0.125,0.070,0.052,0.060],segs=9)), both(tube([(0.13,0.50,0.95),(0.15,0.41,0.62),(0.14,0.60,0.32),(0.14,0.58,0.04)],[0.170,0.090,0.055,0.060],segs=9))]) | remesh(0.045)
+body = _b | bind(p) | smooth(60) | mat("fur", color="#f1ebe0", roughness=0.9)
+tail = tube([(0,0.66,1.12),(0,0.78,1.02),(0,0.79,0.72),(0,0.77,0.55)],[0.03,0.022,0.018,0.014],segs=7) | bind(p, ["tail","tail2"]) | mat("fur", color="#f1ebe0", roughness=0.9)
+tuft = sphere(0.05,segs=8,rings=6) | scale(0.7,0.7,1.6) | move(0,0.77,0.50) | bind(p, "tail2") | mat("dark", color="#4a3428", roughness=0.9)
+ears = both(tube([(0.10,-0.86,1.40),(0.20,-0.84,1.38),(0.27,-0.84,1.33)],[0.03,0.05,0.01],segs=8)) | bind(p, "head") | mat("ear", color="#e6c4b0", roughness=0.9)
+horns = both(tube([(0.075,-0.86,1.46),(0.15,-0.85,1.56),(0.13,-0.88,1.70)],[0.032,0.024,0.006],segs=8)) | bind(p, "head") | mat("horn", color="#d8452e", roughness=0.5)
+tips = both(sphere(0.022,segs=8,rings=6,at=(0.13,-0.88,1.70))) | bind(p, "head") | mat("brass", color="#e8b04a", metallic=0.7, roughness=0.3)
+muzzle = sphere(0.085,segs=10,rings=8) | scale(1,0.6,0.85) | move(0,-1.18,1.17) | bind(p, "head") | mat("ear", color="#e6c4b0", roughness=0.9)
+eyes = both(sphere(0.022,segs=8,rings=6,at=(0.108,-0.965,1.375))) | bind(p, "head") | mat("eye", color="#120c0a", roughness=0.15)
+garland = join([sphere(0.042,segs=7,rings=5) | move(0.215*cos(2*pi*k/18),-0.60-0.06*sin(2*pi*k/18),1.10+0.225*sin(2*pi*k/18)) for k in range(18)]) | bind(p, "neck") | mat("marigold", color="#f29a22", roughness=0.8)
+bell = revolve([(0,0.10),(0.03,0.10),(0.05,0.03),(0.065,0),(0,0)],segs=10) | move(0,-0.57,0.77) | bind(p, "neck") | mat("brass", color="#e8b04a", metallic=0.7, roughness=0.3)
+hooves = both(join([cyl(0.064,0.06,segs=8,z0=0) | move(0.14,y,0) for y in (-0.49,0.58)])) | bind(p, ["hand_l","hand_r","foot_l","foot_r"]) | mat("dark", color="#4a3428", roughness=0.9)
