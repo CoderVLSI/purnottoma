@@ -1,0 +1,16 @@
+# Arun, the elder brother: broad, a red mountain cloak, a band round the brow.
+skin_c = "#b87a48"
+cloth_c = "#5a4a44"
+sash_c = "#8a3a2a"
+hair_c = "#1e1410"
+lip_c = "#8a4434"
+eye_c = "#3a2414"
+crown_n = 0
+hair_len = 0
+bulk = 1.04
+#--- parts
+_cap = sphere(0.114,segs=24,rings=16) | scale(0.89,0.98,1.05) | move(0,0.014,1.750) | cut(box(0.4,0.2,0.26,at=(0,-0.153,1.652)))
+hair = join([_cap] + [tube([(0.080*sin(q),0.01-0.080*cos(q)*0.9,1.81),(0.112*sin(q),0.012-0.112*cos(q),1.832+0.012*cos(4*q)),(0.120*sin(q+0.35),0.014-0.120*cos(q+0.35),1.800)],[0.032,0.022,0.006],segs=7) for q in [radians(d) for d in range(0,360,30)]]) | hd() | mat("hair", color=hair_c, roughness=0.5)
+shirt = join(loft([ring(0.98,0.170,0.126), ring(1.10,0.166,0.128), ring(1.30,0.198,0.140), ring(1.42,0.196,0.126), ring(1.495,0.100,0.086,0.004)]), both(tube([(0.10,0,1.430),(0.20,0,1.440),(0.31,0.003,1.365)],[0.068,0.070,0.066],segs=12))) | bind(p, ["hips","spine","chest","arm_l","arm_r"]) | cloth("#8c4a34")
+band = torus(0.108,0.010,segs=28,rings=6) | scale(0.93,1.0,1.4) | rot(-6,0,0) | move(0,0.008,1.795) | hd() | cloth("#e0b050")
+cloak = sheet(rows=[[(sin(radians(a))*(0.150+0.010*k+0.05*(k>0)),0.035+cos(radians(a))*(0.090+0.026*k),1.500-0.105*k) for a in range(-95,96,19)] for k in range(8)], t=0.014) | bind(p, ["chest","spine","hips"]) | cloth("#a32f28")

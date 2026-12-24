@@ -1,0 +1,17 @@
+# Hala, a ploughman: an old man in a loincloth and shawl, his grey hair in a knot, a long beard.
+skin_c = "#a5683f"
+cloth_c = "#e0d0a4"
+sash_c = "#7c8a2e"
+hair_c = "#9c9488"
+lip_c = "#7c3f2c"
+eye_c = "#4a3018"
+crown_n = 0
+hair_len = 0
+bulk = 0.98
+#--- parts
+_cap = sphere(0.113,segs=24,rings=14) | scale(0.89,0.97,1.06) | move(0,0.014,1.748) | cut(box(0.4,0.2,0.26,at=(0,-0.150,1.655)))
+topknot = join(_cap, [sphere(0.058-0.012*k,segs=16,rings=8) | scale(1,1,0.6) | move(0,0.030,1.878+0.036*k) for k in range(2)]) | hd() | mat("hair", color=hair_c, roughness=0.6)
+_bd = [tube(spline([(0.052*x,-0.078-0.020*(1-x*x),1.665-0.012*(1-x*x)+0.020*x*x),(0.050*x,-0.105-0.012*(1-x*x),1.60),(0.034*x,-0.128,1.53),(0.010*x,-0.142,1.45+0.06*abs(x))],3),[0.014,0.017,0.019,0.019,0.018,0.017,0.015,0.012,0.008,0.002],segs=6) for x in (-1.25,-0.8,-0.4,0,0.4,0.8,1.25)]
+beard = join(_bd + [both(tube([(0.004,-0.112,1.690),(0.024,-0.106,1.686),(0.044,-0.090,1.664)],[0.006,0.008,0.003],segs=6))]) | hd() | mat("hair", color=hair_c, roughness=0.6)
+_c = spline([(0.165,-0.100,1.10),(0.150,-0.128,1.34),(0.135,-0.03,1.505),(0.140,0.10,1.40),(0.150,0.130,1.05)],4)
+scarf = sheet(rows=[[(q[0]+v*0.050-0.012,q[1],q[2]) for v in (-1,-0.5,0,0.5,1)] for q in _c], t=0.012) | bind(p, ["spine","chest"]) | cloth("#8a9a44")

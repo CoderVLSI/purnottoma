@@ -1,0 +1,17 @@
+# Charu, the potter: a teal sari tucked up for work, her hair tied high.
+skin_c = "#a06a44"
+cloth_c = "#2f7f7a"
+sash_c = "#e0a850"
+hair_c = "#1a1010"
+lip_c = "#94463c"
+eye_c = "#3f2614"
+crown_n = 0
+hair_len = 0
+bulk = 0.88
+#--- parts
+_cap = sphere(0.112,segs=24,rings=16) | scale(0.88,0.97,1.05) | move(0,0.014,1.748) | cut(box(0.4,0.2,0.26,at=(0,-0.150,1.655)))
+hair = join(_cap, sphere(0.066,segs=16,rings=12) | scale(1,0.9,1) | move(0,0.085,1.850)) | hd() | mat("hair", color=hair_c, roughness=0.5)
+hair_tie = torus(0.046,0.011,segs=18,rings=6) | rot(-42,0,0) | move(0,0.058,1.818) | hd() | cloth("#e0a850")
+blouse = join(loft([ring(1.18,0.130,0.100,-0.004), ring(1.30,0.158,0.116,-0.008), ring(1.40,0.166,0.108,-0.002), ring(1.465,0.128,0.088,0.004)]), both(tube([(0.10,0,1.430),(0.185,0,1.440),(0.29,0.003,1.385)],[0.064,0.066,0.060],segs=12))) | bind(p, ["spine","chest","arm_l","arm_r"]) | cloth("#c2603a")
+_c = spline([(-0.15,0.0,1.02),(-0.09,-0.120,1.10),(0.02,-0.155,1.25),(0.10,-0.122,1.40),(0.13,0.0,1.490),(0.13,0.135,1.38),(0.14,0.170,1.10),(0.14,0.175,0.78)],4)
+pallu = sheet(rows=[[(q[0]+v*0.062,q[1]+0.01*abs(v),q[2]-v*0.050) for v in (-1,-0.5,0,0.5,1)] for q in _c], t=0.010) | bind(p, ["hips","spine","chest"]) | cloth("#3f9a92")

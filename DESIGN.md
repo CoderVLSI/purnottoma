@@ -8,6 +8,8 @@ Third-person 3D action game. Godot 4.7.2, GDScript, **GL Compatibility** rendere
   eight weapons of his own (`data/weapons.json`). His other signs:
   twilight-indigo skin, ivory and vermilion cloth, a tall petal crown, a crescent-and-flame dawn mark, and the **Dawn Ring**,
   a broken circle of sixteen rays behind his shoulders which he also throws as a weapon.
+- The three human lives are original too (`LIVES` in `tools/write_story.py`): they share the spirit of the epics (duty, friendship,
+  teaching), not their plots. No exile, no abduction, no charioteer.
 - The 24 forms (`data/avatars.json`) are new. They are benevolent, dignified, protective. Never comic, never gory.
 - **No new realms.** Only three places exist: **Vaikuntha** (his home and the hub), **Earth**, and **Svarga** (home of the devas).
   The eight stages in `data/stages.json` are spots on Earth (1-4) or in Svarga (5-8).

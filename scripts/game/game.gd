@@ -10,6 +10,8 @@ var stages: Array = []
 var uncounted: Dictionary       ## the form that is not one of the twenty-four
 var people: Array = []          ## everyone who waits to be freed, three in each stage
 var teachings: Array = []
+var lives: Array = []           ## the three forms that were also lived as human lives, each with its chapters
+var heard: Array = []           ## ids of the chapters already told
 var freed: Array = []           ## ids of the people already freed
 var touch := OS.has_feature("mobile")
 var unlocked: Array = []        ## ids of awakened forms, in order
@@ -36,6 +38,7 @@ func _ready() -> void:
 	uncounted = _json("res://data/uncounted.json")
 	people = _json("res://data/people.json")
 	teachings = _json("res://data/story.json").teachings
+	lives = _json("res://data/story.json").lives
 	if OS.has_feature("mobile"):        # kinder to a phone's battery
 		var v := get_viewport()
 		v.scaling_3d_scale = 0.8
@@ -126,6 +129,13 @@ func forms_of_stage(n: int) -> Array:
 func people_of_stage(n: int) -> Array:
 	return people.filter(func(p: Dictionary) -> bool: return int(p.stage) == n)
 
+## The first chapter of a life that was not told yet; -1 when all of it was.
+func next_chapter(life: Dictionary) -> int:
+	for i in life.chapters.size():
+		if not heard.has(life.chapters[i].id):
+			return i
+	return -1
+
 func counted() -> int:
 	return unlocked.filter(func(i: String) -> bool: return i != uncounted.id).size()
 
@@ -139,7 +149,7 @@ func save_game() -> void:
 		return
 	var f := FileAccess.open(SAVE, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"unlocked": unlocked, "freed": freed, "cleared": cleared, "opening": seen_opening, "sens": sensitivity}))
+		f.store_string(JSON.stringify({"unlocked": unlocked, "freed": freed, "heard": heard, "cleared": cleared, "opening": seen_opening, "sens": sensitivity}))
 
 func load_game() -> void:
 	if not FileAccess.file_exists(SAVE):
@@ -148,6 +158,7 @@ func load_game() -> void:
 	if d is Dictionary:
 		unlocked = (d.get("unlocked", []) as Array).filter(func(i: Variant) -> bool: return i == uncounted.id or forms.any(func(f: Dictionary) -> bool: return f.id == i))
 		freed = (d.get("freed", []) as Array).filter(func(i: Variant) -> bool: return people.any(func(p: Dictionary) -> bool: return p.id == i))
+		heard = (d.get("heard", []) as Array).filter(func(i: Variant) -> bool: return lives.any(func(l: Dictionary) -> bool: return l.chapters.any(func(c: Dictionary) -> bool: return c.id == i)))
 		cleared = clampi(int(d.get("cleared", 0)), 0, stages.size())
 		seen_opening = bool(d.get("opening", false))
 		sensitivity = clampf(float(d.get("sens", 1.0)), 0.3, 3.0)
@@ -158,6 +169,7 @@ func has_progress() -> bool:
 func reset() -> void:
 	unlocked = []
 	freed = []
+	heard = []
 	cleared = 0
 	seen_opening = false
 	form_id = ""

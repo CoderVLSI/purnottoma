@@ -2,7 +2,8 @@ extends RefCounted
 ## Small helpers shared by the cutscene scripts: JSON values to Godot types, model loading with fallbacks.
 
 const MODEL_DIR := "res://assets/models/"
-const BEINGS: Array[String] = ["purushottama", "bhumi", "deva_king", "deva", "kshudhasura", "tamoraja", "meera", "raghu", "amma", "kanu", "devan"]
+const BEINGS: Array[String] = ["purushottama", "bhumi", "deva_king", "deva", "kshudhasura", "tamoraja", "meera", "raghu", "amma", "kanu", "devan",
+	"dipa", "arun", "charu", "ila", "nada", "sumati", "bhanu", "hala", "raja"]
 const AVATARS := "res://data/avatars.json"
 
 static var _forms: Array = []

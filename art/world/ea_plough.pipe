@@ -1,0 +1,5 @@
+# Wooden plough standing in its furrow, 2.6 m long, share toward +x
+beam = join([tube([(-0.35,0,0.10),(0.10,0,0.34),(0.9,0,0.62),(1.9,0,0.80)],[0.075,0.075,0.055,0.045],segs=9), tube([(-0.30,0,0.10),(-0.58,0,0.55),(-0.78,0,1.02)],[0.060,0.045,0.036],segs=8), tube([(-0.78,-0.26,1.02),(-0.78,0.26,1.02)],0.030,segs=8), tube([(1.80,-0.50,0.80),(1.80,0,0.86),(1.80,0.50,0.80)],[0.034,0.045,0.034],segs=8)]) | smooth(40) | mat("plough_wood",color=(0.50,0.31,0.17),roughness=0.8)
+share = loft([[(x+0.0*j,w*cos(2*pi*j/8),z+h*sin(2*pi*j/8)) for j in range(8)] for (x,z,w,h) in ((-0.42,0.10,0.10,0.07),(-0.10,0.05,0.10,0.06),(0.22,-0.03,0.02,0.02))]) | smooth(40) | mat("iron",color=(0.30,0.30,0.34),metallic=0.8,roughness=0.45)
+ropes = join([torus(0.066,0.016,segs=14,rings=6) | rot(0,70,0) | move(x,0,z) for (x,z) in ((0.12,0.345),(0.22,0.38),(1.74,0.785))]) | mat("rope",color=(0.85,0.76,0.55),roughness=0.95)
+render(size=(480,480),spp=12,ground=false)

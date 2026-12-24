@@ -1,0 +1,17 @@
+# Ila, who lights the lamps on the pass: iron-grey hair, an ochre shawl against the wind.
+skin_c = "#b57c4c"
+cloth_c = "#8a5a3a"
+sash_c = "#d9a04a"
+hair_c = "#8a8078"
+lip_c = "#844a3c"
+eye_c = "#4a321e"
+crown_n = 0
+hair_len = 0
+bulk = 0.9
+#--- parts
+_cap = sphere(0.112,segs=24,rings=16) | scale(0.88,0.97,1.05) | move(0,0.014,1.748) | cut(box(0.4,0.2,0.26,at=(0,-0.150,1.655)))
+hair = join(_cap, sphere(0.058,segs=16,rings=12) | move(0,0.130,1.720)) | hd() | mat("hair", color=hair_c, roughness=0.6)
+blouse = join(loft([ring(1.18,0.130,0.100,-0.004), ring(1.30,0.158,0.116,-0.008), ring(1.40,0.166,0.108,-0.002), ring(1.465,0.128,0.088,0.004)]), both(tube([(0.10,0,1.430),(0.185,0,1.440),(0.29,0.003,1.385)],[0.064,0.066,0.060],segs=12))) | bind(p, ["spine","chest","arm_l","arm_r"]) | cloth("#7a3f2a")
+_c = spline([(-0.15,0.0,1.02),(-0.09,-0.120,1.10),(0.02,-0.155,1.25),(0.10,-0.122,1.40),(0.13,0.0,1.490),(0.13,0.135,1.38),(0.14,0.170,1.10),(0.14,0.175,0.78)],4)
+pallu = sheet(rows=[[(q[0]+v*0.062,q[1]+0.01*abs(v),q[2]-v*0.050) for v in (-1,-0.5,0,0.5,1)] for q in _c], t=0.010) | bind(p, ["hips","spine","chest"]) | cloth("#d9a04a")
+shawl = loft([ring(1.27,0.196,0.150,0.004), ring(1.38,0.214,0.132,0.004), ring(1.46,0.176,0.106,0.010), ring(1.535,0.092,0.080,0.010)]) | bind(p, ["spine","chest","shoulder_l","shoulder_r","arm_l","arm_r"]) | cloth("#c98a3e")

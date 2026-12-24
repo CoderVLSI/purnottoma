@@ -1,0 +1,21 @@
+# Nada, Sumati's son: a cream wrap and a rose scarf, a plain wooden harp of his own making.
+skin_c = "#c08a5a"
+cloth_c = "#efe0c4"
+sash_c = "#a8327a"
+hair_c = "#3a1a1c"
+lip_c = "#9c3f4e"
+eye_c = "#5a3018"
+crown_n = 0
+hair_len = 0
+bulk = 0.9
+#--- parts
+_cap = sphere(0.114,segs=24,rings=16) | scale(0.89,0.98,1.05) | move(0,0.014,1.750) | cut(box(0.4,0.2,0.26,at=(0,-0.153,1.652)))
+hair = join([_cap] + [tube([(0.080*sin(q),0.01-0.080*cos(q)*0.9,1.81),(0.112*sin(q),0.012-0.112*cos(q),1.832+0.012*cos(4*q)),(0.120*sin(q+0.35),0.014-0.120*cos(q+0.35),1.800)],[0.032,0.022,0.006],segs=7) for q in [radians(d) for d in range(0,360,30)]]) | hd() | mat("hair", color=hair_c, roughness=0.5)
+shirt = join(loft([ring(0.98,0.170,0.126), ring(1.10,0.152,0.114), ring(1.30,0.180,0.124), ring(1.42,0.178,0.108), ring(1.49,0.092,0.076,0.004)]), both(tube([(0.10,0,1.430),(0.20,0,1.440),(0.31,0.003,1.365)],[0.068,0.070,0.066],segs=12))) | bind(p, ["hips","spine","chest","arm_l","arm_r"]) | cloth("#f2dcb8")
+_c = spline([(0.165,-0.100,1.10),(0.150,-0.128,1.34),(0.135,-0.03,1.505),(0.140,0.10,1.40),(0.150,0.130,1.05)],4)
+scarf = sheet(rows=[[(q[0]+v*0.050-0.012,q[1],q[2]) for v in (-1,-0.5,0,0.5,1)] for q in _c], t=0.012) | bind(p, ["spine","chest"]) | cloth("#b8407e")
+def inl(m) = m | rot(20,0,0) | rot(0,-31,0) | rot(0,0,-35) | move(0.625,-0.085,0.95) | bind(p, "weapon_l")
+_neck = spline([(-0.02,0,-0.30),(0.03,0,-0.12),(0.02,0,0.08),(0.03,0,0.30),(0.12,0,0.46),(0.28,0,0.52)],4)
+_box = spline([(-0.03,0,-0.27),(0.10,0,-0.33),(0.26,0,-0.31),(0.42,0,-0.22)],4)
+harp_wood = join(tube(_neck,[0.024,0.022,0.018,0.018,0.018]+[0.017 for i in range(16)],segs=8), tube(_box,[0.030,0.040,0.050,0.056,0.060,0.062,0.062,0.060,0.054,0.046,0.036,0.026,0.012],segs=10)) | inl() | mat("harp", color="#8a5230", roughness=0.6)
+harp_strings = join([tube([(0.04+0.052*i,0,-0.29+0.010*max(0,i-3)),(0.045+0.036*i,0,0.33+0.19*(1-(1-i/6)**2))],0.004,segs=5) for i in range(7)]) | inl() | mat("string", color="#e8d8b0", roughness=0.5)

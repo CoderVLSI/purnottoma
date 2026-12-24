@@ -6,7 +6,11 @@ const SPEAKERS: Dictionary = {
 	"deva_king": ["King of the Devas", "#a8d4ff"], "kshudhasura": ["Kshudhasura", "#ff9a5a"], "tamoraja": ["Tamoraja", "#c79bff"],
 	"meera": ["Meera", "#f0b878"], "devan": ["Devan", "#9ad0d8"], "raghu": ["Raghu", "#e0c890"], "amma": ["Old Amma", "#d8c0e8"],
 	"kanu": ["Kanu", "#f0d080"], "gardener": ["Vanika, a gardener", "#a8d4ff"], "gatekeeper": ["Dvara, a gatekeeper", "#a8d4ff"],
-	"lavanyamayi": ["Lavanyamayi", "#ffb0d0"]}
+	"lavanyamayi": ["Lavanyamayi", "#ffb0d0"],
+	"dipa": ["Dipa", "#ffc070"], "dipa_boy": ["Dipa", "#ffc070"], "dipadhara": ["Dipadhara", "#ffd27a"], "ila": ["Ila", "#e8c890"],
+	"arun": ["Arun", "#f09880"], "arun_boy": ["Arun", "#f09880"], "charu": ["Charu", "#90d8d0"],
+	"nada": ["Nada", "#f0a8d0"], "nada_boy": ["Nada", "#f0a8d0"], "nadatanu": ["Nadatanu", "#ffd27a"], "sumati": ["Sumati, with her hands", "#f0c0c8"],
+	"bhanu": ["Bhanu", "#98b8f0"], "bhanu_boy": ["Bhanu", "#98b8f0"], "hala": ["The ploughman", "#c8d080"], "raja": ["Pratap", "#d0a8f0"]}
 
 var bars: float = 0.0
 var fade: float = 1.0

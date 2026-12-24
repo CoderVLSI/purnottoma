@@ -1,5 +1,5 @@
 extends Node
-## Automatic checks. Run: godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- <logic | touch | stage N [first wave] | flow N | shots DIR hub 1 2 ... | reel cut ID from seconds | reel N form weapon wave seconds | cuts DIR id[:avatar] seconds...>
+## Automatic checks. Run: godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- <logic | touch | lives | stage N [first wave] | flow N | shots DIR hub 1 2 ... | reel cut ID from seconds | reel N form weapon wave seconds | cuts DIR id[:avatar] seconds...>
 ## Never touches the player's save file.
 
 var fails := 0
@@ -11,6 +11,8 @@ func _ready() -> void:
 	match a[0]:
 		"logic":
 			await _logic()
+		"lives":
+			await _lives()
 		"touch":
 			var t := _make(1)
 			t._live = false
@@ -206,6 +208,7 @@ func _flow(n: int) -> void:
 	Game.unlocked = []
 	Game.freed = []
 	Game.cleared = n - 1
+	Game.heard = Game.lives[0].chapters.map(func(c: Dictionary) -> String: return c.id) if n == 8 else []
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	await _sleep(0.2)
@@ -226,12 +229,60 @@ func _flow(n: int) -> void:
 			return
 	var end := "title" if n == 8 else "hub"
 	await _until("back to " + end, 300.0, func() -> bool: return main._mode == end and not main._busy)
+	_check(main.told.has("life_home") == (n == 8), "Ila asks for her son only at the end")
 	_check(Game.cleared == n, "stage %d counted" % n)
 	_check(Game.freed.size() == 3, "three people freed")
 	_check(Game.unlocked.has(Game.uncounted.id) == (n >= 2), "the uncounted form")
 	await _sleep(3.0)
 	main.queue_free()
 	await _sleep(0.3)
+
+## The three human lives: no teller before the form awakens, every chapter in order, and the menu when all is told.
+func _lives() -> void:
+	_check(Game.lives.map(func(l: Dictionary) -> int: return l.chapters.size()) == [4, 4, 1], "two long lives and a short one")
+	Game.unlocked = []
+	Game.heard = []
+	Game.cleared = 5
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	await _sleep(0.2)
+	main.hub()
+	await _until("Vaikuntha", 20.0, func() -> bool: return main.world is Hub and not main._busy)
+	_check(main.world._tellers.is_empty(), "no teller before the forms awaken")
+	Game.unlocked = Game.lives.map(func(l: Dictionary) -> String: return l.form)
+	main.hub()
+	await _sleep(2.0)
+	_check(main.world._tellers.size() == 3, "three tellers")
+	for i in 3:
+		var life: Dictionary = Game.lives[i]
+		var spot: Vector3 = main.world._tellers[i][0]
+		spot -= spot.normalized() * 1.3
+		for c: Dictionary in life.chapters:
+			main.world.player.position = spot
+			await _sleep(1.0)
+			_check(main.hud._prompt.text.contains(c.title), "%s is offered" % c.title)
+			_press("interact")
+			if not await _until("%s begins" % c.title, 5.0, func() -> bool: return main._busy):
+				continue
+			await _until("%s ends" % c.title, 200.0, func() -> bool: return Game.heard.has(c.id) and main.world is Hub and not main._busy)
+			await _sleep(1.5)
+			_check(main.world.player.position.distance_to(spot) < 0.8, "back where he stood")
+		_press("interact")
+		await _sleep(0.3)
+		_check(main.hud.menu_open(), "a life that was told can be heard again")
+		main._chosen("back")
+		await _sleep(0.3)
+	main._chosen("lives")
+	await _sleep(0.3)
+	_check(main.hud.menu_open(), "the lamp keeps the lives")
+	main.queue_free()
+	await _sleep(0.3)
+
+func _press(action: String) -> void:
+	var e := InputEventAction.new()
+	e.action = action
+	e.pressed = true
+	Input.parse_input_event(e)
 
 ## For recording with --write-movie: part of a cutscene, or the autopilot fighting as one form.
 func _reel(a: Array) -> void:
@@ -285,11 +336,14 @@ func _shots(dir: String, which: Array) -> void:
 		Game.cleared = 8
 		Game.freed = Game.people.map(func(p: Dictionary) -> String: return p.id)
 		Game.unlocked.append(Game.uncounted.id)
+		if name == "lives":
+			for l: Dictionary in Game.lives:
+				Game.heard.append_array(l.chapters.map(func(c: Dictionary) -> String: return c.id))
 		var hud := Hud.new()
 		add_child(hud)
 		hud._fade.color.a = 0.0
 		var w: World
-		if id.begins_with("hub") or id == "lamp" or id == "page":
+		if id.begins_with("hub") or id == "lamp" or id == "page" or id == "lives":
 			w = Hub.new()
 			add_child(w)
 			if id.contains(":"):
@@ -327,6 +381,8 @@ func _shots(dir: String, which: Array) -> void:
 			hud.watch(w)
 		if id == "lamp":
 			hud.teachings_menu()
+		elif id == "lives":
+			hud.lives_menu()
 		elif id == "page":
 			hud.teaching_page(8)
 		await _sleep(1.2)

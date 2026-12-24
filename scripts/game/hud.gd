@@ -338,6 +338,29 @@ func forms_menu() -> void:
 	v.add_child(_button("Close", "back"))
 	_focus_first(g)
 
+## The chapters of the three human lives; those not told yet stay closed.
+func lives_menu(only := {}) -> void:
+	var v := _open("Three Human Lives" if only.is_empty() else only.title, "One breath in Vaikuntha is a whole life on Earth" if only.is_empty() else only.note)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 24)
+	v.add_child(row)
+	for l: Dictionary in Game.lives:
+		if not only.is_empty() and l.form != only.form:
+			continue
+		var col := VBoxContainer.new()
+		col.add_theme_constant_override("separation", 10)
+		row.add_child(col)
+		if only.is_empty():
+			col.add_child(label(l.title if Game.unlocked.has(l.form) else "· · ·", 20, Color("#ffd27a"), true))
+		for c: Dictionary in l.chapters:
+			var known := Game.heard.has(c.id)
+			var b := _button(c.title if known else "· · ·", c.id, known, 18)
+			b.custom_minimum_size.x = 330
+			col.add_child(b)
+	v.add_child(_button("Close", "back") if not only.is_empty() else _button("Back to the lamp", "lamp"))
+	_focus_first(row.get_child(0))
+
 func teachings_menu() -> void:
 	var v := _open("The Lamp of Remembering", "%d of %d people freed from the dark" % [Game.freed.size(), Game.people.size()])
 	for t: Dictionary in Game.teachings:
@@ -345,6 +368,7 @@ func teachings_menu() -> void:
 		var b := _button("%s   ·   %s" % [t.title, (t.source as String).trim_prefix("after ")] if known else "· · ·", "teach_%d" % int(t.stage), known, 18)
 		b.custom_minimum_size.x = 760
 		v.add_child(b)
+	v.add_child(_button("Three human lives   ·   %d of %d chapters" % [Game.heard.size(), Game.lives.reduce(func(n: int, l: Dictionary) -> int: return n + l.chapters.size(), 0)], "lives", not Game.heard.is_empty(), 18))
 	v.add_child(_button("Close", "back"))
 	_focus_first(v)
 

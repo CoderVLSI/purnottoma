@@ -5,11 +5,14 @@ extends World
 signal gate_used
 signal prompt(text: String)
 signal lamp_used
+signal teller_used(life: Dictionary)
 
 var _shrines: Array = []        # [Vector3 stand point, form]
 var _near := -1
 var _people: Array = []        # [point, person]
 var _lamp := Vector3(8.5, 0, -8.5)
+var _tellers: Array = []       # [point, life]
+var _teller := {}              # the life whose teller stands beside him
 var _gate := Vector3(0, 0, 24.0)
 
 func _ready() -> void:
@@ -40,6 +43,7 @@ func _ready() -> void:
 			add_child(wisp)
 		_shrines.append([at - at.normalized() * 2.2, f])
 	_uncounted_shrine()
+	_life_tellers()
 	_freed_people()
 	Scenery.put(self, "deva_flame", _lamp, 0.0, 0.8)
 	obstacles.append([_lamp, 1.1])
@@ -65,6 +69,26 @@ func _uncounted_shrine() -> void:
 		add_child(wisp)
 	_shrines.append([at - at.normalized() * 2.4, f])
 
+## Three of the forms were also lived as human lives. Someone who loved him stands by the shrine and tells of it.
+func _life_tellers() -> void:
+	for l: Dictionary in Game.lives:
+		if not Game.unlocked.has(l.form):
+			continue
+		var i: int = Game.forms.find_custom(func(f: Dictionary) -> bool: return f.id == l.form)
+		var a := deg_to_rad(28.0 + 11.3 * (i % 12) + 5.65) * (1.0 if i < 12 else -1.0)
+		var at := Vector3(sin(a), 0, cos(a)) * 20.4
+		var ap := Game.anim(Scenery.put(self, l.teller, at, atan2(-at.x, -at.z), 1.0, false))
+		if ap:
+			ap.play("idle")
+		obstacles.append([at, 0.4])
+		_tellers.append([at, l])
+		if Game.next_chapter(l) >= 0:       # there is more to tell
+			var glow := Fx.particles(Color("#ffd27a"), 22, 1.8, 0.12)
+			glow.gravity = Vector3(0, 0.6, 0)
+			glow.initial_velocity_max = 0.4
+			glow.position = at + Vector3.UP * 1.7
+			add_child(glow)
+
 ## Those he freed come here in their dreams, and stand among the forms that came for them.
 func _freed_people() -> void:
 	for i in Game.people.size():
@@ -84,6 +108,7 @@ func _freed_people() -> void:
 func _process(_dt: float) -> void:
 	var text := ""
 	_near = -1
+	_teller = {}
 	if player.position.distance_to(_gate) < 4.0:
 		_near = 99
 		text = "[F]  Pass through the gate"
@@ -107,12 +132,22 @@ func _process(_dt: float) -> void:
 					text = "No one counted this one.\nIt waits for a sorrow that no weapon can reach."
 				else:
 					text = "A form not yet awakened.\nIt waits in %s." % Game.stages[int(f.stage) - 1].name
+		for q: Array in _tellers:
+			if player.position.distance_to(q[0]) < 2.0:
+				_near = -1
+				_teller = q[1]
+				var n := Game.next_chapter(_teller)
+				var many: bool = _teller.chapters.size() > 1
+				text = "%s\n“%s”\n[F]  " % [_teller.name, _teller.call if n == 0 else (_teller.done if n < 0 else "There is more. Sit.")]
+				text += "Hear it again" if n < 0 else "Listen   ·   %s%s" % [_teller.chapters[n].title, "  (%d of %d)" % [n + 1, _teller.chapters.size()] if many else ""]
 	prompt.emit(text.replace("[F]", "[ Touch ]") if Game.touch else text)
 
 func _unhandled_input(ev: InputEvent) -> void:
 	if not player.control or not ev.is_action_pressed("interact"):
 		return
-	if _near == 99:
+	if not _teller.is_empty():
+		teller_used.emit(_teller)
+	elif _near == 99:
 		Game.sfx("gate_open")
 		gate_used.emit()
 	elif _near == 97 and Game.cleared > 0:

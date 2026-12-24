@@ -7,6 +7,7 @@ var stage_no := 0
 var _mode := "title"
 var _busy := false
 var _fell := false
+var told: Array = []             # the cutscenes played since the game started
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -58,7 +59,7 @@ func title() -> void:
 	_mouse(false)
 	await hud.fade(0.0, 1.2)
 
-func hub() -> void:
+func hub(at := Vector3.INF) -> void:
 	_mode = "hub"
 	get_tree().paused = false
 	await hud.fade(1.0, 0.4)
@@ -71,11 +72,43 @@ func hub() -> void:
 		h.player.control = false
 		_mouse(false)
 		hud.teachings_menu())
+	h.teller_used.connect(_listen)
 	_set_world(h)
+	if at.is_finite():
+		h.player.position = at
 	Game.music("vaikuntha", "amb_vaikuntha")
 	_mouse(true)
 	await hud.fade(0.0, 0.8)
+	if at.is_finite():
+		return
 	hud.say("Vaikuntha", 2.5)
+	for l: Dictionary in Game.lives:
+		if Game.unlocked.has(l.form) and Game.next_chapter(l) == 0:
+			await get_tree().create_timer(3.2).timeout
+			if world == h and not _busy and not hud.menu_open():
+				hud.say("Someone is waiting beside %s's shrine" % Game.form(l.form).name, 3.5)
+			return
+
+## Someone who loved him tells the next part of his life; when all of it was told, he may choose a part to hear again.
+func _listen(life: Dictionary) -> void:
+	if _busy:
+		return
+	var n := Game.next_chapter(life)
+	if n < 0:
+		world.player.control = false
+		_mouse(false)
+		hud.lives_menu(life)
+	else:
+		_tell(life.chapters[n].id)
+
+func _tell(chapter: String) -> void:
+	var at := world.player.position
+	Game.music("")
+	await cutscene(chapter)
+	if not Game.heard.has(chapter):
+		Game.heard.append(chapter)
+		Game.save_game()
+	hub(at)
 
 ## Plays a cutscene with the current world set aside, then brings it back.
 func cutscene(id: String, args := {}) -> void:
@@ -87,6 +120,7 @@ func cutscene(id: String, args := {}) -> void:
 		remove_child(kept)
 	hud.unwatch()
 	hud.visible = false
+	told.append(id)
 	var c := CutscenePlayer.new()
 	add_child(c)
 	c.play(id, args)
@@ -165,6 +199,8 @@ func _wave_cleared(wave: int) -> void:
 		await hud.fade(1.0, 0.8)
 		_set_world(null)
 		await cutscene("ending")
+		if Game.next_chapter(Game.lives[0]) < 0:      # all the forms are one again, and a mother asks for her son
+			await cutscene("life_home")
 		title()
 	else:
 		await hud.fade(0.0, 0.3)
@@ -219,6 +255,10 @@ func _chosen(id: String) -> void:
 		_mouse(true)
 		if world and world.player:
 			world.player.control = true
+	elif id == "lives":
+		hud.lives_menu()
+	elif id.begins_with("life_"):
+		_tell(id)
 	elif id == "lamp":
 		hud.teachings_menu()
 	elif id.begins_with("teach_"):

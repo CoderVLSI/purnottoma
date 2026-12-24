@@ -76,6 +76,83 @@
    "voice": "Sudha-Devarakonda",
    "tag": "[childlike voice]",
    "pitch": 1.2
+  },
+  "dipa": {
+   "voice_id": "HaMFsXI8UkXH6YBJ1YXy",
+   "voice": "Shashank, Warm, Deep & Articulate",
+   "tag": ""
+  },
+  "dipadhara": {
+   "voice_id": "HaMFsXI8UkXH6YBJ1YXy",
+   "voice": "Shashank, Warm, Deep & Articulate",
+   "tag": ""
+  },
+  "nada": {
+   "voice_id": "HaMFsXI8UkXH6YBJ1YXy",
+   "voice": "Shashank, Warm, Deep & Articulate",
+   "tag": ""
+  },
+  "nadatanu": {
+   "voice_id": "HaMFsXI8UkXH6YBJ1YXy",
+   "voice": "Shashank, Warm, Deep & Articulate",
+   "tag": ""
+  },
+  "hala": {
+   "voice_id": "HaMFsXI8UkXH6YBJ1YXy",
+   "voice": "Shashank, Warm, Deep & Articulate",
+   "tag": "",
+   "pitch": 0.94
+  },
+  "dipa_boy": {
+   "voice_id": "AfGQOwNTk8JotVVaad3o",
+   "voice": "Sudha-Devarakonda",
+   "tag": "[childlike voice]",
+   "pitch": 1.2
+  },
+  "nada_boy": {
+   "voice_id": "AfGQOwNTk8JotVVaad3o",
+   "voice": "Sudha-Devarakonda",
+   "tag": "[childlike voice]",
+   "pitch": 1.15
+  },
+  "arun_boy": {
+   "voice_id": "AfGQOwNTk8JotVVaad3o",
+   "voice": "Sudha-Devarakonda",
+   "tag": "[childlike voice]",
+   "pitch": 1.06
+  },
+  "bhanu_boy": {
+   "voice_id": "AfGQOwNTk8JotVVaad3o",
+   "voice": "Sudha-Devarakonda",
+   "tag": "[childlike voice]",
+   "pitch": 1.08
+  },
+  "ila": {
+   "voice_id": "AfGQOwNTk8JotVVaad3o",
+   "voice": "Sudha-Devarakonda",
+   "tag": "[elderly voice]",
+   "pitch": 0.95
+  },
+  "charu": {
+   "voice_id": "AfGQOwNTk8JotVVaad3o",
+   "voice": "Sudha-Devarakonda",
+   "tag": "[warmly]",
+   "pitch": 1
+  },
+  "arun": {
+   "voice_id": "mTX2MaBD2CZR41Db9iDg",
+   "voice": "Kabir",
+   "tag": ""
+  },
+  "bhanu": {
+   "voice_id": "Ovo9zk6HP23ctuW9isov",
+   "voice": "Arjun",
+   "tag": ""
+  },
+  "raja": {
+   "voice_id": "uMLEXQ5wQsPNBV2zP5Gz",
+   "voice": "Divesh Sareen",
+   "tag": ""
   }
  },
  "lines": {
@@ -538,6 +615,362 @@
   "te8_a3": {
    "speaker": "purushottama",
    "text": "Then pray as the first people prayed. From the unreal, lead me to the real. From darkness, lead me to light. From death, lead me to what does not die."
+  },
+  "li_di1_01": {
+   "speaker": "narrator",
+   "text": "One breath in Vaikuntha is a whole life on Earth. In the space of one such breath, he was born."
+  },
+  "li_di1_02": {
+   "speaker": "narrator",
+   "text": "Not to a king. To Ila, who lit the lamps on the mountain pass, so that strangers would not fall."
+  },
+  "li_di1_03": {
+   "speaker": "dipa_boy",
+   "text": "Mother, the travellers never come back to thank you. Why do you light it for them?"
+  },
+  "li_di1_04": {
+   "speaker": "ila",
+   "text": "Did the lamp ask you who was walking by? No. Then neither do I."
+  },
+  "li_di1_05": {
+   "speaker": "arun_boy",
+   "text": "Come on, little one. Up on my back. If you ever get lost, I will light the whole mountain to find you."
+  },
+  "li_di1_06": {
+   "speaker": "dipa_boy",
+   "text": "And if you get lost, Arun?"
+  },
+  "li_di1_07": {
+   "speaker": "arun_boy",
+   "text": "I am the elder. I do not get lost."
+  },
+  "li_di1_08": {
+   "speaker": "narrator",
+   "text": "That winter the oil ran out. The boy sat down beside the lamp, and all night long it did not go out."
+  },
+  "li_di1_09": {
+   "speaker": "narrator",
+   "text": "Ila saw, and she told no one. Let him be a child first, she thought. The rest can wait."
+  },
+  "li_di2_01": {
+   "speaker": "narrator",
+   "text": "When the old headman died, the whole town came to their door. They asked for Dipa."
+  },
+  "li_di2_02": {
+   "speaker": "narrator",
+   "text": "They did not ask for Arun, who had waited all his life to be asked."
+  },
+  "li_di2_03": {
+   "speaker": "narrator",
+   "text": "In the night Arun took his cloak and walked up into the snow, and something in the dark was glad of it."
+  },
+  "li_di2_04": {
+   "speaker": "arun",
+   "text": "Go home. They have chosen their headman."
+  },
+  "li_di2_05": {
+   "speaker": "dipa",
+   "text": "Then they have chosen a man who does not leave his brother on a mountain."
+  },
+  "li_di2_06": {
+   "speaker": "arun",
+   "text": "Do you know what it is, to be the elder, and be stepped over?"
+  },
+  "li_di2_07": {
+   "speaker": "dipa",
+   "text": "No. Tell me. I have all night, and I brought the lamp."
+  },
+  "li_di2_08": {
+   "speaker": "arun",
+   "text": "I told you once that I do not get lost."
+  },
+  "li_di2_09": {
+   "speaker": "dipa",
+   "text": "You were not lost. You were waiting for me."
+  },
+  "li_di2_10": {
+   "speaker": "narrator",
+   "text": "After that, Arun kept the town by day, and Dipa kept the lamps by night. And no one could ever say which of the two was the greater."
+  },
+  "li_di3_01": {
+   "speaker": "narrator",
+   "text": "All the lamps in that town were made by Charu the potter, who was afraid of nobody."
+  },
+  "li_di3_02": {
+   "speaker": "dipa",
+   "text": "This one leans."
+  },
+  "li_di3_03": {
+   "speaker": "charu",
+   "text": "It leans toward whoever is cold. Which of us made it, lamplighter, you or I?"
+  },
+  "li_di3_04": {
+   "speaker": "dipa",
+   "text": "Then make me a thousand that lean. I shall need my whole life to light them."
+  },
+  "li_di3_05": {
+   "speaker": "charu",
+   "text": "Is that an order for lamps, or are you asking me to marry you?"
+  },
+  "li_di3_06": {
+   "speaker": "dipa",
+   "text": "Yes."
+  },
+  "li_di3_07": {
+   "speaker": "narrator",
+   "text": "Nine years they shared one roof, one plate, and one argument about the chimney."
+  },
+  "li_di3_08": {
+   "speaker": "charu",
+   "text": "Dipa. In nine years I have never once bought oil. Did you think that I could not count?"
+  },
+  "li_di3_09": {
+   "speaker": "dipa",
+   "text": "You knew. And you said nothing?"
+  },
+  "li_di3_10": {
+   "speaker": "charu",
+   "text": "Everyone else needed you to be a light. I wanted there to be one house where you were only a man who came home tired."
+  },
+  "li_di4_01": {
+   "speaker": "narrator",
+   "text": "Then the dark came over the mountain. Three hundred people ran before it toward the pass, with no moon to walk by."
+  },
+  "li_di4_02": {
+   "speaker": "charu",
+   "text": "If you go up there as what you are, will you come back as what you are to me?"
+  },
+  "li_di4_03": {
+   "speaker": "dipa",
+   "text": "I do not know, Charu. I never wanted anything for myself before. I want to come back."
+  },
+  "li_di4_04": {
+   "speaker": "charu",
+   "text": "Then go. I married a lamplighter. What would I say to him, if he stayed at home on the darkest night of all?"
+  },
+  "li_di4_05": {
+   "speaker": "dipa",
+   "text": "I am here. Look for the light, and walk to me."
+  },
+  "li_di4_06": {
+   "speaker": "narrator",
+   "text": "He stood there from dusk until dawn. Three hundred came through, and he did not ask one of them for a name."
+  },
+  "li_di4_07": {
+   "speaker": "arun",
+   "text": "You are burning down, little one. Get up on my back. I will carry you home."
+  },
+  "li_di4_08": {
+   "speaker": "dipadhara",
+   "text": "You already did, Arun. All my life."
+  },
+  "li_di4_09": {
+   "speaker": "narrator",
+   "text": "In the morning there was only a lamp on the stone. It was still warm, and it leaned."
+  },
+  "li_di4_10": {
+   "speaker": "charu",
+   "text": "Leave it so. It leans toward whoever is cold."
+  },
+  "li_di4_11": {
+   "speaker": "narrator",
+   "text": "And in that town, to this day, the last one awake lights one lamp more than they need."
+  },
+  "li_na1_01": {
+   "speaker": "narrator",
+   "text": "In another breath he was born beside a river, the son of Sumati, who had never heard a sound."
+  },
+  "li_na1_02": {
+   "speaker": "narrator",
+   "text": "He came into the world singing. She watched his mouth move, and wept, for she could see that it was beautiful."
+  },
+  "li_na1_03": {
+   "speaker": "narrator",
+   "text": "So when he was seven he built a harp with a great hollow belly, and he set her hand upon the wood."
+  },
+  "li_na1_04": {
+   "speaker": "nada_boy",
+   "text": "Here, Mother. Not with your ears. Here."
+  },
+  "li_na1_06": {
+   "speaker": "nada_boy",
+   "text": "No, Mother. They only hear it. You are holding it."
+  },
+  "li_na2_01": {
+   "speaker": "narrator",
+   "text": "And he had a friend. Bhanu, the drummer's son, who was loud, and loyal, and always hungry."
+  },
+  "li_na2_02": {
+   "speaker": "bhanu_boy",
+   "text": "Every goat in the village? A bell on every goat?"
+  },
+  "li_na2_03": {
+   "speaker": "nada_boy",
+   "text": "Every goat, and every bell in tune. When the moon comes up they will all walk home, and it will be the greatest song that goats have ever played."
+  },
+  "li_na2_04": {
+   "speaker": "bhanu_boy",
+   "text": "They will beat us."
+  },
+  "li_na2_05": {
+   "speaker": "nada_boy",
+   "text": "They will laugh first. Then they will beat us."
+  },
+  "li_na2_06": {
+   "speaker": "narrator",
+   "text": "The whole village laughed until the lamps went out. And then the two of them were beaten, but only a little."
+  },
+  "li_na2_07": {
+   "speaker": "bhanu_boy",
+   "text": "Nada. When we are old and important, if I call you, will you still come?"
+  },
+  "li_na2_08": {
+   "speaker": "nada_boy",
+   "text": "Before you have finished calling."
+  },
+  "li_na3_01": {
+   "speaker": "narrator",
+   "text": "The years went by, and the river grew thin. The two villages on its banks began to say the same word. Mine."
+  },
+  "li_na3_02": {
+   "speaker": "narrator",
+   "text": "Bhanu was a captain now, and his was the drum of war."
+  },
+  "li_na3_03": {
+   "speaker": "bhanu",
+   "text": "You came. Good. Stand here with us, and tell me that we are in the right."
+  },
+  "li_na3_04": {
+   "speaker": "nada",
+   "text": "I came because you called, Bhanu. Not because you are right."
+  },
+  "li_na3_05": {
+   "speaker": "bhanu",
+   "text": "My brother's well is dry! What would you have me do, sing to him?"
+  },
+  "li_na3_06": {
+   "speaker": "nada",
+   "text": "I will not choose for you. I would be a poor friend if I took that away. Only listen first. Then beat your drum, if you still can."
+  },
+  "li_na3_07": {
+   "speaker": "narrator",
+   "text": "He walked out between the two armies, and stood still, and played the song that mothers sing there when a child cannot sleep."
+  },
+  "li_na3_08": {
+   "speaker": "narrator",
+   "text": "Both banks knew it. Each of them had always thought that it was theirs."
+  },
+  "li_na3_09": {
+   "speaker": "bhanu",
+   "text": "My mother sang that. And so did his."
+  },
+  "li_na3_10": {
+   "speaker": "narrator",
+   "text": "A war drum is a heavy thing to put down. Bhanu put it down."
+  },
+  "li_na4_01": {
+   "speaker": "narrator",
+   "text": "But something had been feeding on that quarrel, and now it was hungry. It was made of noise, like every voice in the world shouting at once."
+  },
+  "li_na4_02": {
+   "speaker": "bhanu",
+   "text": "My spear goes straight through it!"
+  },
+  "li_na4_03": {
+   "speaker": "nada",
+   "text": "It is made of nobody listening. Keep them singing, Bhanu. Whatever you hear, keep them in time."
+  },
+  "li_na4_04": {
+   "speaker": "narrator",
+   "text": "And he gave it the one note that he had been keeping, the first one, the one that lies under all the others."
+  },
+  "li_na4_05": {
+   "speaker": "narrator",
+   "text": "The noise heard itself, and was still."
+  },
+  "li_na4_06": {
+   "speaker": "bhanu",
+   "text": "Your hands are turning into light. Nada, stop it. You said that you would come when I called. How am I to call you now?"
+  },
+  "li_na4_07": {
+   "speaker": "nadatanu",
+   "text": "Listen to someone, Bhanu. All the way to the end. I will be there before they have finished."
+  },
+  "li_na4_08": {
+   "speaker": "narrator",
+   "text": "Bhanu carried the harp home to Sumati. She laid her hand upon the wood."
+  },
+  "li_ha1_01": {
+   "speaker": "narrator",
+   "text": "In a third breath he was a ploughman, already old, with one small field. A king's new road was to go straight through it."
+  },
+  "li_ha1_02": {
+   "speaker": "raja",
+   "text": "Old man, do you know who I am?"
+  },
+  "li_ha1_03": {
+   "speaker": "hala",
+   "text": "Someone who is standing in my furrow. Do you know who you are?"
+  },
+  "li_ha1_04": {
+   "speaker": "raja",
+   "text": "I am Pratap. All of this is mine, from here to the sea."
+  },
+  "li_ha1_05": {
+   "speaker": "hala",
+   "text": "Then you will want to look after it. Take the other handle."
+  },
+  "li_ha1_06": {
+   "speaker": "narrator",
+   "text": "The king laughed, and took the handle. By noon he was not laughing."
+  },
+  "li_ha1_07": {
+   "speaker": "narrator",
+   "text": "By evening he had turned the plough aside, all by himself, for the nest of a lark. And he did not know why his eyes were wet."
+  },
+  "li_ha1_08": {
+   "speaker": "hala",
+   "text": "The king in you says: mine. The hand that works only says: here. Which of the two was happy today?"
+  },
+  "li_ha1_09": {
+   "speaker": "raja",
+   "text": "Teacher. May I come back tomorrow?"
+  },
+  "li_ha1_10": {
+   "speaker": "hala",
+   "text": "Bring your own lunch."
+  },
+  "li_ha1_11": {
+   "speaker": "narrator",
+   "text": "The road goes round that field. It still does, and travellers wonder at the bend."
+  },
+  "li_ha1_12": {
+   "speaker": "narrator",
+   "text": "One spring the old man was gone. The plough stood waiting in the furrow, and a king took hold of it."
+  },
+  "li_home_01": {
+   "speaker": "ila",
+   "text": "They say that you all went back into him, all twenty-four. Then tell me, where is my boy?"
+  },
+  "li_home_02": {
+   "speaker": "purushottama",
+   "text": "Where he always was, Mother. A wave goes home to the sea. It does not stop being water."
+  },
+  "li_home_03": {
+   "speaker": "ila",
+   "text": "Hm. You do have his eyes. Have you eaten?"
+  },
+  "li_home_04": {
+   "speaker": "charu",
+   "text": "You are late, lamplighter."
+  },
+  "li_home_05": {
+   "speaker": "purushottama",
+   "text": "The road was dark, Charu. I had to light it."
+  },
+  "li_home_06": {
+   "speaker": "narrator",
+   "text": "And that night, all the lamps in the town leaned the same way."
   }
  }
 }

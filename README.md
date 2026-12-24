@@ -8,6 +8,11 @@ From Vaikuntha he goes out to protect Earth and the devas, and awakens twenty-fo
 - **Lavanyamayi**, a form no one counted: an enchantress whose power makes foes lay down their anger or turn it on each other
 - **A creation story:** from the silence before anything, to the first people, to the fear that gave birth to the asuras
 - **Twenty-four people to free**, each with a name and a story. No wave ends while someone is still bound; the freed gather in Vaikuntha
+- **Three human lives:** the 24 forms are manifestations that go out and merge back, but three of them were also lived as whole
+  human lives. Someone who loved him stands by the shrine in Vaikuntha (glowing gold) and tells it. Dipadhara, *The Lamplighter's
+  Son*: a son, a brother and a husband (four chapters). Nadatanu, *The Song You Can Hold*: a deaf mother's son, a friend and a guide
+  (four chapters). Halayogi, *The King Who Held the Plough*: a ploughman who teaches a king (one short tale). Whoever has heard all
+  of Dipadhara's life sees one more scene after the ending. The stories are original; the lamp of remembering replays them
 - **Eight teachings:** after each battle someone asks a hard question and is answered. They can be read again at the lamp in Vaikuntha
 - **Three places only:** Vaikuntha (the hub), Earth (4 battles) and Svarga (4 battles), with two bosses
 - **In-engine cutscenes:** opening, every stage, both bosses, an awakening for each form, and an ending
@@ -47,7 +52,7 @@ python3 tools/write_story.py                                # creation, teaching
 python3 tools/make_audio.py                                 # music and effects (numpy, ffmpeg)
 ```
 The cutscenes are voiced with ElevenLabs. The cast and every line are in `tools/voice_cast.json`; the scenes time themselves to the
-recordings, and a line without one shows as a subtitle. To record a line again, delete its file in `assets/audio/voice` and run:
+recordings, and a line without one shows as a subtitle (the three human lives are cast, but not recorded yet; Sumati speaks with her hands). To record a line again, delete its file in `assets/audio/voice` and run:
 ```sh
 ELEVENLABS_API_KEY=... python3 tools/make_voices.py          # --dry shows how many characters it would use
 ```
