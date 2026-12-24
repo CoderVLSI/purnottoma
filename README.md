@@ -51,6 +51,12 @@ build tools, set `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` and `_PASSWORD`,
 godot --headless --export-release Android dist/purushottama.apk
 ```
 
+## Windows
+One file, no installer (64-bit). Needs Godot's Windows export template:
+```sh
+godot --headless --export-release Windows dist/Purushottama.exe
+```
+
 ## Rebuild the assets
 ```sh
 BOB=/path/to/bob python3 tools/build_models.py              # all models from art/

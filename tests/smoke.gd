@@ -451,6 +451,14 @@ func _reel(a: Array) -> void:
 	var w: World = Hub.new() if a[0] == "hub" else Stage.new()
 	if w is Stage:
 		(w as Stage).info = Game.stages[int(a[0]) - 1]
+		if a.size() > 5 and str(a[5]).is_valid_int():
+			(w as Stage).part = int(a[5])
+		elif a.size() > 5:          # the battle inside a mortal life
+			for l: Dictionary in Game.lives:
+				for c: Dictionary in l.chapters:
+					if c.has("battle") and c.battle.mortal == a[5]:
+						(w as Stage).info = ((w as Stage).info as Dictionary).duplicate()
+						(w as Stage).info.merge({"id": c.battle.ground, "boss": "", "waves": c.battle.waves, "mortal": a[5], "heart": c.battle.heart, "heart_name": c.battle.heart_name}, true)
 	add_child(w)
 	hud.watch(w)
 	w.player.set_form(a[1], true)
@@ -459,6 +467,27 @@ func _reel(a: Array) -> void:
 		w.player.autopilot = true
 		Game.music("boss" if a[3] == "3" else "battle")
 		(w as Stage).begin(int(a[3]))
+		if w.player.arms.arm.get("act", "") == "bow":      # shown as a player would do it: turn, draw, let go
+			w.player.autopilot = false
+			w.player.control = true
+			var t := 0.0
+			var held := -0.6
+			while t < float(a[4]):
+				var dt := get_process_delta_time()
+				t += dt
+				held += dt
+				var e := w.nearest(w.player.position, 40.0)
+				if e:
+					var d := e.position - w.player.position
+					w.player.cam_yaw = lerp_angle(w.player.cam_yaw, atan2(-d.x, -d.z), 1.0 - exp(-4.0 * dt))
+				if held >= 0.0 and held < 1.05:
+					Input.action_press("attack")
+				elif held >= 1.05:
+					Input.action_release("attack")
+					held = -0.45
+				await get_tree().process_frame
+			Input.action_release("attack")
+			return
 	else:
 		Game.music("vaikuntha", "amb_vaikuntha")
 	await _sleep(float(a[4]))
@@ -469,6 +498,9 @@ func _cuts(dir: String, what: String, times: Array) -> void:
 	var part := what.split(":")
 	c.play(part[0], {"avatar": part[1]} if part.size() > 1 else {})
 	print("  %s lasts %.1f s" % [what, c.duration()])
+	if times.is_empty():
+		for sh: Dictionary in c._shots:
+			print("    %.1f %s" % [sh.start, " / ".join(sh.lines.map(func(l: Dictionary) -> String: return "%.1f %s" % [l.t0, l.text]))])
 	for t: String in times:
 		c.seek(float(t) if float(t) >= 0.0 else c.duration() + float(t))      # -3: three seconds before the end
 		await _sleep(0.4)
