@@ -210,6 +210,11 @@ func say(text: String, seconds := 2.0) -> void:
 ## A line of someone's story, low on the screen.
 func whisper(who: String, text: String) -> void:
 	var box := _who.get_parent() as Control
+	if text == "":                          # nothing more is said
+		if _said_tween:
+			_said_tween.kill()
+		box.modulate.a = 0.0
+		return
 	_who.text = who
 	_said.text = "“%s”" % text if who != "" else text
 	if _said_tween:

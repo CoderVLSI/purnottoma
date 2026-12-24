@@ -51,7 +51,7 @@ func _ready() -> void:
 	_deeds()
 	_talk()
 	_count()
-	spawn_player(Vector3(0, 0, 73.0))
+	spawn_player(Vector3(0, 0, 67.5))
 	crowd.player = player
 	for n in get_children():                # people and animals with all their parts are drawn only when they can be made out
 		if Game.anim(n):
@@ -348,9 +348,32 @@ func _troubles() -> void:
 		var who := Game.caller(i + 1)
 		if level > i:
 			continue
-		var smoke := Fx.particles(Color("#3a2a5a"), 110, 5.0, 0.7)
-		smoke.gravity = Vector3(0.3, 1.3, 0)
-		smoke.emission_sphere_radius = 2.0
+		var smoke := Fx.particles(Color(0.10, 0.07, 0.16, 0.30), 90, 6.0, 2.6)
+		var dark := StandardMaterial3D.new()    # smoke takes light, it does not give any
+		dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		dark.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		dark.vertex_color_use_as_albedo = true
+		(smoke.mesh as SphereMesh).material = dark
+		(smoke.mesh as SphereMesh).radial_segments = 12
+		(smoke.mesh as SphereMesh).rings = 6
+		smoke.damping_min = 0.0
+		smoke.damping_max = 0.2
+		smoke.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+		smoke.direction = Vector3.UP
+		smoke.spread = 25.0
+		smoke.initial_velocity_min = 0.8
+		smoke.initial_velocity_max = 2.0
+		smoke.gravity = Vector3(0.25, 0.35, 0.1)
+		var swell := Curve.new()                # small where it rises, wide and thin above
+		swell.add_point(Vector2(0, 0.25))
+		swell.add_point(Vector2(0.6, 1))
+		swell.add_point(Vector2(1, 0.7))
+		smoke.scale_amount_curve = swell
+		var thin := Gradient.new()
+		thin.set_color(0, Color(1, 1, 1, 1))
+		thin.set_color(1, Color(1, 1, 1, 0))
+		smoke.color_ramp = thin
+		smoke.emission_sphere_radius = 1.6
 		smoke.preprocess = 5.0
 		smoke.position = at + Vector3.UP * 0.8
 		add_child(smoke)
@@ -590,7 +613,7 @@ func film(which: String) -> void:
 	cam.far = 900.0
 	add_child(cam)
 	cam.make_current()
-	var way: Array = {"arrival": [[Vector3(26, 25, 92), Vector3(0, 6, 10)], [Vector3(14, 15, 60), Vector3(-2, 5, 0)], [Vector3(0.6, 2.4, 79.5), Vector3(0, 2.0, 60)]],
+	var way: Array = {"arrival": [[Vector3(26, 25, 92), Vector3(0, 6, 10)], [Vector3(14, 15, 60), Vector3(-2, 5, 0)], [Vector3(0.6, 2.6, 74.0), Vector3(0, 2.0, 55)]],
 		"festival": [[Vector3(0, 5, 24), Vector3(0, 3, 8)], [Vector3(-19, 5.0, 14), Vector3(0, 4, 0)], [Vector3(-26, 17, 34), Vector3(6, 7, -4)], [Vector3(30, 28, 66), Vector3(0, 7, -4)]]}[which]
 	var lines: Array = K[which]
 	var total := 0.0
@@ -618,6 +641,7 @@ func film(which: String) -> void:
 		if not is_inside_tree():
 			return
 		t += get_process_delta_time()
+	whisper.emit("", "")
 	player._cam.make_current()
 	cam.queue_free()
 	filming = false
