@@ -1,0 +1,24 @@
+# Tarini, the Steerswoman of Nadipura: sixty, sea-blue and white, rolled sleeves, a brass tiller-pin at her neck, a steering oar.
+skin_c = "#7a5038"
+cloth_c = "#1f5f7e"
+sash_c = "#f2ece0"
+gold_c = "#d8a04a"
+hair_c = "#c9c5c0"
+lip_c = "#7e4238"
+eye_c = "#2f2a1c"
+crown_n = 0
+hair_len = 0.35
+bulk = 1.0
+staff = 1
+grip = ["hand_l",(0.40,-0.19,1.14),(1,0.6,-0.4)]
+#--- parts
+blouse = join(loft([ring(1.10,0.150,0.120,-0.002), ring(1.20,0.140,0.108,-0.004), ring(1.30,0.166,0.122,-0.008), ring(1.40,0.172,0.112,-0.002), ring(1.475,0.118,0.086,0.004)]), both(tube([(0.10,0,1.430),(0.185,0,1.440),(0.33,0.003,1.350)],[0.066,0.069,0.064],segs=12))) | bind(p, ["spine","chest","arm_l","arm_r"]) | cloth("#f2ece0")
+_c = spline([(-0.16,0.0,1.00),(-0.10,-0.125,1.09),(0.02,-0.156,1.25),(0.10,-0.122,1.40),(0.13,0.0,1.492),(0.13,0.13,1.38),(0.14,0.165,1.10),(0.14,0.17,0.80)],4)
+pallu = sheet(rows=[[(q[0]+v*0.058,q[1]+0.01*abs(v),q[2]-v*0.045) for v in (-1,-0.5,0,0.5,1)] for q in _c], t=0.010) | bind(p, ["hips","spine","chest"]) | cloth("#1f5f7e")
+border = tube([(q[0]+0.058,q[1]*1.02,q[2]-0.045) for q in _c],0.010,segs=5) | bind(p, ["hips","spine","chest"]) | cloth("#e2b04a")
+band = torus(0.107,0.014,segs=30,rings=7) | scale(0.93,1.02,1.4) | rot(-8,0,0) | move(0,0.010,1.812) | hd() | cloth("#1f5f7e")
+bunl = sphere(0.060,segs=16,rings=12) | move(0,0.125,1.79) | hd() | mat("hair", color=hair_c, roughness=0.5)
+cord = tube([(0.085*sin(radians(a))*1.1,-0.080-0.045*cos(radians(a)),1.475-0.075*cos(radians(a))) for a in range(-80,81,16)],0.005,segs=6) | bind(p, "chest") | cloth("#5a3a24")
+pin = join(cyl(0.010,0.085,segs=8) | move(0,-0.146,1.365), sphere(0.017,segs=10,rings=8,at=(0,-0.146,1.41))) | bind(p, "chest") | gold()
+oar = join(tube([(0.415,-0.255,0.42),(0.42,-0.26,1.2),(0.42,-0.26,2.12)],[0.020,0.021,0.018],segs=8), box(0.13,0.022,0.50) | move(0.415,-0.255,0.27), cyl(0.012,0.13,segs=6) | rot(0,90,0) | move(0.42,-0.26,2.10)) | bind(p, "hips") | mat("wood", color="#9a6a3c", roughness=0.7)
+stripe = box(0.136,0.026,0.05) | move(0.415,-0.255,0.40) | bind(p, "hips") | cloth("#c4412e")

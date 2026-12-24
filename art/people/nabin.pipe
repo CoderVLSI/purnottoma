@@ -1,0 +1,18 @@
+# Nabin, a ferryman: young, lean, a red cloth round his brow, a short vest, a coil of rope over the shoulder.
+skin_c = "#6a4430"
+cloth_c = "#d8cfb4"
+sash_c = "#2c6f86"
+hair_c = "#17110f"
+lip_c = "#663a2c"
+eye_c = "#2a1c10"
+crown_n = 0
+hair_len = 0
+bulk = 0.98
+#--- parts
+_cap = sphere(0.114,segs=24,rings=16) | scale(0.89,0.98,1.05) | move(0,0.014,1.750) | cut(box(0.4,0.2,0.26,at=(0,-0.150,1.655)))
+hair = join([_cap]+[sphere(0.030,segs=8,rings=6,at=(0.082*cos(i*2.4)*sqrt((i+0.5)/12),0.016+0.082*sin(i*2.4)*sqrt((i+0.5)/12),1.862-0.05*(i/12)**1.5)) for i in range(12)]) | hd() | mat("hair", color=hair_c, roughness=0.6)
+band = torus(0.108,0.013,segs=30,rings=7) | scale(0.93,1.02,1.5) | rot(-6,0,0) | move(0,0.010,1.806) | hd() | cloth("#c4412e")
+tail = join([tube([(0.02*s,0.120,1.80),(0.045*s,0.160,1.75),(0.055*s,0.165,1.66)],[0.014,0.018,0.008],segs=7) | scale(1,0.7,1) | move(0,0.04,0) for s in (-1,1)]) | hd() | cloth("#c4412e")
+vest = loft([ring(1.12,0.166,0.126), ring(1.30,0.196,0.138), ring(1.42,0.186,0.122), ring(1.485,0.128,0.092,0.004)]) - (box(0.12,0.3,0.6) | move(0,-0.17,1.33)) | bind(p, ["hips","spine","chest"]) | cloth("#2c6f86")
+_r = spline([(-0.18,-0.04,1.04),(-0.06,-0.155,1.22),(0.10,-0.125,1.42),(0.155,0.01,1.505),(0.09,0.14,1.38),(-0.06,0.165,1.18),(-0.18,0.05,1.04)],5)
+rope = join([tube([(q[0]+0.020*k,q[1]*(1+0.02*k),q[2]+0.024*k) for q in _r],0.0125,segs=6) for k in (-1,0,1)]) | bind(p, ["hips","spine","chest"]) | mat("rope", color="#c8a868", roughness=1)

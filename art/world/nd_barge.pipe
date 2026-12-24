@@ -1,0 +1,9 @@
+# A house boat, 9 m long, bow toward +x, with a woven roof and flower pots; the water is at z 0
+#include nd
+hull_ = hull(4.5,1.5,1.4,8,0.07) | move(0,0,-0.45) | smooth(40) | mat("nd_hull",color=(0.42,0.26,0.16),roughness=0.75)
+rail_ = blue(join([rail(4.5,1.5,1.4,0.09), horn(4.5,1.4,0.14)]) | move(0,0,-0.45))
+deck_ = deckw(join([box(0.42,2.3-0.9*abs(i/8)**2,0.06) | move(0.46*i,0,0.22) for i in range(-8,9)]))
+roof_ = thatch(join([sheet(rows=[[(x,1.32*cos(radians(a)),0.45+1.75*sin(radians(a))) for a in range(0,181,15)] for x in (-2.4,-1.2,0,1.2)],t=0.06)]))
+rib_ = tar(join([tube([(x,1.35*cos(radians(a)),0.45+1.79*sin(radians(a))) for a in range(0,181,15)],0.045,segs=5) for x in (-2.4,-1.2,0,1.2)]))
+glow_ = warm(join([sphere(0.13,segs=8,rings=6,at=(x,0,1.85)) for x in (-2.55,1.35)]))
+pot_ = bloom(join([puff(2.4+0.35*i,0.5*(1-2*(i%2)),0.55,0.2,i) for i in range(3)]+[puff(-3.2,0.3*i,0.55,0.16,i+4) for i in (-1,1)]),(0.96,0.70,0.26))

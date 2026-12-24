@@ -1,0 +1,18 @@
+# Shared pieces of Nadipura, the river kingdom: whitewash, blue glazed tiles, tarred timber, rope and copper.
+#include vn
+def wash(m) = plaster(m,(0.93,0.89,0.80))
+def coral(m) = m | smooth(35) | mat("nd_coral",color=(0.86,0.50,0.38),roughness=0.95)
+def blue(m) = m | smooth(30) | mat("nd_blue",color=(0.13,0.36,0.50),roughness=0.55)
+def deckw(m) = m | smooth(35) | mat("nd_deck",color=(0.55,0.40,0.26),roughness=0.9)
+def tar(m) = m | smooth(40) | mat("nd_tar",color=(0.24,0.17,0.13),roughness=0.8)
+def rope(m) = m | smooth(50) | mat("nd_rope",color=(0.80,0.68,0.44),roughness=1)
+def sail(m,c=(0.90,0.44,0.24)) = m | smooth(60) | mat("nd_sail",color=c,roughness=0.9)
+def thatch(m) = m | smooth(40) | mat("nd_thatch",color=(0.74,0.60,0.36),roughness=1)
+# a hull along x: half length L, half width W, u -1..1
+def hw(u,W) = W*(1-abs(u)**2.6)+0.06*W
+def rz(u,H) = H*(0.62+0.42*abs(u)**2.4)
+def kz(u,H) = H*0.5*abs(u)**3
+def sec(u,L,W,H,k=1) = [(L*u,hw(u,W)*k*sin(radians(a)),kz(u,H)+(rz(u,H)-kz(u,H))*(1-cos(radians(a)))) for a in range(-90,91,18)]
+def hull(L,W,H,n=8,t=0.05) = sheet(rows=[sec(i/n,L,W,H) for i in range(-n,n+1)],t=t)
+def rail(L,W,H,r,n=9) = join([tube([(L*i/n,s*hw(i/n,W),rz(i/n,H)) for i in range(-n,n+1)],r,segs=6) for s in (-1,1)])
+def horn(L,H,r) = join([tube([(s*L*0.97,0,H*0.7),(s*L*1.08,0,H*1.3),(s*L*1.06,0,H*1.75)],[r,r*0.8,r*0.5],segs=7) for s in (-1,1)])

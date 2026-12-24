@@ -1,0 +1,8 @@
+# A fishing boat of Nadipura under a three-cornered sail, 7 m long, bow toward +x; the water is at z 0
+#include nd
+hull_ = hull(3.4,1.05,1.25,8) | move(0,0,-0.35) | smooth(40) | mat("nd_hull",color=(0.42,0.26,0.16),roughness=0.75)
+rail_ = blue(join([rail(3.4,1.05,1.25,0.07), horn(3.4,1.25,0.10)]) | move(0,0,-0.35))
+deck_ = deckw(join([box(1.1,1.8,0.05) | move(x,0,0.15) for x in (-1.6,-0.3,1.0)]))
+mast_ = tar(join([tube([(0.4,0,0),(0.4,0,5.6)],[0.09,0.05],segs=7), tube([(2.9,0.1,1.2),(0.3,0.12,4.6),(-1.4,0.12,6.8)],[0.05,0.06,0.03],segs=6)]))
+sail_ = sail(sheet(rows=[[(2.85+(-4.2*v)*1.0+(-1.6+1.6*(1-v))*0*u-u*(0.9+1.2*v)*1.0,0.14+0.55*sin(pi*u*0.9)*sin(pi*min(1,v+0.12)),1.25+5.5*v-u*(0.05+4.6*v)) for u in (0,0.25,0.5,0.75,1)] for v in [k/8 for k in range(9)]],t=0.02))
+rope_ = rope(join([tube([(0.4,0,5.5),(-3.2,0,1.0)],0.015,segs=4), tube([(0.4,0,5.5),(3.3,0,1.0)],0.015,segs=4)]))

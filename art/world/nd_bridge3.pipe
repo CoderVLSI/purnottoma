@@ -1,0 +1,8 @@
+# A plank bridge of Nadipura, 9 m along y, 4.4 m wide, deck at the height of the street
+#include nd
+L = 9
+n = int(L/0.52)
+deck_ = deckw(join([box(4.4,0.46,0.12) | rot(0,0,1.2*(rand(i)-0.5)) | move(0.05*(rand(i+9)-0.5),-L/2+(i+0.5)*L/n,-0.05) for i in range(n)]))
+post_ = tar(join([box(0.22,L,0.24) | move(x,0,-0.22) for x in (-1.7,0,1.7)]+[cyl(0.15,3.6,segs=7,z0=-2.6) | move(s*2.25,-L/2+0.3+(L-0.6)*k/3,0) for s in (-1,1) for k in range(3+1)]))
+rope_ = rope(join([tube([(s*2.25,-L/2+0.3+(L-0.6)*(k+j/4)/3,z-0.28*sin(pi*j/4)) for j in range(5)],0.035,segs=5) for s in (-1,1) for k in range(3) for z in (0.9,0.55)]))
+cap_ = blue(join([sphere(0.17,segs=8,rings=6) | scale(1,1,0.8) | move(s*2.25,-L/2+0.3+(L-0.6)*k/3,1.02) for s in (-1,1) for k in range(3+1)]))

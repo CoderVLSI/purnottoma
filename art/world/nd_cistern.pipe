@@ -1,0 +1,6 @@
+# A rain cistern among clay jars, 3.4 m across; the water is added by the game at z 0.62
+#include nd
+stone_ = stone(join([cyl(1.7,0.75,segs=24,z0=0) - cyl(1.35,3,segs=24,z0=0.12), cyl(2.1,0.12,segs=24,z0=0)]))
+tile_ = blue(join([box(0.20,0.05,0.20) | move(0,-1.70,0.40) | rot(0,0,a) for a in range(0,360,18)]))
+jar_ = join([revolve([(0,0),(0.16,0),(0.34,0.25),(0.36,0.45),(0.22,0.72),(0.18,0.78),(0.24,0.86),(0.17,0.86),(0.12,0.70),(0,0.65)],segs=14) | scale(s) | move(2.35*cos(radians(a)),2.35*sin(radians(a)),0) for (a,s) in ((20,1),(42,0.8),(64,0.95),(150,1.05),(172,0.75),(262,0.9),(285,0.7))]) | smooth(50) | mat("nd_clay",color=(0.72,0.40,0.24),roughness=0.85)
+stripe_ = wash(join([torus(0.355*s,0.02*s,segs=16,rings=5) | move(2.35*cos(radians(a)),2.35*sin(radians(a)),0.42*s) for (a,s) in ((20,1),(64,0.95),(150,1.05),(262,0.9))]))

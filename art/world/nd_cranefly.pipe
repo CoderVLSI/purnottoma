@@ -1,0 +1,12 @@
+# A crane in flight, wings 2.2 m
+clips(flap=1.3)
+S = 1.6
+rig = skeleton("bird", 1.4*S, neck=(0,-0.150*S,0.010*S), head=(0,-0.330*S,0.030*S), tail=(0,0.165*S,0.006*S), wing_l=(0.040*S,-0.060*S,0.020*S))
+p = cycle(rig,"flap")
+def bd(m,b) = m | scale(S) | bind(p,b)
+body = join([sphere(1,segs=14,rings=10) | scale(0.055,0.17,0.055), tube([(0,-0.12,0.012),(0,-0.24,0.020),(0,-0.34,0.030)],[0.036,0.018,0.016],segs=8), sphere(1,segs=8,rings=6) | scale(0.020,0.032,0.020) | move(0,-0.35,0.032)]) | bd(["body","neck","head"]) | smooth(60) | mat("nd_white",color=(0.95,0.95,0.93),roughness=0.8)
+def wing(a,b,y0,y1,z) = sheet(rows=[[(x,-0.075+(y1-y0)*v*(1-0.25*(x/0.70)**2)+0.04*(x/0.70)**2,0.022+z-0.010*v) for v in (0,0.35,0.7,1)] for x in [a+(b-a)*k/5 for k in range(6)]],t=0.008)
+w1 = wing(0.03,0.46,0,0.17,0) | mirror(x) | bd(["wing_l","forewing_l","wingtip_l","wing_r","forewing_r","wingtip_r"]) | smooth(50) | mat("nd_white",color=(0.95,0.95,0.93),roughness=0.8)
+w2 = join([wing(0.46,0.70,0,0.15,0), sheet(rows=[[(x,0.085-0.03*(x/0.5)+0.05*v,0.010) for v in (0,1)] for x in (0.05,0.2,0.35,0.5)],t=0.007)]) | mirror(x) | bd(["wing_l","forewing_l","wingtip_l","wing_r","forewing_r","wingtip_r"]) | smooth(50) | mat("nd_grey",color=(0.20,0.21,0.25),roughness=0.8)
+tail = join([sheet(rows=[[(x*(1+0.3*k),0.14+0.05*k,0.0) for x in (-0.03,0,0.03)] for k in range(3)],t=0.008)]+[tube([(s*0.012,0.12,-0.02),(s*0.012,0.38,-0.03)],0.006,segs=5) for s in (-1,1)]) | bd(["body","tail"]) | smooth(50) | mat("nd_grey",color=(0.20,0.21,0.25),roughness=0.8)
+bill = cone(0.008,0.001,0.085,segs=6) | rot(90,0,0) | move(0,-0.42,0.030) | bd("head") | mat("nd_bill",color=(0.72,0.60,0.34),roughness=0.5)

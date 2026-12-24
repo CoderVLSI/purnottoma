@@ -1,0 +1,6 @@
+# A mooring lamp of Nadipura, unlit; the flame is added by the game. 2.7 m
+#include nd
+post_ = tar(join([cyl(0.13,1.7,segs=8,z0=0), tube([(0,0,1.6),(0,0,2.2)],0.07,segs=6)]))
+rope_ = rope(join([torus(0.145,0.03,segs=12,rings=5,at=(0,0,1.15+0.06*k)) for k in range(4)]))
+bowl_ = brass(join([revolve([(0,0),(0.08,0),(0.24,0.12),(0.30,0.24),(0.26,0.24),(0.2,0.14),(0,0.08)],segs=16) | move(0,0,2.18)]))
+stone_ = stone(cyl(0.3,0.2,segs=8,z0=0))

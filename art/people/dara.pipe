@@ -1,0 +1,17 @@
+# Dara, who builds boats: bald, a great grey moustache, a leather apron, a mallet in the belt, sawdust on everything.
+skin_c = "#87583a"
+cloth_c = "#b8a27a"
+sash_c = "#8a5a34"
+hair_c = "#8f8a84"
+lip_c = "#7a4634"
+eye_c = "#33241a"
+crown_n = 0
+hair_len = 0
+bulk = 1.14
+#--- parts
+fringe = join([tube([(0.100*sin(radians(a)),0.014-0.108*cos(radians(a)),1.745+0.018*sin(a)) for a in range(95,266,10)],0.017,segs=7)]) | hd() | mat("hair", color=hair_c, roughness=0.7)
+moustache = both(tube([(0.004,-0.114,1.698),(0.038,-0.108,1.692),(0.070,-0.086,1.678),(0.086,-0.066,1.690)],[0.012,0.014,0.010,0.003],segs=8)) | hd() | mat("hair", color="#a8a39c", roughness=0.7)
+brows = both(tube([(0.016,-0.104,1.775),(0.036,-0.100,1.783),(0.056,-0.086,1.776)],[0.006,0.008,0.003],segs=6)) | hd() | mat("hair", color="#a8a39c", roughness=0.7)
+apron = join(sheet(rows=[[((0.105+0.05*k)*sin(a),-(0.150+0.012*k)*cos(a)-0.004,1.40-0.115*k) for a in (-0.95,-0.5,0,0.5,0.95)] for k in range(6)], t=0.012), tube([(0.10,-0.10,1.40),(0.10,0.0,1.500),(0,0.10,1.45),(-0.10,0.0,1.500),(-0.10,-0.10,1.40)],0.008,segs=6)) | bind(p, ["hips","spine","chest"]) | cloth("#7a4c2c")
+mallet = join(cyl(0.013,0.26,segs=8) | move(0.215,-0.04,0.93), cyl(0.040,0.13,segs=10) | rot(90,0,0) | move(0.215,-0.04,1.08)) | bind(p, "hips") | mat("wood", color="#a87a48", roughness=0.8)
+pencil = tube([(0.098,0.045,1.762),(0.108,-0.05,1.772)],0.006,segs=6) | hd() | mat("wood", color="#c4412e", roughness=0.8)

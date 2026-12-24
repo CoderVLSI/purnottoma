@@ -1,0 +1,15 @@
+# The Steershouse of Nadipura: the hull of a great ship turned over for a roof, white arcades below, a lantern on the keel. 28 m wide
+#include nd
+stone_ = stone(join([box(24,13,1.0,z0=0)]+[box(9,0.6,0.2*(5-k),z0=0) | move(0,-6.7-0.55*k,0) for k in range(5)]))
+wall_ = wash(join([box(20,8.6,5.2,z0=1.0) - (pane(2.8,4.3,3) | move(0,-5,1.0)) - join([pane(1.7,3.0,3) | move(x,-5,1.6) for x in (-8,-5,5,8)]) | move(0,0.8,0)]+[extrude2d([(-12,4.4),(12,4.4),(12,5.4),(-12,5.4)],0.7) | rot(90,0,0) | move(0,-5.3,0.6)]))
+glow_ = warm(join([pane(2.8,4.3,0.05) | move(0,-1.8,1.0)]+[pane(1.7,3.0,0.05) | move(x,-1.9,1.6) for x in (-8,-5,5,8)]+[pane(0.9,1.5,0.06) | move(0,-1.62,11.2) | rot(0,0,a) for a in range(0,360,60)]))
+col_ = wash(join([col(0.34,3.9,10) | move(x,-5.6,1.0) for x in (-11.4,-8.6,-5.8,-2.6,2.6,5.8,8.6,11.4)]))
+arc_ = blue(join([rim(2.6,1.35,0.10) | move(x,-5.98,3.75) for x in (-10,-7.2,7.2,10)]+[rim(2.95,1.35,0.10) | move(x,-5.98,3.75) for x in (-4.2,4.2)]+[rim(5.0,2.0,0.13) | move(0,-5.98,3.55), rim(3.0,4.5,0.13) | move(0,-3.6,1.0)]+[rim(1.8,3.15,0.09) | move(x,-3.58,1.55) for x in (-8,-5,5,8)]))
+def H(u,a,k=1) = (14*u, 8.2*k*(1-abs(u)**2.8)**1.0*cos(radians(a))+0.3*cos(radians(a)), 5.6+2.4*abs(u)**2.6+(5.0-1.5*abs(u)**3)*k*sin(radians(a))**0.85)
+roof_ = join([sheet(rows=[[H(i/14,a,1.0+0.012*(j%2)) for (j,a) in ((0,2+16*m),(1,2+16*m+17.5))] for i in range(-14,15)],t=0.10) for m in range(11)]) | smooth(35) | mat("nd_hull",color=(0.42,0.26,0.16),roughness=0.75)
+rib_ = tar(join([tube([H(u,a,1.03) for a in range(0,181,15)],0.13,segs=6) for u in (-0.72,-0.48,-0.24,0,0.24,0.48,0.72)]+[tube([H(i/14,90,1.02) for i in range(-14,15)],0.24,segs=8)]+[tube([H(i/14,a,1.01) for i in range(-14,15)],0.17,segs=6) for a in (0,180)]+[tube([(s*13.8,0,8.0),(s*15.6,0,9.6),(s*15.9,0,12.0),(s*15.0,0,13.4)],[0.5,0.42,0.30,0.10],segs=9) for s in (-1,1)]))
+stripe_ = blue(join([sheet(rows=[[H(i/14,a,1.035) for a in (s0,s0+6)] for i in range(-13,14)],t=0.05) for s0 in (22,152)]))
+tower_ = wash(join([cyl(1.7,2.6,segs=18,z0=10.4), cyl(2.0,0.2,segs=18,z0=10.4), cyl(2.05,0.18,segs=18,z0=12.95)]))
+cap_ = blue(revolve([(2.3,13.05),(1.9,13.5),(1.2,14.4),(0.4,15.4),(0,15.8),(0,13.05)],segs=18))
+gold_ = brass(join([fin(0.4,2.2,10) | move(0,0,15.6)]+[fin(0.28,1.2,8) | move(s*15.0,0,13.2) for s in (-1,1)]+[torus(1.05,0.11,segs=28,rings=6) | rot(90,0,0) | move(0,-6.15,7.15)]+[tube([(0,-6.15,7.15),(1.35*cos(radians(a)),-6.15,7.15+1.35*sin(radians(a)))],[0.06,0.05],segs=5) for a in range(0,360,45)]))
+flag_ = sail(join([sheet(rows=[[(s*x,-6.05-0.10*sin(v*3),5.2-0.45*v),(s*(x+0.55),-6.05-0.10*sin(v*3),5.2-0.45*v)] for v in range(5)],t=0.02) for s in (-1,1) for x in (3.0,)]))

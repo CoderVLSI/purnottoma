@@ -1,0 +1,9 @@
+# The Bridge of Shops: 25 m along y, 13 m wide, deck at the height of the street, piers in the water, stone boats for cutwaters
+#include nd
+def under(x) = extrude2d([(-12.4,0),(12.4,0),(12.4,-1.6)]+[(8.3+3.3*cos(radians(a)),-1.6+1.25*sin(radians(a))) for a in range(0,181,20)]+[(3.3*cos(radians(a)),-1.6+1.3*sin(radians(a))) for a in range(0,181,20)]+[(-8.3+3.3*cos(radians(a)),-1.6+1.25*sin(radians(a))) for a in range(0,181,20)]+[(-12.4,-1.6)],0.5) | rot(90,0,90) | move(x,0,-0.02)
+stone_ = stone(join([under(-6.6),under(6.1), box(12.4,24.8,0.24) | move(0,0,-0.10)]+[box(13.6,1.5,2.2) | move(0,y,-1.6) for y in (-4.15,4.15)]))
+rail_ = wash(join([box(0.34,24.8,0.62,z0=0) | move(s*6.35,0,0) for s in (-1,1)]+[box(0.5,24.8,0.12,z0=0.62) | move(s*6.35,0,0) for s in (-1,1)]+[box(0.7,0.7,1.15,z0=0) | move(s*6.35,y,0) for s in (-1,1) for y in (-12.2,-4.15,4.15,12.2)]))
+wave_ = blue(join([tube([(s*6.55,-11.6+0.4*i,0.33+0.14*sin(i*1.05)) for i in range(59)],0.045,segs=5) for s in (-1,1)]))
+bow_ = tar(join([hull(1.9,0.85,1.5,5,0.08) | rot(0,0,0) | move(s*7.2,y,-1.55) for s in (-1,1) for y in (-4.15,4.15)]))
+lamp_ = brass(join([revolve([(0,0),(0.12,0),(0.3,0.25),(0.26,0.25),(0,0.12)],segs=12) | move(s*6.35,y,1.2) for s in (-1,1) for y in (-12.2,-4.15,4.15,12.2)]))
+glow_ = warm(join([sphere(0.14,segs=8,rings=6,at=(s*6.35,y,1.5)) for s in (-1,1) for y in (-12.2,-4.15,4.15,12.2)]))

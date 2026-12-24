@@ -1,0 +1,5 @@
+# A rack of drying nets, 4 m
+#include nd
+wood_ = tar(join([tube([(x,s*0.5,0),(x,0,2.1)],0.05,segs=5) for x in (-2,2) for s in (-1,1)]+[tube([(-2.2,0,2.05),(2.2,0,2.05)],0.05,segs=5)]))
+net_ = rope(join([tube([(-1.9+0.38*i+0.05*sin(i),0.03,2.0),(-1.9+0.38*i,-0.15+0.06*sin(i*2),1.2),(-1.85+0.37*i,-0.35,0.45+0.1*sin(i))],0.013,segs=4) for i in range(11)]+[tube([(-1.95+0.39*i,-0.02-0.28*k/4,1.75-0.33*k-0.10*sin(pi*(i%5)/4)) for i in range(11)],0.013,segs=4) for k in range(4)]))
+float_ = bloom(join([icosphere(0.08,1) | move(-1.85+0.37*i,-0.38,0.45+0.1*sin(i)) for i in range(11)]),(0.90,0.36,0.20))

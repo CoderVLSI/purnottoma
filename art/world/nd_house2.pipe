@@ -1,0 +1,13 @@
+# A merchant's tower house of Nadipura, three floors, balconies and a roof terrace with an awning; door toward -y
+#include nd
+stone_ = stone(join([box(5.0,5.0,0.4,z0=0), box(1.7,0.5,0.2,z0=0) | move(0,-2.7,0)]))
+wall_ = coral(join([box(4.4,4.4,6.9,z0=0.4) - (pane(1.05,2.05,1.2) | move(0,-3,0.42)), box(4.6,4.6,0.18,z0=7.3)]))
+trim_ = wash(join([box(4.62,4.62,0.2,z0=z) for z in (2.75,5.05)]+[box(4.7,0.14,0.75,z0=7.35) | move(0,y,0) for y in (-2.28,2.28)]+[box(0.14,4.7,0.75,z0=7.35) | move(x,0,0) for x in (-2.28,2.28)]+[revolve([(0,0),(0.2,0),(0.16,0.12),(0.24,0.4),(0.08,0.62),(0,0.7)],segs=8) | move(x,y,8.08) for x in (-2.25,2.25) for y in (-2.25,2.25)]))
+_w = [(x,z) for z in (3.45,5.6) for x in (-1.35,0,1.35)]
+glow_ = warm(join([pane(1.0,2.0,0.05) | move(0,-2.05,0.42)]+[pane(0.72,1.25,0.08) | move(x,-2.24,z) for (x,z) in _w]+[pane(0.72,1.25,0.08) | move(x,-2.24,z) | rot(0,0,a) for (x,z) in _w for a in (90,180,270)]))
+wood_ = blue(join([rim(1.1,2.1,0.07) | move(0,-2.22,0.42)]+[rim(0.8,1.32,0.05) | move(x,-2.25,z-0.02) | rot(0,0,a) for (x,z) in _w for a in (0,90,180,270)]))
+balc_ = tar(join([box(4.2,0.95,0.12,z0=z) | move(0,-2.6,0) for z in (2.95,5.15)]+[box(4.2,0.07,0.08) | move(0,-3.04,z+0.95) for z in (2.95,5.15)]+[box(0.06,0.06,0.9,z0=z) | move(-2.05+0.41*i,-3.04,0) for i in range(11) for z in (2.95,5.15)]+[tube([(x,-2.2,z-0.6),(x,-2.95,z)],0.05,segs=5) for x in (-1.8,0,1.8) for z in (2.95,5.15)]
+ +[box(0.09,0.09,2.1,z0=7.4) | move(x,y,0) for x in (-1.7,1.7) for y in (-1.6,1.6)]))
+awn_ = sail(sheet(rows=[[(-2.1+0.6*i,-2.0+0.8*j,9.45-0.22*sin(pi*i/7)*sin(pi*j/5)) for i in range(8)] for j in range(6)],t=0.03),(0.93,0.78,0.42))
+plant_ = leafy(join([puff(-1.9+0.42*i,-3.02,3.95+2.2*(i%2)-0.1*rand(i),0.20+0.07*rand(i),i) for i in range(10)]))
+flow_ = bloom(join([icosphere(0.06,1) | move(-2.0+0.17*i,-3.22,3.85+2.2*(i%2)+0.2*rand(i)) for i in range(24)]),(0.98,0.74,0.24))

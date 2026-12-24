@@ -1,0 +1,12 @@
+# A fisher house on stilts, 4.6 m wide, half over the water; deck at the height of the street, front toward -y
+#include nd
+post_ = tar(join([cyl(0.13,3.2,segs=8,z0=-2.6) | move(x,y,0) for x in (-2.2,-0.75,0.75,2.2) for y in (-2.6,0,2.6)]+[tube([(x,-2.6,-1.6),(x,0,-0.1)],0.06,segs=5) for x in (-2.2,2.2)]+[tube([(x,2.6,-1.6),(x,0,-0.1)],0.06,segs=5) for x in (-2.2,2.2)]))
+deck_ = deckw(join([box(5.4,0.52,0.12,z0=0.10) | move(0,-3.2+0.56*i,0) for i in range(12)]+[box(0.5,0.14,0.07) | move(1.9,-3.62,-0.1-0.38*k) for k in range(6)]+[tube([(1.9+s*0.28,-3.62,0.7),(1.9+s*0.28,-3.62,-2.3)],0.04,segs=5) for s in (-1,1)]))
+wall_ = thatch(join([box(4.0,3.8,2.2,z0=0.22) - (pane(1.0,1.95,1.2) | move(0,-2.5,0.22)) | move(0,0.8,0)]))
+glow_ = warm(join([pane(0.95,1.9,0.05) | move(0,-0.95,0.22), pane(0.6,0.8,0.05) | move(-1.35,-1.13,1.05), pane(0.6,0.8,0.05) | move(1.35,-1.13,1.05)]))
+wood_ = blue(join([rim(1.05,2.0,0.06) | move(0,-1.14,0.22)]+[rim(0.66,0.86,0.045) | move(x,-1.15,1.03) for x in (-1.35,1.35)]))
+pole_ = tar(join([cyl(0.08,2.35,segs=7,z0=0.2) | move(x,-2.95,0) for x in (-2.4,2.4)]+[cyl(0.08,2.4,segs=7,z0=0.2) | move(x,y,0) for x in (-2.0,2.0) for y in (-1.1,2.7)]+[box(5.0,0.1,0.1) | move(0,-2.95,2.5), box(1.5,0.07,0.07) | move(-1.6,-2.95,1.05)]+[gable(7.2,6.0,1.9,0.07) | move(0,-0.1,2.45)]))
+roof_ = thatch(roof(7.4,6.2,2.0,4) | move(0,-0.1,2.48))
+ridge_ = rope(ridge(7.4,6.2,2.0,0.12) | move(0,-0.1,2.48))
+net_ = rope(join([tube([(-2.3+0.32*i,-3.0,1.05-0.16*sin(pi*i/5)),(-2.3+0.32*i,-3.02,0.35)],0.012,segs=4) for i in range(6)]+[tube([(-2.35,-3.02,z),(-1.55,-3.06,z-0.12),(-0.75,-3.02,z)],0.012,segs=4) for z in (0.95,0.75,0.55)]))
+float_ = bloom(join([icosphere(0.09,1) | move(-2.4,-3.05,0.9+0.26*i) for i in range(5)]+[icosphere(0.08,1) | move(-2.2+0.3*i,-3.1,0.32) for i in range(5)]),(0.90,0.36,0.20))
