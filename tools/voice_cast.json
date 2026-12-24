@@ -1,0 +1,537 @@
+{
+ "about": "ElevenLabs casting, model eleven_v4, one take per line. Save as assets/audio/voice/<line id>.ogg (mono, loudnorm I=-17 TP=-2). op_01 is already recorded.",
+ "cast": {
+  "narrator": {
+   "voice_id": "KlhjbO6ojVZPbMdaYohO",
+   "voice": "Shardul K, Epic Devotional Narrator",
+   "tag": ""
+  },
+  "purushottama": {
+   "voice_id": "HaMFsXI8UkXH6YBJ1YXy",
+   "voice": "Shashank, Warm, Deep & Articulate",
+   "tag": ""
+  },
+  "bhumi": {
+   "voice_id": "Rs8TsMiKWMBhFhGSEQIx",
+   "voice": "Seema",
+   "tag": ""
+  },
+  "deva_king": {
+   "voice_id": "uMLEXQ5wQsPNBV2zP5Gz",
+   "voice": "Divesh Sareen",
+   "tag": ""
+  },
+  "kshudhasura": {
+   "voice_id": "C6J5avpvCt5D3XfSKeaC",
+   "voice": "Ancient Beast",
+   "tag": ""
+  },
+  "tamoraja": {
+   "voice_id": "NxGA8X3YhTrnf3TRQf6Q",
+   "voice": "Jerry B., Dark Villain",
+   "tag": ""
+  },
+  "meera": {
+   "voice_id": "mMcCLwaDQUSVP7qt0uCP",
+   "voice": "Manisha",
+   "tag": "[sad]"
+  },
+  "lavanyamayi": {
+   "voice_id": "KpkcVNSAebGT2vy7uBUA",
+   "voice": "The Storyteller",
+   "tag": "[softly]"
+  },
+  "devan": {
+   "voice_id": "Ovo9zk6HP23ctuW9isov",
+   "voice": "Arjun",
+   "tag": ""
+  },
+  "raghu": {
+   "voice_id": "mTX2MaBD2CZR41Db9iDg",
+   "voice": "Kabir",
+   "tag": "[tired]"
+  },
+  "amma": {
+   "voice_id": "Rs8TsMiKWMBhFhGSEQIx",
+   "voice": "Seema",
+   "tag": "[elderly voice]"
+  },
+  "gardener": {
+   "voice_id": "XwBDVMuG0b0ApxhJ66q3",
+   "voice": "Vidhita",
+   "tag": ""
+  },
+  "gatekeeper": {
+   "voice_id": "IIOE45USi5crFJ4BAoJh",
+   "voice": "PROVGC",
+   "tag": ""
+  },
+  "kanu": {
+   "voice_id": "ap9u88ASoaw5MDlIn5BP",
+   "voice": "Riya Rao",
+   "tag": "[childlike voice]"
+  }
+ },
+ "lines": {
+  "op_02": {
+   "speaker": "narrator",
+   "text": "Above it shines Vaikuntha, the home without sorrow, where Purushottama watches over all that breathes."
+  },
+  "op_03": {
+   "speaker": "narrator",
+   "text": "He does not sleep. He listens."
+  },
+  "op_04": {
+   "speaker": "bhumi",
+   "text": "Lord, my forests weep, and my rivers carry ash. The asuras are drinking the life from my soil."
+  },
+  "op_05": {
+   "speaker": "deva_king",
+   "text": "Svarga falls dark. Tamoraja sits upon my throne, and no flame of ours can touch him."
+  },
+  "op_06": {
+   "speaker": "purushottama",
+   "text": "Your tears reached me before your words did."
+  },
+  "op_07": {
+   "speaker": "purushottama",
+   "text": "Take heart. What I love, I do not leave."
+  },
+  "op_08": {
+   "speaker": "narrator",
+   "text": "Eight hands he opened, and in every hand a shelter for the worlds."
+  },
+  "op_09": {
+   "speaker": "purushottama",
+   "text": "The darkness wears many faces. So shall I: twenty-four forms, until Earth is green and Svarga is bright."
+  },
+  "op_10": {
+   "speaker": "narrator",
+   "text": "So the gate was opened, and the Protector walked down into the world."
+  },
+  "stage_1_intro": {
+   "speaker": "narrator",
+   "text": "The groves are being eaten from the root."
+  },
+  "stage_1_vow": {
+   "speaker": "purushottama",
+   "text": "I am here, little roots. Drink from my shade, and be brave."
+  },
+  "stage_2_intro": {
+   "speaker": "narrator",
+   "text": "The tide carries ash instead of foam."
+  },
+  "stage_2_vow": {
+   "speaker": "purushottama",
+   "text": "Sea, you carried the first dawn to me. Now let me carry you."
+  },
+  "stage_3_intro": {
+   "speaker": "narrator",
+   "text": "Nothing has sprouted here for seven seasons."
+  },
+  "stage_3_vow": {
+   "speaker": "purushottama",
+   "text": "An empty field is a promise. I have come to help you keep it."
+  },
+  "stage_4_intro": {
+   "speaker": "narrator",
+   "text": "Kshudhasura, the Hunger, sits upon the summit."
+  },
+  "stage_4_vow": {
+   "speaker": "purushottama",
+   "text": "Mountain, you have borne this weight alone. Let me stand beside you."
+  },
+  "stage_5_intro": {
+   "speaker": "narrator",
+   "text": "Even in heaven, the flowers are closing."
+  },
+  "stage_5_vow": {
+   "speaker": "purushottama",
+   "text": "Do not close, little flowers. The morning knows your names."
+  },
+  "stage_6_intro": {
+   "speaker": "narrator",
+   "text": "The gatekeepers have fallen asleep in chains."
+  },
+  "stage_6_vow": {
+   "speaker": "purushottama",
+   "text": "Sleep no more, keepers of the gate. The dawn is knocking."
+  },
+  "stage_7_intro": {
+   "speaker": "narrator",
+   "text": "The winds have forgotten which way to blow."
+  },
+  "stage_7_vow": {
+   "speaker": "purushottama",
+   "text": "Come, old winds. Take my hand, and I will show you the way home."
+  },
+  "stage_8_intro": {
+   "speaker": "narrator",
+   "text": "Tamoraja, the Lightless King, holds the throne of the devas."
+  },
+  "stage_8_vow": {
+   "speaker": "purushottama",
+   "text": "I see you in the dark, Tamoraja. I have always seen you."
+  },
+  "boss_kshudhasura_01": {
+   "speaker": "kshudhasura",
+   "text": "I have swallowed forests, and still I starve. Now I will feast on you."
+  },
+  "boss_kshudhasura_02": {
+   "speaker": "purushottama",
+   "text": "You were never hungry for the Earth. You were hungry to be whole. Come."
+  },
+  "boss_tamoraja_01": {
+   "speaker": "tamoraja",
+   "text": "Every lamp ends. I am what waits when it does. Kneel, little dawn."
+  },
+  "boss_tamoraja_02": {
+   "speaker": "purushottama",
+   "text": "No night is so long that it forgets the morning. Look up."
+  },
+  "awaken_dipadhara": {
+   "speaker": "purushottama",
+   "text": "Where one lamp is lit, the night has already lost."
+  },
+  "awaken_vrikshapala": {
+   "speaker": "purushottama",
+   "text": "The root remembers every hand that watered it."
+  },
+  "awaken_harinaksha": {
+   "speaker": "purushottama",
+   "text": "Swift are the gentle, when the helpless call."
+  },
+  "awaken_naukanatha": {
+   "speaker": "purushottama",
+   "text": "No one is left upon the far shore."
+  },
+  "awaken_sarasanga": {
+   "speaker": "purushottama",
+   "text": "Stillness is only the breath before the strike."
+  },
+  "awaken_meghaveni": {
+   "speaker": "purushottama",
+   "text": "Drink, O Earth. Your thirst was heard."
+  },
+  "awaken_halayogi": {
+   "speaker": "purushottama",
+   "text": "I open the soil, not to wound it, but to wake it."
+  },
+  "awaken_bijadhara": {
+   "speaker": "purushottama",
+   "text": "In my palm sleep a thousand forests."
+  },
+  "awaken_vanavaidya": {
+   "speaker": "purushottama",
+   "text": "Rest now. I will hold the wound of the world."
+  },
+  "awaken_girirupa": {
+   "speaker": "purushottama",
+   "text": "Let what is heavy rest on me."
+  },
+  "awaken_khadgavira": {
+   "speaker": "purushottama",
+   "text": "I do not turn aside. I am the wall that walks."
+  },
+  "awaken_vyaghrapada": {
+   "speaker": "purushottama",
+   "text": "Fear nothing in this forest. I am its fear."
+  },
+  "awaken_mayurapaksha": {
+   "speaker": "purushottama",
+   "text": "Every feather is an eye that watches over you."
+  },
+  "awaken_chakoraksha": {
+   "speaker": "purushottama",
+   "text": "I kept a little moonlight, for this hour."
+  },
+  "awaken_nadatanu": {
+   "speaker": "purushottama",
+   "text": "Before the word there was the note. Listen."
+  },
+  "awaken_vajrakaya": {
+   "speaker": "purushottama",
+   "text": "Strike me, and meet yourself."
+  },
+  "awaken_indrachapa": {
+   "speaker": "purushottama",
+   "text": "Seven colours, one arrow, no escape."
+  },
+  "awaken_darpanatma": {
+   "speaker": "purushottama",
+   "text": "Which of us is the real one? All of us."
+  },
+  "awaken_pavanapada": {
+   "speaker": "purushottama",
+   "text": "Try to hold the wind, and find it holding you."
+  },
+  "awaken_himavarman": {
+   "speaker": "purushottama",
+   "text": "Be still, rage. Be still."
+  },
+  "awaken_agnivastra": {
+   "speaker": "purushottama",
+   "text": "Only what is false in you will burn."
+  },
+  "awaken_tarakesha": {
+   "speaker": "purushottama",
+   "text": "I shake my hair, and the constellations answer."
+  },
+  "awaken_kalacharin": {
+   "speaker": "purushottama",
+   "text": "Your next breath is a year away. Mine is now."
+  },
+  "awaken_vishvadipa": {
+   "speaker": "purushottama",
+   "text": "I was each of them. I am all of you."
+  },
+  "defeat_01": {
+   "speaker": "narrator",
+   "text": "Light does not die. It gathers, and it rises again."
+  },
+  "end_01": {
+   "speaker": "tamoraja",
+   "text": "What is this warmth?"
+  },
+  "end_02": {
+   "speaker": "purushottama",
+   "text": "It is only you, as you were before the dark. Go free."
+  },
+  "end_03": {
+   "speaker": "narrator",
+   "text": "The chains fell, the flowers opened, and in Svarga every lamp was lit again."
+  },
+  "end_04": {
+   "speaker": "narrator",
+   "text": "On Earth the rain came, and after the rain, green."
+  },
+  "end_05": {
+   "speaker": "bhumi",
+   "text": "Listen. The seeds are dreaming again."
+  },
+  "end_06": {
+   "speaker": "narrator",
+   "text": "Twenty-four had gone out into the dark. Twenty-four came home."
+  },
+  "end_07": {
+   "speaker": "narrator",
+   "text": "And they were one, as they had always been."
+  },
+  "end_08": {
+   "speaker": "purushottama",
+   "text": "When the light grows thin, call, and I will come. In what form? You will know me by the kindness of the hands."
+  },
+  "cr_01": {
+   "speaker": "narrator",
+   "text": "Before the first morning there was no earth, and no sky above it. There was not even nothing."
+  },
+  "cr_02": {
+   "speaker": "narrator",
+   "text": "No death, and so nothing deathless. No sign to tell the night from the day."
+  },
+  "cr_03": {
+   "speaker": "narrator",
+   "text": "Only the One was there, breathing without breath."
+  },
+  "cr_04": {
+   "speaker": "narrator",
+   "text": "And in the One a wish stirred, the first seed of the mind: may I be many."
+  },
+  "cr_05": {
+   "speaker": "narrator",
+   "text": "From that One came space, wide enough for everything. And from space, the wind."
+  },
+  "cr_06": {
+   "speaker": "narrator",
+   "text": "From the wind, fire."
+  },
+  "cr_07": {
+   "speaker": "narrator",
+   "text": "From the fire, water."
+  },
+  "cr_08": {
+   "speaker": "narrator",
+   "text": "From the water, earth. From the earth, green things. From green things, food."
+  },
+  "cr_09": {
+   "speaker": "narrator",
+   "text": "And from food, warm and wondering, people."
+  },
+  "cr_10": {
+   "speaker": "narrator",
+   "text": "They gave names to one another. Meera. Raghu. Old Amma. Devan, and little Kanu, who never stood still."
+  },
+  "cr_11": {
+   "speaker": "narrator",
+   "text": "They shared one fire. And in each other's eyes they half remembered the One in whom they began."
+  },
+  "cr_12": {
+   "speaker": "narrator",
+   "text": "Then came a hungry year. And someone, afraid, said a new word: mine."
+  },
+  "cr_13": {
+   "speaker": "narrator",
+   "text": "Where the word fell, a shadow stood up."
+  },
+  "cr_14": {
+   "speaker": "narrator",
+   "text": "The asuras were born of that fear, and they fed on it. They took the harvest, then the rivers, then the songs."
+  },
+  "cr_15": {
+   "speaker": "meera",
+   "text": "My child is cold. Is anyone there? Is anyone at all still there?"
+  },
+  "cr_16": {
+   "speaker": "narrator",
+   "text": "And the One, who had never once looked away, opened his eyes."
+  },
+  "gr_01": {
+   "speaker": "narrator",
+   "text": "The battle was won. But the last of the asuras did not flee and did not fight. They only shook, and hid their faces."
+  },
+  "gr_02": {
+   "speaker": "purushottama",
+   "text": "No weapon reaches this. What is afraid must be shown something it would rather be."
+  },
+  "gr_03": {
+   "speaker": "narrator",
+   "text": "The moon came down to the water to see. Even the tide forgot to turn."
+  },
+  "awaken_lavanyamayi": {
+   "speaker": "lavanyamayi",
+   "text": "Look at me, and remember what you were before you were afraid."
+  },
+  "gr_04": {
+   "speaker": "narrator",
+   "text": "They looked. One by one they laid their anger down, for it had grown too heavy to hold beside her."
+  },
+  "te1_q": {
+   "speaker": "meera",
+   "text": "My house is ash. Everything I love can burn. Is there anything that cannot?"
+  },
+  "te1_a1": {
+   "speaker": "purushottama",
+   "text": "A worn cloth is put away, and a new one taken up. So it is with bodies."
+  },
+  "te1_a2": {
+   "speaker": "purushottama",
+   "text": "But the one who wears them no blade can cut, no fire burn, no water drown, no wind wither."
+  },
+  "te1_a3": {
+   "speaker": "purushottama",
+   "text": "Grieve, Meera. Love grieves. Only do not think that what you loved was ever the ash."
+  },
+  "te2_q": {
+   "speaker": "devan",
+   "text": "One year the sea fills my net. The next, it takes my brother. How does a man live between the two?"
+  },
+  "te2_a1": {
+   "speaker": "purushottama",
+   "text": "Heat and cold, gladness and sorrow: they come, they go, they do not stay. Meet them standing."
+  },
+  "te2_a2": {
+   "speaker": "purushottama",
+   "text": "Every river runs into the sea, and still the sea is not shaken from its shore."
+  },
+  "te2_a3": {
+   "speaker": "purushottama",
+   "text": "Let joy come in, and let pain come in. Be the one who is wide enough for both."
+  },
+  "te3_q": {
+   "speaker": "raghu",
+   "text": "I ploughed. I sowed. I watched the sky. Nothing grew. Why should I plough again?"
+  },
+  "te3_a1": {
+   "speaker": "purushottama",
+   "text": "The work is yours, Raghu. What comes of it never was."
+  },
+  "te3_a2": {
+   "speaker": "purushottama",
+   "text": "So do not work only for the harvest. And do not, from fear of losing it, lay down the plough."
+  },
+  "te3_a3": {
+   "speaker": "purushottama",
+   "text": "Give the whole of your heart to the furrow, and give the harvest to me. You will find the plough is lighter."
+  },
+  "te4_q": {
+   "speaker": "amma",
+   "text": "He swallowed forests and rivers, and he was still starving. Child, what would have filled him?"
+  },
+  "te4_a1": {
+   "speaker": "purushottama",
+   "text": "Nothing he could close his hand on."
+  },
+  "te4_a2": {
+   "speaker": "purushottama",
+   "text": "All of this, whatever moves in this moving world, is wrapped in the One. It cannot be owned. It can only be loved."
+  },
+  "te4_a3": {
+   "speaker": "purushottama",
+   "text": "Let go, and it is all yours to enjoy. Clutch it, and you will starve at the feast."
+  },
+  "te5_q": {
+   "speaker": "gardener",
+   "text": "Lord, we sang to you, and the asuras cursed you. Yet you set them free as gently as you healed us. Do you not love us more?"
+  },
+  "te5_a1": {
+   "speaker": "purushottama",
+   "text": "I am the same in every being. None is hateful to me, and none is my favourite."
+  },
+  "te5_a2": {
+   "speaker": "purushottama",
+   "text": "The sun does not ask whose window it is."
+  },
+  "te5_a3": {
+   "speaker": "purushottama",
+   "text": "See yourself in all that lives, and all that lives in yourself. After that, whom could you hate?"
+  },
+  "te6_q": {
+   "speaker": "gatekeeper",
+   "text": "Ten thousand years I guarded this gate, and still fear walked in. Who was the enemy I did not see?"
+  },
+  "te6_a1": {
+   "speaker": "purushottama",
+   "text": "It did not come by the gate. It was already inside, speaking in your own voice."
+  },
+  "te6_a2": {
+   "speaker": "purushottama",
+   "text": "The mind that is mastered is the best of friends. The same mind, unmastered, fights you like a foe."
+  },
+  "te6_a3": {
+   "speaker": "purushottama",
+   "text": "So lift yourself by yourself. Do not let yourself sink. Stand up, keeper. That was the first gate, and you have just opened it."
+  },
+  "te7_q": {
+   "speaker": "kanu",
+   "text": "When someone dies, some people say they still are. Some say they are not. Nobody will tell me. Which is it?"
+  },
+  "te7_a1": {
+   "speaker": "purushottama",
+   "text": "You have asked the best question there is, and it takes a brave heart to want the answer."
+  },
+  "te7_a2": {
+   "speaker": "purushottama",
+   "text": "The one who knows, inside you, was never born and does not die. Smaller than the smallest, greater than the greatest, it rests in the heart of every creature."
+  },
+  "te7_a3": {
+   "speaker": "purushottama",
+   "text": "The way to it is narrow as a razor's edge. So wake up, little one. Get up. Find those who know, and learn."
+  },
+  "te8_q": {
+   "speaker": "deva_king",
+   "text": "When the darkness left Tamoraja, I looked in his face, and it was yours. Then who was he? And who am I?"
+  },
+  "te8_a1": {
+   "speaker": "purushottama",
+   "text": "Stir salt into water, and look for it. You will not see it. Yet taste from the top, the middle, the bottom: salt."
+  },
+  "te8_a2": {
+   "speaker": "purushottama",
+   "text": "So it is with what is real. It is hidden in all of this, and all of this has it for its self. And that is what you are."
+  },
+  "te8_a3": {
+   "speaker": "purushottama",
+   "text": "Then pray as the first people prayed. From the unreal, lead me to the real. From darkness, lead me to light. From death, lead me to what does not die."
+  }
+ }
+}
