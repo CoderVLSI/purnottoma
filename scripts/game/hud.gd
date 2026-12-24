@@ -17,6 +17,7 @@ var _boss_label: Label
 var _form: Label
 var _power: ProgressBar
 var _power_label: Label
+var _reticle: Reticle
 var _weapons: Array[PanelContainer] = []
 var _weapon_label: Label
 var _msg: Label
@@ -116,6 +117,8 @@ func _ready() -> void:
 	_keys = label("", 13, Color(1, 0.96, 0.86, 0.75))
 	_place(_keys, Control.PRESET_BOTTOM_LEFT, 16)
 	_keys.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_reticle = Reticle.new()
+	_play_ui.add_child(_reticle)
 	_msg = label("", 34, GOLD, true)
 	_play_ui.add_child(_msg)
 	_msg.set_anchors_and_offsets_preset(Control.PRESET_HCENTER_WIDE)
@@ -173,7 +176,7 @@ func watch(w: World) -> void:
 	(_who.get_parent() as Control).modulate.a = 0.0
 	if w is Hub:
 		(w as Hub).prompt.connect(func(t: String) -> void: _prompt.text = t)
-	_keys.text = "WASD move · Mouse look · Space jump · Shift dodge\n" + ("Click attack · Right-click or R power · 1-8 or wheel weapon\nQ/E change form · Tab forms · Esc pause" if w.combat else "F interact · Q/E change form · Tab forms · Esc pause")
+	_key_help()
 
 func unwatch() -> void:
 	world = null
@@ -222,10 +225,16 @@ func _process(_dt: float) -> void:
 	var b: Enemy = st.boss if st else null
 	_boss.visible = b != null
 	_boss_label.visible = b != null
+	_reticle.visible = st != null and p.control and p.arms.ranged() and not menu_open()
+	if _reticle.visible:
+		_reticle.aim(p)
 	if st:
 		_heart.value = st.heart_hp / st.heart_max
 		_heart_label.text = st.heart_name()
-		_weapon_label.text = "%s  ·  %s" % [p.weapon.meaning, p.weapon.text]
+		var own: Dictionary = p.arms.arm
+		_key_help()
+		_weapons[0].get_parent().visible = own.is_empty()
+		_weapon_label.text = "%s, %s\n%s" % [own.name, own.meaning, own.text] if not own.is_empty() else "%s  ·  %s" % [p.weapon.meaning, p.weapon.text]
 		for i in _weapons.size():
 			var on := i == Game.weapon_index
 			_weapons[i].add_theme_stylebox_override("panel", panel(Color(0.25, 0.18, 0.4, 0.9) if on else INK, GOLD if on else Color(GOLD, 0.3), 2 if on else 1, 8, 4))
@@ -303,22 +312,101 @@ func title_menu() -> void:
 	v.add_child(_button("Leave", "quit"))
 	_focus_first(v)
 
+func _key_help() -> void:
+	var move := "WASD move · Mouse look\nSpace jump · Shift dodge\n"
+	if not world.combat:
+		_keys.text = move + "F interact · Q/E change form\nTab forms · Esc pause"
+		return
+	var own: Dictionary = world.player.arms.arm
+	_keys.text = move + ("Hold click to draw, let go to shoot" if own.get("act", "") == "bow" else ("Click throw" if own.get("act", "") == "throw" else "Click attack")) \
+		+ "\nRight-click or R power\n" + ("1-8 or wheel: weapons · " if own.is_empty() else "") + "Esc pause"
+
 func stage_menu() -> void:
 	var v := _open("The Gate", "Where are you needed?")
+	for l: Dictionary in Game.lives:        # a life that has begun waits at the very top
+		var n := Game.next_chapter(l)
+		if n >= 0 and Game.unlocked.has(l.form):
+			var b := _button("He was born among them   ·   " + (l.title if l.chapters.size() == 1 else "%s   ·   %s" % [l.title, l.chapters[n].title]), l.chapters[n].id, true, 19)
+			b.add_theme_stylebox_override("normal", panel(Color(0.32, 0.17, 0.08, 0.92), GOLD, 2))
+			v.add_child(b)
 	var g := GridContainer.new()
 	g.columns = 2
 	g.add_theme_constant_override("h_separation", 12)
 	g.add_theme_constant_override("v_separation", 8)
-	v.add_child(label("EARTH                                                        SVARGA", 16, GOLD, true))
+	for t: String in ["EARTH", "SVARGA"]:
+		var h := label(t, 16, GOLD, true)
+		h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		g.add_child(h)
 	for i in 4:
 		for j: int in [i, i + 4]:
 			var s: Dictionary = Game.stages[j]
-			var b := _button(("✦ " if Game.cleared > j else "") + (s.name as String), "stage_%d" % (j + 1), j <= Game.cleared)
+			var won := clampi(Game.battles - j * 3, 0, 3)
+			var b := _button("%s%s" % [s.name, "   ✦" if won == 3 else ("   %d of 3" % won if won > 0 else "")], "place_%d" % (j + 1), j <= Game.cleared)
 			b.custom_minimum_size.x = 330
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			g.add_child(b)
 	v.add_child(g)
 	v.add_child(_button("Stay in Vaikuntha", "back"))
 	_focus_first(g if Game.cleared == 0 else v)
+
+## The three battles of a place: each is for one person, and one form came for it.
+func place_menu(n: int) -> void:
+	var s: Dictionary = Game.stages[n - 1]
+	var v := _open(s.name, s.intro)
+	for i in 3:
+		var b := n * 3 - 2 + i
+		var l: Dictionary = Game.legends[b - 1]
+		var won := Game.battles >= b
+		var open := Game.battles >= b - 1
+		var t := _button("%s\n%s" % [l.title if open else "· · ·", ("%s, who came for %s" % [Game.form(l.form).name, Game.caller(b).name]) if won else ("Someone is calling" if open else "Not yet")], "battle_%d" % b, open, 19)
+		t.custom_minimum_size = Vector2(560, 72)
+		if won:
+			t.add_theme_stylebox_override("normal", panel(Color(Color(Game.form(l.form).sash as String).darkened(0.62), 0.9), Color(Game.form(l.form).sash as String).lightened(0.2)))
+		v.add_child(t)
+	v.add_child(_button("Back to the gate", "gate"))
+	_focus_first(v)
+
+## Between two chapters of a life.
+func life_menu(life: Dictionary) -> void:
+	var n := Game.next_chapter(life)
+	var v := _open(life.title, life.note, 0.8)
+	v.add_child(_button("Go on   ·   %s   (%d of %d)" % [life.chapters[n].title, n + 1, life.chapters.size()], life.chapters[n].id))
+	v.add_child(_button("Rest in Vaikuntha", "hub"))
+	_focus_first(v)
+
+## The book of the twenty-four: why each one came, and what stayed behind.
+func book_menu() -> void:
+	var v := _open("The Book of the Twenty-Four", "Why each one came")
+	var g := GridContainer.new()
+	g.columns = 4
+	g.add_theme_constant_override("h_separation", 8)
+	g.add_theme_constant_override("v_separation", 8)
+	for i in Game.legends.size():
+		var l: Dictionary = Game.legends[i]
+		var f := Game.form(l.form)
+		var known := Game.battles > i
+		var b := _button("%s\n%s" % [f.name, l.title] if known else "· · ·", "page_%d" % (i + 1), known, 15)
+		b.custom_minimum_size = Vector2(250, 58)
+		if known:
+			b.add_theme_stylebox_override("normal", panel(Color(Color(f.sash as String).darkened(0.62), 0.9), Color(f.sash as String).lightened(0.2)))
+		g.add_child(b)
+	v.add_child(g)
+	v.add_child(_button("Back to the lamp", "lamp"))
+	_focus_first(g)
+
+func book_page(n: int) -> void:
+	var l: Dictionary = Game.legends[n - 1]
+	var f := Game.form(l.form)
+	var q := Game.caller(n)
+	var arm: Dictionary = Game.arms[l.form]
+	var v := _open(l.title, "%s, %s   ·   for %s" % [f.name, f.meaning, q.name], 0.82)
+	for t: Array in [[l.need, "#fff4dc"], ["%s: “%s”" % [(q.name as String).get_slice(",", 0), q.grief], "#b9e08a"], ["“%s”" % l.farewell, "#ffd27a"], [l.after, "#fff4dc"], ["%s, %s.  %s" % [arm.name, arm.meaning, arm.text], arm.color]]:
+		var p := label(t[0], 20, Color(t[1] as String), true)
+		p.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		p.custom_minimum_size.x = 860
+		v.add_child(p)
+	v.add_child(_button("Back to the book", "book"))
+	_focus_first(v)
 
 func forms_menu() -> void:
 	var v := _open("The Forms", "%d of 24 awakened" % Game.counted() + ("  ·  and one uncounted" if Game.unlocked.has(Game.uncounted.id) else ""))
@@ -368,6 +456,7 @@ func teachings_menu() -> void:
 		var b := _button("%s   ·   %s" % [t.title, (t.source as String).trim_prefix("after ")] if known else "· · ·", "teach_%d" % int(t.stage), known, 18)
 		b.custom_minimum_size.x = 760
 		v.add_child(b)
+	v.add_child(_button("The book of the twenty-four   ·   %d of 24 written" % Game.battles, "book", Game.battles > 0, 18))
 	v.add_child(_button("Three human lives   ·   %d of %d chapters" % [Game.heard.size(), Game.lives.reduce(func(n: int, l: Dictionary) -> int: return n + l.chapters.size(), 0)], "lives", not Game.heard.is_empty(), 18))
 	v.add_child(_button("Close", "back"))
 	_focus_first(v)

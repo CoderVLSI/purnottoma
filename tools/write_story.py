@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Writes data/story.json (the creation, the eight teachings, the uncounted form) and data/people.json.
+"""Writes data/story.json (the creation, the eight teachings, the uncounted form) and data/people.json, data/legends.json, data/arms.json.
 The teachings are retold in this game's own words; each names the verse it follows."""
-import json, os
+import json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from legends import LEGENDS, ARMS, MORTALS
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data')
 
 def L(i, who, text, at=0.4): return {"id": i, "speaker": who, "text": text, "at": at}
@@ -208,6 +210,10 @@ snow = lambda n=260: fx("petals", count=n, area=[20, 9, 16], pos=[0, 0, -2], col
 wind = fx("sfx", name="amb_wind", db=-7)
 B8 = f"idle:{BOY}"
 
+TOWN = json.loads(json.dumps(VILLAGE)); TOWN["sky"].update(horizon="#ffd8a0", mid="#80a0c8"); TOWN["props"] = [p for p in TOWN["props"] if p.get("model") not in ("ea_tree", "ea_tree2")] + [{"model": "ea_hut", "count": 9, "ring": [9, 15], "scale": [1.1, 1.7], "seed": 3}, prop("sv_tower", -7, -16, 0, 0.5), prop("sv_pillar", -3.4, -5.5, 0, 0.5), prop("sv_pillar", 3.4, -5.5, 0, 0.5)]
+RIVER = json.loads(json.dumps(NIGHT)); RIVER["sky"].update(top="#0a1020", mid="#1c2c40", horizon="#48607c", clouds=1.0); RIVER["sun"].update(color="#a0b8e0", energy=1.0); RIVER["saturation"] = 0.8
+sets.update({"vk_town": TOWN, "river_night": RIVER})
+
 LIVES = [
  {"form": "dipadhara", "teller": "ila", "name": "Ila, who was his mother", "call": "They say that one breath in Vaikuntha is a whole life on Earth. Sit. I will tell you his.", "done": "He never came home on time. Not once.",
   "title": "The Lamplighter's Son", "note": "Dipadhara, as a son, a brother and a husband", "chapters": [
@@ -218,6 +224,13 @@ LIVES = [
     ("lamp_town", "two", "arun:idle:0.76", "dipa:" + B8, [("arun_boy", "Come on, little one. Up on my back. If you ever get lost, I will light the whole mountain to find you."), ("dipa_boy", "And if you get lost, Arun?"), ("arun_boy", "I am the elder. I do not get lost.")], {}),
     ("lamp_night", "leave", "dipa:bless:0.66", None, [("narrator", "That winter the oil ran out. The boy sat down beside the lamp, and all night long it did not go out."), ("narrator", "Ila saw, and she told no one. Let him be a child first, she thought. The rest can wait.")], {"actors": [{"model": "ila", "at": [-3.4, 0, -2.6], "yaw": 50, "clip": "sorrow", "snap": True, "rim": 0.3}], "fx": [fx("halo", at=2.0, pos=[2.1, 1.4, -1.6], size=3.4, amount=0.7, rise=3), fx("light", at=2.0, pos=[1.4, 1.6, 0.6], energy=3, range=7, rise=3, color="#ffc060"), fx("motes", at=2.0, count=120, area=[9, 5, 7], color="#ffd080")]}),
    ]),
+   ("The Strongest Thing", [
+    ("village_morning", "wide", "devan", "dipa:idle:0.8", [("narrator", "When he was twelve, he and Arun walked for nine days to the house of a teacher, as boys did then, to learn what a man ought to know."), ("teacher", "What is the strongest thing in the world? Bring it to me. You have until evening.")], {"actors": [{"model": "arun", "at": [1.9, 0, -0.5], "yaw": -58, "clip": "idle", "snap": True, "rim": 0.35, "scale": 0.88}], "shot": card("", "")}),
+    ("village_dusk", "far", "dipa:idle:0.8", None, [("narrator", "One boy brought an axe. One brought a stone, and one, with difficulty, a bull. Dipa came back last, and his hands were empty.")], {"actors": [folk(["raghu", "kanu"], 5, (-5, -5, 5, -2.6), 4)]}),
+    ("village_dusk", "right", "devan", "dipa:idle:0.8", [("dipa_boy", "I am sorry, sir. I forgot to look. There was a wall falling down on an old woman's hens, and I was holding up one end of it.")], {}),
+    ("village_dusk", "left", "devan", "dipa:idle:0.8", [("teacher", "I see. And who is holding it up now?")], {}),
+    ("village_dusk", "two", "devan:bless", "dipa:idle:0.8", [("dipa_boy", "Arun is. We take turns."), ("teacher", "Then there is nothing I can teach you but your letters. Sit down, child. And somebody go and help Arun.")], {}),
+   ], "1b"),
    ("The Brother on the Mountain", [
     ("lamp_town", "far", "dipa", "arun", [("narrator", "When the old headman died, the whole town came to their door. They asked for Dipa."), ("narrator", "They did not ask for Arun, who had waited all his life to be asked.")], {"actors": [folk(["raghu", "meera", "devan"], 6, (-5, -5, 5, -2.4), 3)], "shot": card("The Brother on the Mountain", "The Lamplighter's Son · two of four")}),
     ("pass_night", "far", "arun:sorrow", None, [("narrator", "In the night Arun took his cloak and walked up into the snow, and something in the dark was glad of it.")], {"actors": [shades(6, 4)], "fx": [snow(), wind]}),
@@ -236,18 +249,28 @@ LIVES = [
     ("lamp_night", "right", "charu", "dipa", [("dipa", "You knew. And you said nothing?")], {}),
     ("lamp_night", "left", "charu", "dipa", [("charu", "Everyone else needed you to be a light. I wanted there to be one house where you were only a man who came home tired.")], {"shot": {"fade_out": 0.9}}),
    ]),
+   ("One Large Town", [
+    ("pass_dawn", "far", "devan:sorrow", None, [("narrator", "He was headman for eleven years. In the eighth of them the people from beyond the pass came down through the snow. They were the same who had burned the barn, and they were carrying their children.")], {"actors": [folk(["meera", "raghu", "kanu"], 8, (-5, -5, 5, -1.6), 6, clip="sorrow")], "fx": [snow()], "shot": card("", "")}),
+    ("lamp_town", "left", "arun", "dipa", [("arun", "They burned our barn, Dipa. When the wind is right I can still smell it.")], {}),
+    ("lamp_town", "right", "arun", "dipa", [("dipa", "So can they. Look at them. Not one of them has lifted his eyes.")], {}),
+    ("lamp_town", "two", "amma", "dipa", [("amma", "There is grain here for one town, headman. And I count two."), ("dipa", "Then count again, mother. It is one large town, and it is hungry. Begin with the children. Begin with theirs.")], {"actors": [folk(["raghu", "meera", "devan"], 5, (-5, -5, 5, -2.6), 3)]}),
+    ("lamp_night", "two", "arun", "dipa:sorrow", [("narrator", "All that winter everyone was hungry, and nobody died."), ("arun", "Three days you have not eaten, and you thought that nobody was counting. A headman may starve if he likes. My brother may not. Open your mouth.")], {}),
+    ("lamp_town", "leave", "arun:bless", "dipa:bless", [("narrator", "In the spring the strangers built the barn again. They built it larger, and they did not ask whose it was.")], {"actors": [folk(["raghu", "meera", "devan", "kanu"], 8, (-6, -5, 6, -2.6), 3, clip="bless")]}),
+   ], "3b"),
    ("The Night of the Pass", [
     ("pass_night", "far", "devan:run", "meera:run", [("narrator", "Then the dark came over the mountain. Three hundred people ran before it toward the pass, with no moon to walk by.")], {"music": "battle", "actors": [shades(12, 8, (-11, -16, 11, -8)), folk(["raghu", "amma", "kanu"], 5, (-4, -4, 4, -1.4), 5, clip="sorrow")], "fx": [snow(), fx("sfx", at=1.0, name="boss_roar", db=-9)], "shot": card("The Night of the Pass", "The Lamplighter's Son · four of four")}),
     ("lamp_town", "left", "charu", "dipa", [("charu", "If you go up there as what you are, will you come back as what you are to me?")], {"shot": {"music": "vaikuntha"}}),
     ("lamp_town", "right", "charu", "dipa", [("dipa", "I do not know, Charu. I never wanted anything for myself before. I want to come back.")], {}),
     ("lamp_town", "two", "charu:bless", "dipa", [("charu", "Then go. I married a lamplighter. What would I say to him, if he stayed at home on the darkest night of all?")], {}),
-    ("pass_night", "one", "dipa:bless", None, [("dipa", "I am here. Look for the light, and walk to me.")], {"actors": [shades(9, 6)], "fx": [snow(), wind, fx("glow", at="end-2.2", dur=2.2, actor="l", **{"from": 0, "to": 1}), fx("gather", at="end-2.6", dur=2.6, pos=[0, 1.3, 0], area=[7, 5, 7], count=260, color="#ffc060", color2="#fff0c0")]}),
+   ], "4", {"place": 4, "ground": "pass", "mortal": "dipa_pass", "heart": "ea_lamp", "heart_name": "The lamp on the stone", "title": "Hold the pass until they are through", "waves": [[5, 3, 0, 0], [5, 4, 0, 1], [6, 4, 1, 1]]}),
+   ("One Lamp", [
+    ("pass_night", "one", "dipa:bless", None, [("narrator", "He had no strength left in his arms. And still they came, and there were a hundred people yet to pass."), ("dipa", "I am here. Look for the light, and walk to me.")], {"actors": [shades(9, 6)], "shot": card("", ""), "fx": [snow(), wind, fx("glow", at="end-2.2", dur=2.2, actor="l", **{"from": 0, "to": 1}), fx("gather", at="end-2.6", dur=2.6, pos=[0, 1.3, 0], area=[7, 5, 7], count=260, color="#ffc060", color2="#fff0c0")]}),
     ("pass_night", "wide", None, None, [("narrator", "He stood there from dusk until dawn. Three hundred came through, and he did not ask one of them for a name.")], {**become("dipadhara"), "actors": become("dipadhara")["actors"] + [{**prop("meera", -5.0, -1.9, 90), "to": [5.5, 0, -1.9], "move": [0.5, 9], "clip": "run", "snap": True, "speed": 0.8}, {**prop("raghu", -6.4, -2.4, 90), "to": [4.4, 0, -2.4], "move": [0.8, 9.6], "clip": "run", "snap": True, "speed": 0.8}, {**prop("kanu", -5.8, -1.5, 90, 0.68), "to": [5.0, 0, -1.5], "move": [0.3, 9], "clip": "run", "snap": True}], "shot": {"music": "awakening"}}),
     ("pass_dawn", "left", "arun", "dipadhara", [("arun", "You are burning down, little one. Get up on my back. I will carry you home.")], {"shot": {"music": "vaikuntha"}}),
     ("pass_dawn", "right", "arun:sorrow", "dipadhara:bless", [("dipadhara", "You already did, Arun. All my life.")], {"fx": [fx("glow", at="L1e-0.6", dur=3.4, actor="r", **{"from": 0, "to": 0.5}), fx("souls", at="L1e", dur=4, pos=[0.7, 0, 0], area=[2.4, 4, 2.4], count=130, color="#ffb050", color2="#ffe0a0", size=0.045)], "shot": {"dur": 7.5, "fade_out": 0.8, "fade_out_color": "#fff4dc"}}),
     ("lamp_town", "wide", "charu:bless", "ila", [("narrator", "In the morning there was only a lamp on the stone. It was still warm, and it leaned."), ("charu", "Leave it so. It leans toward whoever is cold.")], {"shot": {"fade_in": 0.8, "fade_in_color": "#fff4dc"}}),
     ("lamp_night", "leave", "charu", "ila:bless", [("narrator", "And in that town, to this day, the last one awake lights one lamp more than they need.")], {"actors": [folk(["raghu", "meera", "devan", "arun"], 6, (-5, -5, 5, -2.4), 7, clip="bless")], "fx": [fx("motes", count=150, area=[16, 6, 12], color="#ffd080")]}),
-   ])]},
+   ], "4b")]},
  {"form": "nadatanu", "teller": "bhanu", "name": "Bhanu, who was his friend", "call": "You wear his face when it suits you. Do you want to hear what he was like when we were boys?", "done": "Go on. Listen to someone, all the way to the end. He will turn up.",
   "title": "The Song You Can Hold", "note": "Nadatanu, as a son, a friend and a guide", "chapters": [
    ("The Mother Who Could Not Hear", [
@@ -262,6 +285,23 @@ LIVES = [
     ("lamp_night", "far", "bhanu:bless:0.72", "nada:bless:0.66", [("narrator", "The whole village laughed until the lamps went out. And then the two of them were beaten, but only a little.")], {"actors": [folk(["raghu", "meera", "devan", "amma"], 7, (-5, -5.5, 5, -2.6), 9)], "fx": [fx("sfx", at=0.5, name="ring_hit", db=-10), fx("sfx", at=1.1, name="ring_hit", db=-13), fx("sfx", at=1.5, name="ring_hit", db=-11)]}),
     ("lamp_night", "two", "bhanu:idle:0.72", "nada:" + B8, [("bhanu_boy", "Nada. When we are old and important, if I call you, will you still come?"), ("nada_boy", "Before you have finished calling.")], {}),
    ]),
+   ("The King Who Wanted the Song", [
+    ("vk_town", "wide", "raja", "nada", [("narrator", "When he was twenty he went down to the great city, and before the first evening was over the king had sent for him."), ("city_king", "Play it for me alone. You shall have a house with a golden roof, and no one else shall ever hear it again.")], {"shot": card("", "")}),
+    ("vk_town", "right", "raja", "nada", [("nada", "Then I would have a house, and there would be no song in it.")], {}),
+    ("vk_town", "left", "raja", "nada", [("city_king", "I could shut you up in the tower.")], {}),
+    ("vk_town", "right", "raja", "nada", [("nada", "You could. It has a window.")], {}),
+    ("vk_town", "far", "nada:bless", None, [("narrator", "By the third evening the whole market had moved, and stood under that window. By the fifth, so had the guards.")], {"actors": [folk(["raghu", "meera", "devan", "amma", "kanu"], 11, (-6, -5.5, 6, -2.2), 8, clip="bless")], "fx": [fx("motes", count=140, area=[14, 6, 9], color="#ffb0d8", color2="#ffe0a0", rise=2)]}),
+    ("vk_town", "wide", "raja:sorrow", "amma", [("narrator", "On the seventh the king came down by himself, and sat on the ground among the people who sold onions."), ("city_king", "Move over a little, please.")], {"actors": [folk(["raghu", "meera", "devan"], 7, (-5, -5, 5, -2.2), 5)]}),
+   ], "2b"),
+   ("Before You Have Finished Calling", [
+    ("river_night", "far", "bhanu:run", None, [("narrator", "On the night of Bhanu's wedding the river rose. It took the bridge, and the drums, and it took his little brother. And Bhanu went in after him.")], {"music": "boss", "fx": [fx("rain", count=360, area=[24, 12, 16], pos=[0, 0, -4], color="#c8dcff"), fx("sfx", at=0.4, name="thunder", db=-6), fx("flash", at=0.4, dur=0.5, amount=0.35, color="#d8e4ff")], "shot": card("", "")}),
+    ("river_night", "far", "bhanu:sorrow", None, [("narrator", "He had the boy by the collar, and a root in his other hand, and the root was coming out of the bank. He called once. It was not even very loud."), ("bhanu", "Nada!")], {"fx": [fx("rain", count=300, area=[20, 12, 14], pos=[0, 0, -4], color="#c8dcff")]}),
+    ("river_night", "two", "bhanu:sorrow", "nada", [("nada", "Give me the little one first. Now you. Other hand, Bhanu. The other one. You never did know your left from your right.")], {"fx": [fx("rain", count=240, area=[20, 12, 14], pos=[0, 0, -4], color="#c8dcff")]}),
+    ("village_morning", "left", "bhanu", "nada", [("bhanu", "It is four days on foot from the city. I called you last night.")], {"shot": {"music": "vaikuntha"}}),
+    ("village_morning", "right", "bhanu", "nada", [("nada", "You are always slow to call. I have known you since you were seven, so I set out early.")], {}),
+    ("village_morning", "two", "bhanu", "nada:bless", [("bhanu", "And if you had not come?"), ("nada", "Then you would have held on a little longer, and been very angry with me. But you would have held on.")], {}),
+    ("village_morning", "leave", "bhanu:bless", "nada:bless", [("narrator", "Bhanu never asked him how it was done. But after that night he did not call for him lightly. And so, years later, it mattered that he did.")], {"actors": [folk(["raghu", "meera", "devan"], 6, (-5, -5, 5, -2.4), 3, clip="bless")]}),
+   ], "2c"),
    ("The Field Between", [
     ("field_dusk", "far", "bhanu", None, [("narrator", "The years went by, and the river grew thin. The two villages on its banks began to say the same word. Mine."), ("narrator", "Bhanu was a captain now, and his was the drum of war.")], {"actors": [folk(["raghu", "devan"], 7, (-8, -4, -3, -1), 3), folk(["devan", "raghu"], 7, (3, -9, 9, -6), 5)], "fx": [fx("sfx", at=1.0, name="boss_slam", db=-14), fx("sfx", at=2.4, name="boss_slam", db=-14), fx("sfx", at=3.8, name="boss_slam", db=-14)], "shot": card("The Field Between", "The Song You Can Hold · three of four")}),
     ("field_dusk", "left", "bhanu", "nada", [("bhanu", "You came. Good. Stand here with us, and tell me that we are in the right.")], {}),
@@ -270,15 +310,18 @@ LIVES = [
     ("field_dusk", "wide", "nada:bless", None, [("narrator", "He walked out between the two armies, and stood still, and played the song that mothers sing there when a child cannot sleep."), ("narrator", "Both banks knew it. Each of them had always thought that it was theirs.")], {"actors": [folk(["raghu", "devan"], 6, (-7, -4, -3, 0), 3), folk(["devan", "raghu"], 6, (3, -4, 7, 0), 5)], "fx": [fx("motes", count=160, area=[16, 5, 10], color="#ffb0d8", color2="#ffe0a0", rise=2)]}),
     ("field_dusk", "left", "bhanu:sorrow", "nada", [("bhanu", "My mother sang that. And so did his."), ("narrator", "A war drum is a heavy thing to put down. Bhanu put it down.")], {"shot": {"cam": cam([0.9, 1.3, 3.4], [0.5, 1.2, 2.9], [-0.6, 0.95, 0.1], [-0.6, 0.9, 0.1], (40, 36))}}),
    ]),
-   ("The Last Note", [
+   ("The Noise", [
     ("field_night", "far", "bhanu", "nada", [("narrator", "But something had been feeding on that quarrel, and now it was hungry. It was made of noise, like every voice in the world shouting at once.")], {"music": "boss", "actors": [{"model": "asura_brute", "at": [-0.4, 0, -7.5], "yaw": 0, "scale": 1.9, "clip": "idle", "snap": True, "rim": 0.9, "rim_color": "#ff50a0"}, shades(9, 3, (-10, -15, 10, -9))], "fx": [fx("smoke", count=40, area=[14, 4, 6], pos=[0, 0, -8], size=1.8, amount=0.7, color="#180c20", color2="#40204a"), fx("sfx", at=0.6, name="boss_roar", db=-7), fx("shake", at=0.6, dur=2.5, amount=0.06)], "shot": card("The Last Note", "The Song You Can Hold · four of four")}),
     ("field_night", "left", "bhanu", "nada", [("bhanu", "My spear goes straight through it!")], {"fx": [fx("shake", dur=2, amount=0.04)]}),
-    ("field_night", "right", "bhanu", "nada", [("nada", "It is made of nobody listening. Keep them singing, Bhanu. Whatever you hear, keep them in time.")], {"fx": [fx("glow", at="end-1.6", dur=1.6, actor="r", **{"from": 0, "to": 1})]}),
+    ("field_night", "right", "bhanu", "nada", [("nada", "It is made of nobody listening. Keep them singing, Bhanu. Whatever you hear, keep them in time.")], {}),
+   ], "4", {"place": 3, "ground": "field_night", "mortal": "nada", "heart": "singers", "heart_name": "The singers", "title": "Do not let the song break", "waves": [[5, 2, 0, 1], [5, 3, 0, 2], [5, 4, 1, 2]]}),
+   ("The Last Note", [
+    ("field_night", "right", "bhanu:sorrow", "nada", [("bhanu", "They are losing their voices, Nada. I am losing mine."), ("nada", "I know. Rest now. I will take it from here.")], {"shot": card("", ""), "fx": [fx("glow", at="end-1.6", dur=1.6, actor="r", **{"from": 0, "to": 1})]}),
     ("field_night", "wide", None, None, [("narrator", "And he gave it the one note that he had been keeping, the first one, the one that lies under all the others."), ("narrator", "The noise heard itself, and was still.")], {**become("nadatanu"), "actors": become("nadatanu")["actors"] + [{"model": "asura_brute", "name": "noise", "at": [-0.4, 0, -7.5], "yaw": 0, "scale": 1.9, "clip": "idle", "speed": 0.4, "snap": True, "glow_color": "#ffd0e8"}], "fx": become("nadatanu")["fx"] + [fx("glow", at="L2-1.5", dur=2.0, actor="noise", **{"from": 0, "to": 1}), fx("hide", at="L2+0.6", actor="noise"), fx("souls", at="L2+0.3", dur=4, pos=[-0.4, 0, -7.5], area=[4, 6, 3], count=320, color="#ffc0e0", color2="#fff0d8", size=0.13), fx("sfx", at="L2+0.4", name="foe_dissolve", db=-6)], "shot": {"music": "awakening"}}),
     ("field_spring", "left", "bhanu", "nadatanu", [("bhanu", "Your hands are turning into light. Nada, stop it. You said that you would come when I called. How am I to call you now?")], {"shot": {"music": "vaikuntha"}}),
     ("field_spring", "right", "bhanu:sorrow", "nadatanu:bless", [("nadatanu", "Listen to someone, Bhanu. All the way to the end. I will be there before they have finished.")], {"fx": [fx("glow", at="L1e-0.6", dur=3.4, actor="r", **{"from": 0, "to": 0.5}), fx("souls", at="L1e", dur=4, pos=[0.7, 0, 0], area=[2.4, 4, 2.4], count=130, color="#ff90c8", color2="#ffd8a0", size=0.045)], "shot": {"dur": 7.5, "fade_out": 0.8, "fade_out_color": "#fff0f4"}}),
     ("village_morning", "wide", "bhanu", "sumati:bless", [("narrator", "Bhanu carried the harp home to Sumati. She laid her hand upon the wood."), ("sumati", "He is still humming.")], {"actors": [prop("ea_harp", 0.05, 0.25, -20)], "fx": [fx("motes", count=130, area=[8, 5, 7], color="#ffb0d8", color2="#ffe0a0")], "shot": {"fade_in": 0.8, "fade_in_color": "#fff0f4"}}),
-   ])]},
+   ], "4b")]},
  {"form": "halayogi", "teller": "raja", "name": "Pratap, who was a king, and then his pupil", "call": "It is a short story. He did not like long ones. Shall I?", "done": "I still bring my own lunch.",
   "title": "The King Who Held the Plough", "note": "Halayogi, as a teacher", "chapters": [
    ("The King Who Held the Plough", [
@@ -291,11 +334,16 @@ LIVES = [
     ("field_spring", "leave", "raja:bless", None, [("narrator", "The road goes round that field. It still does, and travellers wonder at the bend."), ("narrator", "One spring the old man was gone. The plough stood waiting in the furrow, and a king took hold of it.")], {"actors": [prop("ea_plough", 1.5, -0.5, 150)], "fx": [fx("petals", count=90, area=[14, 8, 11], color="#ffe0a0", color2="#fff4e0")]}),
    ])]},
 ]
+COUNT = ["one", "two", "three", "four", "five", "six", "seven", "eight"]
 lives, tales = [], {}
 for l in LIVES:
     ids = []
-    for k, (title, chapter) in enumerate(l["chapters"]):
-        i = f"life_{l['form']}_{k + 1}"; ids.append({"id": i, "title": title}); tales[i] = {"shots": life(f"li_{l['form'][:2]}{k + 1}", chapter)}
+    n = len(l["chapters"]); plain = 0
+    for k, c in enumerate(l["chapters"]):
+        title, chapter = c[:2]; plain += len(c) == 2
+        key = c[2] if len(c) > 2 else str(plain)          # the keys of the first four chapters are kept, since save files hold them
+        i = f"life_{l['form']}_{key}"; ids.append({"id": i, "title": title, **({"battle": c[3]} if len(c) > 3 else {})}); tales[i] = {"shots": life(f"li_{l['form'][:2]}{key}", chapter)}
+        if n > 1: tales[i]["shots"][0]["title"].update(text=title, sub=f"{l['title']}  ·  {COUNT[k]} of {COUNT[n - 1]}")
     lives.append({**{k: l[k] for k in ("form", "teller", "name", "call", "done", "title", "note")}, "chapters": ids})
 # after the ending: the forms have gone home into the One, and a mother and a wife ask for theirs
 tales["life_home"] = {"shots": life("li_home", [
@@ -346,3 +394,87 @@ W = [  # stage, id, name, model, what they suffered, what they say when free
 ]
 json.dump([{"id": i, "stage": s, "name": n, "model": m, "grief": g, "thanks": t} for s, i, n, m, g, t in W], open(f"{R}/people.json", "w"), indent=1, ensure_ascii=False)
 json.dump({"id": "lavanyamayi", "name": "Lavanyamayi", "meaning": "She Who Is Made of Grace", "stage": 0, "index": 25, "skin": "#c78a60", "cloth": "#8c1140", "sash": "#e2456f", "power": "Enchantment", "kind": "enchant", "line": "Look at me, and remember what you were before you were afraid."}, open(f"{R}/uncounted.json", "w"), indent=1)
+
+# ---- why each form came: a cutscene before (need_*) and after (after_*) every battle
+who = {i: dict(stage=st, name=n, model=m, grief=g, thanks=t) for st, i, n, m, g, t in W}
+forms = {f["id"]: f for f in json.load(open(f"{R}/avatars.json"))}
+place = {s["index"]: s["realm"] + "_" + s["id"] for s in json.load(open(f"{R}/stages.json"))}
+def halves(text):       # two breaths instead of one long line
+    parts = re.split(r"(?<=[.?!]) ", text); best = min(range(1, len(parts) + 1), key=lambda k: abs(len(" ".join(parts[:k])) - len(text) / 2))
+    return [x for x in (" ".join(parts[:best]), " ".join(parts[best:])) if x]
+extra = {}
+for k, (form, title, pid, need, after, farewell) in enumerate(LEGENDS):
+    f, q = forms[form], who[pid]; st = place[f["stage"]]; assert f["index"] == k + 1 and q["stage"] == f["stage"]
+    ox, _, oz = OFF.get(st, [0, 0, 0]); z = 4.4 + oz; m = q["model"]; small = 0.68 if m == "kanu" else 1.0; side = -1 if k % 2 else 1
+    at = lambda x, y, zz: [round(x * side + ox, 2), y, round(zz + z, 2)]
+    knee = m in ("meera", "amma", "kanu", "devan", "raghu"); eye = (0.95 if knee else 1.55) * (0.8 if small < 1 else 1)
+    him = lambda x, zz, yaw, clip="bless", **o: {"model": form, "at": at(x, 0, zz), "yaw": yaw * side, "clip": clip, "snap": True, "rim": 0.5, **o}
+    one = lambda x, zz, yaw, clip, **o: {"model": m, "name": "soul", "at": at(x, 0, zz), "yaw": yaw * side, "clip": clip, "snap": True, "rim": 0.35, "scale": small, **o}
+    dark = {**shades(7, 11 + k, (-8, -7, 8, -2.5)), "rim": 0.7}
+    smoke = fx("smoke", count=44, area=[16, 3, 6], pos=[ox, 0, oz - 3], size=1.6, amount=0.75, color="#140f1c", color2="#34263e")
+    n1 = [L(f"need_{form}_{i + 1}", "narrator", x, 1.6 if i == 0 else 0.4) for i, x in enumerate(halves(need))]
+    a1 = [L(f"after_{form}_{i + 3}", "narrator", x, 0.6 if i == 0 else 0.4) for i, x in enumerate(halves(after))]
+    extra[f"need_{form}"] = {"shots": [
+        {"set": st, "music": "earth" if f["stage"] < 5 else "svarga", "dur": 7, "fade_in": 0.6, "cam": cam(at(3.4, 1.5, 6.6), at(1.7, eye + 0.2, 4.4), at(0, eye + 0.5, -1), at(0, eye + 0.1, 0), (46, 38), ease="inout"),
+         "title": {"text": title, "sub": f"for {q['name']}", "at": 0.4, "dur": 4.6, "place": "top"}, "actors": [one(0, 0, 20, "sorrow" if knee else "idle"), dark], "lines": n1, "fx": [smoke, fx("sfx", at=0.4, name="foe_spawn", db=-8)]},
+        {"set": st, "dur": 5, "fade_out": 0.5, "cam": cam(at(-1.2, eye + 0.1, 2.9), at(-0.6, eye, 2.1), at(0.1, eye, 0), at(0.05, eye - 0.02, 0), (38, 33)),
+         "actors": [one(0, 0, -18, "sorrow" if knee else "idle"), dark, {"model": P, "at": at(1.5, 0, -2.6), "yaw": -25 * side, "clip": "idle", "snap": True, "rim": 0.8}], "lines": [L(f"grief_{pid}", pid, q["grief"], 0.5)],
+         "fx": [smoke, fx("halo", at=1.2, pos=at(1.5, 1.7, -3.4), size=3.2, amount=0.6, rise=2.5)]}]}
+    extra[f"after_{form}"] = {"shots": [
+        {"set": st, "music": "vaikuntha", "dur": 6, "fade_in": 0.6, "cam": cam(at(-1.7, 1.5, 4.2), at(-1.0, 1.55, 3.3), at(0.2, 1.35, 0), at(0.15, 1.4, 0), (42, 37)),
+         "actors": [one(-0.85, 0.1, 62, "bless" if m != "deva" else "idle"), him(0.8, -0.1, -48)],
+         "lines": [L(f"thanks_{pid}", pid, q["thanks"], 0.7), L(f"after_{form}_1", form, farewell)], "fx": [fx("motes", count=90, area=[10, 5, 8], pos=at(0, 0, 0)), fx("halo", pos=at(0.8, 1.7, -1.0), size=3.4, amount=0.4, rise=2)]},
+        {"set": st, "dur": 7, "fade_out": 0.9, "fade_out_color": "#fff4dc", "cam": cam(at(1.0, 1.3, 4.4), at(1.9, 2.4, 8.2), at(0, 1.3, 0), at(0, 1.7, -1), (42, 48)),
+         "actors": [one(-0.85, 0.1, 40, "bless" if m != "deva" else "idle"), him(0.8, -0.1, -10, name="form", glow_color="#fff0c8")], "lines": a1,
+         "fx": [fx("glow", at="end-3.4", dur=2.4, actor="form", **{"from": 0, "to": 1}), fx("hide", at="end-1.0", actor="form"), fx("souls", at="end-1.2", dur=1.2, pos=at(0.8, 0, -0.1), area=[2, 4, 2], count=160, color=f["sash"], color2="#fff0d0", size=0.07),
+                fx("motes", count=110, area=[14, 6, 11], pos=at(0, 0, 0)), fx("petals", count=70, area=[14, 8, 11], pos=at(0, 0, 0), color="#ffd0b0", color2="#fff0e0"), fx("sfx", at=1.0, name="heal", db=-9)]}]}
+    if st == "earth_shore":
+        for sh in extra[f"need_{form}"]["shots"] + extra[f"after_{form}"]["shots"]: sh["cam"] = slope(sh["cam"])
+
+# ---- the form of all forms, when the last light is gone from the court
+C = json.load(open(f"{R}/cutscenes.json"))["cutscenes"]
+ring = next(a for a in C["ending"]["shots"][3]["actors"] if a.get("forms"))
+V = "vishvarupa"
+extra["vishvarupa"] = {"shots": [
+    {"set": "court_boss", "music": "boss", "dur": 7, "fade_in": 0.5, "cam": cam([2.2, 0.5, 2.6], [1.2, 0.7, 0.6], [0, 2.4, -6], [0, 3.2, -6], (50, 46), snap=True),
+     "actors": [{"model": "tamoraja", "at": [0, 0, -6], "yaw": 0, "rim": 1.0, "rim_color": "#a060ff", "snap": True, "speed": 0.6}],
+     "lines": [L("vi_01", "tamoraja", "I have drunk every lamp in heaven. There is no light left anywhere but you. So come, and be the last.", 0.8)],
+     "fx": [fx("smoke", count=80, area=[16, 6, 10], pos=[0, 0, -7], size=2.0, amount=0.8, color="#06040c", color2="#20143a"), fx("shake", at=0.6, dur=3, amount=0.08), fx("sfx", at=0.4, name="boss_roar", db=-3)]},
+    {"set": "court_boss", "dur": 7, "cam": cam([-1.3, 1.5, 2.6], [-0.5, 1.75, 0.9], [0.3, 1.7, -1.4], [0.3, 1.78, -1.4], (40, 32), snap=True),
+     "actors": [{"model": P, "name": "him", "at": [0.3, 0, -1.4], "yaw": 6, "clip": "idle", "rim": 0.8, "snap": True, "glow_color": "#fff0c8"}],
+     "lines": [L("vi_02", P, "You have looked for me behind one face after another.", 0.6), L("vi_03", P, "Now look at all of them.")],
+     "fx": [fx("glow", at="end-2.6", dur=2.6, actor="him", **{"from": 0, "to": 1}), fx("gather", at="end-3.2", dur=3.2, pos=[0.3, 1.4, -1.4], area=[10, 7, 10], count=420, color="#ffd070", color2="#c0a0ff"), fx("flash", at="end-0.25", dur=1.2, amount=1.0, color="#fff6e0"), fx("sfx", at="end-2.8", name="awaken"), fx("shake", at="end-2.4", dur=2.4, amount=0.07)]},
+    {"set": "void_stars", "music": "awakening", "dur": 11, "cam": {"orbit": {"center": [0, 0, 0], "radius": [10.5, 15.5], "deg": [-34, 10], "height": [0.8, 3.4]}, "look_from": [0, 4.6, 0], "look_to": [0, 4.9, 0], "fov": [46, 48], "ease": "out"},
+     "title": {"text": "VISHVARUPA", "sub": "The Form of All Forms", "at": 1.0, "dur": 6.0, "place": "low"},
+     "actors": [{"model": V, "name": "all", "at": [0, 0, 0], "yaw": 0, "scale": 3.4, "clip": "bless", "speed": 0.5, "rim": 0.6, "rim_color": "#ffd080", "glow_color": "#fff0c8"}],
+     "lines": [L("vi_04", "narrator", "And he held nothing back.", 1.0), L("vi_05", "narrator", "In that one body were the forest and the shore, the field and the mountain, the sun and all the other suns. Everyone who had ever called to him was there, and no one was missing.")],
+     "fx": [fx("glow", at=0, dur=2.6, ease="out", actor="all", **{"from": 1, "to": 0}), fx("flash", at=0, dur=1.2, amount=1.0, color="#fff6e0"), fx("halo", pos=[0, 5.4, -3], size=17, amount=0.7, rise=3), fx("light", pos=[0, 7, 9], energy=9, range=30, rise=2), fx("motes", count=420, area=[40, 24, 40], pos=[0, 0, 0], size=0.12, color="#ffe0a0", color2="#b0b8ff"), fx("burst", dur=4, pos=[0, 4.5, 0], area=[20, 14, 20], count=420, size=0.18), fx("shake", dur=1.6, amount=0.08)]},
+    {"set": "void_stars", "dur": 9, "cam": cam([0.6, 6.3, 6.0], [0.2, 6.2, 4.2], [0, 5.9, 0], [0, 5.9, 0], (44, 38)),
+     "actors": [{"model": V, "at": [0, 0, 0], "yaw": 0, "scale": 3.4, "clip": "idle", "speed": 0.5, "rim": 0.6, "rim_color": "#ffd080"}],
+     "lines": [L("vi_06", "narrator", "The lamp was there, and the root, and the leaping deer. The ferry and the crane, the plough and the seed. Twenty-four fires upon one wheel, and he the wheel.", 0.6)],
+     "fx": [fx("motes", count=260, area=[16, 14, 14], color="#ffe0a0", color2="#ffffff"), fx("halo", pos=[0, 5.6, -3], size=12, amount=0.6, rise=1), fx("light", pos=[1, 7, 7], energy=6, range=22, rise=0.5)]},
+    {"set": "court_boss", "dur": 9, "fade_out": 0.8, "cam": cam([-3.4, 1.0, 6.5], [-2.4, 1.5, 7.4], [0.2, 3.6, -5], [0.2, 3.9, -5], (62, 62), snap=True),
+     "actors": [{"model": V, "at": [1.6, 0, -8.5], "yaw": -14, "scale": 3.1, "clip": "bless", "speed": 0.5, "rim": 0.7, "rim_color": "#ffd080", "snap": True}, {"model": "tamoraja", "at": [-2.6, 0, -2.0], "yaw": 160, "scale": 0.62, "rim": 1.0, "rim_color": "#a060ff", "snap": True, "speed": 0.5}],
+     "lines": [L("vi_07", "tamoraja", "So many eyes. And not one of them is angry.", 0.7), L("vi_08", V, "Do not be afraid. I am the end of the night, and I have come for you as well.")],
+     "fx": [fx("motes", count=200, area=[20, 10, 14], pos=[0, 0, -4], color="#ffe0a0"), fx("light", pos=[0, 6, -2], color="#ffe0a0", energy=8, range=26, rise=1), fx("halo", pos=[1.6, 5.2, -11], size=13, amount=0.7, rise=1)]},
+]}
+story["cutscenes"].update(extra)
+open(f"{R}/story.json", "w").write(dump(story) + "\n")
+json.dump([{"form": f, "title": t, "person": p, "need": n, "after": a, "farewell": b} for f, t, p, n, a, b in LEGENDS], open(f"{R}/legends.json", "w"), indent=1, ensure_ascii=False)
+json.dump({"arms": ARMS, "mortals": MORTALS}, open(f"{R}/arms.json", "w"), indent=1, ensure_ascii=False)
+
+# ---- the casting sheet for the voices: every spoken line, kept in step with the story
+cast_file = os.path.join(R, "..", "tools", "voice_cast.json"); V0 = json.load(open(cast_file)); cast = V0["cast"]
+like = lambda a, b: cast.setdefault(a, {**cast[b]})
+for f in forms: like(f, P)
+like("vishvarupa", P); like("teacher", "devan"); like("city_king", "raja")
+for i, q in who.items():
+    like(i, q["model"] if q["model"] != "deva" else ("gardener" if i in ("vanika", "madhu", "usha", "rani", "megha") else "gatekeeper"))
+old = V0["lines"]; new = {k: v for k, v in old.items() if not k.startswith(("li_", "need_", "after_", "grief_", "thanks_", "vi_"))}
+for c, v in story["cutscenes"].items():
+    if c.startswith(("life_", "need_", "after_")) or c == "vishvarupa":
+        for sh in v["shots"]:
+            for l in sh.get("lines", []):
+                if l["speaker"] != "sumati": new[l["id"]] = {"speaker": l["speaker"], "text": l["text"]}      # Sumati speaks with her hands
+V0["lines"] = new; json.dump(V0, open(cast_file, "w"), indent=1, ensure_ascii=False)
+print(len(new), "spoken lines;", sum(not os.path.exists(os.path.join(R, "..", "assets/audio/voice", k + ".ogg")) for k in new), "not recorded")

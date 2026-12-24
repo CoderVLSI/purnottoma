@@ -1,0 +1,88 @@
+# Vishvarupa: Purushottama with nothing held back. A body of night sown with stars, five faces, eighteen arms, and a wheel
+# of twenty-four lights, one for every form. Inspired by the vision in the eleventh chapter of the Gita, in this game's own shapes.
+skin_c = "#2a2c78"
+cloth_c = "#fff0cc"
+sash_c = "#e2512f"
+hair_c = "#17132b"
+crown_h = 0.34
+crown_n = 13
+bulk = 1.06
+_N = 8
+def _dir(a) = (sin(radians(a)), cos(radians(a)))
+_th = [4+17*i for i in range(_N)]
+_sh = [(0.135+0.02*sin(radians(_th[i])),0.055+0.010*(i%2),1.455-0.018*i) for i in range(_N)]
+_el = [(_sh[i][0]+0.27*_dir(_th[i]+16)[0], 0.13+0.035*(i%2), _sh[i][2]+0.27*_dir(_th[i]+16)[1]) for i in range(_N)]
+_ha = [(_el[i][0]+0.33*_dir(_th[i]-10)[0], 0.06+0.05*(i%2), _el[i][2]+0.33*_dir(_th[i]-10)[1]) for i in range(_N)]
+extra_bones = [e for i in range(_N) for e in [("xarm"+str(i)+"_l",_sh[i],_el[i],"chest"),("xfore"+str(i)+"_l",0,_ha[i],"xarm"+str(i)+"_l")]]
+_w = sin(2*pi*t/(4 if clip=="idle" else (0.7 if clip=="run" else (3 if clip=="bless" else 1.2))))
+_a = keys(t,[(0,0),(0.25,-1),(0.5,1),(0.8,0)]) if clip=="attack" else (keys(t,[(0,0),(0.35,1),(0.7,1),(1.2,0)]) if clip=="cast" else 0)
+extra_pose = [e for i in range(_N) for e in [("xarm"+str(i)+"_l",(14*_a,-1.6*_w*(1+(i%3)*0.4)-7*abs(_a),0)),("xarm"+str(i)+"_r",(14*_a,1.6*_w*(1+(i%3)*0.4)+7*abs(_a),0)),("xfore"+str(i)+"_l",(-10*_a,1.6*_w,0)),("xfore"+str(i)+"_r",(-10*_a,-1.6*_w,0))]]
+#--- parts
+def mixp(a,c,k) = tuple3(a[0]+(c[0]-a[0])*k, a[1]+(c[1]-a[1])*k, a[2]+(c[2]-a[2])*k)
+def tuple3(x,y,z) = (x,y,z)
+def names(k) = [k+str(i)+s for i in range(_N) for s in ("_l","_r")]
+def glow(m,c,e=1.6) = mat(m,"glow",color=c,emissive=c,emission=e,roughness=0.3)
+# eight more pairs of arms
+_xarm = join([tube([(_sh[i][0]-0.05,_sh[i][1],_sh[i][2]-0.01),_sh[i],mixp(_sh[i],_el[i],0.45),_el[i],mixp(_el[i],_ha[i],0.3),_ha[i]],[0.040,0.050,0.046,0.034,0.037,0.024],segs=10) for i in range(_N)])
+xarms = both(_xarm) | bind(p, ["chest"]+names("xarm")+names("xfore")) | mat("skin", color=skin_c, roughness=0.5)
+xhands = both(join([sphere(0.041,segs=10,rings=8) | move(_ha[i][0],_ha[i][1],_ha[i][2]) for i in range(_N)])) | bind(p, names("xfore")) | mat("skin", color=skin_c, roughness=0.5)
+def band(c,d,r) = torus(r,0.011,segs=16,rings=5) | rot(0,degrees(atan2(d[0]-c[0],d[2]-c[2])),0) | move(c[0],c[1],c[2])
+xbands = both(join([band(mixp(_el[i],_ha[i],0.78),_ha[i],0.033) for i in range(_N)])) | bind(p, names("xfore")) | gold()
+xbands2 = both(join([band(mixp(_sh[i],_el[i],0.60),_el[i],0.050) for i in range(_N)])) | bind(p, names("xarm")) | gold()
+# a flame over every hand
+def flame(i) = lathe([(0.0,0.0),(0.030,0.030),(0.034,0.055),(0.018,0.095),(0.0,0.150)],segs=10) | move(_ha[i][0]+0.03*_dir(_th[i])[0],_ha[i][1]-0.01,_ha[i][2]+0.045)
+flame_0 = both(flame(0)) | bind(p, ["xfore0_l","xfore0_r"]) | mat("f0", color="#ffcf66", emissive="#ffcf66", emission=2.2)
+flame_1 = both(flame(1)) | bind(p, ["xfore1_l","xfore1_r"]) | mat("f1", color="#7fd4ff", emissive="#7fd4ff", emission=2.2)
+flame_2 = both(flame(2)) | bind(p, ["xfore2_l","xfore2_r"]) | mat("f2", color="#ff9a3c", emissive="#ff9a3c", emission=2.2)
+flame_3 = both(flame(3)) | bind(p, ["xfore3_l","xfore3_r"]) | mat("f3", color="#c79bff", emissive="#c79bff", emission=2.2)
+flame_4 = both(flame(4)) | bind(p, ["xfore4_l","xfore4_r"]) | mat("f4", color="#9ad06a", emissive="#9ad06a", emission=2.2)
+flame_5 = both(flame(5)) | bind(p, ["xfore5_l","xfore5_r"]) | mat("f5", color="#4fd6c8", emissive="#4fd6c8", emission=2.2)
+flame_6 = both(flame(6)) | bind(p, ["xfore6_l","xfore6_r"]) | mat("f6", color="#ff8ab8", emissive="#ff8ab8", emission=2.2)
+flame_7 = both(flame(7)) | bind(p, ["xfore7_l","xfore7_r"]) | mat("f7", color="#ffe9b8", emissive="#ffe9b8", emission=2.2)
+# four more faces, turned to every side
+_eyes = both(sphere(0.0175,segs=12,rings=8) | scale(1.25,0.45,0.62) | rot(0,-8,0) | move(0.037,-0.0935,1.733))
+_iris = both(sphere(0.0105,segs=10,rings=8) | scale(1,0.5,1) | move(0.036,-0.1010,1.733))
+_brow = both(join(tube([(0.017,-0.103,1.768),(0.038,-0.099,1.775),(0.064,-0.081,1.761)],[0.0028,0.0042,0.002],segs=6), tube([(0.015,-0.104,1.737),(0.037,-0.106,1.7425),(0.062,-0.087,1.735)],[0.002,0.0045,0.002],segs=6)))
+_lip = arc_tube((0,-0.0985,1.676),0.023,0.010,start=200,end=340,r=0.0050)
+_cr = join([torus(0.098,0.012,segs=24,rings=6) | scale(0.92,1,1) | move(0,0.004,1.800)]+[petal(0.17*(1-0.3*(1-cos(a))/2),0.034) | move(0,-0.094,0) | rot(0,0,degrees(a)) | move(0,0.004,1.800) for a in [2*pi*i/9 for i in range(9)]])
+_hs = [(48,0.155,0.045,0.88,-0.02),(-48,-0.155,0.045,0.88,-0.02),(92,0.262,0.115,0.76,-0.035),(-92,-0.262,0.115,0.76,-0.035)]
+def heads(m) = join([m | move(0,0,-1.7) | scale(h[3]) | rot(0,0,h[0]) | move(h[1],h[2],1.7+h[4]) for h in _hs])
+faces = heads(_face | remesh(0.012)) | bind(p,"head") | mat("skin", color=skin_c, roughness=0.5)
+faces_eye = heads(_eyes) | bind(p,"head") | mat("eye_white", color="#fbf7ec", roughness=0.2)
+faces_iris = heads(_iris) | bind(p,"head") | mat("iris", color=eye_c, emissive=eye_c, emission=0.8)
+faces_brow = heads(_brow) | bind(p,"head") | mat("hair", color=hair_c, roughness=0.5)
+faces_lip = heads(_lip) | bind(p,"head") | mat("lips", color=lip_c, roughness=0.4)
+faces_crown = heads(_cr) | bind(p,"head") | gold()
+_nk = both(join(tube([(0.03,0.02,1.50),(0.13,0.045,1.62)],[0.045,0.042],segs=10), tube([(0.06,0.05,1.48),(0.24,0.11,1.60)],[0.045,0.036],segs=10)))
+necks = _nk | bind(p,"head") | mat("skin", color=skin_c, roughness=0.5)
+# stars in the body
+_st = [(0.05,1.33),(-0.07,1.26),(0.10,1.22),(-0.03,1.18),(0.02,1.40),(-0.11,1.35),(0.06,1.11)]
+stars = join([icosphere(0.0075,1) | move(q[0],-0.105-0.012*(q[1]>1.2)+0.25*q[0]*q[0]*4,q[1]) for q in _st]) | bind(p,["spine","chest"]) | glow("#ffffff",3)
+# the wheel: two hoops, rays, and one light for each of the twenty-four
+_wc = (0,0.26,1.60)
+wheel = join([torus(0.98,0.012,segs=72,rings=6), torus(1.10,0.008,segs=72,rings=5), torus(0.86,0.005,segs=60,rings=4)]) | rot(90,0,0) | move(0,0.26,1.60) | bind(p,"chest") | mat("dawn", color="#ffcf66", emissive="#ffb347", emission=2.0, metallic=0.5, roughness=0.3)
+rays = join([cone(0.020,0.002,0.17+0.09*(i%2),segs=5) | move(0,0,1.20+0.045*(i%2)) | rot(0,7.5+15*i,0) for i in range(24)]) | move(0,0.26,1.60) | bind(p,"chest") | mat("dawn", color="#ffcf66", emissive="#ffb347", emission=2.0, metallic=0.5, roughness=0.3)
+light_0 = icosphere(0.040,2) | move(0,0,1.04) | rot(0,0,0) | move(0,0.255,1.60) | bind(p,"chest") | mat("l0", color="#fd9240", emissive="#fd9240", emission=2.4)
+light_1 = icosphere(0.040,2) | move(0,0,1.04) | rot(0,15,0) | move(0,0.255,1.60) | bind(p,"chest") | mat("l1", color="#8bfd81", emissive="#8bfd81", emission=2.4)
+light_2 = icosphere(0.040,2) | move(0,0,1.04) | rot(0,30,0) | move(0,0.255,1.60) | bind(p,"chest") | mat("l2", color="#fdab5c", emissive="#fdab5c", emission=2.4)
+light_3 = icosphere(0.040,2) | move(0,0,1.04) | rot(0,45,0) | move(0,0.255,1.60) | bind(p,"chest") | mat("l3", color="#44b3fd", emissive="#44b3fd", emission=2.4)
+light_4 = icosphere(0.040,2) | move(0,0,1.04) | rot(0,60,0) | move(0,0.255,1.60) | bind(p,"chest") | mat("l4", color="#fd5959", emissive="#fd5959", emission=2.4)
+light_5 = icosphere(0.040,2) | move(0,0,1.04) | rot(0,75,0) | move(0,0.255,1.60) | bind(p,"chest") | mat("l5", color="#76a9fd", emissive="#76a9fd", emission=2.4)
+light_6 = icosphere(0.040,2) | move(0,0,1.04) | rot(0,90,0) | move(0,0.255,1.60) | bind(p,"chest") | mat("l6", color="#e5fd60", emissive="#e5fd60", emission=2.4)
+light_7 = icosphere(0.040,2) | move(0,0,1.04) | rot(0,105,0) | move(0,0.255,1.60) | bind(p,"chest") | mat("l7", color="#fcbc48", emissive="#fcbc48", emission=2.4)
+light_8 = icosphere(0.040,2) | move(0,0,1.04) | rot(0,120,0) | move(0,0.255,1.60) | bind(p,"chest") | mat("l8", color="#92fdc0", emissive="#92fdc0", emission=2.4)
+light_9 = icosphere(0.040,2) | move(0,0,1.04) | rot(0,135,0) | move(0,0.255,1.60) | bind(p,"chest") | mat("l9", color="#b1d4fd", emissive="#b1d4fd", emission=2.4)
+light_10 = icosphere(0.040,2) | move(0,0,1.04) | rot(0,150,0) | move(0,0.255,1.60) | bind(p,"chest") | mat("l10", color="#fd7051", emissive="#fd7051", emission=2.4)
+light_11 = icosphere(0.040,2) | move(0,0,1.04) | rot(0,165,0) | move(0,0.255,1.60) | bind(p,"chest") | mat("l11", color="#fdbfa3", emissive="#fdbfa3", emission=2.4)
+light_12 = icosphere(0.040,2) | move(0,0,1.04) | rot(0,180,0) | move(0,0.255,1.60) | bind(p,"chest") | mat("l12", color="#c66efd", emissive="#c66efd", emission=2.4)
+light_13 = icosphere(0.040,2) | move(0,0,1.04) | rot(0,195,0) | move(0,0.255,1.60) | bind(p,"chest") | mat("l13", color="#8d99fc", emissive="#8d99fc", emission=2.4)
+light_14 = icosphere(0.040,2) | move(0,0,1.04) | rot(0,210,0) | move(0,0.255,1.60) | bind(p,"chest") | mat("l14", color="#fd57bc", emissive="#fd57bc", emission=2.4)
+light_15 = icosphere(0.040,2) | move(0,0,1.04) | rot(0,225,0) | move(0,0.255,1.60) | bind(p,"chest") | mat("l15", color="#69d2fc", emissive="#69d2fc", emission=2.4)
+light_16 = icosphere(0.040,2) | move(0,0,1.04) | rot(0,240,0) | move(0,0.255,1.60) | bind(p,"chest") | mat("l16", color="#fd64a2", emissive="#fd64a2", emission=2.4)
+light_17 = icosphere(0.040,2) | move(0,0,1.04) | rot(0,255,0) | move(0,0.255,1.60) | bind(p,"chest") | mat("l17", color="#c4d6fd", emissive="#c4d6fd", emission=2.4)
+light_18 = icosphere(0.040,2) | move(0,0,1.04) | rot(0,270,0) | move(0,0.255,1.60) | bind(p,"chest") | mat("l18", color="#9afcf0", emissive="#9afcf0", emission=2.4)
+light_19 = icosphere(0.040,2) | move(0,0,1.04) | rot(0,285,0) | move(0,0.255,1.60) | bind(p,"chest") | mat("l19", color="#62abfd", emissive="#62abfd", emission=2.4)
+light_20 = icosphere(0.040,2) | move(0,0,1.04) | rot(0,300,0) | move(0,0.255,1.60) | bind(p,"chest") | mat("l20", color="#fd6330", emissive="#fd6330", emission=2.4)
+light_21 = icosphere(0.040,2) | move(0,0,1.04) | rot(0,315,0) | move(0,0.255,1.60) | bind(p,"chest") | mat("l21", color="#eadaff", emissive="#eadaff", emission=2.4)
+light_22 = icosphere(0.040,2) | move(0,0,1.04) | rot(0,330,0) | move(0,0.255,1.60) | bind(p,"chest") | mat("l22", color="#a684fd", emissive="#a684fd", emission=2.4)
+light_23 = icosphere(0.040,2) | move(0,0,1.04) | rot(0,345,0) | move(0,0.255,1.60) | bind(p,"chest") | mat("l23", color="#ffac4e", emissive="#ffac4e", emission=2.4)

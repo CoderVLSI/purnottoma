@@ -1,9 +1,16 @@
 extends Node
-## The flow of the game: title, cutscenes, Vaikuntha and the eight battles.
+## The flow of the game: title, cutscenes, Vaikuntha, the twenty-four battles and the human lives.
 
 var hud: Hud
 var world: World
 var stage_no := 0
+var battle := 0                 ## 1 to 24, or 0 in a battle of the human lives
+var chapter := {}               ## the chapter whose battle is being fought
+var _first := true              ## this battle was not won before
+var _turns := true              ## the form of this battle comes forth in it: always the first time, and later if he goes as himself
+var _chosen_form := ""
+var _life_at := Vector3.INF     ## where he stood in Vaikuntha when he sat down to listen
+const LIFE_AFTER := {1: "dipadhara", 3: "halayogi", 5: "nadatanu"}      ## he is born a mortal once these places are at peace
 var _mode := "title"
 var _busy := false
 var _fell := false
@@ -99,16 +106,37 @@ func _listen(life: Dictionary) -> void:
 		_mouse(false)
 		hud.lives_menu(life)
 	else:
+		_life_at = world.player.position
 		_tell(life.chapters[n].id)
 
-func _tell(chapter: String) -> void:
-	var at := world.player.position
+func _tell(id: String) -> void:
 	Game.music("")
-	await cutscene(chapter)
-	if not Game.heard.has(chapter):
-		Game.heard.append(chapter)
+	_chosen_form = Game.form_id
+	_mode = "life"
+	await cutscene(id)
+	for l: Dictionary in Game.lives:
+		for c: Dictionary in l.chapters:
+			if c.id == id:
+				if c.has("battle"):
+					_life_battle(c)
+				else:
+					_told(c)
+
+## A chapter is over; the next one begins, or he goes home.
+func _told(c: Dictionary) -> void:
+	var fresh := not Game.heard.has(c.id)
+	if fresh:
+		Game.heard.append(c.id)
 		Game.save_game()
-	hub(at)
+	for l: Dictionary in Game.lives:
+		if l.chapters.has(c) and fresh and Game.next_chapter(l) >= 0:
+			_mouse(false)
+			await hud.fade(1.0, 0.2)
+			hud.life_menu(l)
+			await hud.fade(0.0, 0.4)
+			return
+	hub(_life_at)
+	_life_at = Vector3.INF
 
 ## Plays a cutscene with the current world set aside, then brings it back.
 func cutscene(id: String, args := {}) -> void:
@@ -137,13 +165,29 @@ func cutscene(id: String, args := {}) -> void:
 			kept.player._cam.make_current()
 	_busy = false
 
-func start_stage(n: int) -> void:
-	stage_no = n
+## A battle is for one person. He comes as himself; when he has seen what is needed, he becomes the one form that can give it.
+func start_battle(b: int) -> void:
+	battle = b
+	chapter = {}
+	stage_no = (b + 2) / 3
+	_first = Game.battles < b
+	_chosen_form = Game.form_id
+	_turns = _first or _chosen_form in ["", "purushottama"]
 	_mode = "stage"
 	Game.music("")
 	await hud.fade(1.0, 0.4)
 	_set_world(null)
-	await cutscene("stage_%d" % n)
+	if b % 3 == 1 and _first:
+		await cutscene("stage_%d" % stage_no)
+	await cutscene("need_" + (Game.legends[b - 1].form as String))
+	await _enter_stage(0)
+
+## The battle inside a long life. No power from heaven: a mortal, and whatever is in his hands.
+func _life_battle(c: Dictionary) -> void:
+	chapter = c
+	battle = 0
+	stage_no = int(c.battle.place)
+	_mode = "stage"
 	await _enter_stage(0)
 
 func _enter_stage(wave: int) -> void:
@@ -151,50 +195,96 @@ func _enter_stage(wave: int) -> void:
 	get_tree().paused = false
 	var s := Stage.new()
 	s.info = Game.stages[stage_no - 1]
+	if chapter.is_empty():
+		s.part = (battle - 1) % 3
+		Game.form_id = _chosen_form if not _turns else (Game.legends[battle - 1].form if wave in [1, 2] else "")
+	else:
+		var b: Dictionary = chapter.battle
+		s.info = (s.info as Dictionary).duplicate()
+		s.info.merge({"id": b.ground, "boss": "", "waves": b.waves, "mortal": b.mortal, "heart": b.heart, "heart_name": b.heart_name}, true)
+		Game.form_id = b.mortal
 	s.wave_cleared.connect(_wave_cleared)
 	s.lost.connect(_lost)
+	s.last_light.connect(_reveal)
 	_set_world(s)
 	_battle_music(wave)
 	_mouse(true)
 	await hud.fade(0.0, 0.6)
 	if world == s:
 		s.begin(wave)
+		if wave == 0 and not chapter.is_empty():
+			hud.say(chapter.battle.title, 3.5)
 
 func _battle_music(wave: int) -> void:
 	var s: Dictionary = Game.stages[stage_no - 1]
-	Game.music("boss" if wave == 3 else ("battle" if wave > 0 else s.realm), Scenery.EARTH[s.id].amb)
+	Game.music("boss" if wave == 3 else ("battle" if wave > 0 or not chapter.is_empty() else s.realm), Scenery.EARTH[s.id].amb)
+
+## Tamoraja has drunk the last lamp. Then he holds nothing back.
+func _reveal() -> void:
+	var s := world as Stage
+	s.player.control = false
+	Game.music("")
+	await cutscene("vishvarupa")
+	Game.beheld = true
+	Game.save_game()
+	s.player.set_form("vishvarupa", true)
+	s.player.heal(Player.MAX_HP)
+	s.player.cooldown = 0.0
+	if s.boss:
+		s.boss.hp = s.boss.max_hp * 0.85
+	s.player.control = true
+	Game.music("boss", "amb_wind")
+	await hud.fade(0.0, 0.6)
+	hud.say("Vishvarupa", 2.5)
 
 func _wave_cleared(wave: int) -> void:
 	var s := world as Stage
 	if s == null:
 		return
 	s.player.control = false
-	if wave < 3:
-		var f: Dictionary = Game.forms_of_stage(stage_no)[wave]
-		if not Game.unlocked.has(f.id):
-			Game.unlock(f.id)
-			Game.music("")
-			await cutscene("awaken", {"avatar": f.id})
-			s.player.set_form(f.id, true)
+	if not chapter.is_empty():
+		if wave + 1 < s.waves():
+			s.begin(wave + 1)
+			return
+		var c := chapter
+		chapter = {}
+		Game.form_id = _chosen_form
+		_mode = "life"
+		await hud.fade(1.0, 0.8)
+		_set_world(null)
+		_told(c)
+		return
+	var form: String = Game.legends[battle - 1].form
+	if _turns and wave == 0:            # now he has seen what is needed
+		Game.unlock(form)
+		Game.music("")
+		await cutscene("awaken", {"avatar": form})
+		s.player.set_form(form, true)
+	elif _turns and wave == 2:
+		Game.music("")
+		await cutscene("after_" + form)
 	if wave + 1 < s.waves():
 		if wave + 1 == 3:
 			Game.music("")
 			await cutscene("boss_" + (s.info.boss as String))
+			if _turns:                  # to the great asura he goes as himself, with all eight weapons
+				s.player.set_form("", true)
 		_battle_music(wave + 1)
 		await hud.fade(0.0, 0.5)
 		s.begin(wave + 1)
 		return
-	var first := Game.cleared < stage_no
-	Game.cleared = maxi(Game.cleared, stage_no)
+	Game.battles = maxi(Game.battles, battle)
+	Game.form_id = _chosen_form if not _first or battle == 24 else form
 	Game.save_game()
-	if first or stage_no == 8:      # someone he freed asks him the question they carried through the dark
+	var whole := battle % 3 == 0        # the place is at peace
+	if whole and (_first or battle == 24):      # someone he freed asks him the question they carried through the dark
 		Game.music("")
 		await cutscene("teach_%d" % stage_no)
-	if stage_no >= 2 and not Game.unlocked.has(Game.uncounted.id):
+	if Game.cleared >= 2 and not Game.unlocked.has(Game.uncounted.id):
 		Game.music("")
 		await cutscene("grace")
 		Game.unlock(Game.uncounted.id)
-	if stage_no == 8:
+	if battle == 24:
 		Game.music("")
 		await hud.fade(1.0, 0.8)
 		_set_world(null)
@@ -202,11 +292,18 @@ func _wave_cleared(wave: int) -> void:
 		if Game.next_chapter(Game.lives[0]) < 0:      # all the forms are one again, and a mother asks for her son
 			await cutscene("life_home")
 		title()
-	else:
-		await hud.fade(0.0, 0.3)
-		hud.say("%s is at peace" % s.info.name, 2.0)
-		await get_tree().create_timer(2.4).timeout
-		hub()
+		return
+	if whole and _first and LIFE_AFTER.has(stage_no):       # one breath in Vaikuntha is a whole life on Earth
+		var l: Dictionary = Game.life_of(LIFE_AFTER[stage_no])
+		if Game.next_chapter(l) == 0:
+			await hud.fade(1.0, 0.8)
+			_set_world(null)
+			_tell(l.chapters[0].id)
+			return
+	await hud.fade(0.0, 0.3)
+	hud.say(("%s is at peace" if whole else "%s is not at peace yet") % s.info.name, 2.0)
+	await get_tree().create_timer(2.4).timeout
+	hub()
 
 func _lost(why: String) -> void:
 	_mouse(false)
@@ -229,7 +326,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 			hud.pause_menu(world is Stage)
 			get_tree().paused = true
 			_mouse(false)
-	elif ev.is_action_pressed("forms_menu") and not hud.menu_open() and world.player.control:
+	elif ev.is_action_pressed("forms_menu") and not hud.menu_open() and world.player.control and not world.combat:
 		hud.forms_menu()
 		get_tree().paused = true
 		_mouse(false)
@@ -255,9 +352,21 @@ func _chosen(id: String) -> void:
 		_mouse(true)
 		if world and world.player:
 			world.player.control = true
+	elif id == "gate":
+		world.player.control = false
+		hud.stage_menu()
+	elif id.begins_with("place_"):
+		world.player.control = false
+		hud.place_menu(int(id.trim_prefix("place_")))
+	elif id == "book":
+		hud.book_menu()
+	elif id.begins_with("page_"):
+		hud.book_page(int(id.trim_prefix("page_")))
 	elif id == "lives":
 		hud.lives_menu()
 	elif id.begins_with("life_"):
+		if world is Hub:
+			_life_at = world.player.position
 		_tell(id)
 	elif id == "lamp":
 		hud.teachings_menu()
@@ -274,6 +383,9 @@ func _chosen(id: String) -> void:
 	elif id == "title":
 		title()
 	elif id == "hub":
+		if world is Stage:
+			Game.form_id = _chosen_form
+		chapter = {}
 		hub()
 	elif id == "retry":
 		var wave := (world as Stage).wave
@@ -298,5 +410,5 @@ func _chosen(id: String) -> void:
 		_mouse(true)
 		world.player.control = true
 		world.player.set_form(id.trim_prefix("form_"))
-	elif id.begins_with("stage_"):
-		start_stage(int(id.trim_prefix("stage_")))
+	elif id.begins_with("battle_"):
+		start_battle(int(id.trim_prefix("battle_")))

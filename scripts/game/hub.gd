@@ -117,7 +117,7 @@ func _process(_dt: float) -> void:
 		_near = 98
 	elif player.position.distance_to(_lamp) < 2.8:
 		_near = 97
-		text = "The lamp of remembering. What was said on the road is kept here.\n" + ("[F]  Listen again" if Game.cleared > 0 else "It is waiting for the first question.")
+		text = "The lamp of remembering. What was said on the road is kept here.\n" + ("[F]  Listen again" if Game.battles > 0 else "It is waiting for the first question.")
 	else:
 		for q: Array in _people:
 			if player.position.distance_to(q[0]) < 1.9:
@@ -127,11 +127,11 @@ func _process(_dt: float) -> void:
 				_near = i
 				var f: Dictionary = _shrines[i][1]
 				if Game.unlocked.has(f.id):
-					text = "%s, %s\n“%s”\n[F]  Take this form   ·   Power: %s" % [f.name, f.meaning, f.line, f.power]
+					text = "%s, %s\n“%s”\n%s   ·   %s\n[F]  Take this form" % [f.name, f.meaning, f.line, Game.arms[f.id].meaning, f.power]
 				elif int(f.stage) == 0:
 					text = "No one counted this one.\nIt waits for a sorrow that no weapon can reach."
 				else:
-					text = "A form not yet awakened.\nIt waits in %s." % Game.stages[int(f.stage) - 1].name
+					text = "A form not yet awakened.\nIt waits in %s, for someone who will need it." % Game.stages[int(f.stage) - 1].name
 		for q: Array in _tellers:
 			if player.position.distance_to(q[0]) < 2.0:
 				_near = -1
@@ -150,7 +150,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 	elif _near == 99:
 		Game.sfx("gate_open")
 		gate_used.emit()
-	elif _near == 97 and Game.cleared > 0:
+	elif _near == 97 and Game.battles > 0:
 		lamp_used.emit()
 	elif _near == 98 and Game.form_id != "":
 		player.set_form("")

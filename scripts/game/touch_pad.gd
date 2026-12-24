@@ -22,15 +22,16 @@ func buttons() -> Dictionary:
 	var out := {"pause": [Vector2(s.x - 58, 128), 32.0, "II"]}
 	if hud.world == null:
 		return out
-	out["forms_menu"] = [Vector2(s.x - 138, 128), 32.0, "Forms"]
 	out["jump"] = [Vector2(s.x - 88, s.y - 292), 46.0, "Jump"]
 	out["dodge"] = [Vector2(s.x - 232, s.y - 232), 50.0, "Dodge"]
 	if hud.world.combat:
-		out["attack"] = [Vector2(s.x - 112, s.y - 136), 78.0, "Strike"]
+		out["attack"] = [Vector2(s.x - 112, s.y - 136), 78.0, {"bow": "Draw", "throw": "Throw"}.get(hud.world.player.arms.arm.get("act", ""), "Strike")]
 		out["power"] = [Vector2(s.x - 276, s.y - 98), 56.0, "Power"]
 	elif hud._prompt.text.contains("["):
 		out["interact"] = [Vector2(s.x - 112, s.y - 136), 78.0, "Touch"]
-	if Game.unlocked.size() > 0:
+	else:
+		out["forms_menu"] = [Vector2(s.x - 138, 128), 32.0, "Forms"]
+	if Game.unlocked.size() > 0 and not hud.world.combat:
 		out["form_prev"] = [Vector2(56, 156), 32.0, "<"]
 		out["form_next"] = [Vector2(136, 156), 32.0, ">"]
 	return out
@@ -97,7 +98,7 @@ func _down(finger: int, at: Vector2) -> void:
 				_look[finger] = true
 			_send(id, true)
 			return
-	if hud.world.combat:
+	if hud.world.combat and hud.world.player.arms.arm.is_empty():
 		for i in hud._weapons.size():
 			if hud._weapons[i].get_global_rect().grow(5.0).has_point(at):
 				hud.world.player.set_weapon(i)

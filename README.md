@@ -4,18 +4,23 @@ A third-person 3D action game for **Godot 4.7** about Purushottama, an original 
 From Vaikuntha he goes out to protect Earth and the devas, and awakens twenty-four new forms on the way.
 
 - **Eight arms, eight new weapons**, each with its own attack
-- **Twenty-four original forms**, each with its own model and power
+- **Twenty-four original forms**, each with its own model, power, weapon and reason to come. **Every battle belongs to one form:**
+  someone calls, Purushottama goes out as himself, sees what is needed, and becomes the one form that can give it
+- **Twenty-four weapons of their own** beside the eight: a rainbow bow and a dawn javelin that are drawn, aimed and let go; lamps,
+  seeds, boulders, feathers and a sickle moon to throw; staffs, claws, a spear of ice, a rope of flame
+- **Vishvarupa**, the Form of All Forms, when the last light of the court is gone
+- **The Book of the Twenty-Four** at the lamp in Vaikuntha: why each form came, and what stayed behind
 - **Lavanyamayi**, a form no one counted: an enchantress whose power makes foes lay down their anger or turn it on each other
 - **A creation story:** from the silence before anything, to the first people, to the fear that gave birth to the asuras
 - **Twenty-four people to free**, each with a name and a story. No wave ends while someone is still bound; the freed gather in Vaikuntha
 - **Three human lives:** the 24 forms are manifestations that go out and merge back, but three of them were also lived as whole
-  human lives. Someone who loved him stands by the shrine in Vaikuntha (glowing gold) and tells it. Dipadhara, *The Lamplighter's
-  Son*: a son, a brother and a husband (four chapters). Nadatanu, *The Song You Can Hold*: a deaf mother's son, a friend and a guide
-  (four chapters). Halayogi, *The King Who Held the Plough*: a ploughman who teaches a king (one short tale). Whoever has heard all
+  human lives, born and dying as mortals. Each begins on the main road once its place is at peace, and goes on at the gate or by the
+  shrine in Vaikuntha. Dipadhara, *The Lamplighter's Son*: a son, a brother and a husband (seven chapters). Nadatanu, *The Song You
+  Can Hold*: a deaf mother's son, a friend and a guide (seven chapters). Each of the two has a battle fought as a mortal, without powers. Halayogi, *The King Who Held the Plough*: a ploughman who teaches a king (one short tale). Whoever has heard all
   of Dipadhara's life sees one more scene after the ending. The stories are original; the lamp of remembering replays them
 - **Eight teachings:** after each battle someone asks a hard question and is answered. They can be read again at the lamp in Vaikuntha
-- **Three places only:** Vaikuntha (the hub), Earth (4 battles) and Svarga (4 battles), with two bosses
-- **In-engine cutscenes:** opening, every stage, both bosses, an awakening for each form, and an ending
+- **Three places only:** Vaikuntha (the hub), Earth and Svarga (four places each, three battles in each place), with two bosses
+- **In-engine cutscenes:** opening, every place, before and after each of the 24 battles, both bosses, an awakening for each form, and an ending
 - **Everything 3D is modelled in code** with [Bob](https://github.com/bndrwe/bob); music and effects are synthesised by a script
 
 ![Scenes from the story](docs/story.png)
@@ -26,15 +31,17 @@ Open the folder in Godot 4.7 or newer (standard build) and press F5.
 | | Keyboard and mouse | Gamepad |
 |---|---|---|
 | Move, look | WASD, mouse | sticks |
-| Attack, power | left click, right click or R | X, Y |
+| Attack (hold to draw a bow), power | left click, right click or R | X, Y |
 | Jump, dodge | Space, Shift | A, B |
-| Weapon | 1 to 8, wheel | D-pad left/right |
-| Change form, all forms | Q/E, Tab | LB/RB, Back |
+| Weapon (as Purushottama) | 1 to 8, wheel | D-pad left/right |
+| Change form, all forms (in Vaikuntha) | Q/E, Tab | LB/RB, Back |
 | Interact, pause | F, Esc | D-pad up, Start |
 
-Keep the Earth-Heart (or the Deva-Flame) alight. A form awakens after each of a stage's three waves.
+Keep the Earth-Heart (or the Deva-Flame) alight. A battle has three waves: the first as Purushottama, the others as the form that came for it.
+A battle that was won can be fought again, in the same way, or all through as a form chosen in Vaikuntha.
 
 On a phone: left thumb walks, right side of the screen turns the view, round buttons strike, dodge, jump and use the power;
+hold the big button to draw a bow, slide the thumb to aim, let go to shoot;
 tap a weapon to take it up. Stand beside someone who is bound to free them.
 
 ## Android
@@ -48,11 +55,11 @@ godot --headless --export-release Android dist/purushottama.apk
 ```sh
 BOB=/path/to/bob python3 tools/build_models.py              # all models from art/
 BOB=/path/to/bob python3 tools/build_models.py vajrakaya    # one
-python3 tools/write_story.py                                # creation, teachings, people
+python3 tools/write_story.py                                # creation, teachings, people, legends, lives
 python3 tools/make_audio.py                                 # music and effects (numpy, ffmpeg)
 ```
 The cutscenes are voiced with ElevenLabs. The cast and every line are in `tools/voice_cast.json`; the scenes time themselves to the
-recordings, and a line without one shows as a subtitle (the three human lives are cast, but not recorded yet; Sumati speaks with her hands). To record a line again, delete its file in `assets/audio/voice` and run:
+recordings, and a line without one shows as a subtitle (the human lives, the scenes around the 24 battles and Vishvarupa are cast, but not recorded yet; Sumati speaks with her hands). To record a line again, delete its file in `assets/audio/voice` and run:
 ```sh
 ELEVENLABS_API_KEY=... python3 tools/make_voices.py          # --dry shows how many characters it would use
 ```
@@ -61,7 +68,9 @@ ELEVENLABS_API_KEY=... python3 tools/make_voices.py          # --dry shows how m
 ```sh
 godot --headless --import
 godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- logic     # weapons, powers, data
-godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- stage 1   # a bot plays a stage
+godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- stage 1   # a bot plays the three battles of a place
+godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- arms      # every weapon of every form
+godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- flow 1    # the whole game around a place
 ```
 
 ## Sources of the teachings

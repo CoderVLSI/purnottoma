@@ -16,8 +16,12 @@ Third-person 3D action game. Godot 4.7.2, GDScript, **GL Compatibility** rendere
 - Asuras are smoke and cracked stone; when beaten they dissolve into light (released, not killed).
 
 ## Flow
-Title > creation and opening cutscenes > Vaikuntha hub (walk, 24 shrines, gate) > stage intro cutscene > 3 waves, an awakening of one form
-after each wave (short cutscene) > boss in 4 and 8 with intro cutscene > a teaching > (after stage 2: Lavanyamayi awakens) > back to Vaikuntha > ending cutscene after stage 8.
+Title > creation and opening cutscenes > Vaikuntha hub (walk, 24 shrines, gate) > one of 24 battles > back to Vaikuntha.
+A battle belongs to **one person and one form** (`tools/legends.py`): place intro (first battle of a place) > `need_<form>` > wave 1 as
+Purushottama with his eight weapons > the awakening > waves 2 and 3 as that form with its own weapon > `after_<form>`. No second form
+ever appears in a battle. The third battle of places 4 and 8 ends with a boss, fought as Purushottama; when Tamoraja has drunk the last
+light, Vishvarupa comes. After the third battle of a place: a teaching; after place 2 Lavanyamayi; after places 1, 3 and 5 the first
+chapter of a human life; after battle 24 the ending. The eight weapons belong to Purushottama alone.
 The player protects the **Earth-Heart** (Earth) or **Deva-Flame** (Svarga) in the middle of the arena.
 
 ## Files and owners
@@ -28,5 +32,6 @@ The player protects the **Earth-Heart** (Earth) or **Deva-Flame** (Svarga) in th
 | `assets/models/<name>.glb` | built models. Metres; face +Z in glTF; feet on y=0. Rigged ones have clips idle, run, attack, cast, bless (foes: idle, run, attack) |
 | `assets/audio/{music,sfx,voice}/*.ogg` | audio. Voice files are optional: `voice/<line id>.ogg` |
 | `data/*.json` | forms, stages, cutscene scripts; `story.json` and `people.json` are written by `tools/write_story.py` |
-| `scripts/`, `scenes/` | game code |
+| `tools/legends.py` | the 24 battles, every weapon with its numbers, and the mortals; written to `data/legends.json` and `data/arms.json` |
+| `scripts/`, `scenes/` | game code. `arms.gd` and `shot.gd`: the weapons of the forms, `reticle.gd`: the aim |
 Budget: a character under 1.8 MB and 48k triangles, a prop under 400 KB. No textures (vertex/plain materials only).

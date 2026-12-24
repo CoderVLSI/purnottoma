@@ -20,7 +20,7 @@ def avatar(name, kind='avatars'):
     if val('human') and val('hair_len') > 0: s += rd('lib/hair.pipe')
     if val('crown_n') > 0: s += rd('lib/crown.pipe')
     if kind == 'people':        # plain folk: lighter meshes, no gold, their own clips and poses
-        s = re.sub(r'^clips\(.*$', 'clips("idle", "run", bless=3.0, sorrow=4.0)', s, flags=re.M)
+        s = re.sub(r'^clips\(.*$', 'clips("idle", "run", %sbless=3.0, sorrow=4.0)' % ('"attack", ' if 'fighter' in head else ''), s, flags=re.M)
         s = re.sub(r'^p = if_cast.*$', lambda m: rd('lib/people.pipe').strip(), s, flags=re.M)
         s = re.sub(r'^(armlets|collar|belt|anklets|bracelets|sash_trim|earrings|mark)\s*=.*\n', '', s, flags=re.M)
         s = s.replace('remesh(0.016)', 'remesh(0.022)').replace('remesh(0.017)', 'remesh(0.024)')

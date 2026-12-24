@@ -1,5 +1,5 @@
 extends Node
-## Automatic checks. Run: godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- <logic | touch | lives | stage N [first wave] | flow N | shots DIR hub 1 2 ... | reel cut ID from seconds | reel N form weapon wave seconds | cuts DIR id[:avatar] seconds...>
+## Automatic checks. Run: godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- <logic | arms | replay | touch | lives | stage N [first wave] (three battles of a place) | mortal ID | flow N | shots DIR hub 1 2 ... | reel cut ID from seconds | reel N form weapon wave seconds | cuts DIR id[:avatar] seconds...>
 ## Never touches the player's save file.
 
 var fails := 0
@@ -11,6 +11,12 @@ func _ready() -> void:
 	match a[0]:
 		"logic":
 			await _logic()
+		"arms":
+			await _arms()
+		"replay":
+			await _replay()
+		"mortal":
+			await _mortal(a[1])
 		"lives":
 			await _lives()
 		"touch":
@@ -35,9 +41,10 @@ func _check(ok: bool, what: String) -> void:
 		fails += 1
 		print("  FAIL ", what)
 
-func _make(n: int) -> Stage:
+func _make(n: int, part := 0) -> Stage:
 	var s := Stage.new()
 	s.info = Game.stages[n - 1]
+	s.part = part
 	add_child(s)
 	return s
 
@@ -166,20 +173,90 @@ func _touch(s: Stage) -> void:
 	tap.call(0, Vector2.ZERO, false)
 	await _sleep(0.1)
 	_check(not Input.is_action_pressed("move_forward"), "letting go stops")
+	# the thumb that draws the bow aims it as well, and letting go shoots
+	s.player.set_form("indrachapa", true)
+	s.player._attack_t = 0.0
+	b = pad.buttons()
+	_check(b.attack[2] == "Draw" and not b.has("form_next"), "a bow is drawn, and the form stays")
+	tap.call(3, b.attack[0], true)
+	await _sleep(0.5)
+	was = s.player.cam_yaw
+	g.index = 3
+	g.position = b.attack[0] + Vector2(60, 0)
+	g.relative = Vector2(60, 0)
+	pad._input(g)
+	_check(s.player.cam_yaw != was and s.player.arms.charge > 0.2, "drawing and aiming with one thumb")
+	await _sleep(0.8)
+	tap.call(3, g.position, false)
+	await _sleep(0.15)
+	_check(s.get_children().any(func(n: Node) -> bool: return n is Shot), "letting go shoots")
 	hud.queue_free()
 	Game.touch = false
 
-## The autopilot fights a whole stage.
-func _stage(n: int, first := 0) -> void:
-	var s := _make(n)
+## Every form has a weapon of its own, and every one of them reaches a foe.
+func _arms() -> void:
+	_check(Game.legends.size() == 24 and range(24).all(func(i: int) -> bool: return Game.legends[i].form == Game.forms[i].id), "one battle for each form, in order")
+	var called := {}
+	var names := {}
+	for i in 24:
+		_check(int(Game.caller(i + 1).stage) == int(Game.forms[i].stage), "%s is called in his own place" % Game.forms[i].id)
+		called[Game.legends[i].person] = true
+		names[Game.arms[Game.forms[i].id].name] = true
+	_check(called.size() == 24 and names.size() == 24, "24 people, 24 weapons")
+	var s := _make(1)
+	s._live = false
+	await _sleep(0.3)
+	var p := s.player
+	for id: String in Game.arms:
+		var arm: Dictionary = Game.arms[id]
+		p.set_form(id, true)
+		p.position = Vector3(0, 0, 8)
+		p.cam_yaw = PI
+		var far: float = 7.0 if p.arms.ranged() else 2.2
+		var e := s.spawn("asura_brute")
+		e.position = Vector3(0, 0, 8 + far)
+		e.held = 99.0
+		await _sleep(0.2)
+		if arm.act == "bow":
+			Input.action_press("attack")
+			await _sleep(float(arm.draw) + 0.35)
+			_check(p.arms.charge >= 1.0, "%s is drawn" % arm.name)
+			Input.action_release("attack")
+		else:
+			p.attack()
+		await _sleep(2.4)
+		_check(e.hp < e.max_hp, "%s of %s hits" % [arm.name, id])
+		print("  %-14s %-16s %5.1f per blow, %5.1f per second" % [id, arm.name, e.max_hp - e.hp, (e.max_hp - e.hp) / (float(arm.every) + float(arm.get("draw", 0.0)))])
+		if arm.act == "bow":
+			_check(e.max_hp - e.hp > float(arm.full) * 0.9, "a full draw hits hard")
+		s.enemies.erase(e)
+		e.free()
+	# an arrow goes where he looks when no one is there
+	p.set_form("indrachapa", true)
+	p.cam_yaw = 0.0
+	p.arms.loose(1.0)
+	await _sleep(0.15)
+	var shots := s.get_children().filter(func(n: Node) -> bool: return n is Shot)
+	_check(shots.size() == 1 and (shots[0] as Shot).velocity.z < -20.0, "the arrow follows the eye")
+	p.cycle_form(1)
+	_check(p.form.id == "indrachapa", "one battle, one form")
+	s.queue_free()
+	await _sleep(0.5)
+
+func _fight(s: Stage, first: int, what: String, reveal := false) -> void:
 	s.player.autopilot = true
 	var why := [""]
 	s.lost.connect(func(w: String) -> void: why[0] = w)
-	var three := Game.forms_of_stage(n)
-	s.player.set_form(three[0].id, true)
+	s.last_light.connect(func() -> void:
+		s.player.set_form("vishvarupa", true)
+		s.player.heal(100.0)
+		s.player.control = true
+		s.boss.hp = s.boss.max_hp * 0.85
+		print("  the last light: he holds nothing back"))
 	for w in range(first, s.waves()):
-		Game.weapon_index = (n + w) % 8
-		s.player.set_weapon(Game.weapon_index, true)
+		if reveal:
+			s.player.set_form("" if w in [0, 3] else Game.legends[int(s.info.index) * 3 - 3 + s.part].form, true)
+		s.player.set_weapon((int(s.info.index) + w) % 8, true)
 		var done := [false]
 		s.wave_cleared.connect(func(_i: int) -> void: done[0] = true, CONNECT_ONE_SHOT)
 		s.begin(w)
@@ -187,12 +264,31 @@ func _stage(n: int, first := 0) -> void:
 		while not done[0] and why[0] == "" and t < 240.0:
 			await _sleep(0.5)
 			t += 0.5
-		print("  stage %d wave %d: %s after %.0f s, hp %.0f, heart %.0f/%.0f %s" % [n, w + 1, "clear" if done[0] else "NOT clear", t, s.player.hp, s.heart_hp, s.heart_max, why[0]])
+		print("  %s wave %d: %s after %.0f s, hp %.0f, heart %.0f/%.0f %s" % [what, w + 1, "clear" if done[0] else "NOT clear", t, s.player.hp, s.heart_hp, s.heart_max, why[0]])
 		if not done[0]:
 			fails += 1
 			break
 	s.queue_free()
 	await _sleep(0.5)
+
+## The autopilot fights the three battles of a place, as the form that came for each.
+func _stage(n: int, first := 0) -> void:
+	for part in 3:
+		var s := _make(n, part)
+		await _fight(s, first, "%s:" % Game.legends[n * 3 - 3 + part].form, true)
+
+## The battle inside a long life.
+func _mortal(id: String) -> void:
+	for l: Dictionary in Game.lives:
+		for c: Dictionary in l.chapters:
+			if c.has("battle") and c.battle.mortal == id:
+				var b: Dictionary = c.battle
+				var s := Stage.new()
+				s.info = (Game.stages[int(b.place) - 1] as Dictionary).duplicate()
+				s.info.merge({"id": b.ground, "boss": "", "waves": b.waves, "mortal": b.mortal, "heart": b.heart, "heart_name": b.heart_name}, true)
+				add_child(s)
+				s.player.set_form(id, true)
+				await _fight(s, 0, id)
 
 func _until(what: String, limit: float, test: Callable) -> bool:
 	var t := 0.0
@@ -203,7 +299,7 @@ func _until(what: String, limit: float, test: Callable) -> bool:
 	print("  %s: %s after %.0f s" % [what, "ok" if test.call() else "NO", t])
 	return test.call()
 
-## The whole game as the player meets it: new journey, opening, Vaikuntha, stage N with its cutscenes, and back.
+## The whole game as the player meets it: new journey, opening, Vaikuntha, the three battles of place N with their cutscenes.
 func _flow(n: int) -> void:
 	Game.unlocked = []
 	Game.freed = []
@@ -217,29 +313,71 @@ func _flow(n: int) -> void:
 		await _until("opening starts", 5.0, func() -> bool: return main._busy)
 	else:
 		main.hub()
-	if not await _until("Vaikuntha", 200.0, func() -> bool: return main.world is Hub and not main._busy):
-		return
-	main._chosen("stage_%d" % n)
-	if not await _until("battle", 60.0, func() -> bool: return main.world is Stage and not main._busy):
-		return
-	main.world.player.autopilot = true
-	for i in 3:
-		var want := i + 1
-		if not await _until("form %d awakens" % want, 200.0, func() -> bool: return Game.unlocked.size() >= want):
+	for part in 3:
+		var b := n * 3 - 2 + part
+		var l: Dictionary = Game.legends[b - 1]
+		if not await _until("Vaikuntha", 200.0, func() -> bool: return main.world is Hub and not main._busy):
 			return
-	var end := "title" if n == 8 else "hub"
-	await _until("back to " + end, 300.0, func() -> bool: return main._mode == end and not main._busy)
+		main._chosen("battle_%d" % b)
+		if not await _until("battle for %s" % l.person, 90.0, func() -> bool: return main.world is Stage and not main._busy and main.world._live):
+			return
+		_check(main.world.player.form.id == "purushottama", "he comes as himself")
+		main.world.player.autopilot = true
+		if not await _until("%s awakens" % l.form, 200.0, func() -> bool: return Game.unlocked.has(l.form) and main.world is Stage and main.world._live):
+			return
+		_check(main.world.player.form.id == l.form, "and stays as %s" % l.form)
+		_check(main.told.has("need_" + l.form), "the need was told")
+		if not await _until("battle %d won" % b, 400.0, func() -> bool: return Game.battles >= b):
+			return
+		_check(main.told.has("after_" + l.form), "what stayed behind was told")
+		_check(Game.freed.has(l.person), "%s is free" % l.person)
+		_check(Game.unlocked.filter(func(i: String) -> bool: return i != Game.uncounted.id).size() == part + 1, "one form for one battle")
+	var lived: String = main.LIFE_AFTER.get(n, "")
+	if lived != "":
+		var first: String = Game.life_of(lived).chapters[0].id
+		await _until("he is born a mortal", 200.0, func() -> bool: return Game.heard.has(first) and not main._busy)
+	else:
+		var end := "title" if n == 8 else "hub"
+		await _until("back to " + end, 300.0, func() -> bool: return main._mode == end and not main._busy)
+	_check(main.told.has("vishvarupa") == (n == 8), "the form of all forms only at the last")
 	_check(main.told.has("life_home") == (n == 8), "Ila asks for her son only at the end")
-	_check(Game.cleared == n, "stage %d counted" % n)
-	_check(Game.freed.size() == 3, "three people freed")
+	_check(Game.cleared == n, "place %d counted" % n)
 	_check(Game.unlocked.has(Game.uncounted.id) == (n >= 2), "the uncounted form")
 	await _sleep(3.0)
 	main.queue_free()
 	await _sleep(0.3)
 
+## A journey finished in an older version, taken up again: everything new can still be seen.
+func _replay() -> void:
+	Game.restore({"cleared": 8.0, "unlocked": Game.forms.map(func(f: Dictionary) -> String: return f.id) + ["lavanyamayi"], "freed": ["meera"], "heard": ["life_dipadhara_1", "life_dipadhara_2"], "opening": true})
+	_check(Game.battles == 24 and Game.cleared == 8 and Game.unlocked.size() == 25, "an old save is taken up")
+	_check(Game.next_chapter(Game.lives[0]) == 1, "and offers the new chapter")
+	Game.restore({"cleared": 3.0})
+	_check(Game.battles == 9, "three places are nine battles")
+	Game.battles = 24
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	await _sleep(0.2)
+	for t: Array in [["girirupa", 1, "girirupa"], ["", 24, "vishvadipa"]]:
+		main.hub()
+		await _until("Vaikuntha", 20.0, func() -> bool: return main.world is Hub and not main._busy)
+		main.world.player.set_form(t[0], true)
+		main._chosen("battle_%d" % t[1])
+		if not await _until("battle %d again" % t[1], 90.0, func() -> bool: return main.world is Stage and not main._busy and main.world._live):
+			return
+		main.world.player.autopilot = true
+		if not await _until("%s in the second wave" % t[2], 200.0, func() -> bool: return main.world is Stage and main.world._live and main.world.wave == 1):
+			return
+		_check(main.world.player.form.id == t[2], "it is %s" % t[2])
+		await _until("done", 400.0, func() -> bool: return main._mode == ("title" if t[1] == 24 else "hub") and not main._busy)
+	_check(main.told.has("vishvarupa"), "the form of all forms came")
+	_check(Game.battles == 24, "nothing was lost")
+	main.queue_free()
+	await _sleep(0.3)
+
 ## The three human lives: no teller before the form awakens, every chapter in order, and the menu when all is told.
 func _lives() -> void:
-	_check(Game.lives.map(func(l: Dictionary) -> int: return l.chapters.size()) == [4, 4, 1], "two long lives and a short one")
+	_check(Game.lives.map(func(l: Dictionary) -> int: return l.chapters.size()) == [7, 7, 1], "two long lives and a short one")
 	Game.unlocked = []
 	Game.heard = []
 	Game.cleared = 5
@@ -257,16 +395,28 @@ func _lives() -> void:
 		var life: Dictionary = Game.lives[i]
 		var spot: Vector3 = main.world._tellers[i][0]
 		spot -= spot.normalized() * 1.3
-		for c: Dictionary in life.chapters:
-			main.world.player.position = spot
-			await _sleep(1.0)
-			_check(main.hud._prompt.text.contains(c.title), "%s is offered" % c.title)
-			_press("interact")
+		main.world.player.position = spot
+		await _sleep(1.0)
+		_check(main.hud._prompt.text.contains(life.chapters[0].title), "%s is offered" % life.chapters[0].title)
+		_press("interact")
+		for k in life.chapters.size():
+			var c: Dictionary = life.chapters[k]
 			if not await _until("%s begins" % c.title, 5.0, func() -> bool: return main._busy):
 				continue
-			await _until("%s ends" % c.title, 200.0, func() -> bool: return Game.heard.has(c.id) and main.world is Hub and not main._busy)
-			await _sleep(1.5)
-			_check(main.world.player.position.distance_to(spot) < 0.8, "back where he stood")
+			if c.has("battle"):
+				if await _until("a battle as %s" % c.battle.mortal, 200.0, func() -> bool: return main.world is Stage and not main._busy):
+					_check(main.world.player.form.id == c.battle.mortal, "he fights as a mortal")
+					main.world.player.autopilot = true
+			await _until("%s ends" % c.title, 300.0, func() -> bool: return Game.heard.has(c.id) and not main._busy and (main.world is Hub or main.hud.menu_open()))
+			await _sleep(1.0)
+			if k + 1 < life.chapters.size():
+				_check(main.hud.menu_open(), "the next chapter is offered")
+				main._chosen(life.chapters[k + 1].id)
+				await _sleep(0.2)
+		await _until("Vaikuntha again", 20.0, func() -> bool: return main.world is Hub and not main._busy)
+		await _sleep(1.5)
+		_check(main.world.player.position.distance_to(spot) < 0.8, "back where he stood")
+		_check(main.world.player.form.id == "purushottama", "and he is himself again")
 		_press("interact")
 		await _sleep(0.3)
 		_check(main.hud.menu_open(), "a life that was told can be heard again")
@@ -320,7 +470,7 @@ func _cuts(dir: String, what: String, times: Array) -> void:
 	c.play(part[0], {"avatar": part[1]} if part.size() > 1 else {})
 	print("  %s lasts %.1f s" % [what, c.duration()])
 	for t: String in times:
-		c.seek(float(t))
+		c.seek(float(t) if float(t) >= 0.0 else c.duration() + float(t))      # -3: three seconds before the end
 		await _sleep(0.4)
 		await _snap("%s/%s_%s.png" % [dir, what.replace(":", "_"), t])
 
@@ -343,13 +493,31 @@ func _shots(dir: String, which: Array) -> void:
 		add_child(hud)
 		hud._fade.color.a = 0.0
 		var w: World
-		if id.begins_with("hub") or id == "lamp" or id == "page" or id == "lives":
+		if id in ["gate", "place", "book", "leaf", "between"] or id.begins_with("hub") or id == "lamp" or id == "page" or id == "lives":
 			w = Hub.new()
 			add_child(w)
 			if id.contains(":"):
 				w.player.position = Vector3(float(id.get_slice(":", 1)), 0, float(id.get_slice(":", 2)))
 				w.player.cam_yaw = atan2(w.player.position.x, w.player.position.z) + PI
 				w.player.yaw = w.player.cam_yaw + PI
+		elif id.begins_with("arm:"):
+			var who := id.get_slice(":", 1)
+			w = _make(8 if who == "vishvarupa" else (4 if who == "dipa_pass" else (3 if who == "nada" else int(Game.form(who).stage))), 2) if who not in ["dipa_pass", "nada"] else null
+			if w == null:
+				for l: Dictionary in Game.lives:
+					for c: Dictionary in l.chapters:
+						if c.has("battle") and c.battle.mortal == who:
+							w = Stage.new()
+							w.info = (Game.stages[int(c.battle.place) - 1] as Dictionary).duplicate()
+							w.info.merge({"id": c.battle.ground, "boss": "", "waves": c.battle.waves, "mortal": who, "heart": c.battle.heart, "heart_name": c.battle.heart_name}, true)
+							add_child(w)
+			w.player.set_form(who, true)
+			for k in 4:
+				var e := (w as Stage).spawn(Stage.TYPES[k % 4])
+				e.position = Vector3((k - 1.5) * 2.4, 0, -4.5 - 1.5 * (k % 2)) if w.player.arms.ranged() else Vector3((k - 1.5) * 1.6, 0, 2.2 - 0.8 * (k % 2))
+				e.held = 99.0
+			if who == "vishvarupa":
+				(w as Stage).boss = (w as Stage).spawn("tamoraja")
 		elif id == "title":
 			w = World.new()
 			add_child(w)
@@ -383,13 +551,34 @@ func _shots(dir: String, which: Array) -> void:
 			hud.teachings_menu()
 		elif id == "lives":
 			hud.lives_menu()
+		elif id == "gate":
+			hud.stage_menu()
+		elif id == "place":
+			hud.place_menu(6)
+		elif id == "book":
+			hud.book_menu()
+		elif id == "leaf":
+			hud.book_page(17)
+		elif id == "between":
+			hud.life_menu(Game.lives[0])
 		elif id == "page":
 			hud.teaching_page(8)
 		await _sleep(1.2)
 		if w is Stage:
-			w.player.cooldown = 0.0
-			w.player.use_power()
-			await _sleep(0.35)
+			if id.begins_with("arm:"):
+				if w.player.arms.arm.act == "bow":
+					Input.action_press("attack")
+					await _sleep(1.0)
+					await _snap("%s/%s_draw.png" % [dir, name.replace(":", "_")])
+					Input.action_release("attack")
+					await _sleep(0.2)
+				else:
+					w.player.attack()
+					await _sleep(0.21 if w.player.arms.ranged() else 0.1)
+			else:
+				w.player.cooldown = 0.0
+				w.player.use_power()
+				await _sleep(0.35)
 		await _snap("%s/%s.png" % [dir, name.replace(":", "_")])
 		w.queue_free()
 		hud.queue_free()

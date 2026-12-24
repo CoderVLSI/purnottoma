@@ -11,6 +11,10 @@ const EARTH := {
 		"far": [["ea_hut", 7], ["ea_tree", 12], ["ea_deadtree", 8]], "near": [["ea_crop", 90], ["ea_grass", 20], ["ea_deadtree", 3]], "amb": "amb_wind"},
 	"mountain": {"top": "#1b1f45", "mid": "#5a5378", "low": "#c9705a", "sun": "#ffa37a", "a": "#5b5a63", "b": "#8c8890", "fog": "#6c6480",
 		"far": [["ea_cliff", 16], ["ea_deadtree", 10]], "near": [["ea_rock", 14], ["ea_deadtree", 3], ["ea_grass", 12]], "amb": "amb_wind"},
+	"pass": {"top": "#070a20", "mid": "#1e2850", "low": "#5a5a94", "sun": "#a8b8ff", "a": "#a8b0c8", "b": "#7c849c", "fog": "#3a4470",
+		"far": [["ea_cliff", 18], ["ea_deadtree", 8]], "near": [["ea_rock", 12], ["ea_deadtree", 4]], "amb": "amb_wind"},
+	"field_night": {"top": "#0a0a20", "mid": "#30244e", "low": "#7a4460", "sun": "#b8a0e8", "a": "#5a4a38", "b": "#6e5a3e", "fog": "#3c2c50",
+		"far": [["ea_hut", 7], ["ea_tree", 12], ["ea_deadtree", 8]], "near": [["ea_crop", 60], ["ea_grass", 20], ["ea_deadtree", 3]], "amb": "amb_wind"},
 	"garden": {"top": "#4a62b8", "mid": "#b08cc8", "low": "#f2c9a0", "sun": "#fff0d0", "a": "#9c9484", "b": "#8f7644", "fog": "#e6d6ea",
 		"far": [["sv_cloud", 16], ["sv_tower", 6]], "near": [["sv_tree", 8], ["sv_pillar", 6], ["ea_flower", 26]], "amb": "amb_wind"},
 	"gates": {"top": "#2f4fae", "mid": "#8fb9ea", "low": "#fff0cf", "sun": "#fff6dd", "a": "#a9a8bd", "b": "#a5854a", "fog": "#cfdcf4",
@@ -134,7 +138,7 @@ static func arena(root: Node3D, stage: Dictionary, radius: float) -> Array:
 	rng.seed = hash(stage.id)
 	var th: Dictionary = EARTH[stage.id]
 	var heaven: bool = stage.realm == "svarga"
-	light(root, th, -24.0 if stage.id in ["mountain", "court", "fields"] else -42.0, 1.0 if stage.id in ["mountain", "court"] else 0.0, 0.0045, 0.62 if stage.id == "court" else (0.68 if heaven else 1.0))
+	light(root, th, -24.0 if stage.id in ["mountain", "court", "fields", "pass", "field_night"] else -42.0, 1.0 if stage.id in ["mountain", "court", "pass", "field_night"] else 0.0, 0.0045, 0.62 if stage.id == "court" else (0.68 if heaven else 1.0))
 	ground(root, th["a"], th["b"], radius + (7.0 if heaven else 90.0), 3.2 if heaven else 0.0)
 	if th.has("sea"):
 		water(root, 0.18, "#2b7f95", "#dff4ee", 300.0, Vector3(0, 0, -150.0 - radius - 4.0))

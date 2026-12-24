@@ -153,6 +153,237 @@
    "voice_id": "uMLEXQ5wQsPNBV2zP5Gz",
    "voice": "Divesh Sareen",
    "tag": ""
+  },
+  "vrikshapala": {
+   "voice_id": "HaMFsXI8UkXH6YBJ1YXy",
+   "voice": "Shashank, Warm, Deep & Articulate",
+   "tag": ""
+  },
+  "harinaksha": {
+   "voice_id": "HaMFsXI8UkXH6YBJ1YXy",
+   "voice": "Shashank, Warm, Deep & Articulate",
+   "tag": ""
+  },
+  "naukanatha": {
+   "voice_id": "HaMFsXI8UkXH6YBJ1YXy",
+   "voice": "Shashank, Warm, Deep & Articulate",
+   "tag": ""
+  },
+  "sarasanga": {
+   "voice_id": "HaMFsXI8UkXH6YBJ1YXy",
+   "voice": "Shashank, Warm, Deep & Articulate",
+   "tag": ""
+  },
+  "meghaveni": {
+   "voice_id": "HaMFsXI8UkXH6YBJ1YXy",
+   "voice": "Shashank, Warm, Deep & Articulate",
+   "tag": ""
+  },
+  "halayogi": {
+   "voice_id": "HaMFsXI8UkXH6YBJ1YXy",
+   "voice": "Shashank, Warm, Deep & Articulate",
+   "tag": ""
+  },
+  "bijadhara": {
+   "voice_id": "HaMFsXI8UkXH6YBJ1YXy",
+   "voice": "Shashank, Warm, Deep & Articulate",
+   "tag": ""
+  },
+  "vanavaidya": {
+   "voice_id": "HaMFsXI8UkXH6YBJ1YXy",
+   "voice": "Shashank, Warm, Deep & Articulate",
+   "tag": ""
+  },
+  "girirupa": {
+   "voice_id": "HaMFsXI8UkXH6YBJ1YXy",
+   "voice": "Shashank, Warm, Deep & Articulate",
+   "tag": ""
+  },
+  "khadgavira": {
+   "voice_id": "HaMFsXI8UkXH6YBJ1YXy",
+   "voice": "Shashank, Warm, Deep & Articulate",
+   "tag": ""
+  },
+  "vyaghrapada": {
+   "voice_id": "HaMFsXI8UkXH6YBJ1YXy",
+   "voice": "Shashank, Warm, Deep & Articulate",
+   "tag": ""
+  },
+  "mayurapaksha": {
+   "voice_id": "HaMFsXI8UkXH6YBJ1YXy",
+   "voice": "Shashank, Warm, Deep & Articulate",
+   "tag": ""
+  },
+  "chakoraksha": {
+   "voice_id": "HaMFsXI8UkXH6YBJ1YXy",
+   "voice": "Shashank, Warm, Deep & Articulate",
+   "tag": ""
+  },
+  "vajrakaya": {
+   "voice_id": "HaMFsXI8UkXH6YBJ1YXy",
+   "voice": "Shashank, Warm, Deep & Articulate",
+   "tag": ""
+  },
+  "indrachapa": {
+   "voice_id": "HaMFsXI8UkXH6YBJ1YXy",
+   "voice": "Shashank, Warm, Deep & Articulate",
+   "tag": ""
+  },
+  "darpanatma": {
+   "voice_id": "HaMFsXI8UkXH6YBJ1YXy",
+   "voice": "Shashank, Warm, Deep & Articulate",
+   "tag": ""
+  },
+  "pavanapada": {
+   "voice_id": "HaMFsXI8UkXH6YBJ1YXy",
+   "voice": "Shashank, Warm, Deep & Articulate",
+   "tag": ""
+  },
+  "himavarman": {
+   "voice_id": "HaMFsXI8UkXH6YBJ1YXy",
+   "voice": "Shashank, Warm, Deep & Articulate",
+   "tag": ""
+  },
+  "agnivastra": {
+   "voice_id": "HaMFsXI8UkXH6YBJ1YXy",
+   "voice": "Shashank, Warm, Deep & Articulate",
+   "tag": ""
+  },
+  "tarakesha": {
+   "voice_id": "HaMFsXI8UkXH6YBJ1YXy",
+   "voice": "Shashank, Warm, Deep & Articulate",
+   "tag": ""
+  },
+  "kalacharin": {
+   "voice_id": "HaMFsXI8UkXH6YBJ1YXy",
+   "voice": "Shashank, Warm, Deep & Articulate",
+   "tag": ""
+  },
+  "vishvadipa": {
+   "voice_id": "HaMFsXI8UkXH6YBJ1YXy",
+   "voice": "Shashank, Warm, Deep & Articulate",
+   "tag": ""
+  },
+  "vishvarupa": {
+   "voice_id": "HaMFsXI8UkXH6YBJ1YXy",
+   "voice": "Shashank, Warm, Deep & Articulate",
+   "tag": ""
+  },
+  "teacher": {
+   "voice_id": "Ovo9zk6HP23ctuW9isov",
+   "voice": "Arjun",
+   "tag": ""
+  },
+  "city_king": {
+   "voice_id": "uMLEXQ5wQsPNBV2zP5Gz",
+   "voice": "Divesh Sareen",
+   "tag": ""
+  },
+  "jala": {
+   "voice_id": "AfGQOwNTk8JotVVaad3o",
+   "voice": "Sudha-Devarakonda",
+   "tag": "[sad]",
+   "pitch": 1
+  },
+  "bhola": {
+   "voice_id": "mTX2MaBD2CZR41Db9iDg",
+   "voice": "Kabir",
+   "tag": "[tired]"
+  },
+  "tara": {
+   "voice_id": "AfGQOwNTk8JotVVaad3o",
+   "voice": "Sudha-Devarakonda",
+   "tag": "[sad]",
+   "pitch": 1
+  },
+  "dada": {
+   "voice_id": "Ovo9zk6HP23ctuW9isov",
+   "voice": "Arjun",
+   "tag": ""
+  },
+  "hima": {
+   "voice_id": "AfGQOwNTk8JotVVaad3o",
+   "voice": "Sudha-Devarakonda",
+   "tag": "[elderly voice]",
+   "pitch": 0.92
+  },
+  "bir": {
+   "voice_id": "Ovo9zk6HP23ctuW9isov",
+   "voice": "Arjun",
+   "tag": ""
+  },
+  "chhoti": {
+   "voice_id": "AfGQOwNTk8JotVVaad3o",
+   "voice": "Sudha-Devarakonda",
+   "tag": "[childlike voice]",
+   "pitch": 1.2
+  },
+  "vanika": {
+   "voice_id": "AfGQOwNTk8JotVVaad3o",
+   "voice": "Sudha-Devarakonda",
+   "tag": "",
+   "pitch": 1.04
+  },
+  "madhu": {
+   "voice_id": "AfGQOwNTk8JotVVaad3o",
+   "voice": "Sudha-Devarakonda",
+   "tag": "",
+   "pitch": 1.04
+  },
+  "soma": {
+   "voice_id": "IIOE45USi5crFJ4BAoJh",
+   "voice": "PROVGC",
+   "tag": ""
+  },
+  "dvara": {
+   "voice_id": "IIOE45USi5crFJ4BAoJh",
+   "voice": "PROVGC",
+   "tag": ""
+  },
+  "vira": {
+   "voice_id": "IIOE45USi5crFJ4BAoJh",
+   "voice": "PROVGC",
+   "tag": ""
+  },
+  "usha": {
+   "voice_id": "AfGQOwNTk8JotVVaad3o",
+   "voice": "Sudha-Devarakonda",
+   "tag": "",
+   "pitch": 1.04
+  },
+  "megha": {
+   "voice_id": "AfGQOwNTk8JotVVaad3o",
+   "voice": "Sudha-Devarakonda",
+   "tag": "",
+   "pitch": 1.04
+  },
+  "pavan": {
+   "voice_id": "IIOE45USi5crFJ4BAoJh",
+   "voice": "PROVGC",
+   "tag": ""
+  },
+  "lost_boy": {
+   "voice_id": "AfGQOwNTk8JotVVaad3o",
+   "voice": "Sudha-Devarakonda",
+   "tag": "[childlike voice]",
+   "pitch": 1.2
+  },
+  "rishi": {
+   "voice_id": "Ovo9zk6HP23ctuW9isov",
+   "voice": "Arjun",
+   "tag": ""
+  },
+  "rani": {
+   "voice_id": "AfGQOwNTk8JotVVaad3o",
+   "voice": "Sudha-Devarakonda",
+   "tag": "",
+   "pitch": 1.04
+  },
+  "deepa": {
+   "voice_id": "AfGQOwNTk8JotVVaad3o",
+   "voice": "Sudha-Devarakonda",
+   "tag": "[sad]",
+   "pitch": 1
   }
  },
  "lines": {
@@ -652,6 +883,34 @@
    "speaker": "narrator",
    "text": "Ila saw, and she told no one. Let him be a child first, she thought. The rest can wait."
   },
+  "li_di1b_01": {
+   "speaker": "narrator",
+   "text": "When he was twelve, he and Arun walked for nine days to the house of a teacher, as boys did then, to learn what a man ought to know."
+  },
+  "li_di1b_02": {
+   "speaker": "teacher",
+   "text": "What is the strongest thing in the world? Bring it to me. You have until evening."
+  },
+  "li_di1b_03": {
+   "speaker": "narrator",
+   "text": "One boy brought an axe. One brought a stone, and one, with difficulty, a bull. Dipa came back last, and his hands were empty."
+  },
+  "li_di1b_04": {
+   "speaker": "dipa_boy",
+   "text": "I am sorry, sir. I forgot to look. There was a wall falling down on an old woman's hens, and I was holding up one end of it."
+  },
+  "li_di1b_05": {
+   "speaker": "teacher",
+   "text": "I see. And who is holding it up now?"
+  },
+  "li_di1b_06": {
+   "speaker": "dipa_boy",
+   "text": "Arun is. We take turns."
+  },
+  "li_di1b_07": {
+   "speaker": "teacher",
+   "text": "Then there is nothing I can teach you but your letters. Sit down, child. And somebody go and help Arun."
+  },
   "li_di2_01": {
    "speaker": "narrator",
    "text": "When the old headman died, the whole town came to their door. They asked for Dipa."
@@ -732,6 +991,38 @@
    "speaker": "charu",
    "text": "Everyone else needed you to be a light. I wanted there to be one house where you were only a man who came home tired."
   },
+  "li_di3b_01": {
+   "speaker": "narrator",
+   "text": "He was headman for eleven years. In the eighth of them the people from beyond the pass came down through the snow. They were the same who had burned the barn, and they were carrying their children."
+  },
+  "li_di3b_02": {
+   "speaker": "arun",
+   "text": "They burned our barn, Dipa. When the wind is right I can still smell it."
+  },
+  "li_di3b_03": {
+   "speaker": "dipa",
+   "text": "So can they. Look at them. Not one of them has lifted his eyes."
+  },
+  "li_di3b_04": {
+   "speaker": "amma",
+   "text": "There is grain here for one town, headman. And I count two."
+  },
+  "li_di3b_05": {
+   "speaker": "dipa",
+   "text": "Then count again, mother. It is one large town, and it is hungry. Begin with the children. Begin with theirs."
+  },
+  "li_di3b_06": {
+   "speaker": "narrator",
+   "text": "All that winter everyone was hungry, and nobody died."
+  },
+  "li_di3b_07": {
+   "speaker": "arun",
+   "text": "Three days you have not eaten, and you thought that nobody was counting. A headman may starve if he likes. My brother may not. Open your mouth."
+  },
+  "li_di3b_08": {
+   "speaker": "narrator",
+   "text": "In the spring the strangers built the barn again. They built it larger, and they did not ask whose it was."
+  },
   "li_di4_01": {
    "speaker": "narrator",
    "text": "Then the dark came over the mountain. Three hundred people ran before it toward the pass, with no moon to walk by."
@@ -748,31 +1039,35 @@
    "speaker": "charu",
    "text": "Then go. I married a lamplighter. What would I say to him, if he stayed at home on the darkest night of all?"
   },
-  "li_di4_05": {
+  "li_di4b_01": {
+   "speaker": "narrator",
+   "text": "He had no strength left in his arms. And still they came, and there were a hundred people yet to pass."
+  },
+  "li_di4b_02": {
    "speaker": "dipa",
    "text": "I am here. Look for the light, and walk to me."
   },
-  "li_di4_06": {
+  "li_di4b_03": {
    "speaker": "narrator",
    "text": "He stood there from dusk until dawn. Three hundred came through, and he did not ask one of them for a name."
   },
-  "li_di4_07": {
+  "li_di4b_04": {
    "speaker": "arun",
    "text": "You are burning down, little one. Get up on my back. I will carry you home."
   },
-  "li_di4_08": {
+  "li_di4b_05": {
    "speaker": "dipadhara",
    "text": "You already did, Arun. All my life."
   },
-  "li_di4_09": {
+  "li_di4b_06": {
    "speaker": "narrator",
    "text": "In the morning there was only a lamp on the stone. It was still warm, and it leaned."
   },
-  "li_di4_10": {
+  "li_di4b_07": {
    "speaker": "charu",
    "text": "Leave it so. It leans toward whoever is cold."
   },
-  "li_di4_11": {
+  "li_di4b_08": {
    "speaker": "narrator",
    "text": "And in that town, to this day, the last one awake lights one lamp more than they need."
   },
@@ -828,6 +1123,74 @@
    "speaker": "nada_boy",
    "text": "Before you have finished calling."
   },
+  "li_na2b_01": {
+   "speaker": "narrator",
+   "text": "When he was twenty he went down to the great city, and before the first evening was over the king had sent for him."
+  },
+  "li_na2b_02": {
+   "speaker": "city_king",
+   "text": "Play it for me alone. You shall have a house with a golden roof, and no one else shall ever hear it again."
+  },
+  "li_na2b_03": {
+   "speaker": "nada",
+   "text": "Then I would have a house, and there would be no song in it."
+  },
+  "li_na2b_04": {
+   "speaker": "city_king",
+   "text": "I could shut you up in the tower."
+  },
+  "li_na2b_05": {
+   "speaker": "nada",
+   "text": "You could. It has a window."
+  },
+  "li_na2b_06": {
+   "speaker": "narrator",
+   "text": "By the third evening the whole market had moved, and stood under that window. By the fifth, so had the guards."
+  },
+  "li_na2b_07": {
+   "speaker": "narrator",
+   "text": "On the seventh the king came down by himself, and sat on the ground among the people who sold onions."
+  },
+  "li_na2b_08": {
+   "speaker": "city_king",
+   "text": "Move over a little, please."
+  },
+  "li_na2c_01": {
+   "speaker": "narrator",
+   "text": "On the night of Bhanu's wedding the river rose. It took the bridge, and the drums, and it took his little brother. And Bhanu went in after him."
+  },
+  "li_na2c_02": {
+   "speaker": "narrator",
+   "text": "He had the boy by the collar, and a root in his other hand, and the root was coming out of the bank. He called once. It was not even very loud."
+  },
+  "li_na2c_03": {
+   "speaker": "bhanu",
+   "text": "Nada!"
+  },
+  "li_na2c_04": {
+   "speaker": "nada",
+   "text": "Give me the little one first. Now you. Other hand, Bhanu. The other one. You never did know your left from your right."
+  },
+  "li_na2c_05": {
+   "speaker": "bhanu",
+   "text": "It is four days on foot from the city. I called you last night."
+  },
+  "li_na2c_06": {
+   "speaker": "nada",
+   "text": "You are always slow to call. I have known you since you were seven, so I set out early."
+  },
+  "li_na2c_07": {
+   "speaker": "bhanu",
+   "text": "And if you had not come?"
+  },
+  "li_na2c_08": {
+   "speaker": "nada",
+   "text": "Then you would have held on a little longer, and been very angry with me. But you would have held on."
+  },
+  "li_na2c_09": {
+   "speaker": "narrator",
+   "text": "Bhanu never asked him how it was done. But after that night he did not call for him lightly. And so, years later, it mattered that he did."
+  },
   "li_na3_01": {
    "speaker": "narrator",
    "text": "The years went by, and the river grew thin. The two villages on its banks began to say the same word. Mine."
@@ -880,23 +1243,31 @@
    "speaker": "nada",
    "text": "It is made of nobody listening. Keep them singing, Bhanu. Whatever you hear, keep them in time."
   },
-  "li_na4_04": {
+  "li_na4b_01": {
+   "speaker": "bhanu",
+   "text": "They are losing their voices, Nada. I am losing mine."
+  },
+  "li_na4b_02": {
+   "speaker": "nada",
+   "text": "I know. Rest now. I will take it from here."
+  },
+  "li_na4b_03": {
    "speaker": "narrator",
    "text": "And he gave it the one note that he had been keeping, the first one, the one that lies under all the others."
   },
-  "li_na4_05": {
+  "li_na4b_04": {
    "speaker": "narrator",
    "text": "The noise heard itself, and was still."
   },
-  "li_na4_06": {
+  "li_na4b_05": {
    "speaker": "bhanu",
    "text": "Your hands are turning into light. Nada, stop it. You said that you would come when I called. How am I to call you now?"
   },
-  "li_na4_07": {
+  "li_na4b_06": {
    "speaker": "nadatanu",
    "text": "Listen to someone, Bhanu. All the way to the end. I will be there before they have finished."
   },
-  "li_na4_08": {
+  "li_na4b_07": {
    "speaker": "narrator",
    "text": "Bhanu carried the harp home to Sumati. She laid her hand upon the wood."
   },
@@ -971,6 +1342,710 @@
   "li_home_06": {
    "speaker": "narrator",
    "text": "And that night, all the lamps in the town leaned the same way."
+  },
+  "need_dipadhara_1": {
+   "speaker": "narrator",
+   "text": "In the burning grove a mother has hidden her child, and the smoke is so thick that she can no longer find the door."
+  },
+  "need_dipadhara_2": {
+   "speaker": "narrator",
+   "text": "She does not need a warrior. She needs to see."
+  },
+  "grief_meera": {
+   "speaker": "meera",
+   "text": "I hid my baby from the smoke. I have no milk left, and no song."
+  },
+  "thanks_meera": {
+   "speaker": "meera",
+   "text": "She is laughing. Do you hear? She is laughing."
+  },
+  "after_dipadhara_1": {
+   "speaker": "dipadhara",
+   "text": "Take it with you. It grows no smaller for being shared."
+  },
+  "after_dipadhara_3": {
+   "speaker": "narrator",
+   "text": "Meera kept the flame he lit. Her daughter lit another from it, and hers another."
+  },
+  "after_dipadhara_4": {
+   "speaker": "narrator",
+   "text": "It has been the same fire ever since."
+  },
+  "need_vrikshapala_1": {
+   "speaker": "narrator",
+   "text": "The oldest trees in the forest were planted for a wedding, and now they are being torn out by the root."
+  },
+  "need_vrikshapala_2": {
+   "speaker": "narrator",
+   "text": "Whoever comes for them must stand as still as they do, and hold as fast."
+  },
+  "grief_amma": {
+   "speaker": "amma",
+   "text": "I planted these trees the day I was married. They screamed when they fell."
+  },
+  "thanks_amma": {
+   "speaker": "amma",
+   "text": "Then I shall plant again. I am only eighty."
+  },
+  "after_vrikshapala_1": {
+   "speaker": "vrikshapala",
+   "text": "I only held the earth. It was you who had loved it."
+  },
+  "after_vrikshapala_3": {
+   "speaker": "narrator",
+   "text": "Where his staff stood, a tree came up that no one had planted."
+  },
+  "after_vrikshapala_4": {
+   "speaker": "narrator",
+   "text": "Every bride in that country waters it, and none of them can tell you what kind it is."
+  },
+  "need_harinaksha_1": {
+   "speaker": "narrator",
+   "text": "A small boy ran for help, and the dark ran after him."
+  },
+  "need_harinaksha_2": {
+   "speaker": "narrator",
+   "text": "It is faster than any man. It is not faster than a deer."
+  },
+  "grief_kanu": {
+   "speaker": "kanu",
+   "text": "I ran to bring help. I got lost. I was supposed to bring help."
+  },
+  "thanks_kanu": {
+   "speaker": "kanu",
+   "text": "You came! So I did bring help!"
+  },
+  "after_harinaksha_1": {
+   "speaker": "harinaksha",
+   "text": "You ran the whole way, little one. I only ran the last of it."
+  },
+  "after_harinaksha_3": {
+   "speaker": "narrator",
+   "text": "In that forest the deer do not run from children."
+  },
+  "after_harinaksha_4": {
+   "speaker": "narrator",
+   "text": "The hunters noticed it, and after a while they put away their bows."
+  },
+  "need_naukanatha_1": {
+   "speaker": "narrator",
+   "text": "Beyond the breaking waves there are boats without oars, and men in them who have stopped shouting."
+  },
+  "need_naukanatha_2": {
+   "speaker": "narrator",
+   "text": "Someone must go out who will not come back until the last is home."
+  },
+  "grief_devan": {
+   "speaker": "devan",
+   "text": "The black tide took my brother's boat. I keep mending his net."
+  },
+  "thanks_devan": {
+   "speaker": "devan",
+   "text": "I will cast his net tomorrow, and mine beside it."
+  },
+  "after_naukanatha_1": {
+   "speaker": "naukanatha",
+   "text": "There is one more out there. There is always one more. Hold the lantern."
+  },
+  "after_naukanatha_3": {
+   "speaker": "narrator",
+   "text": "He crossed eleven times and took no fare."
+  },
+  "after_naukanatha_4": {
+   "speaker": "narrator",
+   "text": "Now the ferrymen of that coast carry the last passenger of every day for nothing, and call it his turn."
+  },
+  "need_sarasanga_1": {
+   "speaker": "narrator",
+   "text": "Something waits below the surface and wears the voices of the drowning. To strike at it blindly is to strike at them."
+  },
+  "need_sarasanga_2": {
+   "speaker": "narrator",
+   "text": "This needs one who can stand on one leg till evening, and be wrong about nothing."
+  },
+  "grief_bhola": {
+   "speaker": "bhola",
+   "text": "I left my neighbours in the water, and swam. I hear them every night."
+  },
+  "thanks_bhola": {
+   "speaker": "bhola",
+   "text": "They are alive? All of them? Let me go to them."
+  },
+  "after_sarasanga_1": {
+   "speaker": "sarasanga",
+   "text": "You heard them every night. That was not guilt, Bhola. That was listening."
+  },
+  "after_sarasanga_3": {
+   "speaker": "narrator",
+   "text": "The cranes came back to that shore, and they stand there facing the sea."
+  },
+  "after_sarasanga_4": {
+   "speaker": "narrator",
+   "text": "Fishermen say that when all of them look up at once, it is time to go in."
+  },
+  "need_meghaveni_1": {
+   "speaker": "narrator",
+   "text": "There is an ocean at her door and not one drop that she can drink."
+  },
+  "need_meghaveni_2": {
+   "speaker": "narrator",
+   "text": "The land has forgotten how to ask for rain, so the rain must come and ask for the land."
+  },
+  "grief_jala": {
+   "speaker": "jala",
+   "text": "I sell salt. Now the sea leaves only ash. What does one do with ash?"
+  },
+  "thanks_jala": {
+   "speaker": "jala",
+   "text": "It tastes of salt again. Oh, it tastes of salt!"
+  },
+  "after_meghaveni_1": {
+   "speaker": "meghaveni",
+   "text": "Do not thank me. Wash your face. That is what I came for."
+  },
+  "after_meghaveni_3": {
+   "speaker": "narrator",
+   "text": "It rained for three days, and she would let no one put out a jar on the first."
+  },
+  "after_meghaveni_4": {
+   "speaker": "narrator",
+   "text": "That was for the ground, she said. The ground had waited longest."
+  },
+  "need_halayogi_1": {
+   "speaker": "narrator",
+   "text": "Six times he has ploughed, and six times the asuras have salted the furrow."
+  },
+  "need_halayogi_2": {
+   "speaker": "narrator",
+   "text": "A king would send soldiers. The field asks for someone who will take the other handle."
+  },
+  "grief_raghu": {
+   "speaker": "raghu",
+   "text": "Three harvests gone. I gave my children my share and told them I had eaten."
+  },
+  "thanks_raghu": {
+   "speaker": "raghu",
+   "text": "Tonight we will all eat, and I will not lie about it."
+  },
+  "after_halayogi_1": {
+   "speaker": "halayogi",
+   "text": "Eat first. Then we will talk about gods."
+  },
+  "after_halayogi_3": {
+   "speaker": "narrator",
+   "text": "The seventh furrow is still the crooked one, and still the best."
+  },
+  "after_halayogi_4": {
+   "speaker": "narrator",
+   "text": "They never let anyone straighten it."
+  },
+  "need_bijadhara_1": {
+   "speaker": "narrator",
+   "text": "There is one living seed left in all this country, and she does not know that she is carrying it."
+  },
+  "need_bijadhara_2": {
+   "speaker": "narrator",
+   "text": "The dark knows. What is wanted here is someone patient enough to guard a thing that small."
+  },
+  "grief_tara": {
+   "speaker": "tara",
+   "text": "I sold my bangles, then the ox, then the seed. There was nothing else to sell."
+  },
+  "thanks_tara": {
+   "speaker": "tara",
+   "text": "One seed was stuck in my hem. Look. One seed."
+  },
+  "after_bijadhara_1": {
+   "speaker": "bijadhara",
+   "text": "Do not look at how small it is. Look at how long it waited for you."
+  },
+  "after_bijadhara_3": {
+   "speaker": "narrator",
+   "text": "From the one seed came nine, and from the nine a field."
+  },
+  "after_bijadhara_4": {
+   "speaker": "narrator",
+   "text": "Tara gives a handful to every stranger, and will not say what it is worth."
+  },
+  "need_vanavaidya_1": {
+   "speaker": "narrator",
+   "text": "The strong have left. The old and the sick lie in their beds and listen to the claws upon the wall."
+  },
+  "need_vanavaidya_2": {
+   "speaker": "narrator",
+   "text": "They cannot be led away. Someone will have to sit down among them."
+  },
+  "grief_dada": {
+   "speaker": "dada",
+   "text": "The young ones left to look for food. I stayed, so someone would be here if they came back."
+  },
+  "thanks_dada": {
+   "speaker": "dada",
+   "text": "Footsteps on the road. I know those footsteps."
+  },
+  "after_vanavaidya_1": {
+   "speaker": "vanavaidya",
+   "text": "I cannot stay until you are young again. I can stay until you are not afraid."
+  },
+  "after_vanavaidya_3": {
+   "speaker": "narrator",
+   "text": "He left no medicine, only the habit. In that village no one is ever ill alone."
+  },
+  "after_vanavaidya_4": {
+   "speaker": "narrator",
+   "text": "There is always somebody sitting there, doing nothing, all night."
+  },
+  "need_girirupa_1": {
+   "speaker": "narrator",
+   "text": "One man has carried the whole of his village up the mountain on his own back, and the mountain has begun to fall."
+  },
+  "need_girirupa_2": {
+   "speaker": "narrator",
+   "text": "Let someone come who can say to him: give it to me."
+  },
+  "grief_bir": {
+   "speaker": "bir",
+   "text": "I carried the sick up here to be safe. I could not carry them all."
+  },
+  "thanks_bir": {
+   "speaker": "bir",
+   "text": "You carried the rest. Then I can put this down."
+  },
+  "after_girirupa_1": {
+   "speaker": "girirupa",
+   "text": "You are not weak. It was heavy. Those are two different things."
+  },
+  "after_girirupa_3": {
+   "speaker": "narrator",
+   "text": "The great rock is still there, leaning over the path, and it has never fallen."
+  },
+  "after_girirupa_4": {
+   "speaker": "narrator",
+   "text": "Porters set their loads down under it. They say that it is glad to."
+  },
+  "need_khadgavira_1": {
+   "speaker": "narrator",
+   "text": "The spring lies walled up behind black stone, with a hundred guards in front of it."
+  },
+  "need_khadgavira_2": {
+   "speaker": "narrator",
+   "text": "No clever word will open it. Now and then a wall simply needs to be walked through."
+  },
+  "grief_hima": {
+   "speaker": "hima",
+   "text": "He ate the snow off the mountain. Our spring has been silent for nine years."
+  },
+  "thanks_hima": {
+   "speaker": "hima",
+   "text": "Hush. Listen. Water."
+  },
+  "after_khadgavira_1": {
+   "speaker": "khadgavira",
+   "text": "I am not brave. I just did not see a reason to stop."
+  },
+  "after_khadgavira_3": {
+   "speaker": "narrator",
+   "text": "The water comes out at the height of a horn."
+  },
+  "after_khadgavira_4": {
+   "speaker": "narrator",
+   "text": "Hima's people drink there with their heads bowed, and will tell you that it is only because the rock is low."
+  },
+  "need_vyaghrapada_1": {
+   "speaker": "narrator",
+   "text": "Chhoti has told her sister that the noise in the night is nothing. It is not nothing."
+  },
+  "need_vyaghrapada_2": {
+   "speaker": "narrator",
+   "text": "The children of the mountain do not need to be told to be brave. They need something frightening to be on their side."
+  },
+  "grief_chhoti": {
+   "speaker": "chhoti",
+   "text": "I told my little sister that the thunder was only a hungry stomach. I was right."
+  },
+  "thanks_chhoti": {
+   "speaker": "chhoti",
+   "text": "I will tell her it has eaten now, and gone to sleep."
+  },
+  "after_vyaghrapada_1": {
+   "speaker": "vyaghrapada",
+   "text": "Tell your sister that you met it, and that it asked after her."
+  },
+  "after_vyaghrapada_3": {
+   "speaker": "narrator",
+   "text": "Mothers there do not say: hush, or the tiger will come."
+  },
+  "after_vyaghrapada_4": {
+   "speaker": "narrator",
+   "text": "They say: sleep now, the tiger has come. And the children sleep."
+  },
+  "need_mayurapaksha_1": {
+   "speaker": "narrator",
+   "text": "The flowers of heaven are not dying. They are being forgotten, one after another, and what is not seen by anyone goes out."
+  },
+  "need_mayurapaksha_2": {
+   "speaker": "narrator",
+   "text": "Send someone with a thousand eyes, who will look at each of them."
+  },
+  "grief_vanika": {
+   "speaker": "vanika",
+   "text": "I knew every flower here by name. I am forgetting the names."
+  },
+  "thanks_vanika": {
+   "speaker": "vanika",
+   "text": "Night jasmine. Sky lotus. I have them. I have them all."
+  },
+  "after_mayurapaksha_1": {
+   "speaker": "mayurapaksha",
+   "text": "I saw you as well, gardener. Did you think that I was only looking at the flowers?"
+  },
+  "after_mayurapaksha_3": {
+   "speaker": "narrator",
+   "text": "Vanika walks the garden every morning and says good day to each flower by its name."
+  },
+  "after_mayurapaksha_4": {
+   "speaker": "narrator",
+   "text": "It takes until noon. No one has ever told her to be quicker."
+  },
+  "need_chakoraksha_1": {
+   "speaker": "narrator",
+   "text": "Soma poured the last of the light into a wounded friend and is sure that it was wasted."
+  },
+  "need_chakoraksha_2": {
+   "speaker": "narrator",
+   "text": "The night has come to drink what is left. Then let one come who has lived on moonlight, and knows how far a little will go."
+  },
+  "grief_soma": {
+   "speaker": "soma",
+   "text": "I poured out the last light to a wounded friend. It was not enough."
+  },
+  "thanks_soma": {
+   "speaker": "soma",
+   "text": "Our friend stands up! It was enough. It was only slow."
+  },
+  "after_chakoraksha_1": {
+   "speaker": "chakoraksha",
+   "text": "It was enough. It was only slow. Kindness is often slow."
+  },
+  "after_chakoraksha_3": {
+   "speaker": "narrator",
+   "text": "Once in every month the gardens of Svarga put out all their lamps, and sit together under what is left."
+  },
+  "after_chakoraksha_4": {
+   "speaker": "narrator",
+   "text": "They call it Soma's cup, and no one is allowed to say that it is dark."
+  },
+  "need_nadatanu_1": {
+   "speaker": "narrator",
+   "text": "They have left Madhu a voice and taken the reason for it. That cannot be won back with a spear."
+  },
+  "need_nadatanu_2": {
+   "speaker": "narrator",
+   "text": "Someone must stand in the silence and sing the first note alone, and not be ashamed of it."
+  },
+  "grief_madhu": {
+   "speaker": "madhu",
+   "text": "They did not take my voice. They took the reason for it."
+  },
+  "thanks_madhu": {
+   "speaker": "madhu",
+   "text": "Give me a moment. There is a song coming."
+  },
+  "after_nadatanu_1": {
+   "speaker": "nadatanu",
+   "text": "I did not bring you a song. I only came to hear yours."
+  },
+  "after_nadatanu_3": {
+   "speaker": "narrator",
+   "text": "The song that Madhu made that evening has a gap in the middle, one breath long."
+  },
+  "after_nadatanu_4": {
+   "speaker": "narrator",
+   "text": "Every singer in heaven leaves it empty. It is where he comes in."
+  },
+  "need_vajrakaya_1": {
+   "speaker": "narrator",
+   "text": "At the broken gate lies a spear that a frightened guard threw down."
+  },
+  "need_vajrakaya_2": {
+   "speaker": "narrator",
+   "text": "Every shame in Svarga has gathered there to laugh. It needs one who can be struck by all of it and not be marked."
+  },
+  "grief_vira": {
+   "speaker": "vira",
+   "text": "I dropped my spear and ran. No one has said so. Everyone knows."
+  },
+  "thanks_vira": {
+   "speaker": "vira",
+   "text": "Then let me stand here, at the place I ran from."
+  },
+  "after_vajrakaya_1": {
+   "speaker": "vajrakaya",
+   "text": "I was struck a hundred times today. Look. It was never about me. It was never about you, either."
+  },
+  "after_vajrakaya_3": {
+   "speaker": "narrator",
+   "text": "There is no statue at that gate. There is a pair of footprints, and whoever is afraid of their watch may stand in them."
+  },
+  "after_vajrakaya_4": {
+   "speaker": "narrator",
+   "text": "Nearly everyone does, the first night."
+  },
+  "need_indrachapa_1": {
+   "speaker": "narrator",
+   "text": "The lamps of the outer wall are out, and the wind is full of those who blew them out."
+  },
+  "need_indrachapa_2": {
+   "speaker": "narrator",
+   "text": "No hand can reach that high in time. An arrow can, if the archer does not hurry."
+  },
+  "grief_usha": {
+   "speaker": "usha",
+   "text": "A thousand lamps, and each one I lit they blew out laughing."
+  },
+  "thanks_usha": {
+   "speaker": "usha",
+   "text": "A thousand and one."
+  },
+  "after_indrachapa_1": {
+   "speaker": "indrachapa",
+   "text": "Draw slowly. Breathe out. And let go of it, all of it. That is the whole of archery."
+  },
+  "after_indrachapa_3": {
+   "speaker": "narrator",
+   "text": "He lit the last lamp from so far away that Usha laughed aloud."
+  },
+  "after_indrachapa_4": {
+   "speaker": "narrator",
+   "text": "After rain she still looks up, and there, for a moment, is the bow, hung on nothing, where he left it."
+  },
+  "need_darpanatma_1": {
+   "speaker": "narrator",
+   "text": "It called to Dvara in the voice of a mother, and the gate was opened."
+  },
+  "need_darpanatma_2": {
+   "speaker": "narrator",
+   "text": "Now it wears every face there is. The only one it cannot deceive is a mirror."
+  },
+  "grief_dvara": {
+   "speaker": "dvara",
+   "text": "I opened the gate. It called to me in my mother's voice."
+  },
+  "thanks_dvara": {
+   "speaker": "dvara",
+   "text": "I will keep it still. And I will know her true voice now."
+  },
+  "after_darpanatma_1": {
+   "speaker": "darpanatma",
+   "text": "It had your mother's voice. It did not have her patience. That is how you will know the next time."
+  },
+  "after_darpanatma_3": {
+   "speaker": "narrator",
+   "text": "Dvara asks each traveller one question before the gate is opened: who are you when no one is looking?"
+  },
+  "after_darpanatma_4": {
+   "speaker": "narrator",
+   "text": "Most of them have to come back the next day."
+  },
+  "need_pavanapada_1": {
+   "speaker": "narrator",
+   "text": "A messenger has crossed half of heaven and forgotten for whom the message was."
+  },
+  "need_pavanapada_2": {
+   "speaker": "narrator",
+   "text": "The winds that ought to have carried him lie tied up in the dark. Someone must run who has never needed a road."
+  },
+  "grief_pavan": {
+   "speaker": "pavan",
+   "text": "I carried one message all this way: we need you. Then I forgot to whom."
+  },
+  "thanks_pavan": {
+   "speaker": "pavan",
+   "text": "To you. It was to you."
+  },
+  "after_pavanapada_1": {
+   "speaker": "pavanapada",
+   "text": "We need you. That was the message. It was for everybody, Pavan. You could have told anyone."
+  },
+  "after_pavanapada_3": {
+   "speaker": "narrator",
+   "text": "When a wind gets up from nowhere on a still day, the people of the bridge say: he has remembered something."
+  },
+  "after_pavanapada_4": {
+   "speaker": "narrator",
+   "text": "And they stop, and listen, in case it is for them."
+  },
+  "need_himavarman_1": {
+   "speaker": "narrator",
+   "text": "The bridge is broken, and those who trusted it are hanging from what is left."
+  },
+  "need_himavarman_2": {
+   "speaker": "narrator",
+   "text": "There is nothing up here to build with but water and cold. So let there come a builder who needs nothing else."
+  },
+  "grief_megha": {
+   "speaker": "megha",
+   "text": "I built this bridge so that no one would be alone. It broke under those who trusted it."
+  },
+  "thanks_megha": {
+   "speaker": "megha",
+   "text": "It holds. Come across. Come, it holds."
+  },
+  "after_himavarman_1": {
+   "speaker": "himavarman",
+   "text": "It was not badly made, Megha. It was made alone. Build the next one with somebody."
+  },
+  "after_himavarman_3": {
+   "speaker": "narrator",
+   "text": "There is one span of clear ice in the bridge of clouds that has never melted."
+  },
+  "after_himavarman_4": {
+   "speaker": "narrator",
+   "text": "The masons do not repair it. They only take off their shoes."
+  },
+  "need_agnivastra_1": {
+   "speaker": "narrator",
+   "text": "Higher than any child should be, a boy has sat down in the wind, and he has stopped shivering, which is worse."
+  },
+  "need_agnivastra_2": {
+   "speaker": "narrator",
+   "text": "What comes for him must be a fire, and must be gentle."
+  },
+  "grief_lost_boy": {
+   "speaker": "lost_boy",
+   "text": "I was looking for my grandfather. They said that he went up. So I climbed."
+  },
+  "thanks_lost_boy": {
+   "speaker": "lost_boy",
+   "text": "He is not here, is he? But I am not afraid now."
+  },
+  "after_agnivastra_1": {
+   "speaker": "agnivastra",
+   "text": "Come here, under the robe. It burns only what is false, and there is nothing false in you."
+  },
+  "after_agnivastra_3": {
+   "speaker": "narrator",
+   "text": "The boy never did say his name."
+  },
+  "after_agnivastra_4": {
+   "speaker": "narrator",
+   "text": "But all along the bridge there are small hearths now, one for every hundred steps, and somebody keeps them lit."
+  },
+  "need_tarakesha_1": {
+   "speaker": "narrator",
+   "text": "Atri taught a hundred pupils to say the word light, and in the dark it did not help them."
+  },
+  "need_tarakesha_2": {
+   "speaker": "narrator",
+   "text": "They do not need another word. They need to look up, and to find that something is looking back."
+  },
+  "grief_rishi": {
+   "speaker": "rishi",
+   "text": "I taught them to say light, light, light. In the dark the word was no use at all."
+  },
+  "thanks_rishi": {
+   "speaker": "rishi",
+   "text": "Now I shall teach them to strike a flame."
+  },
+  "after_tarakesha_1": {
+   "speaker": "tarakesha",
+   "text": "You taught them the name of it, Atri. That was half. Now they will know whom to call."
+  },
+  "after_tarakesha_3": {
+   "speaker": "narrator",
+   "text": "There is a new star over the court of the devas, rather small, a little to the left."
+  },
+  "after_tarakesha_4": {
+   "speaker": "narrator",
+   "text": "Atri's pupils are not told about it. They are only told to go outside."
+  },
+  "need_kalacharin_1": {
+   "speaker": "narrator",
+   "text": "In one moment, long ago, Rani bowed to the dark, and Rani has lived inside that moment ever since."
+  },
+  "need_kalacharin_2": {
+   "speaker": "narrator",
+   "text": "No one can be fetched out of there except by someone who walks in time."
+  },
+  "grief_rani": {
+   "speaker": "rani",
+   "text": "I bowed to Tamoraja. I told myself it was to keep the others safe."
+  },
+  "thanks_rani": {
+   "speaker": "rani",
+   "text": "I will say it aloud, to all of them. Then I will help them mend the roof."
+  },
+  "after_kalacharin_1": {
+   "speaker": "kalacharin",
+   "text": "I cannot give it back to you to do again. I can only give you the next one."
+  },
+  "after_kalacharin_3": {
+   "speaker": "narrator",
+   "text": "The water clock of the court lost one minute that night, and Rani has never let it be mended."
+  },
+  "after_kalacharin_4": {
+   "speaker": "narrator",
+   "text": "That is the one I was given, Rani says. I am still using it."
+  },
+  "need_vishvadipa_1": {
+   "speaker": "narrator",
+   "text": "In all of Svarga one lamp is burning, and she is so very tired. When she closes her eyes there will be nothing but Tamoraja."
+  },
+  "need_vishvadipa_2": {
+   "speaker": "narrator",
+   "text": "Now let all the lights that ever were come into one hand, and stand beside her."
+  },
+  "grief_deepa": {
+   "speaker": "deepa",
+   "text": "I am the last. If I close my eyes, there is no one left who remembers the sun."
+  },
+  "thanks_deepa": {
+   "speaker": "deepa",
+   "text": "You remember it too. Then I may sleep a little."
+  },
+  "after_vishvadipa_1": {
+   "speaker": "vishvadipa",
+   "text": "Sleep, Deepa. I will be the one who is awake."
+  },
+  "after_vishvadipa_3": {
+   "speaker": "narrator",
+   "text": "Deepa slept for nine days."
+  },
+  "after_vishvadipa_4": {
+   "speaker": "narrator",
+   "text": "When she woke, the lamps were burning, and someone else had stayed up to watch them."
+  },
+  "vi_01": {
+   "speaker": "tamoraja",
+   "text": "I have drunk every lamp in heaven. There is no light left anywhere but you. So come, and be the last."
+  },
+  "vi_02": {
+   "speaker": "purushottama",
+   "text": "You have looked for me behind one face after another."
+  },
+  "vi_03": {
+   "speaker": "purushottama",
+   "text": "Now look at all of them."
+  },
+  "vi_04": {
+   "speaker": "narrator",
+   "text": "And he held nothing back."
+  },
+  "vi_05": {
+   "speaker": "narrator",
+   "text": "In that one body were the forest and the shore, the field and the mountain, the sun and all the other suns. Everyone who had ever called to him was there, and no one was missing."
+  },
+  "vi_06": {
+   "speaker": "narrator",
+   "text": "The lamp was there, and the root, and the leaping deer. The ferry and the crane, the plough and the seed. Twenty-four fires upon one wheel, and he the wheel."
+  },
+  "vi_07": {
+   "speaker": "tamoraja",
+   "text": "So many eyes. And not one of them is angry."
+  },
+  "vi_08": {
+   "speaker": "vishvarupa",
+   "text": "Do not be afraid. I am the end of the night, and I have come for you as well."
   }
  }
 }

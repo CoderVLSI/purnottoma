@@ -15,7 +15,16 @@ var heard: Array = []           ## ids of the chapters already told
 var freed: Array = []           ## ids of the people already freed
 var touch := OS.has_feature("mobile")
 var unlocked: Array = []        ## ids of awakened forms, in order
-var cleared := 0                ## stages completed
+var battles := 0                ## battles won in order, three in each place
+var cleared: int:               ## places at peace
+	get:
+		return battles / 3
+	set(v):
+		battles = v * 3
+var legends: Array = []         ## why each form came, one for each battle
+var arms := {}                  ## the weapon of each form, by its id
+var mortals: Array = []         ## he as a mortal, and as the form of all forms: only in the battles that call for them
+var beheld := false             ## the form of all forms was seen
 var seen_opening := false
 var form_id := ""               ## "" is Purushottama himself
 var weapon_index := 0
@@ -39,6 +48,12 @@ func _ready() -> void:
 	people = _json("res://data/people.json")
 	teachings = _json("res://data/story.json").teachings
 	lives = _json("res://data/story.json").lives
+	legends = _json("res://data/legends.json")
+	var a: Dictionary = _json("res://data/arms.json")
+	arms = a.arms
+	mortals = a.mortals
+	for id: String in arms:
+		arms[id].color = "#" + Color(form(id).sash as String).lerp(Color("#ffe6b0"), 0.35).to_html(false)
 	if OS.has_feature("mobile"):        # kinder to a phone's battery
 		var v := get_viewport()
 		v.scaling_3d_scale = 0.8
@@ -118,12 +133,22 @@ func form(id: String) -> Dictionary:
 			return f
 	if id == uncounted.id:
 		return uncounted
+	for f: Dictionary in mortals:
+		if f.id == id:
+			return f
 	return {"id": "purushottama", "name": "Purushottama", "meaning": "The Eight-Armed", "stage": 0, "index": 0,
 		"skin": "#4a4fa3", "cloth": "#f4ead2", "sash": "#e2512f", "power": "Eightfold Ring", "kind": "eightfold",
 		"line": "I am here."}
 
 func forms_of_stage(n: int) -> Array:
 	return forms.filter(func(f: Dictionary) -> bool: return int(f.stage) == n)
+
+## The one who called for the form of a battle, 1 to 24.
+func caller(battle: int) -> Dictionary:
+	return people[people.find_custom(func(p: Dictionary) -> bool: return p.id == legends[battle - 1].person)]
+
+func life_of(id: String) -> Dictionary:
+	return lives[lives.find_custom(func(l: Dictionary) -> bool: return l.form == id)]
 
 ## The three who are caught in a stage.
 func people_of_stage(n: int) -> Array:
@@ -149,28 +174,34 @@ func save_game() -> void:
 		return
 	var f := FileAccess.open(SAVE, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"unlocked": unlocked, "freed": freed, "heard": heard, "cleared": cleared, "opening": seen_opening, "sens": sensitivity}))
+		f.store_string(JSON.stringify({"unlocked": unlocked, "freed": freed, "heard": heard, "battles": battles, "beheld": beheld, "opening": seen_opening, "sens": sensitivity}))
 
 func load_game() -> void:
 	if not FileAccess.file_exists(SAVE):
 		return
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
 	if d is Dictionary:
-		unlocked = (d.get("unlocked", []) as Array).filter(func(i: Variant) -> bool: return i == uncounted.id or forms.any(func(f: Dictionary) -> bool: return f.id == i))
-		freed = (d.get("freed", []) as Array).filter(func(i: Variant) -> bool: return people.any(func(p: Dictionary) -> bool: return p.id == i))
-		heard = (d.get("heard", []) as Array).filter(func(i: Variant) -> bool: return lives.any(func(l: Dictionary) -> bool: return l.chapters.any(func(c: Dictionary) -> bool: return c.id == i)))
-		cleared = clampi(int(d.get("cleared", 0)), 0, stages.size())
-		seen_opening = bool(d.get("opening", false))
-		sensitivity = clampf(float(d.get("sens", 1.0)), 0.3, 3.0)
+		restore(d)
+
+## Takes up a saved journey, also one from an older version.
+func restore(d: Dictionary) -> void:
+	unlocked = (d.get("unlocked", []) as Array).filter(func(i: Variant) -> bool: return i == uncounted.id or forms.any(func(f: Dictionary) -> bool: return f.id == i))
+	freed = (d.get("freed", []) as Array).filter(func(i: Variant) -> bool: return people.any(func(p: Dictionary) -> bool: return p.id == i))
+	heard = (d.get("heard", []) as Array).filter(func(i: Variant) -> bool: return lives.any(func(l: Dictionary) -> bool: return l.chapters.any(func(c: Dictionary) -> bool: return c.id == i)))
+	battles = clampi(int(d.get("battles", int(d.get("cleared", 0)) * 3)), 0, legends.size())      # older saves counted places
+	beheld = bool(d.get("beheld", false))
+	seen_opening = bool(d.get("opening", false))
+	sensitivity = clampf(float(d.get("sens", 1.0)), 0.3, 3.0)
 
 func has_progress() -> bool:
-	return seen_opening or cleared > 0 or not unlocked.is_empty()
+	return seen_opening or battles > 0 or not unlocked.is_empty()
 
 func reset() -> void:
 	unlocked = []
 	freed = []
 	heard = []
-	cleared = 0
+	battles = 0
+	beheld = false
 	seen_opening = false
 	form_id = ""
 	weapon_index = 0

@@ -9,6 +9,8 @@ const COMBO := {"ring": 0.42, "chain": 0.6, "sword": 0.30, "flail": 0.62, "hamme
 
 var world: World
 var powers: Powers
+var arms: Arms
+var big := 1.0                  ## how much larger than a man he stands
 var hp := MAX_HP
 var yaw := PI                   ## facing, 0 is +Z
 var cam_yaw := 0.0
@@ -41,6 +43,9 @@ func _ready() -> void:
 	powers = Powers.new()
 	powers.player = self
 	add_child(powers)
+	arms = Arms.new()
+	arms.player = self
+	add_child(arms)
 	_cam = Camera3D.new()
 	_cam.fov = 62.0
 	_cam.far = 900.0
@@ -53,6 +58,19 @@ func _ready() -> void:
 func color() -> Color:
 	return Color(form.sash as String).lerp(Color.WHITE, 0.15)
 
+func chest() -> Vector3:
+	return position + Vector3.UP * 1.2 * big
+
+## Which side the last blow came from.
+func side() -> float:
+	_side = -_side
+	return _side
+
+## Keeps the arms raised while a bow is drawn.
+func hold_pose() -> void:
+	if _ap and _ap.current_animation == "cast":
+		_ap.pause()
+
 func facing() -> Vector3:
 	return Vector3(sin(yaw), 0, cos(yaw))
 
@@ -63,10 +81,13 @@ func set_form(id: String, quiet := false) -> void:
 		id = ""
 	Game.form_id = id
 	form = Game.form(id)
+	arms.take(form.id)
+	big = 3.0 if id == "vishvarupa" else 1.0
 	if _model:
 		_model.queue_free()
 	_model = Game.model(form.id)
 	add_child(_model)
+	_model.scale = Vector3.ONE * big
 	_ap = Game.anim(_model)
 	_play("idle")
 	cooldown_max = Powers.COOLDOWN.get(form.kind, 10.0)
@@ -81,6 +102,8 @@ func set_form(id: String, quiet := false) -> void:
 		world.message.emit("%s, %s" % [form.name, form.meaning], 2.2)
 
 func cycle_form(step: int) -> void:
+	if world.combat:                # one battle, one form
+		return
 	var ids: Array = [""] + Game.unlocked
 	if ids.size() > 1:
 		set_form(ids[posmod(ids.find(Game.form_id) + step, ids.size())])
@@ -142,10 +165,16 @@ func _process(dt: float) -> void:
 			_dodge_dir = wish.normalized() if wish.length() > 0.1 else facing()
 			invulnerable = maxf(invulnerable, 0.35)
 			Game.sfx("dodge", -4.0)
-		if Input.is_action_pressed("attack") and world.combat:
+		if arms.arm.get("act", "") == "bow" and not autopilot:
+			if world.combat and (arms.charge >= 0.0 or _attack_t <= 0.0):
+				arms.draw_bow(Input.is_action_pressed("attack") and _dodge_t <= 0.25, dt)
+		elif Input.is_action_pressed("attack") and world.combat:
 			attack()
 		if Input.is_action_just_pressed("power") and world.combat:
 			use_power()
+	if not control and arms.charge >= 0.0:
+		arms._unnock()
+		_act_t = 0.0
 	var speed := SPEED * haste * (0.45 if _act_t > 0.0 and _dodge_t <= 0.0 else 1.0)
 	var flat := wish * speed
 	if _dodge_t > 0.25:
@@ -177,8 +206,10 @@ func _process(dt: float) -> void:
 func _camera(dt: float) -> void:
 	shake = maxf(0.0, shake - dt * 1.8)
 	var b := Basis(Vector3.UP, cam_yaw) * Basis(Vector3.RIGHT, cam_pitch)
-	var target := position + Vector3.UP * 1.75
-	var want := target + b * Vector3(0.55, 0.35, 5.6)
+	var near := clampf(arms.charge * 2.5, 0.0, 1.0)          # over the shoulder while the bow is drawn
+	_cam.fov = lerpf(_cam.fov, 62.0 - 14.0 * near, 1.0 - exp(-10.0 * dt))
+	var target := position + Vector3.UP * 1.75 * (big * 0.8 if big > 1.0 else 1.0)
+	var want := target + b * Vector3(0.55 + 0.45 * near, 0.35, (5.6 - 2.2 * near) * (big * 0.8 if big > 1.0 else 1.0))
 	want.y = maxf(want.y, 0.35)
 	_cam.global_position = _cam.global_position.lerp(want, 1.0 - exp(-16.0 * dt)) if _cam.global_position.distance_to(want) < 15.0 else want
 	_cam.global_basis = b
@@ -210,6 +241,9 @@ func aim() -> void:
 
 func attack() -> void:
 	if _attack_t > 0.0 or _dodge_t > 0.25:
+		return
+	if not arms.arm.is_empty():
+		arms.strike()
 		return
 	var kind: String = weapon.kind
 	if kind == "ring" and _rings >= 2:
@@ -333,7 +367,7 @@ func hurt(v: float, from: Enemy = null) -> void:
 		return
 	if invulnerable > 0.0 or hp <= 0.0:
 		return
-	hp -= v * (0.5 if weapon.kind == "shield" else 1.0)
+	hp -= v * float(arms.arm.get("guard", 1.0) if not arms.arm.is_empty() else (0.5 if weapon.kind == "shield" else 1.0)) * (0.6 if big > 1.0 else 1.0)
 	invulnerable = 0.5
 	shake = 0.4
 	Game.sfx("hurt")
@@ -361,4 +395,4 @@ func _auto() -> Vector3:
 	attack()
 	use_power()
 	var d := (e.position - position) * Vector3(1, 0, 1)
-	return d.normalized() if d.length() > 2.6 else Vector3.ZERO
+	return d.normalized() if d.length() > (9.0 if arms.ranged() else 2.6) else Vector3.ZERO

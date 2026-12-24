@@ -10,7 +10,8 @@ const SPEAKERS: Dictionary = {
 	"dipa": ["Dipa", "#ffc070"], "dipa_boy": ["Dipa", "#ffc070"], "dipadhara": ["Dipadhara", "#ffd27a"], "ila": ["Ila", "#e8c890"],
 	"arun": ["Arun", "#f09880"], "arun_boy": ["Arun", "#f09880"], "charu": ["Charu", "#90d8d0"],
 	"nada": ["Nada", "#f0a8d0"], "nada_boy": ["Nada", "#f0a8d0"], "nadatanu": ["Nadatanu", "#ffd27a"], "sumati": ["Sumati, with her hands", "#f0c0c8"],
-	"bhanu": ["Bhanu", "#98b8f0"], "bhanu_boy": ["Bhanu", "#98b8f0"], "hala": ["The ploughman", "#c8d080"], "raja": ["Pratap", "#d0a8f0"]}
+	"bhanu": ["Bhanu", "#98b8f0"], "bhanu_boy": ["Bhanu", "#98b8f0"], "hala": ["The ploughman", "#c8d080"], "raja": ["Pratap", "#d0a8f0"],
+	"teacher": ["The teacher", "#c8d080"], "city_king": ["The king of the city", "#d0a8f0"], "vishvarupa": ["Vishvarupa", "#ffd27a"]}
 
 var bars: float = 0.0
 var fade: float = 1.0
@@ -164,11 +165,21 @@ func refresh() -> void:
 	var u: float = s.y / 720.0
 	_place(_hint_bar, Rect2(s.x - 20 * u - 200 * u * hold, 52 * u, 200 * u * hold, 3 * u))
 
+## Any of the forms, or of the people waiting to be freed, by the name in their own file.
+func _known(id: String) -> Array:
+	for f: Dictionary in Game.forms:
+		if f.id == id:
+			return [f.name, "#ffd27a"]
+	for q: Dictionary in Game.people:
+		if q.id == id:
+			return [q.name, "#f0c898"]
+	return [id.capitalize(), "#ffffff"]
+
 func show_line(speaker: String, text: String, alpha: float) -> void:
 	var key: String = speaker + text
 	if key != _line_key:
 		_line_key = key
-		var sp: Array = SPEAKERS.get(speaker, [speaker.capitalize(), "#ffffff"])
+		var sp: Array = SPEAKERS.get(speaker, _known(speaker))
 		_speaker.text = str(sp[0])
 		_speaker.add_theme_color_override("font_color", Color(str(sp[1])))
 		_text.text = text
