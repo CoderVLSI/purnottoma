@@ -1,5 +1,5 @@
 {
- "about": "ElevenLabs casting, model eleven_v4, one take per line. Save as assets/audio/voice/<line id>.ogg (mono, loudnorm I=-17 TP=-2). op_01 is already recorded.",
+ "about": "ElevenLabs casting, model eleven_v4, one take per line. Record with tools/make_voices.py. op_01 is already recorded.",
  "cast": {
   "narrator": {
    "voice_id": "KlhjbO6ojVZPbMdaYohO",
@@ -12,9 +12,10 @@
    "tag": ""
   },
   "bhumi": {
-   "voice_id": "Rs8TsMiKWMBhFhGSEQIx",
-   "voice": "Seema",
-   "tag": ""
+   "voice_id": "AfGQOwNTk8JotVVaad3o",
+   "voice": "Sudha-Devarakonda",
+   "tag": "[softly]",
+   "pitch": 1
   },
   "deva_king": {
    "voice_id": "uMLEXQ5wQsPNBV2zP5Gz",
@@ -32,14 +33,16 @@
    "tag": ""
   },
   "meera": {
-   "voice_id": "mMcCLwaDQUSVP7qt0uCP",
-   "voice": "Manisha",
-   "tag": "[sad]"
+   "voice_id": "AfGQOwNTk8JotVVaad3o",
+   "voice": "Sudha-Devarakonda",
+   "tag": "[sad]",
+   "pitch": 1
   },
   "lavanyamayi": {
-   "voice_id": "KpkcVNSAebGT2vy7uBUA",
-   "voice": "The Storyteller",
-   "tag": "[softly]"
+   "voice_id": "AfGQOwNTk8JotVVaad3o",
+   "voice": "Sudha-Devarakonda",
+   "tag": "[warmly]",
+   "pitch": 1
   },
   "devan": {
    "voice_id": "Ovo9zk6HP23ctuW9isov",
@@ -52,14 +55,16 @@
    "tag": "[tired]"
   },
   "amma": {
-   "voice_id": "Rs8TsMiKWMBhFhGSEQIx",
-   "voice": "Seema",
-   "tag": "[elderly voice]"
+   "voice_id": "AfGQOwNTk8JotVVaad3o",
+   "voice": "Sudha-Devarakonda",
+   "tag": "[elderly voice]",
+   "pitch": 0.92
   },
   "gardener": {
-   "voice_id": "XwBDVMuG0b0ApxhJ66q3",
-   "voice": "Vidhita",
-   "tag": ""
+   "voice_id": "AfGQOwNTk8JotVVaad3o",
+   "voice": "Sudha-Devarakonda",
+   "tag": "",
+   "pitch": 1.04
   },
   "gatekeeper": {
    "voice_id": "IIOE45USi5crFJ4BAoJh",
@@ -67,9 +72,10 @@
    "tag": ""
   },
   "kanu": {
-   "voice_id": "ap9u88ASoaw5MDlIn5BP",
-   "voice": "Riya Rao",
-   "tag": "[childlike voice]"
+   "voice_id": "AfGQOwNTk8JotVVaad3o",
+   "voice": "Sudha-Devarakonda",
+   "tag": "[childlike voice]",
+   "pitch": 1.2
   }
  },
  "lines": {

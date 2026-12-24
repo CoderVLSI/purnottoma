@@ -46,8 +46,11 @@ BOB=/path/to/bob python3 tools/build_models.py vajrakaya    # one
 python3 tools/write_story.py                                # creation, teachings, people
 python3 tools/make_audio.py                                 # music and effects (numpy, ffmpeg)
 ```
-Voice acting is optional: put `assets/audio/voice/<line id>.ogg` in place (ids in `data/cutscenes.json` and `data/story.json`) and the cutscenes
-time themselves to it. Without it they run with subtitles.
+The cutscenes are voiced with ElevenLabs. The cast and every line are in `tools/voice_cast.json`; the scenes time themselves to the
+recordings, and a line without one shows as a subtitle. To record a line again, delete its file in `assets/audio/voice` and run:
+```sh
+ELEVENLABS_API_KEY=... python3 tools/make_voices.py          # --dry shows how many characters it would use
+```
 
 ## Test
 ```sh

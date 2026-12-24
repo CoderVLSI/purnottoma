@@ -19,6 +19,7 @@ const DATA := "res://data/cutscenes.json"
 const STORY := "res://data/story.json"
 const STAGES := "res://data/stages.json"
 const VOICE := "res://assets/audio/voice/%s.ogg"
+const DUCK_DB := 8.0
 const MUSIC := "res://assets/audio/music/%s.ogg"
 const SFX := "res://assets/audio/sfx/%s.ogg"
 const HOLD_TIME := 0.9
@@ -43,6 +44,7 @@ var _ui: UiScript
 var _music: AudioStreamPlayer
 var _music_name: String = ""
 var _music_db: float = -4.0
+var _duck: float = 0.0         # 0 to 1: how far the music is lowered under a voice
 var _voice: AudioStreamPlayer
 var _spoken: Dictionary = {}
 var _requested: PackedStringArray = []   # models asked for in the background
@@ -258,7 +260,7 @@ func _process(delta: float) -> void:
 		return
 	if _out >= 0.0:
 		_out += delta
-		_music.volume_db = linear_to_db(maxf(0.001, 1.0 - _out / 0.35)) + _music_db
+		_music.volume_db = linear_to_db(maxf(0.001, 1.0 - _out / 0.35)) + _music_db - DUCK_DB * _duck
 		_voice.volume_db = linear_to_db(maxf(0.001, 1.0 - _out / 0.35))
 		if _out >= 0.35:
 			_finish()
@@ -518,7 +520,8 @@ func _overlay(shot: Dictionary, t: float, dur: float, flash: float, delta: float
 	_ui.hold = clampf(_hold / HOLD_TIME, 0.0, 1.0)
 	# music follows the last fade of the scene
 	if _out < 0.0:
-		_music.volume_db = _music_db + linear_to_db(clampf((_total - _time) / 1.5, 0.001, 1.0))
+		_duck = move_toward(_duck, 1.0 if _voice.playing else 0.0, delta / 0.5)
+		_music.volume_db = _music_db - DUCK_DB * _duck + linear_to_db(clampf((_total - _time) / 1.5, 0.001, 1.0))
 	var shown: bool = false
 	for l: Dictionary in shot["lines"] as Array:
 		var t0: float = l["t0"]
