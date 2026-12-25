@@ -1,0 +1,29 @@
+# A public spring of Shikharapura: a wall of carved stone with a horn for a spout, rings of ripples round it, and before it a long trough. The trough is empty: water at 0.46
+#include pk
+_y = 0.75
+stone_ = grey(join([batter(3.0,0.75,3.0,0.05,-1) | move(0,_y+0.02,0),
+ box(3.4,1.8,1.55,z0=-1) | move(0,-0.55,0) | cut(box(2.96,1.40,1.0,z0=0.10) | move(0,-0.55,0))]+[batter(0.62,0.95,3.05,0.05,-1) | move(s*1.32,_y,0) for s in (-1,1)]))
+floor_ = slate(box(2.95,1.39,0.03,z0=0.09) | move(0,-0.55,0))
+honey_ = honey(join([box(3.5,0.26,0.10) | move(0,-1.37,0.55),box(3.5,0.20,0.10) | move(0,0.27,0.55)]+[box(0.26,1.5,0.10) | move(s*1.62,-0.55,0.55) for s in (-1,1)]+[box(0.70,0.98,0.12,z0=1.98) | move(s*1.32,_y,0) for s in (-1,1)]))
+rub_ = honeys(join([rubble(3.2,0.45,1,6,0.75,0.05,4) | move(0,-1.45,0.02)]+[rubble(0.5,1.5,4,1,0.75,0.05,q) | move(s*1.32,_y-0.43,0.55) for (s,q) in ((-1,3),(1,5))]+[rubble(2.6,1.9,4,5,0.5,0.06,8) | rot(0,0,180) | move(0,_y+0.37,0.1)]))
+# the ripple of the spring, carved round the spout
+carve_ = pale(join([waves(0.35,0.155,3,0.062,-40,220,12) | move(0,_y-0.36,1.45)]+[cyl(0.24,0.12,segs=14,axis=y) | move(0,_y-0.36,1.45)]))
+_P = bezier([(0.42,1.50),(0.10,1.56),(-0.10,1.52),(-0.24,1.34)],8)
+_R = [0.055+0.03*(i/8)+0.085*(i/8)**4 for i in range(9)]
+spout_ = horn_(join([horn(_P,_R,12,0.022,4),hband(_P,_R,1.2,0.07,0.022,10),hband(_P,_R,4.4,0.05,0.018,10)]))
+dark_ = night(throat(_P,_R,6,10,0.03))
+# a little slate roof on beams over the wall
+_a = 30
+wood_ = wood(join([box(3.5,0.13,0.14,z0=2.2) | move(0,_y+q*0.36,0) for q in (-1,1)]+[attic(2.9,0.42,2.32,_a) | move(0,_y,0)]+[barge(0.82,2.10,_a,0.11,0.07,0.32) | move(x,_y,0) for x in (-1.80,1.80)]))
+curl_ = beam(curls(-1.3,1.3,5,0.34,0.15,0.12) | move(0,_y-0.36,2.22))
+_S = slen(0.86,_a)
+def _r(k) = both(lay((slates(3.7,3.7,_S,3,6,5,k,0.04) if k<2 else (weights(3.7,3.7,_S,(0.4,),5,0.12,2) if k==2 else snowp(3.7,3.7,_S,4,0.2,0.09,7,0.09))),_a,0.86,2.12)) | move(0,_y,0)
+slate_ = slate(_r(0))
+slate2_ = slate2(join([_r(1),ridges(3.7,2.665,6,0.24,0.09) | move(0,_y,0)]))
+weight_ = cobble(_r(2))
+# a cord with knots under the eaves, a copper ladle, a jug on the rim
+_C = [sag((s*1.28,_y-0.52,2.05),(0,_y-0.52,2.05),0.14,6) for s in (-1,1)]
+cord_ = madder(join([cord(q,0.018,4) for q in _C]+[tassel(0.24,0.045,5) | move(q[3][0],q[3][1],q[3][2]) for q in _C]),180)
+knot_ = mustard(join([knots([q[k] for q in _C for k in (0,2,3,4)],0.042)]))
+ladle_ = horn_(join([revolve([(0,-0.07),(0.08,-0.03),(0.10,0.05),(0.085,0.05),(0,-0.04)],segs=9) | move(1.15,-1.36,0.67),tube([(1.23,-1.36,0.71),(1.45,-1.32,0.78),(1.62,-1.28,0.76)],0.014,segs=4),revolve([(0,0),(0.10,0),(0.17,0.12),(0.14,0.25),(0.07,0.31),(0.10,0.38),(0.08,0.38),(0,0.28)],segs=10) | move(-1.38,-1.34,0.60)]))
+snow_ = snow(join([_r(3),snowb(1.5,0.24,0.06) | move(0.1,-1.37,0.60)]+[snowb(0.24,1.0,0.06) | move(s*1.62,-0.45,0.60) for s in (-1,1)]))

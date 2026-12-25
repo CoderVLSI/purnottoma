@@ -61,6 +61,16 @@ The ground is round isles and bridge strips, and `settle()` holds him on them. A
 above the roofs by `_least()` and sets down at four landing places; one of them is the sage's isle, which no bridge reaches. Any world may set
 `archery` and `marks`: then the bow can be drawn where nobody fights. Only a full draw lights a lamp. No task can be lost.
 
+## The city that answers
+Shikharapura (battles 10 to 12, place 4): `data/mountain.json` (written by `tools/write_mountain.py`), `mountain.gd` (`MountainKingdom extends
+Kingdom`), `Game.town` 4, saved as `mountain`. The only ground that is not flat: `World.ground(p)` gives its height (0 everywhere else), and the
+player, the crowd and the camera all ask it. Five terraces are cut out of the plan by four polylines (`edges`); a ramp is a strip in front of a wall,
+and `settle()` holds everyone behind `_walls`. A step of more than 1.6 m is never taken, so nobody falls or climbs through a wall.
+A rock is pushed by walking (only by Girirupa), ice breaks for one who has run four metres without turning (Khadgavira), a fear flees more slowly
+the longer it is chased (Vyaghrapada). No task can be lost. Snow is one material (`pk_snow`) in every model, shown when three battles are won.
+The city is about calling and being heard. The extra note in the echo is Purushottama. Only Nihshabda, silent for sixty years, has asked who it is
+that answers; the beholding is given to him, and he says one word.
+
 ## Anapaya
 His consort, original like him: she has one form and stays, he has many and goes. She is the breath before a call, the courage to believe
 that one will be heard. Two arms, an open hand and a lamp. In code: `hub.gd` (`HERS`, her words by places won), cutscene `anapaya`, `Game.met`,

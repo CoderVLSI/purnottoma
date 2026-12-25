@@ -75,7 +75,7 @@
   "id": "hima",
   "stage": 4,
   "name": "Hima",
-  "model": "amma",
+  "model": "hima",
   "grief": "He ate the snow off the mountain. Our spring has been silent for nine years.",
   "thanks": "Hush. Listen. Water."
  },
@@ -83,7 +83,7 @@
   "id": "bir",
   "stage": 4,
   "name": "Bir",
-  "model": "devan",
+  "model": "bir",
   "grief": "I carried the sick up here to be safe. I could not carry them all.",
   "thanks": "You carried the rest. Then I can put this down."
  },
@@ -91,7 +91,7 @@
   "id": "chhoti",
   "stage": 4,
   "name": "Chhoti",
-  "model": "kanu",
+  "model": "chhoti",
   "grief": "I told my little sister that the thunder was only a hungry stomach. I was right.",
   "thanks": "I will tell her it has eaten now, and gone to sleep."
  },

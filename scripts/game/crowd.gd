@@ -7,8 +7,9 @@ enum {IDLE, WALK, BLESS, CHEER, SIT, TALK}
 
 const KINDS := ["amma", "meera", "raghu", "devan", "kanu", "bhanu", "charu", "vira", "lata", "gopal", "mini", "vriddha", "dhola", "nabin", "ruma", "dara", "bela", "moti", "hariya",
 	"ke_m", "ke_f", "yu_m", "yu_f", "le_m", "le_f", "dj_m", "dj_f", "at_m", "at_f", "hr_m", "hr_f",
-	"dv_m", "dv_f", "gn_m", "gn_f", "wt_m", "wt_f", "kshana", "nimila"]
-const SMALL := {"kanu": 0.66, "mini": 0.62, "kshana": 0.64}
+	"dv_m", "dv_f", "gn_m", "gn_f", "wt_m", "wt_f", "kshana", "nimila",
+	"tr_m", "tr_f", "po_m", "po_f", "hd_m", "hd_f", "guddu", "nihshabda"]
+const SMALL := {"kanu": 0.66, "mini": 0.62, "kshana": 0.64, "guddu": 0.64, "chhoti": 0.68}
 
 class Folk:
 	var kind: String
@@ -35,6 +36,8 @@ var player: Player
 var folk: Array[Folk] = []
 var nodes := {}                 ## name of a crossing -> Vector3
 var ways := {}                  ## name of a crossing -> the ones next to it
+var ground := Callable()        ## how high the ground is at a point, where it is not flat
+var top := 10.0                 ## how high up they get
 var span := 95.0                ## how far from the middle they get
 var _mm := {}
 var _mats: Array[ShaderMaterial] = []
@@ -87,7 +90,7 @@ func gather() -> void:
 		mm.use_colors = true                # without it the compatibility renderer turns the colours of the mesh black
 		mm.mesh = mesh
 		mm.instance_count = count[kind]
-		mm.custom_aabb = AABB(Vector3(-span, -2, -span), Vector3(2 * span, 12, 2 * span))
+		mm.custom_aabb = AABB(Vector3(-span, -2, -span), Vector3(2 * span, top + 2.0, 2 * span))
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
 		mi.material_override = mat
@@ -106,7 +109,7 @@ func lamplight(v: float) -> void:
 ## Hands the graphics card only those whom one can see, or whose shadow falls into the picture.
 func _show() -> void:
 	var cam := get_viewport().get_camera_3d()
-	var all := cam == null or cam.global_position.y > 16.0          # from high above, all of them
+	var all := cam == null or cam.global_position.y > 16.0 + (ground.call(cam.global_position) as float if ground.is_valid() else 0.0)          # from high above, all of them
 	var eye := cam.global_position if cam else Vector3.ZERO
 	var ahead := -cam.global_basis.z if cam else Vector3.FORWARD
 	var view := get_viewport().get_visible_rect().size
@@ -156,7 +159,7 @@ func _step(dt: float) -> void:
 			f.clip = WALK
 			var a: Vector3 = nodes[f.from]
 			var b: Vector3 = nodes[f.to]
-			var way := (b - a).normalized()
+			var way := ((b - a) * Vector3(1, 0, 1)).normalized()
 			var goal := b + Vector3(-way.z, 0, way.x) * f.lane
 			var g := (goal - f.at) * Vector3(1, 0, 1)
 			if g.length() < 0.8:
@@ -170,6 +173,8 @@ func _step(dt: float) -> void:
 			else:
 				f.yaw = lerp_angle(f.yaw, atan2(g.x, g.z), 1.0 - exp(-5.0 * dt))
 				f.at += Vector3(sin(f.yaw), 0, cos(f.yaw)) * f.pace * dt
+				if ground.is_valid():
+					f.at.y = ground.call(f.at)
 		elif f.clip != f.usual or absf(angle_difference(f.yaw, f.face)) > 0.02:
 			f.clip = f.usual
 			f.yaw = lerp_angle(f.yaw, f.face, 1.0 - exp(-4.0 * dt))

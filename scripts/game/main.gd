@@ -111,14 +111,14 @@ func hub(at := Vector3.INF) -> void:
 				hud.say("Someone is waiting beside %s's shrine" % Game.form(l.form).name, 3.5)
 			return
 
-## Vanapura, the forest kingdom, Nadipura, the kingdom on the river, Dhanyapura, the kingdom of grain, or Animishapura, the city of the devas.
+## Vanapura, the forest kingdom, Nadipura, the kingdom on the river, Dhanyapura, the kingdom of grain, Animishapura, the city of the devas, or Shikharapura, the city on the mountain.
 func kingdom(at := Vector3.INF, dance := false) -> void:
 	_from_kingdom = false
 	await _veil()
 	_mode = "kingdom"
 	get_tree().paused = false
 	await hud.fade(1.0, 0.4)
-	var k: Kingdom = [Kingdom, RiverKingdom, FieldsKingdom, HeavenKingdom][Game.town].new()
+	var k: Kingdom = [Kingdom, RiverKingdom, FieldsKingdom, HeavenKingdom, MountainKingdom][Game.town].new()
 	k.gate_used.connect(hub)
 	k.battle_wanted.connect(func(b: int) -> void:
 		if not _busy:
@@ -131,8 +131,8 @@ func kingdom(at := Vector3.INF, dance := false) -> void:
 		kingdom(k.v3(k.K.night_from if on else k.K.day_from), on and dancing and not Game.kingdom.fest))
 	if k is RiverKingdom:
 		(k as RiverKingdom).sea_music.connect(func() -> void: _town_music(k))
-	elif k is HeavenKingdom:
-		(k as HeavenKingdom).land_music.connect(func() -> void: _town_music(k))
+	elif k.has_signal("land_music"):
+		k.connect("land_music", func() -> void: _town_music(k))
 	k.darshan_wanted.connect(func() -> void:      # the one who was ripe for it sees him as he is, and no one else does
 		k.player.control = false
 		Game.music("")

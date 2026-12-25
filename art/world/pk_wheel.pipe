@@ -1,0 +1,7 @@
+# The wheel of the mill: 4.4 m across, 0.9 m wide, turning about the X axis (Bob x = Godot x), its centre on the origin
+#include pk
+def ax_(m) = m | rot(0,90,0)
+wood_ = wood(join([ax_(pipe(1.92,1.66,0.12,segs=16)) | move(s*0.36,0,0) for s in (-1,1)]+[box(0.12,0.16,1.75,z0=0.05) | move(s*0.36,0,0) | rot(45*i,0,0) for s in (-1,1) for i in range(8)]+[ax_(cyl(0.17,1.7,segs=8))]))
+beam_ = beam(join([box(0.9,0.06,0.62) | rot(-12,0,0) | move(0,0,1.88) | rot(22.5*i,0,0) for i in range(16)]+[ax_(cyl(0.40,0.92,segs=12))]))
+brass_ = horn_(join([ax_(cyl(0.29,0.05,segs=12)) | move(s*0.47,0,0) for s in (-1,1)]))
+ring_ = horn_(join([ax_(torus(1.79,0.035,segs=20,rings=3)) | move(s*0.43,0,0) for s in (-1,1)]+[ax_(torus(0.62,0.03,segs=14,rings=3)) | move(s*0.44,0,0) for s in (-1,1)]),180)

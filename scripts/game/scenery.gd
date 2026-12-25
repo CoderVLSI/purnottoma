@@ -158,6 +158,11 @@ static func arena(root: Node3D, stage: Dictionary, radius: float) -> Array:
 			var a := TAU * (i + 0.5) / 11.0
 			var at := Vector3(sin(a), 0, cos(a)) * (radius + 13.0 + 5.0 * (i % 3))
 			put(root, ["dh_house", "dh_granary", "dh_house2", "dh_granary"][i % 4], at, a + PI, 1.0, i % 2 == 0)
+	if stage["id"] == "mountain":                  # the slate roofs of Shikharapura, one above the other
+		for i in 11:
+			var a := TAU * (i + 0.5) / 11.0
+			var at := Vector3(sin(a), 0, cos(a)) * (radius + 13.0 + 5.0 * (i % 3))
+			put(root, ["pk_house", "pk_house2", "pk_house3", "pk_tower"][i % 4], at, a + PI, 1.0, i % 2 == 0)
 	if stage["id"] == "gates":                     # the lamps of Animishapura, on their isles in the cloud
 		for i in 8:
 			var a := TAU * (i + 0.5) / 8.0

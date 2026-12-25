@@ -46,6 +46,12 @@ From Vaikuntha he goes out to protect Earth and the devas, and awakens twenty-fo
   here never close their eyes, so as not to miss him, and see only a traveller go by. Three tasks: stand at the posts that were deserted
   and look at whatever whispers behind you, light the ten farthest lamps with the bow, and find with the mirror which of two faces is
   nobody. Then Jagriti, who keeps the Long Watch, allows the One Blink: for one breath all the lamps of heaven go out
+- **A fifth kingdom, on the mountain:** Shikharapura, the City That Answers, on the Silent Mountain (battles 10 to 12): five terraces one
+  above the other, held by great walls, with ramps, water and people going up and down. Whoever called here was always answered, until
+  something ate the snow, the water and at last the echo. Three tasks: lean against rocks that are of no use and walk them to where they
+  hold something up, run at the black ice without turning aside until the water reaches the mill, and chase what the children are afraid
+  of. **Baskets on ropes** carry you up the cliff and over the gorge, and when the snow is back there is a **sledge run** with nine bells.
+  Then Ghosha blows the Great Horn on the Night of Answers, and something answers with one note more
 - **Anapaya, his consort:** "she who is never apart". She stays beside the throne in Vaikuntha with a light that never went out, has
   other words for him after every place, and once in every battle, when the light goes out, she is holding it
 - **Three places only:** Vaikuntha (the hub), Earth and Svarga (four places each, three battles in each place), with two bosses
@@ -63,6 +69,8 @@ From Vaikuntha he goes out to protect Earth and the devas, and awakens twenty-fo
 ![Dhanyapura, the kingdom of grain, at the Long Table](docs/dhanyapura.png)
 
 ![Animishapura, the city of the devas](docs/animishapura.png)
+
+![Shikharapura, the city on the mountain](docs/shikharapura.png)
 
 ![Anapaya, his consort, in Vaikuntha](docs/anapaya.png)
 
@@ -111,6 +119,8 @@ python3 tools/write_fields.py                               # Dhanyapura: its fi
 python3 tools/kingdom_map.py fields                         # the streets of Dhanyapura
 python3 tools/write_heaven.py                               # Animishapura: its isles, bridges, lamps, houses, people and words
 python3 tools/kingdom_map.py heaven                         # the streets of Animishapura
+python3 tools/write_mountain.py                             # Shikharapura: its terraces, ramps, houses, people and words
+python3 tools/kingdom_map.py mountain                       # the streets of Shikharapura
 BOB=/path/to/bob python3 tools/build_models.py --crowd /tmp/crowd meera raghu    # the people of the crowd, then
 godot --headless --path . -s tools/bake_crowd.gd -- /tmp/crowd                   # their light meshes in assets/crowd
 ```

@@ -1,0 +1,52 @@
+# A porter of Shikharapura: a tall load basket on a brow band, a short mustard tunic, a sheepskin vest, wound leg wraps on strong legs.
+skin_c = "#5b3a29"
+blush_c = "#643728"
+cloth_c = "#c98a2b"
+sash_c = "#8f2d2a"
+gold_c = "#d9a441"
+hair_c = "#15100e"
+lip_c = "#74382f"
+eye_c = "#33200f"
+crown_n = 0
+hair_len = 0
+_w = 2
+_fem = 0
+_eye = 1.0
+_round = 1.0
+bulk = 1.10
+#--- parts
+#include mt
+skin_body = mbody()
+_G = [(0.600,0.236,0.182,0.002),(0.66,0.232,0.177,0),(0.80,0.222,0.158,0),(0.95,0.204,0.142,0),(1.04,0.172,0.126,0),(1.14,0.176,0.129,0),(1.30,0.206,0.146,-0.004),(1.41,0.202,0.139,0),(1.475,0.138,0.104,0.007),(1.515,0.083,0.077,0.010)]
+tunic = pleated(_G,0.0050,10,48,2.4) | bind(p, _all) | cloth(cloth_c)
+hem = band(_G,0.600,0.640,0.010) | bind(p, _low) | wool("#1f6468")
+hem_b = few(diamonds(_G,0.675,0.024,0.013), nil()) | bind(p, _low) | wool("#efe6d2")
+sleeve = longs([0.030,0.069,0.081,0.082,0.079,0.076,0.073,0.069,0.064,0.058]) | wool("#dfd3bb")
+cuff_ = turnup(0.0635) | wool("#1f6468")
+vest = few(band([(q[0],q[1],q[2],q[3]) for q in _G],0.900,1.425,0.016), band(_G,0.900,1.425,0.016)) | bind(p, _top) | wool("#8a6a48")
+yoke_ = yoke() | wool("#8a6a48")
+vest_f = few(join(fluff((0.212,0.152),0.022,34,0.905,0), both(join([icosphere(0.020*(0.85+0.3*rand(i)),1) | rot(50*rand(i),40*rand(i+4),0) | move(0.022+0.006*rand(i+7),on(_G,z,0.12,0.020)[1],z) for i,z in zip(range(13),[0.92+0.0375*k for k in range(13)])])), tufts(22,0.9,0.026,0,360)), torus(1,0.10,segs=14,rings=3) | scale(0.216,0.156,0.22) | move(0,0,0.905)) | bind(p, _top) | fur_("#e8dcc6")
+girdle = band([(0.96,0.212,0.152,0),(1.04,0.194,0.146,0),(1.11,0.192,0.146,0)],0.985,1.065,0.016) | bind(p, ["hips","spine"]) | cloth(sash_c)
+cord_a = join([knotted([on(_G,z,a,0.036+0.02*(1.03-z)) for z in (1.03,0.94,0.86,0.78,0.72)],0.0068,few((1,2,3),(2,))) for a in (-0.22,-0.34)]) | bind(p, _low) | rope_()
+garment = both(tube([(0.088,0,0.88),(0.107,-0.004,0.72),(0.109,-0.006,0.56),(0.106,0.000,0.44)],[0.100,0.106,0.100,0.084],segs=few(18,8))) | bind(p, _low) | wool("#4b3a30")
+wraps = legwraps(0.475) | wool("#d3c2a0")
+wraps_b = few(both(torus(0.079,0.011,segs=20,rings=7,at=(0.1045,0,0.470))), nil()) | bind(p, ["thigh_l","shin_l","thigh_r","shin_r"]) | cloth(sash_c)
+skin_feet = boots("#6a4830",0.17)
+sole = soles()
+scarf_ = cowl(0.022) | cloth(sash_c)
+hair = cap(0.112) | hairy()
+beard = few(moust(0.85), nil()) | hairy()
+# a knitted cap, and over it the brow band that carries the load
+capk = join(sphere(0.121,segs=few(30,12),rings=few(20,8)) | scale(0.90,0.99,1.10) | move(0,0.014,1.758) | cut(box(0.5,0.6,0.4,at=(0,0,1.590)))) | hd() | wool("#1f6468")
+capk_b = torus(1,0.10,segs=few(36,12),rings=few(8,3)) | scale(0.108,0.119,0.16) | move(0,0.014,1.796) | hd() | wool("#efe6d2")
+capk_c = few(join([gem(0.0085,0.0105,0.010) | move(0,-0.1190*sqrt(1.0),0) | move(0,-0.012,0) | rot(0,0,a) | scale(0.915,1,1) | move(0,0.014,1.796) for a in range(0,360,24)]), nil()) | hd() | wool("#8f2d2a")
+browband_ = browband(1.838,0.018) | hd() | leather("#8a5630")
+straps = bandstraps() | leather("#8a5630")
+basket = basket_()
+basket_b = basket_r()
+# the load: a sack, a roll of felt, firewood
+load_a = join(sphere(1,segs=few(18,8),rings=few(12,5)) | scale(0.150,0.125,0.145) | move(-0.040,0.370,1.665), few(sphere(1,segs=14,rings=8) | scale(0.050,0.045,0.040) | move(-0.050,0.375,1.812), nil())) | bind(p, "chest") | wool("#e4d8c0")
+load_b = both(cyl(0.050,0.40,axis=x,segs=few(18,8)) | move(0,0.375,1.800)) | bind(p, "chest") | cloth(sash_c)
+load_c = few(both(torus(0.0535,0.007,segs=18,rings=6) | rot(0,90,0) | move(0.120,0.375,1.800)), nil()) | bind(p, "chest") | rope_()
+load_d = join([cyl(few(0.017,0.024),0.42,segs=few(8,5)) | rot(-10+7*k,16+3*k,0) | move(0.110+0.030*(k%2),0.340+0.032*k,1.665+0.02*(k%3)) for k in few((0,1,2,3),(0,2))]) | bind(p, "chest") | mat("wood", color="#7a5233", roughness=0.9)
+bell = few(join(cone(0.026,0.012,0.040,segs=14), sphere(0.012,segs=9,rings=7,at=(0,0,0.024)), sphere(0.008,segs=8,rings=6,at=(0,0,-0.024))) | move(0.205,0.235,1.500), nil()) | bind(p, "chest") | brass()

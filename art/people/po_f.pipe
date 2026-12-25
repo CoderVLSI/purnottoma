@@ -1,0 +1,53 @@
+# A woman porter of Shikharapura: a madder head cloth under the brow band, a teal tunic over wound leg wraps, wool and a copper kettle in the basket.
+skin_c = "#a06a45"
+blush_c = "#a66244"
+cloth_c = "#1f6a6c"
+sash_c = "#d8962c"
+gold_c = "#d9a441"
+hair_c = "#1a1210"
+lip_c = "#9c463b"
+eye_c = "#45300f"
+crown_n = 0
+hair_len = 0
+_w = 2
+_fem = 1
+_eye = 1.03
+_round = 1.04
+bulk = 0.98
+#--- parts
+#include mt
+skin_body = mbody()
+_G = [(0.470,0.238,0.186,0.003),(0.55,0.230,0.176,0.002),(0.66,0.222,0.166,0),(0.80,0.212,0.150,0),(0.93,0.196,0.134,0),(1.05,0.156,0.115,0),(1.16,0.152,0.115,-0.002),(1.30,0.178,0.134,-0.010),(1.40,0.180,0.128,-0.002),(1.470,0.130,0.099,0.006),(1.515,0.080,0.075,0.010)]
+tunic = pleated(_G,0.0060,12,48,2.4) | bind(p, _all) | cloth(cloth_c)
+hem = band(_G,0.470,0.515,0.010) | bind(p, _low) | wool("#a8322c")
+hem_b = few(peaks(_G,0.545,0.022,0.012), nil()) | bind(p, _low) | wool("#efe6d2")
+sleeve = longs([0.028,0.064,0.075,0.076,0.073,0.070,0.067,0.063,0.058,0.054]) | wool("#efe6d4")
+cuff_ = turnup(0.0590) | wool("#a8322c")
+cuff_b = turnup(0.0640,0.448,0.470) | wool("#a8322c")
+# a short felt jacket without sleeves, closed with brass clasps
+vest = band(_G,1.030,1.425,0.016) | bind(p, _top) | wool("#8d2f2b")
+yoke_ = yoke() | wool("#8d2f2b")
+vest_b = few(join(band(_G,1.030,1.055,0.021), sheet(rows=[[on(_G,z,a,0.021) for a in (-0.16,-0.08,0,0.08,0.16)] for z in (1.04,1.12,1.2,1.3,1.38,1.43)], t=0.010)), nil()) | bind(p, _top) | wool("#e2a83a")
+clasps = few(join([join(both(sphere(0.0095,segs=10,rings=7,at=(0.020,0,0))), cyl(0.0045,0.038,axis=x,segs=8)) | move(0,on(_G,z,0,0.030)[1],z) for z in (1.10,1.19,1.28,1.37)]), nil()) | bind(p, _top) | brass()
+girdle = band([(0.95,0.196,0.138,0),(1.02,0.178,0.132,0),(1.08,0.166,0.126,0)],0.965,1.045,0.014) | bind(p, ["hips","spine"]) | cloth(sash_c)
+apron = few(join([sheet(rows=[[on(_G,z,x*0.52,0.013) for x in (-1,-0.66,-0.33,0,0.33,0.66,1)] for z in (1.0,0.9,0.78,0.66,0.58)], t=0.010)]), sheet(rows=[[on(_G,z,x*0.52,0.016) for x in (-1,0,1)] for z in (1.0,0.78,0.58)], t=0.010)) | bind(p, _low) | wool("#e9dfc9")
+apron_b = few(join([sheet(rows=[[on(_G,z,x*0.52,0.0205) for x in (-1,-0.66,-0.33,0,0.33,0.66,1)] for z in (z0+0.018,z0)], t=0.010) for z0 in (0.60,0.645)]), nil()) | bind(p, _low) | wool("#a8322c")
+garment = both(tube([(0.088,0,0.86),(0.106,-0.004,0.70),(0.108,-0.006,0.54),(0.105,0.000,0.42)],[0.094,0.102,0.096,0.080],segs=few(18,8))) | bind(p, _low) | wool("#5a4438")
+wraps = legwraps(0.445) | wool("#e2a83a" if light else "#e4d8c0")
+wraps_b = few(both(torus(0.079,0.011,segs=20,rings=7,at=(0.1045,0,0.440))), nil()) | bind(p, ["thigh_l","shin_l","thigh_r","shin_r"]) | wool("#a8322c")
+skin_feet = boots("#7a5638",0.17)
+sole = soles()
+scarf_ = cowl(0.021) | wool("#efe6d4")
+hair = join([cap(0.112)]+few([combed(3)],[])) | hairy()
+kerchief = join(sphere(0.120,segs=few(30,12),rings=few(20,8)) | scale(0.915,1.00,1.06) | move(0,0.022,1.752) | cut(box(0.5,0.30,0.5,at=(0,-0.152,1.560))) | cut(box(0.5,0.6,0.4,at=(0,0,1.480))), torus(0.106,0.0115,segs=few(34,12),rings=few(8,3)) | scale(0.95,1.05,1.35) | rot(-15,0,0) | move(0,0.014,1.808)) | hd() | wool("#a8322c")
+knot = join(sphere(0.026,segs=few(12,6),rings=few(8,4)) | scale(1.2,0.8,0.9) | move(0,0.128,1.668), both(sheet(rows=[[(0.010+0.045*v+x*0.018,0.136+0.030*v,1.665-0.090*v+0.012*x) for x in (-1,1)] for v in (0,0.5,1)], t=0.008))) | hd() | wool("#a8322c")
+browband_ = browband(1.836,0.017) | hd() | leather("#a4703c")
+straps = bandstraps() | leather("#a4703c")
+jewels = few(both(join(torus(0.0125,0.0032,segs=18,rings=7) | rot(90,0,70) | move(0.0965,-0.010,1.673))), nil()) | hd() | silver()
+basket = basket_()
+basket_b = basket_r()
+# the load: balls of wool, a rolled blanket, a copper kettle
+load_a = join([sphere(r,segs=few(16,7),rings=few(11,5),at=q) for q,r in ((( -0.105,0.330,1.650),0.085),((0.010,0.460,1.655),0.088))]) | bind(p, "chest") | wool("#f0e8d8")
+load_b = join([sphere(r,segs=few(16,7),rings=few(11,5),at=q) for q,r in (((-0.110,0.455,1.640),0.080),((-0.030,0.375,1.735),0.082))]) | bind(p, "chest") | cloth(sash_c)
+load_c = few(join([torus(r*0.985,0.0042,segs=16,rings=4) | rot(a,b_,0) | move(q[0],q[1],q[2]) for q,r in (((-0.105,0.330,1.650),0.085),((0.010,0.460,1.655),0.088),((-0.110,0.455,1.640),0.080),((-0.030,0.375,1.735),0.082)) for a,b_ in ((20,30),(75,-20),(50,70))]), nil()) | bind(p, "chest") | wool("#c9b795")
+kettle = join(sphere(1,segs=few(20,8),rings=few(13,5)) | scale(0.080,0.080,0.068) | move(0.115,0.365,1.665), few(join(torus(0.056,0.0055,segs=22,rings=6) | rot(90,0,35) | move(0.115,0.365,1.725), cyl(0.040,0.012,segs=16) | move(0.115,0.365,1.734), tube([(0.170,0.320,1.665),(0.215,0.285,1.690),(0.228,0.272,1.722)],[0.018,0.012,0.010],segs=9)), nil())) | bind(p, "chest") | mat("copper", color="#c06a3a", metallic=0.6, roughness=0.35)

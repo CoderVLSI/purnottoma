@@ -161,7 +161,7 @@ func _process(dt: float) -> void:
 		wish = Basis(Vector3.UP, cam_yaw) * Vector3(i.x, 0, i.y)
 		if autopilot:
 			wish = _auto()
-		if Input.is_action_just_pressed("jump") and position.y <= 0.01:
+		if Input.is_action_just_pressed("jump") and position.y <= world.ground(position) + 0.02:
 			velocity.y = 9.5
 			Game.sfx("jump", -6.0)
 		if Input.is_action_just_pressed("dodge") and _dodge_t <= 0.0:
@@ -185,15 +185,19 @@ func _process(dt: float) -> void:
 		flat = _dodge_dir * 17.0
 	velocity.x = lerpf(velocity.x, flat.x, 1.0 - exp(-14.0 * dt))
 	velocity.z = lerpf(velocity.z, flat.z, 1.0 - exp(-14.0 * dt))
-	var was_air := position.y > 0.3
+	var floor_y := world.ground(position)
+	var was_air := position.y > floor_y + 0.3
+	var on_it := position.y <= floor_y + 0.02 and velocity.y <= 0.0
 	velocity.y -= GRAVITY * dt
 	var p := position + velocity * dt
-	if p.y <= 0.0:
-		p.y = 0.0
+	var settled := world.settle(p, 0.5)
+	floor_y = world.ground(settled)
+	if p.y <= floor_y or on_it:             # he stays on the steps when they lead down
+		settled.y = floor_y
 		if was_air and velocity.y < -4.0:
 			Game.sfx("land", -8.0)
 		velocity.y = 0.0
-	position = world.settle(p, 0.5)
+	position = settled
 	if wish.length() > 0.1 and _act_t <= 0.0:
 		yaw = lerp_angle(yaw, atan2(wish.x, wish.z), 1.0 - exp(-12.0 * dt))
 	_model.rotation.y = yaw
@@ -219,7 +223,7 @@ func _camera(dt: float) -> void:
 	if big > 1.0:                   # the form of all forms is so large that he would hide his foe: look past his shoulder
 		want += Basis(Vector3.UP, cam_yaw) * Vector3(2.6, 1.6, 1.5)
 	want = world.in_sight(target, want)
-	want.y = maxf(want.y, 0.35)
+	want.y = maxf(want.y, world.ground(want) + 0.35)
 	_cam.global_position = _cam.global_position.lerp(want, 1.0 - exp(-16.0 * dt)) if _cam.global_position.distance_to(want) < 15.0 else want
 	_cam.global_basis = b
 	if shake > 0.0:

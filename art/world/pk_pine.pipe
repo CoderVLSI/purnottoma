@@ -1,0 +1,11 @@
+# A mountain cedar, 7 m: storeys of drooping boughs with ragged edges on a straight dark trunk
+#include pk
+_T = [(0.95,1.62,1.05,0),(1.65,1.72,1.10,1),(2.40,1.52,1.08,2),(3.12,1.30,1.02,3),(3.80,1.08,0.98,4),(4.45,0.84,0.92,5),(5.05,0.60,0.88,6),(5.62,0.38,0.95,7)]
+# one storey: foot z, reach r, height h, seed s; n boughs
+def bough(z,r,h,s,n=7) = loft([[(q*cos(2*pi*(j+0.35*s)/(2*n))*(1+0.13*(rand(j,s)-0.5)*(1 if q>r*0.3 else 0)),q*sin(2*pi*(j+0.35*s)/(2*n))*(1+0.13*(rand(j,s)-0.5)*(1 if q>r*0.3 else 0)),y) for j in range(2*n) for (q,y) in [(r*(a if j%2==0 else b),z+h*(c if j%2==0 else d)+0.06*(rand(j+20,s)-0.5))]] for (a,b,c,d) in ((0.05,0.05,1,1),(0.52,0.42,0.42,0.52),(1.0,0.66,0.0,0.22),(0.30,0.30,0.20,0.24))])
+bark_ = wood(join([tube([(0,0,-0.4),(0.02,0,0.25),(0.03,0.02,1.5),(0,0,4.0),(0,0,6.0)],[0.30,0.19,0.15,0.10,0.03],segs=5)]+[tube([(0.10*cos(a),0.10*sin(a),0.22),(0.42*cos(a),0.42*sin(a),-0.12)],[0.10,0.05],segs=4) for a in (0.6,3.4)]))
+pine_ = pine(join([bough(z,r,h,s) | rot(rr(s,-4,4),rr(s+5,-4,4),0) for (z,r,h,s) in _T if s%2==0]))
+pine2_ = join([bough(z,r,h,s) | rot(rr(s,-4,4),rr(s+5,-4,4),0) for (z,r,h,s) in _T if s%2==1]) | smooth(50) | mat("pk_pine2",color=(0.20,0.385,0.27),roughness=0.95)
+# snow lies on the outer boughs of six storeys
+def cape(z,r,h,s,n=7) = loft([[(r*q*(1+0.13*(rand(j,s)-0.5))*cos(2*pi*(j+0.35*s)/(2*n)),r*q*(1+0.13*(rand(j,s)-0.5))*sin(2*pi*(j+0.35*s)/(2*n)),z+h*y+0.06*(rand(j+20,s)-0.5)+0.045) for j in range(2*n) for (q,y) in [k[j%2]]] for k in (((0.94,0.055),(0.52,0.40)),((0.44,0.56),(0.36,0.66)))])
+snow_ = snow(join([cape(z,r,h,s) | rot(rr(s,-4,4),rr(s+5,-4,4),0) for (z,r,h,s) in _T if s>0 and s<7]))

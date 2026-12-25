@@ -1,0 +1,64 @@
+# Bir, a porter of Shikharapura: a man of forty with huge shoulders, a worn brow band, a patched brown tunic, a tired gentle face, the empty load frame on his back.
+skin_c = "#8d5a38"
+cloth_c = "#6f4d33"
+sash_c = "#b98a3a"
+hair_c = "#241a16"
+lip_c = "#87483a"
+eye_c = "#3f2a18"
+crown_n = 0
+hair_len = 0
+_w = 2
+bulk = 1.18
+extra_pose = [("spine",3),("chest",3),("head",-4)]
+#--- parts
+#include fc
+_neck = join(_torso | scale(0.95,0.93,1) | cut(box(1.2,1.2,1.0,at=(0,0,0.93))), both(tube([(0.020,0.018,1.600),(0.075,0.014,1.520),(0.150,0.006,1.455)],[0.040,0.046,0.040],segs=12)))
+skin_body = _neck | remesh(0.020) | bind(p) | mat("skin", color=skin_c, roughness=0.5, subsurface=0.3)
+skin_arms = both(tube([(0.440,0.003,1.220),(0.480,-0.004,1.166),(0.530,-0.011,1.100),(0.578,-0.0185,1.036)],[0.054,0.053,0.041,0.032],segs=16)) | bind(p, ["forearm_l","hand_l","forearm_r","hand_r"]) | mat("skin", color=skin_c, roughness=0.5)
+_f2 = join(_face, both(sphere(0.028,segs=16,rings=12) | scale(1.05,0.75,0.80) | move(0.046,-0.062,1.700)), sphere(0.040,segs=18,rings=12) | scale(1.30,0.85,0.72) | move(0,-0.052,1.626), sphere(0.0140,segs=12,rings=10) | scale(1.30,0.85,0.85) | move(0,-0.1080,1.7010)) | remesh(0.0080)
+face = _f2 | hd() | mat("skin", color=skin_c, roughness=0.5, subsurface=0.3)
+cheeks = cheeks_(_f2, "#925839", (0.058,-0.076,1.6990), 0.0185, 1, 0.004)
+cheeks_b = cheeks_(_f2, "#965439", (0.058,-0.076,1.6990), 0.0130)
+stubble = _f2 | scale(1.012,1.012,1) | intersect(sphere(0.070,segs=26,rings=18) | scale(1.15,1.15,0.86) | move(0,-0.050,1.6300)) | cut(sphere(0.030,segs=20,rings=14) | scale(1.0,2,0.62) | move(0,-0.1000,1.6760)) | hd() | mat("stubble", color="#5a3b29", roughness=0.9)
+# tired, gentle eyes: heavy lids, folds below, brows that rise in the middle
+eyes = both(sphere(0.0174,segs=20,rings=14) | scale(1.26,0.46,0.62) | rot(0,3,0) | move(0.037,-0.0935,1.7325)) | hd() | mat("eye_white", color="#f6f0e4", roughness=0.2)
+iris = both(sphere(0.0108,segs=16,rings=10) | scale(1,0.5,1) | move(0.036,-0.1005,1.7315)) | hd() | mat("iris", color=eye_c, emissive=eye_c, emission=0.35, roughness=0.2)
+glint = glints()
+hoods = both(sphere(0.0198,segs=22,rings=16) | scale(1.30,0.62,0.68) | rot(0,3,0) | move(0.037,-0.0932,1.7328) | cut(box(0.08,0.08,0.06) | rot(0,9,0) | move(0.037,-0.095,1.7070))) | hd() | mat("skin", color=skin_c, roughness=0.5, subsurface=0.3)
+lids = both(tube([(0.0135,-0.1010,1.7360),(0.025,-0.1052,1.7382),(0.039,-0.1047,1.7372),(0.052,-0.0967,1.7340),(0.0655,-0.0840,1.7280)],[0.0010,0.0026,0.0030,0.0028,0.0010],segs=7)) | hd() | mat("lash", color="#1c1210", roughness=0.5)
+lines = fold(join(crow(2), both(tube(spline([(0.0185,-0.0990,1.7205),(0.030,-0.1000,1.7140),(0.044,-0.0955,1.7135),(0.056,-0.0880,1.7170)],2),[0.0006,0.0014,0.0019,0.0021,0.0019,0.0012,0.0005],segs=6))), "#6a4027")
+brows = both(tube(spline([(0.015,-0.1040,1.7770),(0.032,-0.1025,1.7785),(0.050,-0.0935,1.7735),(0.069,-0.0785,1.7600)],2),[0.0026,0.0044,0.0050,0.0048,0.0042,0.0032,0.0012],segs=8)) | hairy()
+lips = join(arc_tube((0,-0.0985,1.6750),0.0225,0.0080,start=196,end=344,r=0.0044), tube([(-0.0245,-0.0940,1.6765),(-0.0075,-0.1028,1.6750),(0,-0.1034,1.6738),(0.0075,-0.1028,1.6750),(0.0245,-0.0940,1.6765)],[0.0012,0.0034,0.0032,0.0034,0.0012],segs=8)) | hd() | mat("lips", color=lip_c, roughness=0.45)
+tash = both(tube(spline([(0.001,-0.1105,1.6900),(0.016,-0.1090,1.6880),(0.030,-0.1005,1.6800),(0.037,-0.0940,1.6690)],3),[0.0035,0.0052,0.0062,0.0066,0.0066,0.0062,0.0052,0.0040,0.0024,0.0008],segs=8)) | hairy()
+# short rough hair
+hair = join([cap(0.1125,1.04)]+[tube(spline([(0.060*sin(h),0.018+0.066*cos(h),1.852),(0.098*sin(h),0.016+0.104*cos(h),1.835),(0.110*sin(h+0.12),0.016+0.117*cos(h+0.12),1.796),(0.107*sin(h+0.2),0.016+0.114*cos(h+0.2),1.796-(0.080+0.02*rand(i,2) if cos(h)>-0.2 else 0.004))],3),[0.010,0.017,0.020,0.021,0.020,0.018,0.015,0.011,0.006,0.002],segs=7) for i,h in [(i,2*pi*i/18) for i in range(18)]]+[tube(spline([(0.050*sin(h),0.010+0.050*cos(h),1.856),(0.076*sin(h+0.3),0.010+0.078*cos(h+0.3),1.876),(0.100*sin(h+0.5),0.010+0.104*cos(h+0.5),1.862)],3),[0.012,0.017,0.018,0.016,0.012,0.007,0.002],segs=6) for h in [2*pi*i/9 for i in range(9)]]) | hairy()
+# the brow band: worn leather and wool, two straps to the frame
+def _bb(z, w, o, t) = sheet(rows=[[((0.1015+o)*sin(radians(a)),0.008-(0.1125+o)*cos(radians(a)),z+w*v-0.012*sin(radians(abs(a)*0.9))) for a in range(-118,119,8)] for v in (-1,0,1)],t=t)
+browband = _bb(1.808,0.0185,0.006,0.010) | hd() | mat("leather", color="#7a5230", roughness=0.85)
+browband_b = join(_bb(1.808,0.0070,0.009,0.010), both(sheet(rows=[[(0.020+0.012*u,-0.1165+0.002*u*u,1.808+0.0135*v) for u in (-1,0,1)] for v in (-1,1)],t=0.007) | move(0.018,0.006,0))) | hd() | linen("#a8452f")
+straps = both(join([tube(spline([(0.101,0.055+0.006*k,1.800-0.010*k),(0.120,0.115,1.745-0.016*k),(0.150,0.180,1.640-0.020*k),(0.176,0.215,1.540)],4),0.0085,segs=7) for k in (0,1)])) | bind(p, ["head","chest"]) | mat("rope", color="#c2a878", roughness=0.9)
+# the tunic: to above the knee, short wide sleeves over a wool shirt
+_T = [(0.56,0.248,0.196,0),(0.60,0.245,0.192,0),(0.65,0.241,0.187,0),(0.70,0.237,0.182,0),(0.77,0.231,0.175,0),(0.85,0.224,0.167,0),(0.92,0.215,0.158,0),(1.00,0.200,0.149,0),(1.08,0.194,0.146,-0.002),(1.20,0.206,0.150,-0.006),(1.32,0.226,0.153,-0.006),(1.41,0.222,0.140,0.000),(1.475,0.160,0.112,0.006),(1.515,0.092,0.082,0.010)]
+tunic = join(pleated(_T,0.0075,13,64,2.0), arms_([0.032,0.090,0.108,0.114,0.110,0.102,0.096])) | bind(p, _all+["arm_l","arm_r"]) | linen(cloth_c)
+hem = band(_T,0.565,0.600,0.012,64) | bind(p, _low) | linen("#4c3423")
+neck_b = join(usek(0.35,1.15,0.016) | scale(1.12,1.16,1) | move(0,-0.002,0.016)) | bind(p, "chest") | linen("#4c3423")
+pats = join(patch_(_T,1.235,-30,12,0.042), patch_(_T,0.700,20,11,0.044)) | bind(p, _all) | linen("#b98a3a")
+pats_b = join(patch_(_T,0.800,-34,10,0.036), patch_(_T,0.690,118,12,0.045), patch_(_T,1.300,27,8,0.030)) | bind(p, _all) | linen("#3f6a6c")
+pats_c = join([tube([onto(_T,q[0]+0.8*q[3]*s,q[1]-q[2]*0.8+q[2]*1.6*k/4+(0),0.0175) for k in range(5)],0.0024,segs=5) for q in ((1.235,-30,12,0.042),(0.700,20,11,0.044),(0.800,-34,10,0.036),(1.300,27,8,0.030)) for s in (-1,1)]) | bind(p, _all) | linen("#eadfc8")
+cuffs_ = both(join(tube([(0.318,0.0035,1.352),(0.346,0.0045,1.326)],[0.1010,0.1000],segs=18), tube([(0.340,0.004,1.330),(0.392,0.006,1.280),(0.440,0.003,1.222)],[0.080,0.073,0.066],segs=16))) | bind(p, ["arm_l","arm_r","forearm_l","forearm_r"]) | linen("#d8cbb0")
+_B = [(0.95,0.214,0.156,0),(1.02,0.203,0.152,0),(1.10,0.198,0.149,-0.003)]
+belt = join([band(_B,0.990+0.024*k,1.014+0.024*k,0.012+0.005*(k%2)) for k in range(3)]) | bind(p, ["hips","spine"]) | mat("rope", color="#c2a878", roughness=0.9)
+sash = join([tube(spline([(0.070+0.016*s,-0.160,1.020),(0.076+0.028*s,-0.186,0.960),(0.078+0.034*s,-0.196,0.860-0.03*s)],3),[0.0095,0.0095,0.0095,0.0095,0.0095,0.0095,0.0140],segs=7) for s in (-1,1)]+[sphere(0.022,segs=12,rings=9) | scale(1.2,0.8,1) | move(0.070,-0.166,1.028)]) | bind(p, "hips") | mat("rope", color="#c2a878", roughness=0.9)
+garment = join(both(tube([(0.090,0,0.95),(0.112,-0.004,0.74),(0.114,-0.006,0.52),(0.110,0.000,0.44)],[0.104,0.100,0.098,0.090],segs=18)), loft([ring(0.80,0.165,0.112), ring(0.95,0.165,0.114), ring(1.035,0.150,0.106)])) | bind(p, _low) | linen("#574a3f")
+# leg wraps, wound to the knee
+def _lw(k) = tube([(lerp(0.112,0.100,k/7),lerp(-0.002,0.007,k/7),0.475-0.041*k),(lerp(0.112,0.100,(k+1.15)/7),lerp(-0.002,0.007,(k+1.15)/7),0.475-0.041*(k+1.15))],[0.0915-0.0035*k,0.0885-0.0035*k],segs=18)
+wraps = both(join([_lw(k) for k in (0,2,4,6)])) | bind(p, ["shin_l","shin_r"]) | linen("#cfc0a2")
+wraps_b = both(join([_lw(k) for k in (1,3,5)])) | bind(p, ["shin_l","shin_r"]) | linen("#a99878")
+skin_feet = shoes("#4a3324",0.21,0.012)
+# the empty load frame: two ash poles, rungs, a shelf, ropes
+_y = 0.245
+frame = join(both(tube([(0.150,_y,0.780),(0.168,_y-0.006,1.300),(0.186,_y+0.010,1.800)],[0.0155,0.0160,0.0135],segs=10)), [tube([(-w,_y+dy,z),(w,_y+dy,z)],0.0115,segs=8) for z,w,dy in ((0.930,0.176,0),(1.160,0.184,-0.002),(1.420,0.192,0),(1.690,0.202,0.006))], both(tube([(0.154,_y,0.840),(0.140,_y+0.200,0.850)],0.0130,segs=8)), both(tube([(0.158,_y,1.080),(0.142,_y+0.185,0.856)],0.0085,segs=7)), [tube([(-0.172,_y+0.050+0.060*k,0.856),(0.172,_y+0.050+0.060*k,0.856)],0.0105,segs=8) for k in range(3)]) | bind(p, "chest") | timber("#9a7046")
+def _tie(x, y, z) = join([torus(0.0200,0.0058,segs=14,rings=6) | rot(35*s,0,0) | move(x,y,z) for s in (-1,1)])
+ropes = join(both(join([_tie(w-0.012,_y+dy,z) for z,w,dy in ((0.930,0.166,0),(1.160,0.174,-0.002),(1.420,0.184,0),(1.690,0.194,0.006))])), [tube([(0.160*s,_y-0.004,1.170),(-0.168*s,_y-0.004,1.412)],0.0062,segs=6) for s in (-1,1)], torus(0.074,0.0095,segs=26,rings=7) | rot(90,0,0) | move(0.105,_y+0.030,1.595), torus(0.068,0.0095,segs=26,rings=7) | rot(84,0,6) | move(0.105,_y+0.044,1.588), torus(0.078,0.0095,segs=26,rings=7) | rot(96,0,-4) | move(0.108,_y+0.052,1.592), tube([(0.105,_y+0.010,1.690),(0.105,_y+0.046,1.660),(0.105,_y+0.060,1.640)],0.0085,segs=7)) | bind(p, "chest") | mat("rope", color="#c2a878", roughness=0.9)
+pad = both(sheet(rows=[[(0.140+0.034*u*1.0,q[0],q[1]) for u in (-1,-0.5,0,0.5,1)] for q in spline([(0.232,1.400),(0.140,1.512),(0.020,1.568),(-0.100,1.500),(-0.166,1.380),(-0.172,1.240),(-0.130,1.120)],3)], t=0.013)) | bind(p, ["chest","spine"]) | mat("leather", color="#7a5230", roughness=0.85)
+pad_b = both(tube(spline([(0.140,-0.140,1.130),(0.205,-0.070,1.070),(0.222,0.060,1.050),(0.176,0.128,1.050)],3),0.0090,segs=7)) | bind(p, ["spine","chest"]) | mat("rope", color="#c2a878", roughness=0.9)

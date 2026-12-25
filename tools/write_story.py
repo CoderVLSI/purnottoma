@@ -32,7 +32,7 @@ MOON = {"sky": {"top": "#060a2a", "mid": "#28205e", "horizon": "#a0609a", "below
 sets = {"void": VOID, "void_stars": STARS, "first_fire": FIRE, "first_sea": SEA, "village_morning": VILLAGE, "village_dusk": DUSK, "village_night": NIGHT, "moon_lake": MOON}
 
 def person(m, at, yaw, clip="idle", **k):
-    return {"model": m, "at": at, "yaw": yaw, "clip": clip, "snap": True, "rim": 0.3, "scale": 0.68 if m == "kanu" else 1.0, "offset": round((len(m) * 7 + at[0]) % 3, 2), **k}
+    return {"model": m, "at": at, "yaw": yaw, "clip": clip, "snap": True, "rim": 0.3, "scale": 0.68 if m in ("kanu", "chhoti") else 1.0, "offset": round((len(m) * 7 + at[0]) % 3, 2), **k}
 
 creation = {"shots": [
  {"set": "void", "music": "vaikuntha", "dur": 10, "fade_in": 2.5, "cam": cam([0, 1.5, 9], [0, 1.5, 7.5], [0, 1.6, 0], [0, 1.6, 0]),
@@ -135,7 +135,7 @@ for n, st, who, kneel, title, src, q, ans, others in T:
     him = {"model": W2, "at": at(1.1, 0, -0.5), "yaw": -38, "clip": "bless", "snap": True, "rim": 0.45}
     pre = f"te{n}"
     risen = {**asker, "clip": "bless" if who != "deva_king" else "idle", "yaw": 62}
-    crowd = [{"model": m, "name": f"o{i}", "at": at(-2.5 - 1.2 * i, 0, -0.9 - 0.5 * i), "yaw": 60, "clip": "bless", "snap": True, "rim": 0.3, "offset": 0.8 + i, "scale": 0.68 if m == "kanu" else 1.0} for i, m in enumerate(others)]
+    crowd = [{"model": m, "name": f"o{i}", "at": at(-2.5 - 1.2 * i, 0, -0.9 - 0.5 * i), "yaw": 60, "clip": "bless", "snap": True, "rim": 0.3, "offset": 0.8 + i, "scale": 0.68 if m in ("kanu", "chhoti") else 1.0} for i, m in enumerate(others)]
     teach[f"teach_{n}"] = {"stage": n, "shots": [
       {"set": st, "music": "vaikuntha", "dur": 8, "fade_in": 0.7, "cam": cam(at(0.8, eye + 0.1, 5.2), at(0.35, eye, 2.9), at(-0.75, eye + 1.15, 0.2), at(-0.85, eye - 0.05, 0.2), (44, 34), ease="inout"),
        "title": {"text": title, "sub": src, "at": 0.5, "dur": 4.4, "place": "top"}, "actors": [asker, him] + crowd, "lines": [L(pre + "_q", who if who != "deva" else ("gardener" if n == 5 else "gatekeeper"), q, 1.4)],
@@ -215,6 +215,15 @@ HNIGHT["floors"] = [{**HNIGHT["floors"][0], "radius": 9, "a": "#8a8cb4", "b": "#
 sets["svarga_night"] = HNIGHT
 sets["svarga_day"] = {**json.loads(json.dumps(base["svarga_bright"])), "props": HNIGHT["props"], "floors": [{**HNIGHT["floors"][0], "a": "#cfc4cc", "b": "#a49ccc"}]}
 sets["field_rest"] = json.loads(json.dumps(FNIGHT).replace("ea_deadtree", "ea_tree")); sets["field_rest"]["ground"].update(cracks=0.0, furrows=0.6)      # the same night after a good harvest
+for nm, src in (("peak_night", DARK), ("peak_dawn", PDAWN)):       # the top of a needle of rock: snow, stars, and nothing round it but depth
+    PK = json.loads(json.dumps(PDAWN)); PK["ground"] = {"a": "#c8d0e4", "b": "#e8ecf8", "c": "#7c7c94", "amp": 0.5, "freq": 0.1, "flat": 7, "flat_edge": 11, "seed": 31, "size": 27, "cells": 40}
+    PK["props"] = [{"model": "ea_cliff", "places": [[[-70, -62, -110], 20, 6], [[46, -70, -140], 200, 7], [[-10, -84, -210], 90, 9], [[110, -60, -110], 60, 6]]}, prop("pk_cairn", -4.6, -3.4, 30, 1.1), prop("pk_flag", 4.4, -4.6, 0, 1.0), prop("pk_flag", 6.6, -3.2, 0, 0.85), prop("pk_lamp", 3.1, -2.4, 0, 1.0)]
+    PK["lights"] = [{"at": [3.1, 2.2, -2.2], "color": "#ffb050", "energy": 2.4, "range": 7}]
+    if nm == "peak_night":
+        PK["sky"] = json.loads(json.dumps(DARK["sky"])); PK["sun"] = dict(DARK["sun"], energy=1.0); PK["fill"] = {"dir": [0.4, 0.6, 1], "color": "#ffc890", "energy": 0.6}; PK["ambient"] = "#5a669c"; PK["fog"] = {"color": "#2c3464", "density": 0.006}
+        PK["clouds"][0].update(light="#5a6698", shade="#1c2450", sun="#8090c8")
+        for r in PK["ridges"]: r.update(top="#4c5a90", bottom="#26305c", height=r["height"] * 0.5)
+    sets[nm] = PK
 snow = lambda n=260: fx("petals", count=n, area=[20, 9, 16], pos=[0, 0, -2], color="#ffffff", color2="#d8e4ff", size=0.05, speed=1.4)
 wind = fx("sfx", name="amb_wind", db=-7)
 B8 = f"idle:{BOY}"
@@ -419,6 +428,17 @@ tales["darshan_animishapura"] = {"shots": life("da", [
 for sh in tales["darshan_animishapura"]["shots"][:-1]:      # the lamps burn
     sh["fx"] += [fx("halo", pos=[x, 2.55, z], size=1.1, amount=0.9, rise=0.1) for x, z in ((-3.6, -2.6), (3.9, -3.2))] + [fx("halo", pos=[-13, y, -46], size=r, amount=0.6, rise=0.1) for y, r in ((5, 17), (11, 13), (16, 8))]
 
+# he has kept silent for sixty years, and he keeps silent now: it is the mountain that answers
+tales["darshan_shikharapura"] = {"shots": life("ds", [
+    ("peak_night", "wide", "nihshabda", W2, [("narrator", "The horns were still. Beyond the gorge, upon the needle, someone was still awake who had not blown one.")], {"shot": {**card("What the Silent Man Heard", "in Shikharapura, the City That Answers")}}),
+    ("peak_night", "right", "nihshabda", W2, [(W2, "Sixty years, grandfather. Everyone here calls, and waits for the answer. And you?")], {}),
+    ("peak_night", "left", "nihshabda", W2, [("narrator", "The old man put a finger to his lips. Then he pointed: not at the mountain. At the traveller.")], {}),
+    ("peak_night", "right", "nihshabda", W2, [(W2, "Yes. You were the only one who asked who it is that answers.")], turning),
+    ("peak_night", "wide", None, None, [("narrator", "So that was the one note more. It had been there every time. People had only been too glad of their own voice to notice.")], {**shown([{"model": "nihshabda", "at": [-1.5, 0, 0.9], "yaw": 130, "clip": "bless", "snap": True, "rim": 0.5}]), **reveal(cam([-3.4, 1.7, 7.0], [-2.4, 1.75, 5.9], [-0.1, 1.15, 0], [0.0, 1.25, 0], (46, 42)), "Darshan", "the beholding")}),
+    ("peak_night", "two", "nihshabda:bless", P, [("nihshabda", "Oh."), (P, "That was very well said.")], {}),
+    ("peak_dawn", "leave", "nihshabda:bless", None, [("narrator", "It was the only word that he spoke in sixty years, and nobody else heard it. In the morning they brought him tea. He was listening, as always. But now he was smiling, like someone who has been answered.")], {}),
+])}
+
 # ---- Anapaya, his consort: he goes, and she is why someone still dares to call
 A = "anapaya"
 tales["anapaya"] = {"shots": life("an", [
@@ -453,9 +473,9 @@ W = [  # stage, id, name, model, what they suffered, what they say when free
  (3, "raghu", "Raghu", "raghu", "Three harvests gone. I gave my children my share and told them I had eaten.", "Tonight we will all eat, and I will not lie about it."),
  (3, "tara", "Tara", "meera", "I sold my bangles, then the ox, then the seed. There was nothing else to sell.", "One seed was stuck in my hem. Look. One seed."),
  (3, "dada", "Dada Som", "devan", "The young ones left to look for food. I stayed, so someone would be here if they came back.", "Footsteps on the road. I know those footsteps."),
- (4, "hima", "Hima", "amma", "He ate the snow off the mountain. Our spring has been silent for nine years.", "Hush. Listen. Water."),
- (4, "bir", "Bir", "devan", "I carried the sick up here to be safe. I could not carry them all.", "You carried the rest. Then I can put this down."),
- (4, "chhoti", "Chhoti", "kanu", "I told my little sister that the thunder was only a hungry stomach. I was right.", "I will tell her it has eaten now, and gone to sleep."),
+ (4, "hima", "Hima", "hima", "He ate the snow off the mountain. Our spring has been silent for nine years.", "Hush. Listen. Water."),
+ (4, "bir", "Bir", "bir", "I carried the sick up here to be safe. I could not carry them all.", "You carried the rest. Then I can put this down."),
+ (4, "chhoti", "Chhoti", "chhoti", "I told my little sister that the thunder was only a hungry stomach. I was right.", "I will tell her it has eaten now, and gone to sleep."),
  (5, "vanika", "Vanika, a gardener", "deva", "I knew every flower here by name. I am forgetting the names.", "Night jasmine. Sky lotus. I have them. I have them all."),
  (5, "madhu", "Madhu, a singer", "deva", "They did not take my voice. They took the reason for it.", "Give me a moment. There is a song coming."),
  (5, "soma", "Soma, a cupbearer", "deva", "I poured out the last light to a wounded friend. It was not enough.", "Our friend stands up! It was enough. It was only slow."),
@@ -482,9 +502,9 @@ def halves(text):       # two breaths instead of one long line
 extra = {}
 for k, (form, title, pid, need, after, farewell) in enumerate(LEGENDS):
     f, q = forms[form], who[pid]; st = place[f["stage"]]; assert f["index"] == k + 1 and q["stage"] == f["stage"]
-    ox, _, oz = OFF.get(st, [0, 0, 0]); z = 4.4 + oz; m = q["model"]; small = 0.68 if m == "kanu" else 1.0; side = -1 if k % 2 else 1
+    ox, _, oz = OFF.get(st, [0, 0, 0]); z = 4.4 + oz; m = q["model"]; small = 0.68 if m in ("kanu", "chhoti") else 1.0; side = -1 if k % 2 else 1
     at = lambda x, y, zz: [round(x * side + ox, 2), y, round(zz + z, 2)]
-    knee = m in ("meera", "amma", "kanu", "devan", "raghu"); eye = (0.95 if knee else 1.55) * (0.8 if small < 1 else 1)
+    knee = m in ("meera", "amma", "kanu", "devan", "raghu", "hima", "bir", "chhoti"); eye = (0.95 if knee else 1.55) * (0.8 if small < 1 else 1)
     him = lambda x, zz, yaw, clip="bless", **o: {"model": form, "at": at(x, 0, zz), "yaw": yaw * side, "clip": clip, "snap": True, "rim": 0.5, **o}
     one = lambda x, zz, yaw, clip, **o: {"model": m, "name": "soul", "at": at(x, 0, zz), "yaw": yaw * side, "clip": clip, "snap": True, "rim": 0.35, "scale": small, **o}
     dark = {**shades(7, 11 + k, (-8, -7, 8, -2.5)), "rim": 0.7}
@@ -544,12 +564,12 @@ json.dump({"arms": ARMS, "mortals": MORTALS}, open(f"{R}/arms.json", "w"), inden
 cast_file = os.path.join(R, "..", "tools", "voice_cast.json"); V0 = json.load(open(cast_file)); cast = V0["cast"]
 like = lambda a, b: cast.setdefault(a, {**cast[b]})
 for f in forms: like(f, P)
-like("vishvarupa", P); like(W2, P); like("ritambhara", "amma"); like("vriddha", "devan"); like("unmesha", "devan"); cast.setdefault("shore_f", {**cast["meera"], "tag": "[warmly]", "pitch": 0.98}); cast.setdefault("shore_m", {**cast["raghu"], "tag": "[warmly]", "pitch": 1}); cast.setdefault("anapaya", {**cast["meera"], "tag": "[tender]", "pitch": 1.03}); cast.setdefault("narrator_b", {**cast["meera"], "tag": "[warm]", "pitch": 1}); like("nimila", "amma"); like("teacher", "devan"); like("city_king", "raja")
+like("vishvarupa", P); like(W2, P); like("ritambhara", "amma"); like("vriddha", "devan"); like("unmesha", "devan"); cast.setdefault("shore_f", {**cast["meera"], "tag": "[warmly]", "pitch": 0.98}); cast.setdefault("shore_m", {**cast["raghu"], "tag": "[warmly]", "pitch": 1}); cast.setdefault("anapaya", {**cast["meera"], "tag": "[tender]", "pitch": 1.03}); cast.setdefault("narrator_b", {**cast["meera"], "tag": "[warm]", "pitch": 1}); like("nimila", "amma"); like("nihshabda", "devan"); like("teacher", "devan"); like("city_king", "raja")
 for i, q in who.items():
     like(i, q["model"] if q["model"] not in ("deva", "dvara", "usha", "viradeva") else ("gardener" if i in ("vanika", "madhu", "usha", "rani", "megha") else "gatekeeper"))
-old = V0["lines"]; new = {k: v for k, v in old.items() if not k.startswith(("li_", "su_", "dv_", "dn_", "dd_", "da_", "an_", "need_", "after_", "grief_", "thanks_", "vi_"))}
+old = V0["lines"]; new = {k: v for k, v in old.items() if not k.startswith(("li_", "su_", "dv_", "dn_", "dd_", "da_", "ds_", "an_", "need_", "after_", "grief_", "thanks_", "vi_"))}
 for c, v in story["cutscenes"].items():
-    if c.startswith(("life_", "need_", "after_")) or c in ("vishvarupa", "sudurlabha", "darshan_vanapura", "darshan_nadipura", "darshan_dhanyapura", "darshan_animishapura", "anapaya"):
+    if c.startswith(("life_", "need_", "after_")) or c in ("vishvarupa", "sudurlabha", "darshan_vanapura", "darshan_nadipura", "darshan_dhanyapura", "darshan_animishapura", "darshan_shikharapura", "anapaya"):
         for sh in v["shots"]:
             for l in sh.get("lines", []):
                 if l["speaker"] != "sumati": new[l["id"]] = {"speaker": "narrator_b" if l["speaker"] == "narrator" else l["speaker"], "text": l["text"]}      # Sumati speaks with her hands; these scenes have a second narrator

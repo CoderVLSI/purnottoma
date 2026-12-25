@@ -18,7 +18,7 @@ var _ring: MeshInstance3D
 var _smoke: CPUParticles3D
 
 static func height(model: String) -> float:
-	return 0.68 if model == "kanu" else 1.0
+	return 0.68 if model in ["kanu", "chhoti"] else 1.0
 
 func _ready() -> void:
 	var body := Scenery.put(self, info.model, Vector3.ZERO, 0.0, height(info.model))

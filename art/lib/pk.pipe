@@ -1,0 +1,115 @@
+# Shared pieces of Shikharapura, the City That Answers: dark timber with curled beam ends, grey and honey stone, slate weighted with stones, brass horns, ripple rings, knotted cords.
+#include vn
+# --- materials
+def wood(m) = m | smooth(75) | mat("pk_wood",color=(0.27,0.175,0.125),roughness=0.9)
+def beam(m) = m | smooth(75) | mat("pk_beam",color=(0.50,0.315,0.185),roughness=0.85)
+def grey(m) = m | smooth(32) | mat("pk_stone",color=(0.53,0.525,0.52),roughness=0.95)
+def pale(m) = m | smooth(32) | mat("pk_pale",color=(0.68,0.665,0.635),roughness=0.95)
+# round field stones (weights on roofs, boulders): the same grey, soft
+def cobble(m) = m | smooth(85) | mat("pk_pale",color=(0.68,0.665,0.635),roughness=0.95)
+def honey(m) = m | smooth(32) | mat("pk_honey",color=(0.79,0.61,0.39),roughness=0.95)
+# the same honey stone with soft edges, for rubble (half the size)
+def honeys(m) = m | smooth(80) | mat("pk_honey",color=(0.79,0.61,0.39),roughness=0.95)
+def slate(m) = m | smooth(25) | mat("pk_slate",color=(0.285,0.31,0.345),roughness=0.85)
+def slate2(m) = m | smooth(25) | mat("pk_slate2",color=(0.40,0.42,0.445),roughness=0.85)
+def madder(m,a=50) = m | smooth(a) | mat("pk_madder",color=(0.66,0.125,0.11),roughness=0.95)
+def mustard(m,a=50) = m | smooth(a) | mat("pk_mustard",color=(0.90,0.62,0.14),roughness=0.95)
+def teal(m,a=50) = m | smooth(a) | mat("pk_teal",color=(0.05,0.36,0.39),roughness=0.9)
+def wool(m,a=60) = m | smooth(a) | mat("pk_wool",color=(0.94,0.90,0.81),roughness=1)
+# a = 180 for thin rings and wires: a third of the size
+def horn_(m,a=50) = m | smooth(a) | mat("pk_brass",color=(0.96,0.67,0.25),metallic=0.5,roughness=0.33)
+def night(m) = m | mat("pk_dark",color=(0.075,0.055,0.05),roughness=1)
+def glow(m) = m | mat("pk_glow",color=(1,0.78,0.42),emissive=(1,0.62,0.26),emission=1.1)
+def snow(m) = m | smooth(60) | mat("pk_snow",color=(0.93,0.96,1.0),roughness=0.9)
+def pine(m) = m | smooth(50) | mat("pk_pine",color=(0.13,0.30,0.23),roughness=0.95)
+def turf(m) = m | smooth(50) | mat("pk_turf",color=(0.44,0.53,0.22),roughness=1)
+# --- places; rev: a list as it is (s > 0) or turned round
+def rev(q,s) = [q[i if s>0 else len(q)-1-i] for i in range(len(q))]
+def put(p,P) = join([p | move(q[0],q[1],q[2]) for q in P])
+def around(p,n,r=0,k=0) = join([p | move(0,-r,0) | rot(0,0,360*(i+k)/n) for i in range(n)])
+def both(p) = join([p,p | rot(0,0,180)])
+def twin(p) = join([p,p | scale(-1,1,1)])
+def rr(i,a,b,s=0) = a+(b-a)*rand(i,s)
+# a shape drawn in (y,z) and t thick along x, its middle on x = 0; and one drawn in (x,z), front at y = -t
+def prof(q,t) = extrude2d(q,t) | rot(90,0,0) | rot(0,0,90) | move(-t/2,0,0)
+def flat(q,t=0.04) = extrude2d(q,t) | rot(90,0,0)
+# --- the ripple ring, sign of the city: n rings on the plane y = 0 round the origin, the widest r. Echo = ripple
+def ripple(r,n=3,t=0.05,s=20,c=1) = join([torus(r*(i+0.6)/(n-0.4),t*(0.7+0.3*(i+1)/n),segs=max(8,int(s*(i+1.6)/(n+0.6))),rings=3) | rot(90,0,0) for i in range(n)]+([icosphere(r*0.17,1) | scale(1,0.5,1)] if c else []))
+# only the upper part, from a0 to a1 degrees: waves that leave the mouth of a horn
+def waves(r0,dr,n,t=0.05,a0=20,a1=160,m=9) = join([tube([((r0+dr*i)*cos(radians(a0+(a1-a0)*j/m)),0,(r0+dr*i)*sin(radians(a0+(a1-a0)*j/m))) for j in range(m+1)],[t*(0.35+0.65*sin(pi*j/m)) for j in range(m+1)],segs=4) for i in range(n)])
+# --- a horn whose axis P = [(y,z),...] lies in the plane x = 0, radii R, mouth at the end, hollow for the last deep points
+def _tn(P,i) = _un(P[min(i+1,len(P)-1)][0]-P[max(i-1,0)][0],P[min(i+1,len(P)-1)][1]-P[max(i-1,0)][1])
+def _un(a,b) = (a/sqrt(a*a+b*b),b/sqrt(a*a+b*b))
+def _hr(p,t,r,n) = [(r*cos(2*pi*j/n),p[0]-t[1]*r*sin(2*pi*j/n),p[1]+t[0]*r*sin(2*pi*j/n)) for j in range(n)]
+def horn(P,R,n=16,t=0.05,deep=4) = loft([_hr(P[i],_tn(P,i),R[i],n) for i in range(len(P))]+[_hr(P[len(P)-1-j],_tn(P,len(P)-1-j),max(0.01,R[len(P)-1-j]-t),n) for j in range(deep)])
+# the dark in its throat: at point i of the axis
+def throat(P,R,i,n=16,t=0.05) = loft([_hr(P[i],_tn(P,i),R[i]-t*0.9,n),_hr((P[i][0]+_tn(P,i)[0]*0.03,P[i][1]+_tn(P,i)[1]*0.03),_tn(P,i),R[i]-t*0.9,n)])
+# a ring round the horn at point i (whole part i, share f), w wide, o proud
+def _lp(a,b,f) = a+(b-a)*f
+def hband(P,R,u,w,o,n=16) = _hb((_lp(P[int(u)][0],P[int(u)+1][0],u-int(u)),_lp(P[int(u)][1],P[int(u)+1][1],u-int(u))),_un(P[int(u)+1][0]-P[int(u)][0],P[int(u)+1][1]-P[int(u)][1]),_lp(R[int(u)],R[int(u)+1],u-int(u)),(R[int(u)+1]-R[int(u)])/sqrt((P[int(u)+1][0]-P[int(u)][0])**2+(P[int(u)+1][1]-P[int(u)][1])**2),w,o,n)
+def _hb(p,t,r,g,w,o,n) = loft([_hr((p[0]+t[0]*w*q,p[1]+t[1]*w*q),t,r+g*w*q+o*k,n) for (q,k) in ((-0.5,-0.4),(-0.3,1),(0.3,1),(0.5,-0.4))])
+# a plain little horn (for finials, hooks, brackets): up from the origin, curling toward -y; h high, r thick
+def hornlet(h,r,s=6,c=1.0) = tube([(0,0,0),(0,0.05*h*c,0.28*h),(0,0.02*h*c,0.55*h),(0,-0.14*h*c,0.80*h),(0,-0.40*h*c,0.98*h),(0,-0.62*h*c,0.96*h)],[r,r*0.95,r*0.8,r*0.62,r*0.40,r*0.12],segs=s)
+# --- a cord along P, r thick, with knots at the points K
+def cord(P,r=0.03,s=4) = tube(P,r,segs=s)
+def knots(K,r=0.07) = join([icosphere(r,0) | scale(1,1,1.25) | rot(0,0,37*i) | move(K[i][0],K[i][1],K[i][2]) for i in range(len(K))])
+# points of a hanging cord from a to b that sags by f
+def sag(a,b,f,n=8) = [(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n,a[2]+(b[2]-a[2])*i/n-f*4*(i/n)*(1-i/n)) for i in range(n+1)]
+# a tassel of wool hanging from the origin
+def tassel(l,r,s=6) = revolve([(0,0),(r*0.5,-l*0.05),(r*0.6,-l*0.2),(r*0.4,-l*0.28),(r,-l),(0,-l*0.95)],segs=s)
+# --- stone. chip: one stone that stands t out of a wall (plane y = 0), w wide, h high
+def chip(w,h,t,k=0.05) = loft([[(-w/2,0.02,-h/2),(w/2,0.02,-h/2),(w/2,0.02,h/2),(-w/2,0.02,h/2)],[(-w/2+k,-t,-h/2+k),(w/2-k*0.8,-t,-h/2+k*0.7),(w/2-k,-t,h/2-k),(-w/2+k*0.7,-t,h/2-k*0.8)]])
+# a wall face w x h (foot on z = 0) with rows of stones: share f of them stands out
+def rubble(w,h,rows,cols,f=0.5,t=0.06,sd=1) = join([chip(w/cols*rr(i*97+j,0.62,0.94,sd),h/rows*rr(i*31+j*7,0.74,0.92,sd),t*rr(j+i*13,0.6,1.3,sd)) | move(-w/2+w*(j+0.5+(0.22 if i%2 else -0.22)*(1 if (j>0 and j<cols-1) else 0))/cols,0,h*(i+0.5)/rows) for i in range(rows) for j in range(cols) if rand(i*59+j*17,sd)<f])
+# corner stones, long and short, for a block w x d, n rows up to h; o proud
+def quoins(w,d,h,n,o=0.05,a=0.62,b=0.36) = join([box((a if i%2 else b)+o,(b if i%2 else a)+o,h/n*0.93,z0=h*i/n) | move(sx*(w/2+o-((a if i%2 else b)+o)/2),sy*(d/2+o-((b if i%2 else a)+o)/2),0) for i in range(n) for sx in (-1,1) for sy in (-1,1)])
+# a block that leans in: at the foot w x d, at the top less by q on every side
+def batter(w,d,h,q=0.1,z0=0) = loft([(z0,[(-w/2,-d/2),(w/2,-d/2),(w/2,d/2),(-w/2,d/2)]),(z0+h,[(-w/2+q,-d/2+q),(w/2-q,-d/2+q),(w/2-q,d/2-q),(-w/2+q,d/2-q)])])
+# a round field stone, flat below or not: r wide, k = its height share
+def rock(r,sd=1,k=0.6,m=0) = icosphere(r,m) | scale(1,rr(sd,0.72,0.95),k) | rot(rr(sd+3,-14,14),rr(sd+5,-14,14),360*rand(sd+9))
+# steps toward -y from z = h down to 0: n steps, w wide, the upper edge at y = 0
+def steps(w,n,h,run=0.36) = join([box(w,run*(n-k),h*(k+1)/(n+1),z0=0) | move(0,-run*(n-k)/2,0) for k in range(n)])
+# --- slate roofs. A slope lies flat: eave (width W0) on y = 0, ridge (width W1) on y = Y; K courses of about n slates. o = 0 or 1: only every other course (for two colours)
+def _hw(W0,W1,Y,v) = (W0+(W1-W0)*max(0,v)/Y)/2
+def _cx(h,i,n,sd) = -h+2*h*(i+(0 if (i==0 or i==n) else rr(i*7+n,-0.24,0.24,sd)))/n
+def _crs(W0,W1,Y,k,K,n,t,sd) = extrude2d([(_cx(_hw(W0,W1,Y,Y*k/K),i+e,n,sd+k),Y*k/K-Y/K*0.30*rand(i*5+k,sd)) for i in range(n) for e in (0,1)]+[(_hw(W0,W1,Y,Y*min(1,(k+1.1)/K)),Y*min(1,(k+1.1)/K)),(-_hw(W0,W1,Y,Y*min(1,(k+1.1)/K)),Y*min(1,(k+1.1)/K))],t) | move(0,-Y*k/K,0) | rot(-degrees(atan2(t*1.5,Y/K)),0,0) | move(0,Y*k/K,t*1.2)
+def slates(W0,W1,Y,K=5,n=12,sd=1,o=-1,t=0.06) = join([_crs(W0,W1,Y,k,K,max(3,int(n*_hw(W0,W1,Y,Y*k/K)*2/W0+0.5)),t,sd) for k in range(K) if o<0 or k%2==o])
+# snow on such a slope: from the ridge down to share e of the way from the eave, with tongues; q thick
+def _sv(Y,i,e,sd) = Y*e*(1-0.95*cos(pi*i/2+pi/4)*rr(int(i/4),0.45,1.15,sd))
+def snowp(W0,W1,Y,n=6,e=0.16,q=0.13,sd=1,z=0.13) = extrude2d([(_hw(W0,W1,Y,_sv(Y,i,e,sd))*0.985*(i/(2*n)-1+(rr(i,-0.12,0.12,sd)/n if (i>0 and i<4*n) else 0)),_sv(Y,i,e,sd)) for i in range(4*n+1)]+[(_hw(W0,W1,Y,Y),Y),(-_hw(W0,W1,Y,Y),Y)],q) | move(0,0,z)
+# stones that hold the slates down: rows at shares V of the slope; and the poles below them
+def weights(W0,W1,Y,V=(0.3,0.75),n=7,r=0.2,sd=1) = join([rock(r*rr(i,0.75,1.2,sd),i+sd*3+int(v*90),0.62) | move((2*(i+0.5)/n-1+rr(i,-0.05,0.05,sd))*_hw(W0,W1,Y,Y*v)*0.96,Y*v+0.12*r,0.10+r*0.55) for v in V for i in range(n)])
+def poles(W0,W1,Y,V=(0.3,0.75),r=0.05) = join([cyl(r,_hw(W0,W1,Y,Y*v)*2+0.16,segs=5,axis=x) | move(0,Y*v-0.14,0.17+r) for v in V])
+# lay a slope: pitch a degrees, its eave at y = -y0, height z. And the length of the slope for a depth d
+def lay(m,a,y0,z) = m | rot(a,0,0) | move(0,-y0,z)
+def slen(d,a) = d/cos(radians(a))
+# the wooden body below a gabled roof: w long (x), eaves at +-y0, foot at z
+def attic(w,y0,z,a,t=0) = prof([(-y0,z),(y0,z),(0,z+y0*tan(radians(a)))],w-t)
+# gable boards that cross at the ridge and end in two horns: at x, eaves at +-y0
+def barge(y0,z,a,b=0.16,t=0.09,h=0.7) = join([prof(rev([(-y0*s*1.04,z-0.04*y0*tan(radians(a))-b*0.6),(-y0*s*1.04,z-0.04*y0*tan(radians(a))+b*0.75),(0,z+y0*tan(radians(a))+b*0.75),(s*h*0.42,z+(y0+h*0.42)*tan(radians(a))+b*0.55),(s*h*0.58,z+y0*tan(radians(a))+h*1.02),(s*h*0.44,z+y0*tan(radians(a))+h*1.32),(s*h*0.84,z+y0*tan(radians(a))+h*0.86),(s*h*0.66,z+y0*tan(radians(a))+h*0.22),(0,z+y0*tan(radians(a))-b*0.6)],s),t) | move(0.02*s,0,0) for s in (-1,1)])
+# ridge stones along x, w long, at height z
+def ridges(w,z,n=9,s=0.34,h=0.16,sd=1) = join([box(w/n*0.96,s*rr(i,0.85,1.15,sd),h*rr(i+4,0.8,1.25,sd)) | rot(0,rr(i+7,-3,3,sd),rr(i+2,-6,6,sd)) | move(-w/2+w*(i+0.5)/n,0,z) for i in range(n)])
+# --- timber. A beam end that curls like a horn: from y = 0 out to y = -l, h high, t wide, upper edge on z = 0
+def curl(l,h,t) = prof(rev([(0.05,-h),(-l*0.50,-h*0.94),(-l*0.80,-h*0.40),(-l*0.94,-h*0.46),(-l*0.90,-h*0.96),(-l*1.10,-h*0.74),(-l*1.08,-h*0.14),(-l*0.86,0),(0.05,0)],-1),t)
+def curls(x0,x1,n,l,h,t) = join([curl(l,h,t) | move(x0+(x1-x0)*i/(n-1),0,0) for i in range(n)])
+# a ring of beams round a block w x d at height z, s thick, the ends stand out by o
+def tband(w,d,z,s=0.22,o=0.28) = join([box(w+2*o,s,s,z0=z) | move(0,q*(d/2),0) for q in (-1,1)]+[box(s,d+2*o,s*0.94,z0=z+s*0.05) | move(q*(w/2),0,0) for q in (-1,1)])
+# a square post with a bracket that spreads like two horns
+def post(h,s=0.2,b=0.5) = join([box(s*1.5,s*1.5,h*0.05,z0=0),box(s,s,h*0.9,z0=0.03),flat([(-b,h),(-b*1.02,h-s*0.55),(-b*0.78,h-s*0.72),(-b*0.45,h-s*1.0),(-s*0.55,h-s*2.1),(s*0.55,h-s*2.1),(b*0.45,h-s*1.0),(b*0.78,h-s*0.72),(b*1.02,h-s*0.55),(b,h)],s*0.9) | move(0,s*0.45,0)])
+# a railing along x, w wide, h high, n fields; the rings of its fields are ringsr (another colour)
+def rail(w,h,n,s=0.09) = join([box(w,s*1.2,s,z0=h-s),box(w,s,s*0.8,z0=h*0.16)]+[box(s,s,h*0.98,z0=0) | move(-w/2+s/2+(w-s)*i/n,0,0) for i in range(n+1)])
+def ringsr(w,h,n,s=0.09,t=0.028,m=10) = join([torus((h*0.72-s)/2,t,segs=m,rings=3) | rot(90,0,0) | move(-w/2+s/2+(w-s)*(i+0.5)/n,0,h*0.58-s*0.45) for i in range(n)])
+# --- windows and doors on the plane y = 0 (foot on z = 0): the pane glows, the frame leans in a little and wears a lintel with horn ends
+def wq(w,h) = [(-w/2,0),(w/2,0),(w*0.44,h),(-w*0.44,h)]
+def wing(w,h,t=0.05) = flat(wq(w,h),t)
+def winf(w,h,b=0.11,t=0.14,m=1) = join([flat(rev([(s*w*0.5,-0.02),(s*(w*0.5+b),-0.02),(s*(w*0.44+b),h+0.02),(s*w*0.44,h+0.02)],s),t) for s in (-1,1)]+[flat([(-w*0.5-b*2.2,-b*0.9),(w*0.5+b*2.2,-b*0.9),(w*0.5+b*2.2,b*0.1),(-w*0.5-b*2.2,b*0.1)],t*1.7),
+ flat([(-w*0.5-b*2.0,h),(w*0.5+b*2.0,h),(w*0.5+b*3.3,h+b*1.3),(w*0.5+b*3.2,h+b*2.7),(w*0.5+b*2.1,h+b*1.6),(-w*0.5-b*2.1,h+b*1.6),(-w*0.5-b*3.2,h+b*2.7),(-w*0.5-b*3.3,h+b*1.3)],t*1.4)]
+ +([box(0.05,0.05,h,z0=0) | move(w*(j/m-0.5)*0.94,-t*0.45,0) for j in range(1,m)]+[box(w*0.94,0.05,0.05,z0=h*0.62) | move(0,-t*0.45,0)] if m>1 else []))
+# a light window frame for the back and far places: a third smaller
+def winl(w,h,b=0.11,t=0.14) = join([flat(rev([(-w*0.5-b,0),(-w*0.44-b*1.6,h+b*1.4),(w*0.44+b*1.6,h+b*1.4),(w*0.5+b,0),(w*0.5,0),(w*0.44,h),(-w*0.44,h),(-w*0.5,0)],-1),t),box(w+b*4,t*1.7,b,z0=-b*0.9) | move(0,-t*0.85,0)])
+# snow on a sill or a beam: w wide, d deep, upper face; on the origin
+def snowb(w,d,q=0.09) = loft([(0,[(-w/2,-d/2),(w/2,-d/2),(w/2,d/2),(-w/2,d/2)]),(q,[(-w/2+q*0.6,-d/2+q*0.5),(w/2-q*0.6,-d/2+q*0.5),(w/2-q*0.6,d/2-q*0.2),(-w/2+q*0.6,d/2-q*0.2)])])
+# --- cloth: a hanging banner w wide, l long from z = 0 down on y = 0, slightly blown by b toward -y, ends in a point of depth p
+def banner(w,l,b=0.12,p=0.3,m=5,t=0.02) = sheet(rows=[[(w*v,-b*sin(2.6*i/m)*(0.6+0.8*abs(v)),-l*i/m-(p*(1-2*abs(v)) if i==m else 0)) for v in (-0.5,0,0.5)] for i in range(m+1)],t=t)
+# an awning of felt: w wide, d out toward -y, falling by f, straight hem with n tongues
+def awn(w,d,f,n=6,hem=0.2,t=0.03) = sheet(rows=[[(x,-d*v,-f*v**0.85) for x in [w*(i/(2*n)-0.5) for i in range(2*n+1)]] for v in (0,0.5,1)]+[[(w*(i/(2*n)-0.5),-d*1.02,-f-hem*(1 if i%2 else 0.35)) for i in range(2*n+1)]],t=t)

@@ -1,0 +1,8 @@
+# A great round boulder, 2.2 m across, with moss and a few small stones at its foot
+#include pk
+def f(a,b) = 1+0.055*sin(2*a+1.1)+0.045*sin(3*a-0.7+2*b)+0.04*sin(5*a+3*b)+0.05*sin(3.1*b+a)
+def pt(j,b,o=0,n=16) = ((1.02*f(2*pi*j/n,b)+o)*max(0.0,cos(b))**0.72*cos(2*pi*j/n),(0.95*f(2*pi*j/n,b)+o)*max(0.0,cos(b))**0.72*sin(2*pi*j/n),0.80+(0.92*f(2*pi*j/n*(1 if cos(b)>0.1 else 0),b)+o)*sin(b))
+rock_ = join([loft([[pt(j,b) for j in range(16)] for b in (-1.15,-0.85,-0.5,-0.15,0.2,0.52,0.82,1.08,1.32)]+[[(0.02,0.0,1.80)]])]+[rock(r,s,0.7,1 if r>0.25 else 0) | move(x,y,0.08) for (r,s,x,y) in ((0.30,3,0.92,-0.72),(0.20,6,0.52,-1.05),(0.24,9,-1.02,0.55))]) | smooth(16) | mat("pk_stone",color=(0.53,0.525,0.52),roughness=0.95)
+def patch(j0,b0,r,s,n=7) = loft([[pt(j0+q*r/0.39*(0.55+0.9*rand(i,s))*cos(2*pi*i/n),b0+q*r*(0.55+0.9*rand(i+9,s))*sin(2*pi*i/n),o) for i in range(n)] for (q,o) in ((1.0,-0.03),(0.8,0.018))]+[[pt(j0,b0,0.045)]])
+moss_ = turf(join([patch(j,b,r,s) for (j,b,r,s) in ((2.5,0.80,0.36,1),(4.3,0.38,0.20,2),(9.5,0.85,0.34,4),(13.2,0.72,0.30,7))]))
+snow_ = snow(loft([[pt(j,b+0.10*(rand(j,5)-0.5)*k,o) for j in range(16)] for (b,o,k) in ((0.70,-0.04,1),(0.80,0.06,1),(1.15,0.11,0))]+[[(0.02,0,1.91)]]))

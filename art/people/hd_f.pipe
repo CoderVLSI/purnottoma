@@ -1,0 +1,56 @@
+# A herder woman of the high pastures: a long blue-green felt coat lined with fur over a striped skirt, a tall fur-edged cap with ear flaps, two plaits, rope and horn at the belt.
+skin_c = "#b97d52"
+blush_c = "#bc6e4e"
+cloth_c = "#23656b"
+sash_c = "#a8322c"
+gold_c = "#d9a441"
+hair_c = "#201511"
+lip_c = "#ab5043"
+eye_c = "#4b3216"
+crown_n = 0
+hair_len = 0
+_w = 2
+_fem = 1
+_eye = 1.02
+_round = 1.08
+bulk = 0.94
+#--- parts
+#include mt
+skin_body = mbody()
+_U = [(0.130,0.244,0.204,0.006),(0.25,0.236,0.194,0.005),(few(0.40,0.36),few(0.222,0.200),few(0.176,0.156),0.003),(few(0.55,0.45),few(0.206,0.170),few(0.156,0.130),0)]
+skirt = pleated(_U,0.0050,14,few(56,24),40) | bind(p, _low) | wool("#e9dfc9")
+skirt_b = few(join(band(_U,0.130,0.165,0.009,56),band(_U,0.200,0.225,0.009,56)), band(_U,0.130,0.185,0.010)) | bind(p, _low) | wool("#a8322c")
+skirt_c = few(band(_U,0.168,0.197,0.008,56), nil()) | bind(p, _low) | wool("#e2a83a")
+_G = [(0.350,0.254,0.202,0.004),(0.45,0.244,0.190,0.003),(0.60,0.232,0.174,0.001),(0.80,0.216,0.154,0),(0.93,0.200,0.138,0),(1.05,0.160,0.119,0),(1.16,0.156,0.118,-0.002),(1.30,0.182,0.138,-0.010),(1.40,0.184,0.131,-0.002),(1.470,0.131,0.100,0.006),(1.515,0.080,0.075,0.010)]
+coat = pleated(_G,0.0050,10,48,2.0) | bind(p, _all) | cloth(cloth_c)
+sleeve = longs([0.028,0.064,0.076,0.078,0.076,0.074,0.071,0.068,0.064,0.061,0.058]) | cloth(cloth_c)
+cuff_ = few(both(join([icosphere(0.020*(0.85+0.3*rand(i)),1) | rot(50*rand(i),40*rand(i+4),0) | move(0.057*cos(2*pi*i/11),0.057*sin(2*pi*i/11),0) for i in range(11)]) | rot(0,-37,0) | move(0.535,-0.012,1.093)), both(torus(0.056,0.017,segs=7,rings=3) | rot(0,-37,0) | move(0.535,-0.012,1.093))) | bind(p, ["forearm_l","forearm_r"]) | fur_("#ddc9a6")
+hem_f = few(join(fluff((0.250,0.198),0.027,38,0.352,0.004), band(_G,0.348,0.370,0.010)), band(_G,0.340,0.390,0.018)) | bind(p, _low) | fur_("#ddc9a6")
+# fur down the middle, brass clasps on it, woven bands beside it
+front_f = few(join([icosphere(0.021*(0.85+0.35*rand(i)),1) | rot(50*rand(i),40*rand(i+4),0) | move(0.007*(1-2*(i%2)),on(_G,z,0,0.010)[1],z) for i,z in zip(range(43),[0.37+0.026*k for k in range(43)])]), sheet(rows=[[on(_G,z,x*0.13,0.020) for x in (-1,1)] for z in (1.44,1.3,1.1,0.95,0.7,0.36)], t=0.014)) | bind(p, _all) | fur_("#ddc9a6")
+front_b = few(join([sheet(rows=[[on(_G,z,s*(0.27+0.06*x),0.010) for x in (-1,0,1)] for z in (1.44,1.36,1.28,1.2,1.12,1.05,0.95,0.85,0.7,0.55,0.38)], t=0.010) for s in (-1,1)]), nil()) | bind(p, _all) | wool("#e2a83a")
+clasps = few(join([ripple(0.024,0.0042,2) | move(0,on(_G,z,0,0.036)[1],z) for z in (1.355,1.265,1.175)]), nil()) | bind(p, _top) | silver()
+girdle = band([(0.95,0.200,0.142,0),(1.02,0.182,0.135,0),(1.09,0.166,0.127,0)],0.965,1.065,0.024) | bind(p, ["hips","spine"]) | cloth(sash_c)
+cord_a = join([knotted([on(_G,z,a,0.040+0.02*(1.03-z)) for z in (1.03,0.93,0.84,0.74,0.66)],0.0065,few((1,2,3),(2,))) for a in (0.20,0.31)]) | bind(p, _low) | rope_("#efe6d2")
+collar = few(join(tufts(34,0.60,0.031,0,360), cord(0.60,0.024,24)), cord(0.60,0.044,10)) | bind(p, "chest") | fur_("#ddc9a6")
+beads = few(join([sphere(0.0100+0.002*(i%2),segs=10,rings=8,at=(0.122*sin(radians(a)),-0.050-0.118*cos(radians(a)),1.470-0.085*max(0,cos(radians(a))))) for i,a in zip(range(11),range(-60,61,12))]), nil()) | bind(p, "chest") | mat("amber", color="#e08a24", roughness=0.3)
+under = both(tube([(0.085,0,0.90),(0.100,0,0.55),(0.100,0.004,0.24)],[0.095,0.085,0.070],segs=few(10,6))) | bind(p, _low) | wool("#e9dfc9")
+garment = under
+skin_feet = boots("#6b4a34",0.22)
+sole = soles()
+# the rope, coiled and hung from the belt; the horn on the other side
+def _cl(m) = m | rot(0,90,0) | rot(0,-9,8) | move(-0.262,-0.010,0.850) | bind(p, "hips")
+rope = few(join([torus(0.098-0.008*(k%2),0.0115,segs=26,rings=7) | rot(5*(k%3)-5,4*(k%2),0) | move(0.004*k,0,0.013*k-0.022) for k in range(5)]), torus(0.095,0.030,segs=9,rings=4)) | _cl() | rope_()
+rope_b = few(join([torus(0.036,0.0105,segs=16,rings=6) | rot(0,90,0) | move(-0.100,0.0+0.014*k,0.004) for k in (-1,0,1)]), nil()) | _cl() | rope_("#b89a62")
+def _hg(m) = m | rot(-14,0,-10) | scale(0.90) | move(0.252,-0.020,0.850) | bind(p, "hips")
+horn = horn_() | _hg() | mat("horn", color="#5a4030", roughness=0.4)
+horn_m = horn_b() | _hg() | brass()
+horn_c = join([tube([q,(0.222,-0.020,1.000)],0.0055,segs=few(6,3)) for q in ((0.252,0.080,0.912),(0.242,-0.095,0.868))]) | bind(p, "hips") | rope_("#e2a83a")
+_pl = _curve([(0.086,0.010,1.690),(0.100,0.000,1.620),(0.114,-0.070,1.555),(0.112,-0.150,1.480),(0.104,-0.186,1.390),(0.098,-0.192,1.290),(0.096,-0.190,1.180)],3)
+hair = join(cap(0.112), both(plait(_pl,0.0225)), few(combed(3), nil())) | bind(p, ["head","neck","chest"]) | mat("hair", color=hair_c, roughness=0.5)
+ties = both(tassel((0.096,-0.192,1.168),0.055,0.013)) | bind(p, "chest") | wool("#e2a83a")
+# the cap
+capf = join(sphere(1,segs=few(28,12),rings=few(18,7)) | scale(0.112,0.121,0.185) | move(0,0.016,1.805) | cut(box(0.5,0.6,0.4,at=(0,0,1.590)))) | hd() | wool("#dc9a2c")
+capf_b = few(join([torus(1,0.05,segs=32,rings=6) | scale(0.1125*cos(asin(h/0.185)),0.1215*cos(asin(h/0.185)),0.15) | move(0,0.016,1.805+h) for h in (0.075,0.105)]+[tassel((0,0.016,2.000),0.050,0.014)]), nil()) | hd() | wool("#a8322c")
+capf_f = join(fluff((0.112,0.122),0.030,30,1.820,0.014,-7), torus(1,0.22,segs=few(28,14),rings=few(8,4)) | scale(0.110,0.120,0.110) | move(0,0.014,0) | rot(-7,0,0) | move(0,0,1.820), both(sheet(rows=[[(0.102+0.012*sin(pi*v),0.012+x*0.034*(1-0.45*v*v),1.810-0.130*v) for x in (-1,-0.33,0.33,1)] for v in few((0,0.3,0.6,0.85,1),(0,1))], t=0.022))) | hd() | fur_("#8c6844")
+brows = hairy(_brw(0.0035,0.95,0.001))

@@ -1,0 +1,59 @@
+# Guddu, a child of the mountain. The game shows the child at two thirds of a grown height: a huge woollen cap with ear flaps, a coat with sleeves that swallow the hands, a scarf twice round.
+skin_c = "#99633f"
+blush_c = "#a45a3d"
+cloth_c = "#d8962c"
+sash_c = "#a8322c"
+gold_c = "#d9a441"
+hair_c = "#1f1511"
+lip_c = "#a34e43"
+eye_c = "#4a2d14"
+crown_n = 0
+hair_len = 0
+_w = 2
+_fem = 1
+_eye = 1.20
+_round = 1.18
+bulk = 0.90
+#--- parts
+def hd(m) = bind(m | move(0,0.004,-1.605) | scale(1.23) | move(0,0,1.592), p, "head")
+#include mt
+face = few(join([sphere(0.108,segs=36,rings=24) | scale(0.86,0.95,1.06) | move(0,0,1.737), sphere(0.078,segs=28,rings=18) | scale(1.13,0.95,0.90) | move(0,-0.024,1.685), sphere(0.022,segs=16,rings=10) | scale(1.2,0.8,0.7) | move(0,-0.073,1.633),
+  both(sphere(0.041,segs=18,rings=12) | scale(1.05,0.76,1.0) | move(0.045,-0.052,1.683)), tube([(0,-0.0990,1.735),(0,-0.1090,1.7130),(0,-0.1060,1.7060)],[0.0060,0.0100,0.0080],segs=12), both(sphere(0.026,segs=14,rings=10) | scale(0.42,0.80,1.25) | move(0.092,0.006,1.714))]) | remesh(0.0140) | subsurf(1), join(_fc) | remesh(0.0225)) | hd() | _glow()
+cheeks = both(sphere(1,segs=few(20,7),rings=few(12,4)) | scale(0.0200,0.0055,0.0150) | rot(6,0,32) | move(0.0530,-0.0780,1.6850)) | hd() | mat("blush", color=blush_c, roughness=0.55, subsurface=0.3)
+lips = few(join(_lipu(0.85),_lipl(0.9)) | scale(0.86,1,1) | move(0,-0.0020,0.0015), sphere(1,segs=8,rings=4) | scale(0.019,0.006,0.007) | move(0,-0.0995,1.6775)) | hd() | mat("lips", color=lip_c, roughness=0.35)
+lids = few(_lash(0.75,0.000), _lash(0.9,0)) | hd() | mat("lash", color="#1c1210", roughness=0.5)
+brows = hairy(_brw(0.0055,0.95,0.0040))
+skin_body = mbody()
+_G = [(0.460,0.272,0.216,0.002),(0.56,0.264,0.206,0.001),(0.70,0.250,0.190,0),(0.85,0.234,0.170,0),(1.00,0.208,0.150,0),(1.15,0.196,0.144,-0.002),(1.30,0.196,0.142,-0.004),(1.40,0.186,0.134,0),(1.470,0.130,0.100,0.006),(1.512,0.080,0.076,0.010)]
+coat = pleated(_G,0.0055,10,48,2.0) | bind(p, _all) | cloth(cloth_c)
+sleeve = both(tube([_al[i] for i in _ai], [[0.030,0.066,0.078,0.082,0.082,0.082,0.082,0.082,0.080,0.078,0.076,0.074,0.070][i] for i in _ai], segs=few(16,8))) | bind(p, ["chest","arm_l","arm_r","forearm_l","forearm_r","hand_l","hand_r"]) | cloth(cloth_c)
+sleeve_b = both(tube([(0.594,-0.023,1.010),(0.624,-0.031,0.955)],[0.0785,0.0760],segs=few(16,8))) | bind(p, ["forearm_l","forearm_r","hand_l","hand_r"]) | cloth(sash_c)
+hem = band(_G,0.460,0.505,0.010) | bind(p, _low) | cloth(sash_c)
+hem_b = few(peaks(_G,0.540,0.026,0.013), nil()) | bind(p, _low) | wool("#1f6468")
+patch = few(sheet(rows=[[on(_G,0.72+0.045*v,0.55+0.16*u,0.013) for u in (-1,-0.33,0.33,1)] for v in (-1,0,1)], t=0.010), nil()) | bind(p, _low) | wool("#1f6468")
+buttons = few(join([sphere(0.0155,segs=12,rings=8) | scale(1,0.6,1) | move(0,on(_G,z,0,0.004)[1],z) for z in (1.27,1.14,1.01,0.88,0.75)]), nil()) | bind(p, _all) | mat("wood", color="#6a4427", roughness=0.7)
+garment = trews(1.0) | wool("#1f6468")
+skin_feet = boots("#8b7458",0.27,0.016)
+sole = soles()
+boot_r = boot_rim(0.272,0.070) | fur_()
+# the scarf, striped, twice round and one end hanging
+scarf_ = join(torus(0.104,0.034,segs=few(26,11),rings=few(10,4)) | scale(1,0.98,1.0) | rot(5,0,0) | move(0,0.004,1.505), few(torus(0.092,0.030,segs=26,rings=10) | rot(-5,0,4) | move(0,0.006,1.548), nil())) | bind(p, "chest") | wool("#efe6d2")
+def _se(z1, z0, o=0) = sheet(rows=[[on(_G,z,-0.34+x*0.20,0.030+o+0.006*(1-x*x)) for x in few((-1,-0.5,0,0.5,1),(-1,1))] for z in (z1,(z1+z0)/2,z0)], t=0.018)
+scarf_b = few(join([_se(1.475-0.060*k,1.415-0.060*k) for k in (0,2,4,6)]), _se(1.44,1.04)) | bind(p, _top) | wool("#efe6d2")
+scarf_c = few(join([_se(1.475-0.060*k,1.415-0.060*k) for k in (1,3,5)]), _se(1.20,1.12,0.012)) | bind(p, _top) | wool("#a8322c")
+scarf_d = few(join([tube([on(_G,1.057,-0.34+0.20*x/4,0.034),on(_G,1.013,-0.34+0.20*x/4,0.036)],[0.0070,0.0050],segs=5) for x in range(-4,5)]), nil()) | bind(p, _top) | wool("#a8322c")
+# a small horn of his own
+toy = few(tube([(0.075,-0.165,1.215),(0.095,-0.178,1.170),(0.120,-0.190,1.150),(0.150,-0.195,1.160),(0.165,-0.198,1.185)],[0.005,0.008,0.012,0.018,0.028],segs=12), nil()) | bind(p, _top) | brass()
+toy_c = few(tube([(0.080,-0.100,1.440),(0.088,-0.152,1.340),(0.078,-0.164,1.215)],0.0045,segs=5), nil()) | bind(p, _top) | wool("#1f6468")
+hair = join([cap(0.114)]+few([tube(spline([(0.004+0.024*k,-0.070,1.800),(0.010+0.028*k,-0.098,1.792),(0.016+0.029*k,-0.1055,1.775)],3),[0.009,0.012,0.013,0.011,0.008,0.005,0.002],segs=8) for k in (-2,-1,0,1)],[])) | hairy()
+# the cap: knitted rows, flaps over the ears, cords with tassels, and a great pompom
+_cp0 = [(1.796,0.118,0.128),(1.815,0.131,0.141),(1.860,0.138,0.148),(1.910,0.128,0.138),(1.955,0.098,0.108),(1.980,0.058,0.066),(1.990,0.006,0.008)]
+def _cr(z, o) = [((_at(_cp0,z,1)+o)*sin(2*pi*i/few(36,12)),0.012-(_at(_cp0,z,2)+o)*cos(2*pi*i/few(36,12)),z) for i in range(few(36,12))]
+capk = loft([[(0,0.012,1.800)]]+[_cr(z,0.0025*(k%2)) for k,z in zip(range(17),few([1.796+0.0128*i for i in range(16)]+[1.9895],[1.796,1.86,1.91,1.955,1.9895]))]) | hd() | cloth(sash_c)
+def _cb(z0, z1, o=0.006) = loft([[(0,0.012,(z0+z1)/2)],_cr(z0,o),_cr((z0+z1)/2,o+0.002),_cr(z1,o),[(0,0.012,(z0+z1)/2+0.004)]])
+capk_b = _cb(1.848,1.874) | hd() | wool("#efe6d2")
+capk_c = few(join(_cb(1.884,1.897),_cb(1.826,1.838)), nil()) | hd() | wool("#1f6468")
+capk_r = torus(1,0.11,segs=few(36,12),rings=few(9,4)) | scale(0.121,0.131,0.19) | move(0,0.012,1.802) | hd() | wool("#efe6d2")
+flaps = both(sheet(rows=[[(0.108+0.010*sin(pi*v)-0.012*v,0.008+x*0.046*(1-0.55*v**2.2),1.806-0.150*v) for x in few((-1,-0.5,0,0.5,1),(-1,1))] for v in few((0,0.2,0.4,0.6,0.8,0.93,1),(0,0.6,1))], t=0.018)) | hd() | cloth(sash_c)
+flaps_b = both(join(knotted([(0.098,0.004,1.660),(0.104,-0.012,1.630),(0.106,-0.030,1.600),(0.106,-0.044,1.572)],0.0050,(1,)), tassel((0.106,-0.048,1.562),0.036,0.013))) | hd() | wool("#efe6d2")
+pompom = few(join([icosphere(0.019*(0.8+0.4*rand(i)),1) | move(0.032*sqrt(1-(1-2*(i+0.5)/30)**2)*cos(2.39996*i),0.012+0.032*sqrt(1-(1-2*(i+0.5)/30)**2)*sin(2.39996*i),2.018+0.030*(1-2*(i+0.5)/30)) for i in range(30)]), icosphere(0.046,1) | move(0,0.012,2.018)) | hd() | wool("#efe6d2")

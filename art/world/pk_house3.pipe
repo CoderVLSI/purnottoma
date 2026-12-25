@@ -1,0 +1,35 @@
+# A small low house under a turf roof with alpine flowers, 6.4 m wide, 4.6 m high; door toward -y
+#include pk
+# a lighter curled beam end
+def curl2(l,h,t) = prof(rev([(0.05,-h),(-l*0.45,-h),(-l*0.72,-h*0.45),(-l*0.88,-h*0.95),(-l*1.12,-h*0.62),(-l*0.95,0),(0.05,0)],-1),t)
+def curls2(x0,x1,n,l,h,t) = join([curl2(l,h,t) | move(x0+(x1-x0)*i/(n-1),0,0) for i in range(n)])
+_e = 2.34
+# the turf: a soft hill, sagging a little at the ridge. x along, s from -1 (front eave) to 1
+def rz(x,s) = 2.05+1.55*(1-abs(s)**1.35)+0.10*(x/3)**2*(1-abs(s))+0.03*sin(3*x+4*s)
+def tp(x,s,o=0) = (x,s*_e,rz(x,s)+o)
+_X = [-2.98+5.96*i/9 for i in range(10)]
+_Sx = [-1,-0.86,-0.6,-0.32,0,0.32,0.6,0.86,1]
+_c = 0.12
+stone_ = grey(join([box(5.5,4.1,1.2,z0=-1.0) | move(0,_c,0),batter(5.4,4.0,2.10,0.12,0.1) | move(0,_c,0),prof([(-1.9,2.15),(1.9,2.15),(1.1,3.0),(0,3.45),(-1.1,3.0)],5.1) | move(0,_c,0),box(1.6,0.5,0.14,z0=0) | move(-0.5,-2.05,0),
+ rubble(1.5,1.8,4,2,0.75,0.06,2) | rot(-3.2,0,0) | move(-1.85,-1.87,0.15),rubble(2.4,1.8,4,3,0.5,0.06,8) | rot(-3.2,0,0) | move(1.35,-1.87,0.15),
+ rubble(3.6,2.3,5,4,0.45,0.06,4) | rot(-3.2,0,0) | rot(0,0,90) | move(2.69,_c,0.15),rubble(3.6,2.3,5,4,0.45,0.06,5) | rot(-3.2,0,0) | rot(0,0,-90) | move(-2.69,_c,0.15),rubble(5.0,1.8,4,5,0.4,0.06,6) | rot(-3.2,0,0) | rot(0,0,180) | move(0,2.11,0.15)]))
+honey_ = honey(join([quoins(5.32,3.92,2.0,5,0.05,0.58,0.34) | move(0,_c,0.1),box(0.62,0.62,1.35,z0=3.0) | move(1.7,0.55,0),box(0.78,0.78,0.12,z0=4.33) | move(1.7,0.55,0),box(0.22,0.6,0.14,z0=4.45) | move(1.5,0.55,0),box(0.22,0.6,0.14,z0=4.45) | move(1.9,0.55,0)]))
+beam_ = beam(join([winf(0.98,1.70,0.12,0.16) | move(-0.5,-1.88,0.14),winf(0.72,0.72,0.10,0.14,2) | move(1.25,-1.86,0.85),winf(0.62,0.62,0.09,0.13) | rot(0,0,90) | move(2.66,_c,1.0),winf(0.62,0.62,0.09,0.13) | rot(0,0,-90) | move(-2.66,_c,1.0),
+ curls2(-2.6,2.6,7,0.36,0.20,0.15) | move(0,-1.90,2.04),curls2(-2.6,2.6,5,0.34,0.20,0.15) | rot(0,0,180) | move(0,2.05,2.04)]
+ +[tube([(x,s*_e*1.03,rz(x,s)-0.02) for s in _Sx],0.075,segs=5) for x in (-2.99,2.99)]+[tube([(-3.1,q*_e*1.0,2.05),(3.1,q*_e*1.0,2.05)],0.06,segs=5) for q in (-1,1)]
+ +[hornlet(0.5,0.075) | rot(0,0,q*90) | move(q*2.93,0,3.62) for q in (-1,1)]))
+wood_ = wood(join([wing(0.98,1.70,0.07) | move(-0.5,-1.87,0.14),box(1.3,0.34,0.07,z0=0.42) | move(1.35,-2.12,0),box(0.09,0.30,0.42,z0=0) | move(0.85,-2.12,0),box(0.09,0.30,0.42,z0=0) | move(1.85,-2.12,0)]))
+glow_ = glow(join([wing(0.72,0.72) | move(1.25,-1.87,0.85),wing(0.62,0.62) | rot(0,0,90) | move(2.67,_c,1.0),wing(0.62,0.62) | rot(0,0,-90) | move(-2.67,_c,1.0)]))
+turf_ = turf(join([loft([[tp(x,s,0.16) for s in _Sx]+[tp(x,_Sx[8-k],-0.04) for k in range(9)] for x in _X])]
+ # tufts that hang over the eaves and stand on the roof
+ +[cone(0.085,0.0,0.34+0.12*rand(i,2),segs=3) | rot(q*(118+20*rand(i,4)),0,0) | move(-2.9+5.8*(i+0.5)/17,q*(_e+0.04),2.13) for i in range(17) for q in (-1,1)]
+ +[cone(0.055,0.0,0.26,segs=3) | rot(18*sin(i*2.1+k*2.1),18*cos(i*1.7+k*2.1),0) | move(tp(x,s)[0]+0.06*cos(k*2.1),tp(x,s)[1]+0.06*sin(k*2.1),tp(x,s)[2]+0.24) for i in range(16) for (x,s) in [(-2.8+5.6*rand(i,6),-0.85+1.7*rand(i,7))] for k in range(2)]))
+# flowers in drifts
+def drift(sd,n,r) = join([cone(0.015,r*rr(i,0.8,1.2,sd),r*0.8,segs=5) | rot(16*sin(i*2.3)-14*(1 if s<0 else -1)*-1,16*cos(i*1.9),0) | move(x,s*_e,rz(x,s)+0.19+0.08*rand(i,sd)) for i in range(n) for (x,s) in [(-2.8+5.6*((0.618*i+0.13*sd)%1),-0.85+1.35*rand(i,sd+20))]])
+blue_ = drift(1,13,0.10) | mat("pk_gentian",color=(0.17,0.27,0.80),roughness=0.7)
+red_ = madder(join([drift(3,12,0.095),flat([(-0.42,0.62),(0.42,0.62),(0.40,1.05),(-0.40,1.05)],0.03) | move(-0.5,-1.95,0.14)]))
+white_ = wool(join([drift(5,12,0.095),ripple(0.17,2,0.03,10) | move(-0.5,-2.0,0.98)]))
+gold_ = mustard(drift(7,9,0.085))
+logs_ = beam(join([cyl(0.083,0.5,segs=5,axis=y) | move(-2.35+0.165*i+0.08*(k%2),-2.12,0.09+0.14*k) for k in range(4) for i in range(5-(k%2))]))
+dark_ = night(box(0.4,0.4,0.03,z0=4.45) | move(1.7,0.55,0))
+snow_ = snow(join([loft([[tp(x,s,0.40 if abs(s)<0.8 else 0.12) for s in [0.92*q for q in _Sx]]+[tp(x,0.92*_Sx[8-k],0.08) for k in range(9)] for x in [-2.9+5.8*i/9 for i in range(10)]])]+[snowb(0.80,0.64,0.10) | move(1.7,0.55,4.58),snowb(0.86,0.46,0.08) | move(-1.98,-2.12,0.60)]))

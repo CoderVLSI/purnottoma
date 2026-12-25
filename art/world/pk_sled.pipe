@@ -1,0 +1,30 @@
+# A sledge for one rider, 2.0 m long, running toward -y: seat board at 0.35, two upright grips in front, 1.0 m high; ash wood, brass, a madder felt
+#include pk
+def ash(m) = m | smooth(40) | mat("pk_ash",color=(0.62,0.42,0.24),roughness=0.7)
+def dark(m) = wood(m)
+def mir(m) = m | mirror(x)
+# the runner in the plane x = 0: (y, z), curling up in front like a horn
+_R = [(1.0,0.075),(0.90,0.040),(0.70,0.026),(0.30,0.026),(-0.20,0.026),(-0.52,0.040),(-0.72,0.095),(-0.86,0.20),(-0.935,0.34),(-0.925,0.48),(-0.85,0.555),(-0.765,0.535),(-0.745,0.465)]
+_n = len(_R)
+def rn(x0,w,h0,h1,off=0) = loft([[(x0+sx*w/2,_R[i][0]+nx*(off+sz*h),_R[i][1]+nz*(off+sz*h)) for (sx,sz) in ((-1,0),(1,0),(1,1),(-1,1))] for i in range(_n) for h in [h0+(h1-h0)*i/(_n-1)] for (dy,dz) in [(_R[min(i+1,_n-1)][0]-_R[max(i-1,0)][0],_R[min(i+1,_n-1)][1]-_R[max(i-1,0)][1])] for l in [sqrt(dy*dy+dz*dz)] for (nx,nz) in [(dz/l,-dy/l)]])
+runner_ = dark(join([mir(rn(0.36,0.060,0.075,0.035)),
+ mir(join([tube([(0.36,y,0.08),(0.30,y+0.02,0.30)],[0.030,0.026],segs=6) for y in (0.78,0.28,-0.30)]))]
+ +[box(0.70,0.055,0.045) | move(0,y+0.02,0.283) for y in (0.78,0.28,-0.30)]
+ +[tube([(-0.40,-0.80,0.37),(0,-0.84,0.37),(0.40,-0.80,0.37)],0.026,segs=6)]))
+iron_ = join([mir(rn(0.36,0.064,0.012,0.012,-0.012))]) | smooth(50) | mat("pk_iron",color=(0.45,0.46,0.50),metallic=0.6,roughness=0.35)
+# the seat: five slats whose tops lie at 0.35, narrower in front
+seat_ = ash(join([loft([(0.305,q),(0.342,q),(0.35,[(0.94*(x-c)+c,y) for (x,y) in q])]) for k in range(5) for c in [(k-2)*0.148] for q in [[(c-0.069,-0.52-0.05*(2-abs(k-2))),(c+0.069,-0.52-0.05*(2-abs(k-2))),(c+0.069,0.92),(c-0.069,0.92)]]]
+ # side rails that sweep forward into the curl of the runners
+ +[mir(tube([(0.385,0.96,0.40),(0.40,0.55,0.37),(0.40,0.0,0.36),(0.395,-0.45,0.37),(0.37,-0.76,0.45)],[0.020,0.024,0.024,0.024,0.018],segs=6))]
+ # the two grips and their stays
+ +[mir(join([tube([(0.27,-0.52,0.30),(0.275,-0.565,0.62),(0.285,-0.60,0.90),(0.29,-0.60,0.955)],[0.030,0.024,0.022,0.028],segs=7),tube([(0.34,-0.80,0.40),(0.282,-0.578,0.70)],0.017,segs=5)])),
+ tube([(-0.277,-0.572,0.66),(0,-0.59,0.70),(0.277,-0.572,0.66)],0.019,segs=6)]))
+def rq(w,d,r) = [(sx*(w/2-r)+r*cos(radians(a0+45*j)),sy*(d/2-r)+r*sin(radians(a0+45*j))) for (sx,sy,a0) in ((1,1,0),(-1,1,90),(-1,-1,180),(1,-1,270)) for j in range(3)]
+felt_ = join([mir(tube([(0.283,-0.59,0.845),(0.288,-0.60,0.93)],0.034,segs=8)),
+ # lashings round the joints
+ join([mir(torus(0.036,0.011,segs=7,rings=4) | rot(0,-15,0) | move(0.325,y+0.012,0.20)) for y in (0.78,0.28,-0.30)])]) | smooth(180) | mat("pk_madder",color=(0.66,0.125,0.11),roughness=0.95)
+brass_ = join([mir(sphere(0.036,segs=8,rings=6,at=(0.29,-0.60,0.975))),mir(sphere(0.034,segs=8,rings=6,at=(0.36,-0.775,0.50))),
+ revolve([(0,0.10),(0.018,0.095),(0.034,0.075),(0.038,0.035),(0.052,0),(0.04,0),(0,0.03)],segs=9) | move(0,-0.59,0.592)]
+ +[mir(sphere(0.012,segs=5,rings=4,at=(0.148*k,y+0.02,0.349))) for k in (1,2) for y in (0.78,-0.30)]) | smooth(180) | mat("pk_brass",color=(0.96,0.67,0.25),metallic=0.5,roughness=0.33)
+# a coil of rope hung on the front bar
+rope_ = join([torus(0.095,0.014,segs=12,rings=4) | rot(80+8*k,0,12*k) | move(0.0+0.012*k,-0.845-0.012*k,0.30) for k in (-1,0,1)]) | smooth(180) | mat("pk_rope",color=(0.72,0.60,0.42),roughness=0.95)

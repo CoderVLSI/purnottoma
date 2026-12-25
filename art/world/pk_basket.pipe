@@ -1,0 +1,26 @@
+# A rope-car: a big round basket for three, wicker and wood, with a small felt awning. The origin is the point on the rope (which runs along y); the floor is at -3.2
+#include pk
+def wire(P,r=0.04) = sweep([(r*sin(2*pi*k/3),-r*cos(2*pi*k/3)) for k in range(3)],P)
+def brs(m) = m | smooth(50) | mat("pk_brass",color=(0.96,0.67,0.25),metallic=0.5,roughness=0.33)
+_R = 1.1
+_n = 28
+_m = 7
+# woven wall: over and under, row by row
+def wv(i,j) = ((_R+0.05+0.10*sin(pi*(j/_m)*0.9)+0.024*(1 if (i+j)%2 else -1))*cos(2*pi*i/_n),(_R+0.05+0.10*sin(pi*(j/_m)*0.9)+0.024*(1 if (i+j)%2 else -1))*sin(2*pi*i/_n),-3.26+0.98*j/_m)
+wicker_ = loft([[wv(i,j) for i in range(_n)] for j in range(_m+1)]+[[(1.06*cos(2*pi*i/_n),1.06*sin(2*pi*i/_n),z) for i in range(_n)] for z in (-2.28,-3.19)]) | smooth(20) | mat("pk_wicker",color=(0.72,0.52,0.29),roughness=0.95)
+_A = [45,135,225,315]
+def pc(r,a,z) = (r*cos(radians(a)),r*sin(radians(a)),z)
+beam_ = beam(join([cyl(1.09,0.06,segs=24) | move(0,0,-3.23),torus(1.13,0.055,segs=24,rings=4) | move(0,0,-2.25),torus(1.17,0.045,segs=24,rings=4) | move(0,0,-3.24)]
+ +[tube([pc(1.17,a,-3.25),pc(1.265,a,-2.75),pc(1.13,a,-2.22),pc(1.05,a,-1.10)],0.042,segs=6) for a in _A]+[torus(1.05,0.040,segs=16,rings=4) | move(0,0,-1.10)]
+ +[tube([pc(1.05,a,-1.10),pc(0.62,a,-0.90),pc(0.12,a,-0.52)],0.030,segs=5) for a in _A]))
+plank_ = wood(join([box(0.012,2*sqrt(max(0,1.03**2-(0.21*i)**2)),0.004,z0=-3.202) | move(0.21*i,0,0) for i in range(-4,5)]+[tube([pc(1.14,a,-3.30),pc(1.14,a+180,-3.30)],0.05,segs=5) for a in (45,135)]))
+# the awning: eight felt panels, madder and white, with tongues
+def roofp(k,q) = sheet(rows=[[pc(r*(1+0.02*(v==1)),45*k+45*v,z-(0.0 if v!=0.5 else 0.05*q)) for v in (0,0.5,1)] for (r,z,q) in ((0.10,-0.46,0),(0.62,-0.80,1),(1.13,-1.02,0.6))]+[[pc(1.15,45*k+45*v,-1.16-d) for (v,d) in ((0,0),(0.5,0.12),(1,0))]],t=0.022)
+red_ = madder(join([roofp(k,1) for k in (0,2,4,6)]+[tassel(0.26,0.04,5) | move(pc(1.24,a+7,-2.28)[0],pc(1.24,a+7,-2.28)[1],-2.28) for a in _A]))
+wool_ = wool(join([roofp(k,1) for k in (1,3,5,7)]))
+teal_ = teal(join([torus(1.145,0.020,segs=16,rings=3) | move(0,0,-1.13)]+[wire([pc(1.245+0.02*cos(4*pi*k/14),a+degrees(r*cos(2*pi*k/14)/1.245),-2.75+r*sin(2*pi*k/14)) for k in range(15)],0.030) for a in (0,180) for r in (0.10,0.24)]),180)
+# four ropes meet in the ring, a horn-shaped hook of iron rides on two brass wheels
+rope_ = join([tube([pc(1.05,a,-1.08),pc(0.05,a,-0.34)],0.020,segs=4) for a in _A]+[torus(0.085,0.028,segs=10,rings=5) | rot(90,0,0) | move(0,0,-0.30)]+[join([torus(0.058,0.016,segs=8,rings=3) | rot(90,0,a+90) | rot(0,0,0) | move(pc(1.12,a,-2.20)[0],pc(1.12,a,-2.20)[1],-2.17) for k in (0,)]) for a in _A]) | smooth(180) | mat("pk_rope",color=(0.72,0.60,0.42),roughness=0.95)
+iron_ = join([box(0.05,0.56,0.07) | move(0.095,0,0.075),tube([(0.095,0,0.05),(0.115,0,-0.08),(0.06,0,-0.17),(0,0,-0.22)],0.032,segs=6)]+[cyl(0.022,0.22,segs=6,axis=x) | move(0.02,y,0.075) for y in (-0.2,0.2)]) | smooth(40) | mat("pk_iron",color=(0.33,0.34,0.38),metallic=0.5,roughness=0.45)
+brass_ = brs(join([revolve([(0,-0.035),(0.11,-0.035),(0.07,0),(0.11,0.035),(0,0.035)],segs=12) | rot(0,90,0) | move(0,y,0.085) for y in (-0.2,0.2)]+[icosphere(0.05,1) | move(pc(1.05,a,-1.08)[0],pc(1.05,a,-1.08)[1],-1.07) for a in _A]))
+snow_ = snow(loft([[pc(r*(1+0.05*(i%2)),22.5*i,z) for i in range(16)] for (r,z) in ((0.08,-0.40),(0.62,-0.72),(0.92,-0.87),(0.60,-0.84))]))

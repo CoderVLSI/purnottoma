@@ -1,0 +1,56 @@
+# The great shaggy ox of Shikharapura, 2.0 m at the shoulder: a fringe down to the hooves, wide horns, a woven saddle cloth and a bell; clips idle and walk
+#include pk
+clips("idle","walk")
+rig = skeleton("quadruped",1.7,hips=(0,0.72,1.32),spine=(0,0.36,1.34),chest=(0,-0.25,1.38),neck=(0,-0.86,1.42),head=(0,-1.14,1.50),tail=(0,0.96,1.42),tail2=(0,1.12,1.05),arm_l=(0.23,-0.60,1.05),forearm_l=(0.24,-0.55,0.66),hand_l=(0.24,-0.57,0.28),thigh_l=(0.23,0.62,1.10),shin_l=(0.25,0.55,0.70),foot_l=(0.25,0.70,0.32))
+p = cycle(rig, clip, style=0.8)
+def mir(m) = m | mirror(x)
+# --- the body as rings along his back: (y, middle z, half width, half height)
+_S = [(1.00,1.27,0.08,0.12),(0.92,1.27,0.26,0.29),(0.72,1.24,0.40,0.42),(0.36,1.20,0.44,0.45),(0.00,1.20,0.46,0.47),(-0.34,1.27,0.46,0.56),(-0.60,1.33,0.42,0.65),(-0.82,1.33,0.34,0.55),(-1.02,1.35,0.25,0.38),(-1.18,1.39,0.17,0.24)]
+def seg(y) = [i for i in range(9) if y<=_S[i][0] and y>=_S[i+1][0]][0]
+def at_(y,k) = _S[seg(y)][k]+(_S[seg(y)+1][k]-_S[seg(y)][k])*(_S[seg(y)][0]-y)/(_S[seg(y)][0]-_S[seg(y)+1][0])
+def on(y,a,o=0) = ((at_(y,2)+o)*sin(radians(a)),y,at_(y,1)+(at_(y,3)+o)*cos(radians(a)))
+_b = join([loft([[(rx*sin(2*pi*j/16),y,cz+rz*cos(2*pi*j/16)) for j in range(16)] for (y,cz,rx,rz) in _S]),
+ tube([(0,-1.08,1.44),(0,-1.24,1.45),(0,-1.42,1.29),(0,-1.55,1.13),(0,-1.61,1.06)],[0.20,0.205,0.165,0.135,0.10],segs=12),
+ mir(tube([(0.20,-0.60,1.10),(0.23,-0.55,0.66),(0.235,-0.575,0.28),(0.235,-0.60,0.05)],[0.20,0.115,0.075,0.085],segs=9)), mir(tube([(0.20,0.60,1.12),(0.24,0.53,0.72),(0.245,0.70,0.34),(0.245,0.68,0.05)],[0.25,0.135,0.080,0.085],segs=9))]) | remesh(0.108)
+def fur(m) = m | smooth(180) | mat("pk_yak",color=(0.25,0.155,0.105),roughness=0.95)
+def fur2(m) = m | smooth(180) | mat("pk_yak2",color=(0.43,0.27,0.16),roughness=0.95)
+def white(m) = m | smooth(180) | mat("pk_yakw",color=(0.88,0.82,0.72),roughness=0.95)
+def dark(m) = m | smooth(60) | mat("pk_yakd",color=(0.06,0.045,0.04),roughness=0.55)
+# --- a lock of hair: root P, broad along W, outward N, long L, wide w; it swells out by o and swings by s
+def lk(P,W,N,L,w,o=0.07,s=0,t=0.035,D=(0,0,-1)) = loft([[(P[0]+W[0]*(w*q*c+s*u*u)+N[0]*(o*b+t*q*d)+D[0]*L*u,P[1]+W[1]*(w*q*c+s*u*u)+N[1]*(o*b+t*q*d)+D[1]*L*u,P[2]+N[2]*(o*b+t*q*d)+D[2]*L*u) for (c,d) in ((0.5,0),(0,1),(-0.5,0),(0,-1))] for (u,q,b) in ((0,0.55,-0.2),(0.28,1,0.75),(0.66,0.78,0.85),(1,0.05,0.3))])
+# n locks along one flank from y0 to y1, rooted a degrees from the top
+def row(y0,y1,n,a,L,w,o=0.07,sd=0) = [lk((sg*on(y,a)[0],y,on(y,a)[2]),(0,1,0),(sg,0,0),L*(0.86+0.28*rand(i,seed=sd+sg)),w,o,0.10*(rand(i+40,seed=sd+sg)-0.35)) for i in range(n) for sg in (-1,1) for y in [y0+(y1-y0)*(i+0.25+0.5*rand(i+9,seed=sd+sg))/n]]
+_body = ["spine","chest","hips"]
+hide_ = fur(_b) | bind(p)
+hair_ = fur(join(row(-0.88,0.90,13,112,0.62,0.20,0.03,3)+row(-0.95,0.90,13,72,0.62,0.21,0.07,5)
+ # the hump and the breast
+ +[lk(on(y,sg*18,-0.03),(0,1,0),(sg*0.62,0,0.78),0.55,0.23,0.055,0.10,0.04,(sg*0.70,0.10,-0.70)) for sg in (-1,1) for y in (-0.84,-0.66,-0.48)]+[lk((sg*0.13,0.93-0.03*k,1.50-0.16*k),(1,0,0),(0,1,0),0.55,0.19,0.07,0.04*sg) for sg in (-1,1) for k in (0,1,2)]
+ +[lk((0.15*k,-1.00+0.06*abs(k),1.10-0.02*k*k),(1,0,0),(0,-1,0),0.56-0.07*abs(k),0.19,0.10,0.02*k) for k in (-2,-1,0,1,2)])) | bind(p,_body)
+hair2_ = fur2(join(row(-0.80,0.86,12,96,0.64,0.17,0.075,8)+row(-0.72,0.80,9,128,0.44,0.17,0.05,11)+[lk((0.11*k,-0.90,0.98),(1,0,0),(0,-1,0),0.52-0.05*abs(k),0.13,0.07,0.02*k) for k in (-1.5,-0.5,0.5,1.5)])) | bind(p,_body)
+# trousers of hair on the legs
+legs_ = fur(join([lk((sg*(0.24+r*cos(a)),y+r*sin(a),z),(-sin(a)*1,cos(a),0),(sg*cos(a),sin(a),0),0.42,0.16,0.03,0) for sg in (-1,1) for (y,z,r) in ((-0.56,0.72,0.10),(0.60,0.76,0.12)) for a in (0,1.5,3.1,4.7)])) | bind(p,["arm_l","arm_r","thigh_l","thigh_r","forearm_l","forearm_r","shin_l","shin_r"])
+# --- head: fringe over the eyes, beard, cheeks, ears
+head_ = fur2(join([lk((0.050*k,-1.13-0.03*(k%2),1.655-0.010*k*k),(1,0,0),(0,-0.70,0.72),0.36-0.030*abs(k)+0.05*(k%2),0.12,0.075,0.035*k,0.035,(0,-0.75,-0.66)) for k in (-3,-2,-1,0,1,2,3)]))  | bind(p,["head"])
+cheek_ = fur(join([lk((sg*0.17,-1.16-0.10*k,1.42-0.09*k),(0,1,0),(sg,0,0),0.36-0.06*k,0.16,0.04,0.04) for sg in (-1,1) for k in (0,1,2)]
+ +[lk((0,-1.22-0.13*k,1.20-0.06*k),(1,0,0),(0,-1,0),0.34-0.07*k,0.15,0.0,0) for k in (0,1,2)])) | bind(p,["head"])
+ears_ = fur2(mir(join([lk((0.20,-1.12,1.55),(0,0.3,1),(1,-0.3,0),0.05,0.12,0.02),tube([(0.16,-1.14,1.52),(0.29,-1.12,1.47),(0.37,-1.14,1.36)],[0.04,0.062,0.012],segs=6)]))) | bind(p,"head")
+muzzle_ = white(join([sphere(1,segs=12,rings=8) | scale(0.135,0.115,0.10) | rot(-42,0,0) | move(0,-1.585,1.105), mir(sphere(0.011,segs=5,rings=4) | move(0.172,-1.404,1.408)), mir(sphere(1,segs=8,rings=5) | scale(0.018,0.045,0.016) | rot(-35,0,0) | move(0.150,-1.375,1.440))])) | bind(p,"head")
+def hq(u) = (0.13+0.46*sin(pi*0.60*u)**0.9 if u>0 else 0.12,-1.17-0.12*sin(pi*u)+0.03*u,1.60-0.05*sin(pi*min(1,2*u))+0.60*u**1.7)
+face_ = dark(join([mir(sphere(0.040,segs=8,rings=6) | move(0.142,-1.375,1.390)),mir(sphere(1,segs=7,rings=5) | scale(0.028,0.016,0.020) | rot(0,-25,0) | move(0.058,-1.683,1.125)),tube([(-0.085,-1.615,1.035),(-0.04,-1.655,1.024),(0,-1.655,1.034),(0.04,-1.655,1.024),(0.085,-1.615,1.035)],0.009,segs=4),
+ mir(join([revolve([(0,0),(0.115,0),(0.095,0.09),(0,0.10)],segs=9) | move(0.235,y,0) for y in (-0.60,0.68)]))])) | bind(p,["head","hand_l","hand_r","foot_l","foot_r"])
+horns_ = mir(tube([hq(k/9) for k in range(10)],[0.066,0.066,0.062,0.056,0.050,0.043,0.035,0.026,0.016,0.004],segs=8)) | smooth(180) | mat("pk_yakh",color=(0.34,0.28,0.24),roughness=0.45) | bind(p,"head")
+tail_ = white(join([lk((0.07*cos(a),1.03+0.05*sin(a),1.36-0.10*k),(-sin(a),cos(a),0),(cos(a),sin(a),0),0.86-0.12*k,0.17,0.10,0.03) for k in (0,1) for a in [k*0.6+2*pi*j/5 for j in range(5)]])) | bind(p,["tail","tail2"])
+# --- the woven cloth: madder with mustard ripple rings, teal borders, a fringe of tassels
+_c0 = -0.30
+_c1 = 0.46
+def cl(y,a,o=0.045) = on(y,a,o)
+def cloth(y0,y1,a0,o,n=16,m=4) = sheet(rows=[[cl(y0+(y1-y0)*k/m,-a0+2*a0*j/n,o) for j in range(n+1)] for k in range(m+1)],t=0.022)
+red_ = cloth(_c0,_c1,82,0.10) | smooth(60) | mat("pk_madder",color=(0.66,0.125,0.11),roughness=0.95) | bind(p,_body)
+def ring(y,a,r,n=14) = tube([cl(y+r*cos(2*pi*i/n),a+degrees(r/0.52)*sin(2*pi*i/n),0.115) for i in range(n+1)],0.013,segs=4)
+gold_ = join([ring(0.08,sg*48,r) for sg in (-1,1) for r in (0.06,0.125,0.19)]+[tube([cl(y,-82+164*j/14,0.118) for j in range(15)],0.014,segs=4) for y in (_c0+0.10,_c1-0.10)]) | smooth(180) | mat("pk_mustard",color=(0.90,0.62,0.14),roughness=0.95) | bind(p,_body)
+teal_ = join([cloth(y,y+0.055,82.5,0.112,14,1) for y in (_c0-0.01,_c1-0.045)]+[lk((sg*(cl(y,82)[0]+0.02),y,cl(y,82)[2]+0.02),(0,1,0),(sg,0,0),0.20,0.075,0.015,0,0.03) for sg in (-1,1) for y in [_c0+0.05+(_c1-_c0-0.1)*i/6 for i in range(7)]]) | smooth(60) | mat("pk_teal",color=(0.05,0.36,0.39),roughness=0.9) | bind(p,_body)
+# a rolled blanket behind and the collar with the bell
+roll_ = white(join([tube([(-0.42,0.60,1.70),(0.42,0.60,1.70)],0.12,segs=9)])) | bind(p,_body)
+straps_ = join([torus(0.125,0.018,segs=10,rings=4) | rot(0,90,0) | move(x,0.60,1.70) for x in (-0.24,0.24)]) | smooth(180) | mat("pk_madder",color=(0.66,0.125,0.11),roughness=0.95) | bind(p,_body)
+collar_ = join([tube([((0.31+0.02*cos(4*pi*i/16))*sin(2*pi*i/16),-1.00+0.07*cos(2*pi*i/16),1.33+0.44*cos(2*pi*i/16)) for i in range(17)],0.036,segs=6)]+[lk((sg*(0.10+0.07*k),-1.215+0.03*k,1.66),(1,0,0),(0,-1,0),0.13,0.05,0.03,0,0.02) for sg in (-1,1) for k in (0,)]) | smooth(180) | mat("pk_madder",color=(0.66,0.125,0.11),roughness=0.95) | bind(p,["neck","chest"])
+bell_ = join([revolve([(0,0.24),(0.035,0.235),(0.075,0.20),(0.085,0.10),(0.12,0.0),(0.09,0.0),(0,0.08)],segs=12) | move(0,-1.12,0.70),torus(0.035,0.012,segs=8,rings=4) | rot(90,0,0) | move(0,-1.12,0.955)]+[mir(sphere(1,segs=8,rings=5) | scale(0.055,0.055,0.03) | rot(0,q,0) | move(hq(u)[0],hq(u)[1],hq(u)[2])) for (u,q) in ((0.40,55),(0.52,40))]+[mir(sphere(0.028,segs=6,rings=5,at=hq(0.985)))]) | smooth(60) | mat("pk_brass",color=(0.96,0.67,0.25),metallic=0.5,roughness=0.33) | bind(p,["neck","head"])

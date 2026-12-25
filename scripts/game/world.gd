@@ -1,6 +1,6 @@
 class_name World
 extends Node3D
-## A place with a player in it. Movement is on flat ground with round obstacles, so no physics bodies are needed.
+## A place with a player in it. Movement is on ground whose height ground() tells, with round obstacles, so no physics bodies are needed.
 
 signal message(text: String, seconds: float)
 signal whisper(who: String, text: String)
@@ -25,6 +25,10 @@ func spawn_player(at: Vector3) -> void:
 	player.world = self
 	add_child(player)
 	player.position = at
+
+## How high the ground is there.
+func ground(_p: Vector3) -> float:
+	return 0.0
 
 ## Keeps a point inside the ground and out of the obstacles.
 func settle(p: Vector3, r: float) -> Vector3:

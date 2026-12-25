@@ -27,6 +27,8 @@ func _ready() -> void:
 			await _fields()
 		"heaven":
 			await _heaven(a[1])
+		"mountain":
+			await _mountain(a[1])
 		"river":
 			await _river()
 		"touch":
@@ -1133,6 +1135,264 @@ func _heaven_night(main: Node) -> void:
 		await _until("back in the city", 500.0, func() -> bool: return main._mode == "kingdom" and main.world is HeavenKingdom and not main._busy)
 		_check(Game.battles == 17 and main.world.level == 2, "and more lamps burn")
 
+## The city on the mountain: every step can be climbed, no one walks through a wall, rocks roll, ice breaks, fears run, baskets and sledge carry.
+func _mountain(part: String) -> void:
+	Game.town = 4
+	Game.veil = true
+	var K := Game.kingdom_data
+	Game.kingdom = Game._new_kingdom()
+	Game.unlocked = []
+	_check(Game.place_of() == 4, "it lies around the fourth place")
+	for q: Dictionary in K.speakers + K.saved:
+		_check(ResourceLoader.exists("res://assets/models/%s.glb" % q.get("model", q.get("id", ""))), "model of " + q.name)
+	for q: Dictionary in K.speakers:
+		_check((q.lines as Array).size() == 5, "%s has words for every time" % q.name)
+	for d: Dictionary in K.deeds:
+		_check((K[d.places] as Array).size() == int(d.total), "%s has all its places" % d.title)
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	await _sleep(0.2)
+	var sizes := []
+	for n in (range(4) if part == "walk" else [3]):
+		if part != "walk":
+			Game.kingdom.seen = true
+		Game.battles = 9 + n
+		main._chosen("mountain")
+		await _until("Shikharapura with %d battles won" % n, 60.0, func() -> bool:
+			_skip(main)
+			return main.world is MountainKingdom and main.world.level == n and main.hud._fade.color.a < 0.1 and not main._busy)
+		var k: MountainKingdom = main.world
+		if n == 0:
+			_check(k.filming, "the first visit is shown from above")
+			_press("interact")
+			await _sleep(0.3)
+		_check(not k.filming and k.player.control, "and then he walks")
+		sizes.append(k.crowd.folk.size())
+		for q: Dictionary in k._spots:
+			var near := false
+			for a in 24:
+				var at: Vector3 = q.at + Vector3(sin(TAU * a / 24.0), 0, cos(TAU * a / 24.0)) * (float(q.r) - 0.3)
+				var p := k.settle(k.settle(at, 0.5), 0.5)
+				p.y = k.ground(p)
+				near = near or (p.distance_to(q.at) < float(q.r) and k.settle(p, 0.5).distance_to(p) < 0.05)
+			_check(near, "a place at %s can be reached" % q.at)
+		var walls := 0
+		var jumps := 0
+		for r: Array in K.roads:                # every street and every ramp can be walked, without a leap
+			if r[0] == "G":
+				continue
+			var a := k.v3(K.nodes[r[0]])
+			var b := k.v3(K.nodes[r[1]])
+			var steps := ceili(a.distance_to(b) / 0.5)
+			var old := a.y
+			for u in steps + 1:
+				var p := a.lerp(b, float(u) / steps)
+				p.y = k.ground(p)
+				jumps += int(absf(p.y - old) > 0.4)
+				old = p.y
+				if k.settle(p, 0.5).distance_to(p) > 0.3:
+					walls += 1
+					if n == 0:
+						print("    blocked: %s-%s at %s by %s" % [r[0], r[1], p, k.obstacles.filter(func(o: Array) -> bool: return Vector2(o[0].x - p.x, o[0].z - p.z).length() < float(o[1]) + 0.6)])
+		_check(walls == 0, "the streets are free (%d)" % walls)
+		_check(jumps == 0, "and have no leaps (%d)" % jumps)
+		if n == 0:
+			await _climb(k)
+		await _sleep(6.0)
+		var lost := 0
+		var air := 0
+		for f in k.crowd.folk:
+			if f.ring > 0.0 or f.pace <= 0.0:
+				continue
+			air += int(absf(f.at.y - k.ground(f.at)) > 0.2)
+			for o: Array in k.obstacles:
+				if o.size() > 2 and Vector2(f.at.x - o[0].x, f.at.z - o[0].z).length() < float(o[1]) - 0.6:
+					lost += 1
+		_check(lost == 0, "no one walks through a house (%d)" % lost)
+		_check(air == 0, "no one walks on air (%d)" % air)
+	if part == "walk":
+		print("  people: ", sizes)
+		_check(sizes[0] < sizes[1] and sizes[1] < sizes[2] and sizes[2] < sizes[3] and sizes[3] > 220, "the city fills with people")
+	if part == "deeds":
+		await _mountain_deeds(main)
+	elif part == "night":
+		await _mountain_night(main)
+	main.queue_free()
+	await _sleep(0.3)
+
+## On his own feet: up one ramp, down again, a leap on the steps, and against a wall from both sides.
+func _climb(k: MountainKingdom) -> void:
+	var r: Array = k.K.ramps[0]
+	var mid := float(r[3]) + 2.2
+	k.player.position = k.settle(k.v3([float(r[1]) + 1.5, mid]), 0.5)
+	await _sleep(0.2)
+	k.player.cam_yaw = PI / 2                   # toward the west
+	Input.action_press("move_forward")
+	var top := [0.0]
+	await _until("he climbs to the second terrace", 20.0, func() -> bool:
+		top[0] = maxf(top[0], absf(k.player.position.y - k.ground(k.player.position)))
+		return k.player.position.y > 8.98)
+	_check(top[0] < 0.05, "his feet stay on the steps (%.2f)" % top[0])
+	k.player.cam_yaw = -PI / 2
+	var hop := [0.0]
+	await _until("and down again", 20.0, func() -> bool:
+		hop[0] = maxf(hop[0], k.player.position.y - k.ground(k.player.position))
+		return k.player.position.x > float(r[1]) - 6.0)
+	_check(hop[0] < 0.05, "without floating (%.2f)" % hop[0])
+	_press("jump")
+	await _sleep(0.2)
+	_check(k.player.position.y > k.ground(k.player.position) + 0.3, "he can leap")
+	Input.action_release("move_forward")
+	await _sleep(1.0)
+	var through := 0
+	for x: float in [-62.0, 1.0, 64.0]:
+		for i in range(1, 5):
+			for s: float in [-1.0, 1.0]:
+				k.player.position = k.v3([x, k._edge(i, x) + s * 2.4 + (4.4 if s > 0.0 and absf(x) < 61.0 and absf(x) > 11.0 else 0.0)])
+				k.player.position = k.settle(k.player.position, 0.5)
+				var y := k.ground(k.player.position)
+				k.player.position.y = y
+				k.player.cam_yaw = 0.0 if s > 0.0 else PI
+				Input.action_press("move_forward")
+				await _sleep(0.1)
+				_press("dodge")
+				await _sleep(0.5)
+				Input.action_release("move_forward")
+				through += int(absf(k.ground(k.player.position) - y) > 1.0)
+	_check(through == 0, "no wall lets him through (%d)" % through)
+
+func _mountain_deeds(main: Node) -> void:
+	var K := Game.kingdom_data
+	var k: MountainKingdom = main.world
+	for i in 4:
+		var b: Dictionary = k._burdens.filter(func(q: Dictionary) -> bool: return q.i == i)[0]
+		var away: Vector3 = ((b.home as Vector3) - (b.goal as Vector3)) * Vector3(1, 0, 1)
+		if i == 0:
+			k.player.set_form("", true)
+			k.player.position = k.settle((b.home as Vector3) + away.normalized() * 2.2, 0.5)
+			k.player.cam_yaw = atan2(away.x, away.z)
+			Input.action_press("move_forward")
+			await _sleep(0.8)
+			Input.action_release("move_forward")
+			_check((b.at as Vector3).distance_to(b.home) < 0.01, "a traveller cannot move it")
+		await _at(k, (b.home as Vector3) + away.normalized() * 2.2, "girirupa")
+		Input.action_press("move_forward")
+		await _until("rock %d has found its place" % i, 40.0, func() -> bool:
+			var to := (b.at as Vector3) - k.player.position
+			var home := (b.goal as Vector3) - (b.at as Vector3)
+			if to.normalized().dot(home.normalized()) < 0.55:       # walk round to the other side of it
+				to = (b.at as Vector3) - home.normalized() * 2.4 + home.normalized().cross(Vector3.UP) * (2.2 if to.normalized().dot(home.normalized()) < -0.2 else 0.0) - k.player.position
+			k.player.cam_yaw = atan2(-to.x, -to.z)
+			return (Game.kingdom.burdens as Array).has(i))
+		Input.action_release("move_forward")
+		_check(k.settle(k.player.position, 0.5).distance_to(k.player.position) < 0.1 and k.player.control, "and he is free")
+	for i: int in [1, 0, 2, 3, 4]:              # the second one first: the water has not come so far
+		var at := k.v3(K.ice_at[i])
+		await _at(k, at + Vector3(0, 0, 2.5), "khadgavira")
+		var from := -1.0 if i == 4 else 1.0         # the mill stands below the last one
+		k.player.position = k.settle(at + Vector3(0, 0, 10.0 if i < 4 else -7.5), 0.5)
+		k.player.cam_yaw = 0.0 if from > 0.0 else PI
+		Input.action_press("move_forward")
+		await _until("ice %d gives way" % i, 12.0, func() -> bool: return (Game.kingdom.ice as Array).has(i))
+		Input.action_release("move_forward")
+		_check(k._broken() == [0, 2, 3, 4, 5][[1, 0, 2, 3, 4].find(i)], "the water runs %d terraces far" % k._broken())
+	_check(k._wet.all(func(w: Array) -> bool: return (w[0] as Node3D).visible), "it runs down to the mill")
+	for i in 6:
+		await _at(k, k.v3(K.fears_at[i]) + Vector3(0, 0, 4.0), "vyaghrapada")
+		Input.action_press("move_forward")
+		await _until("fear %d is caught" % i, 40.0, func() -> bool:
+			for f: Dictionary in k._fears:
+				if f.i == i:
+					var to := (f.at as Vector3) - k.player.position
+					k.player.cam_yaw = atan2(-to.x, -to.z)
+			return (Game.kingdom.fears as Array).has(i))
+		Input.action_release("move_forward")
+	await _sleep(0.3)
+	for d: Dictionary in K.deeds:
+		_check(k.done(d.id), "%s is finished" % d.title)
+	k.player.set_form("", true)
+	for j in 2:                                 # up and down with either rope
+		for from in 2:
+			var foot := k.v3(K.baskets[j]["a" if from == 0 else "b"])
+			k.player.position = k.settle(foot + Vector3(0.8, 0, 0.8), 0.5)
+			await _sleep(0.4)
+			_press("interact")
+			await _sleep(0.2)
+			_check(not k._ride.is_empty() and k.player.aboard, "the basket takes him")
+			var low := [INF]
+			await _until("it arrives", 25.0, func() -> bool:
+				if not k._ride.is_empty() and float(k._ride.t) > 0.15 and float(k._ride.t) < 0.85:
+					low[0] = minf(low[0], k.player.position.y - k.ground(k.player.position))
+				return k._ride.is_empty())
+			_check(low[0] > 0.1, "clear of the walls (%.1f)" % low[0])
+			var goal := k.v3(K.baskets[j]["b" if from == 0 else "a"])
+			_check(k.player.position.distance_to(goal) < 4.0 and k.settle(k.player.position, 0.5).distance_to(k.player.position) < 0.1, "and he stands on the ground")
+			if j == 1 and from == 0:
+				k.player.position = k.settle(k.v3(K.speakers[1].at) + Vector3(1.2, 0, 1.0), 0.5)
+				k.player.position.y = k.ground(k.player.position)
+				await _sleep(0.4)
+				_check(k._near.has("who"), "Nihshabda can be spoken with")
+	k.player.position = k.settle(k.v3(K.sledge.top) + Vector3(-1.2, 0, 0), 0.5)
+	await _sleep(0.4)
+	_press("interact")
+	await _sleep(0.2)
+	_check(not k._sled.is_empty(), "the sledge is off")
+	var rung := [0]
+	await _until("and at the foot of the mountain", 60.0, func() -> bool:
+		if not k._sled.is_empty():
+			rung[0] = k._sled.rung
+			var next := k._bells.filter(func(b: Dictionary) -> bool: return float(b.z) > float(k._sled.z))
+			var o: float = next[0].o if not next.is_empty() else 0.0
+			Input.action_release("move_left")
+			Input.action_release("move_right")
+			if absf(o - float(k._sled.o)) > 0.4:
+				Input.action_press("move_right" if o < float(k._sled.o) else "move_left")      # he looks down the slope: his right is the west
+		return k._sled.is_empty())
+	Input.action_release("move_left")
+	Input.action_release("move_right")
+	print("  bells: ", rung[0])
+	_check(rung[0] >= 6, "one can ring the bells")
+	_check(k.player.position.y < 0.1 and k.player.control and not k.player.aboard, "he gets up")
+	k.player.position = k.v3(K.horn) + Vector3(0, 0, -6.1)
+	await _sleep(0.4)
+	_press("interact")
+	await _sleep(0.3)
+	_check(k._horn_at > 0.0, "the horn sounds")
+	var kept: Variant = JSON.parse_string(JSON.stringify({"battles": 12, "unlocked": Game.unlocked, "opening": true, "veil": true, "kingdom": Game.deeds[0], "river": Game.deeds[1], "fields": Game.deeds[2], "heaven": Game.deeds[3], "mountain": Game.kingdom}))
+	Game.kingdom = {}
+	Game.restore(kept)
+	_check(Game.kingdom_done(), "all of it is remembered")
+
+func _mountain_night(main: Node) -> void:
+	var K := Game.kingdom_data
+	var k: MountainKingdom = main.world
+	for d: Dictionary in K.deeds:
+		Game.kingdom[d.id] = range(int(d.total))
+	k.player.set_form("", true)
+	k.player.position = k.settle(k.v3(K.speakers[0].at) + Vector3(0.4, 0, 1.6), 0.5)
+	await _sleep(0.6)
+	_press("interact")
+	await _until("the Night of Answers", 20.0, func() -> bool: return main.world is MountainKingdom and main.world.night and main.world.filming)
+	await _until("and he walks through it", 50.0, func() -> bool: return not main.world.filming and main.world.player.control)
+	_check(Game.kingdom.fest, "the mountain has answered")
+	await _darshan(main)
+	main.world.player.position = main.world.settle(main.world.v3(K.night_at) + Vector3(0.3, 0, 1.6), 0.5)
+	await _sleep(0.6)
+	_press("interact")
+	await _until("morning", 20.0, func() -> bool: return main.world is MountainKingdom and not main.world.night and main.hud._fade.color.a < 0.1)
+	Game.unlocked = []
+	Game.battles = 10
+	main.kingdom()
+	await _until("the city needs him again", 20.0, func() -> bool: return main.world is MountainKingdom and main.world.level == 1 and main.hud._fade.color.a < 0.1)
+	main.world.player.position = main.world.settle(main.world.v3(K.troubles[1]) + Vector3(-1, 0, 1), 0.5)
+	await _sleep(0.6)
+	_press("interact")
+	if await _until("battle 11 from the city", 90.0, func() -> bool: return main.world is Stage and not main._busy and main.world._live):
+		_check(main.battle == 11, "it is the battle for Hima")
+		main.world.player.autopilot = true
+		await _until("back in the city", 500.0, func() -> bool: return main._mode == "kingdom" and main.world is MountainKingdom and not main._busy)
+		_check(Game.battles == 11 and main.world.level == 2, "and there is water")
+
 ## From one landing place to another, with real steering.
 func _ride_swan(k: HeavenKingdom, from: int, to: int) -> void:
 	var a := k.v3(k.K.perches[from])
@@ -1349,9 +1609,9 @@ func _shots(dir: String, which: Array) -> void:
 		add_child(hud)
 		hud._fade.color.a = 0.0
 		var w: World
-		if id.begins_with("town") or id.begins_with("river") or id.begins_with("fields") or id.begins_with("heaven"):              # "town or river:battles won:x:z:yaw in degrees[:n for night, a for an overview, f for a crossing]"
+		if id.begins_with("town") or id.begins_with("river") or id.begins_with("fields") or id.begins_with("heaven") or id.begins_with("mountain"):              # "town or river:battles won:x:z:yaw in degrees[:n for night, a for an overview, f for a crossing]"
 			var q := id.split(":")
-			Game.town = {"river": 1, "fields": 2, "heaven": 3}.get(q[0], 0)
+			Game.town = {"river": 1, "fields": 2, "heaven": 3, "mountain": 4}.get(q[0], 0)
 			Game.kingdom = Game._new_kingdom()
 			Game.battles = int(q[1]) + 3 * (Game.place_of() - 1)
 			Game.kingdom.night = q.size() > 5 and q[5].contains("n")
@@ -1360,9 +1620,10 @@ func _shots(dir: String, which: Array) -> void:
 					Game.kingdom[d.id] = range(int(d.total))
 			if q.size() > 5 and q[5].contains("s"):       # all six lights burn
 				Game.kingdom.shores = range(6)
-			w = [Kingdom, RiverKingdom, FieldsKingdom, HeavenKingdom][Game.town].new()
+			w = [Kingdom, RiverKingdom, FieldsKingdom, HeavenKingdom, MountainKingdom][Game.town].new()
 			add_child(w)
 			w.player.position = Vector3(float(q[2]), 0, float(q[3]))
+			w.player.position.y = w.ground(w.player.position)
 			w.player.cam_yaw = deg_to_rad(float(q[4]))
 			w.player.yaw = w.player.cam_yaw + PI
 			if q.size() > 5 and q[5].contains("i"):       # with the bow in his hands
@@ -1372,7 +1633,18 @@ func _shots(dir: String, which: Array) -> void:
 				(func() -> void:
 					w._swans[0].position = Vector3(float(q[2]), float(q[6]), float(q[3]))
 					w._ride.a = w.player.yaw).call_deferred()
-			if q.size() > 5 and q[5].contains("b"):       # in the boat, bow to where he looks
+			if q[0] == "mountain" and q.size() > 5 and (q[5].contains("r") or q[5].contains("d")):       # on the ropes (x: which, z: how far in hundredths), or down the slope (z)
+				(func() -> void:
+					if q[5].contains("r"):
+						w._step_in(int(q[2]), 0)
+						w._ride.t = float(q[3]) / 100.0
+						w.player.cam_yaw = deg_to_rad(float(q[4]))
+					else:
+						w._let_go()
+						w._sled.z = float(q[3])
+						w._sled.v = 13.0
+						w.player.cam_yaw = PI).call_deferred()
+			elif q.size() > 5 and q[5].contains("b"):       # in the boat, bow to where he looks
 				var b: Dictionary = w._fleet[0]
 				b.at = Vector2(float(q[2]), float(q[3]))
 				b.a = -PI / 2 - deg_to_rad(float(q[4]))
@@ -1383,7 +1655,7 @@ func _shots(dir: String, which: Array) -> void:
 				cam.fov = 58.0
 				w.add_child(cam)
 				cam.position = Vector3(float(q[2]), float(q[6]) if q.size() > 6 else 62.0, float(q[3]))
-				cam.look_at(Vector3(float(q[7]), 0, float(q[8])) if q.size() > 8 else Vector3(0, 0, -6))
+				cam.look_at(Vector3(float(q[7]), w.ground(Vector3(float(q[7]), 0, float(q[8]))), float(q[8])) if q.size() > 8 else Vector3(0, 0, -6))
 				cam.make_current()
 		elif id in ["gate", "place", "book", "leaf", "between"] or id.begins_with("hub") or id == "lamp" or id == "page" or id == "lives":
 			w = Hub.new()

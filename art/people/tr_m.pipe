@@ -1,0 +1,48 @@
+# A man of the terraces of Shikharapura, the City That Answers: a striped wool wrap over a white robe, a wide felt hat with a knotted cord, felt boots.
+skin_c = "#a9704a"
+blush_c = "#ac6848"
+cloth_c = "#a8322c"
+sash_c = "#1f6468"
+gold_c = "#d9a441"
+hair_c = "#1f1613"
+lip_c = "#94483c"
+eye_c = "#4a2e18"
+crown_n = 0
+hair_len = 0
+_w = 2
+_fem = 0
+_eye = 1.0
+_round = 1.04
+bulk = 1.02
+#--- parts
+#include mt
+skin_body = mbody()
+_G = [(0.400,0.236,0.184,0.002),(0.46,0.233,0.180,0.002),(0.60,0.226,0.168,0),(0.80,0.216,0.150,0),(0.95,0.198,0.136,0),(1.04,0.164,0.120,0),(1.14,0.168,0.123,0),(1.30,0.194,0.140,-0.004),(1.41,0.190,0.133,0),(1.475,0.132,0.100,0.007),(1.515,0.080,0.074,0.010)]
+robe = pleated(_G,0.0050,10,48,2.4) | bind(p, _all) | wool("#e9dfc9")
+sleeve = longs([0.028,0.064,0.076,0.077,0.074,0.071,0.068,0.064,0.060,0.055]) | wool("#e9dfc9")
+cuff_ = turnup(0.0600) | cloth(cloth_c)
+hem = band(_G,0.400,0.470,0.010) | bind(p, _low) | cloth(cloth_c)
+hem_b = few(peaks(_G,0.500,0.022,0.012), nil()) | bind(p, _low) | wool("#1f6468")
+garment = trews(few(1.0,0.86)) | wool("#1f5a60")
+skin_feet = boots("#8b7458",0.30)
+sole = soles()
+boot_r = boot_rim(0.300,0.064) | cloth(cloth_c)
+# the wrap: broad stripes woven into one cloth, pinned with ripple rings
+_E = few([0,0.20,0.26,0.36,0.42,0.54,0.62,0.74,0.80,0.90,1.0],[0,0.30,0.52,0.72,1.0])
+wrap_a = wrap_(_E) | cloth(cloth_c)
+wrap_b = wrap_(_E,few((1,3,7),(1,))) | wool("#d99a2e")
+wrap_c = few(wrap_(_E,(2,6)), nil() | bind(p, "chest")) | wool("#1f6468")
+wrap_d = wrap_(_E,few((5,9),(2,))) | wool("#efe6d2")
+scarf_ = cowl(0.024) | cloth(sash_c)
+brooch = ripple(0.034) | move(0.030,-0.172,1.440) | rot(0,0,0) | bind(p, "chest") | brass()
+girdle = band(_G,1.000,1.075,0.018) | bind(p, ["hips","spine"]) | cloth(sash_c)
+cord_a = join([knotted([on(_G,z,a,0.024+0.02*(1.03-z)) for z in (1.035,0.93,0.84,0.74,0.67)],0.0065,few((1,2,3),(2,))) for a in few((0.16,0.27),(0.2,))]) | bind(p, _low) | rope_()
+cord_b = few(join([tassel(on(_G,0.665,a,0.030),0.05,0.012) for a in (0.16,0.27)]), nil()) | bind(p, _low) | wool("#d99a2e")
+hair = join(few(cap(0.112), sphere(0.112,segs=12,rings=8) | scale(0.89,0.97,1.05) | move(0,0.020,1.747)), both(sphere(1,segs=few(10,6),rings=few(8,4)) | scale(0.012,0.026,0.036) | move(0.091,-0.002,1.752))) | hairy()
+beard = join(bearded(0.064,0.80), moust(1.05)) | mat("hair_grey", color="#5b514b", roughness=0.8) | bind(p, "head")
+# the hat of white felt: a round crown, the brim rolled up at its edge
+_hat = [(0.205,1.852),(0.200,1.832),(0.184,1.815),(0.150,1.806),(0.114,1.812),(0.113,1.850),(0.108,1.890),(0.094,1.925),(0.068,1.950),(0.034,1.963),(0.002,1.966)]
+def _hz(q, a) = (q[0]*0.98*sin(a), 0.012-q[0]*1.04*cos(a), q[1]-0.10*max(0,q[0]-0.116)*(1+cos(2*a)))
+hat = sheet(rows=[[_hz(q,pi+2*pi*i/few(40,14)) for i in range(few(40,14)+1)] for q in few(_hat,[_hat[0],_hat[2],_hat[4],_hat[6],_hat[8],_hat[10]])], t=0.011) | smooth(80) | tipped(-7) | hd() | wool("#cdbf9f")
+hat_b = join(torus(1,0.06,segs=few(36,12),rings=few(7,3)) | scale(0.114,0.122,0.42) | move(0,0.012,1.842), few(join([tube([(0.106,0.055,1.829),(0.128,0.075+0.02*k,1.822),(0.150,0.085+0.045*k,1.830)],0.0055,segs=6) for k in (0,1)]+[sphere(0.016,segs=12,rings=8,at=(0.109,0.055,1.829))]), nil())) | tipped(-7) | hd() | cloth(cloth_c)
+hat_c = few(join([torus(0.026*k,0.0042,segs=22,rings=7) for k in (0.42,0.8)]+[sphere(0.0055,segs=9,rings=7)]) | rot(90,0,0) | move(0,-0.1180,1.880), nil()) | tipped(-7) | hd() | brass()

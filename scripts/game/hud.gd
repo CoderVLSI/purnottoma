@@ -395,7 +395,7 @@ func place_menu(n: int) -> void:
 	if w >= 0:
 		var k := _button("Walk in %s, %s" % [Game.towns[w].name, Game.towns[w].called], Game.TOWN_KEYS[w], true, 19)
 		k.custom_minimum_size = Vector2(560, 60)
-		k.add_theme_stylebox_override("normal", panel([Color(0.10, 0.27, 0.13, 0.94), Color(0.06, 0.24, 0.32, 0.94), Color(0.36, 0.20, 0.06, 0.94), Color(0.16, 0.18, 0.44, 0.94)][w], GOLD, 2))
+		k.add_theme_stylebox_override("normal", panel([Color(0.10, 0.27, 0.13, 0.94), Color(0.06, 0.24, 0.32, 0.94), Color(0.36, 0.20, 0.06, 0.94), Color(0.16, 0.18, 0.44, 0.94), Color(0.34, 0.12, 0.13, 0.94)][w], GOLD, 2))
 		v.add_child(k)
 	v.add_child(_button("Back to the gate", "gate"))
 	_focus_first(v)

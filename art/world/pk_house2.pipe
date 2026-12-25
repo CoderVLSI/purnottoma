@@ -1,0 +1,48 @@
+# A tall narrow dwelling, 9 m: three storeys, each a little wider, mustard shutters, a balcony with corn and wool drying; the gable looks toward -y
+#include pk
+# a lighter curled beam end
+def curl2(l,h,t) = prof(rev([(0.05,-h),(-l*0.45,-h),(-l*0.72,-h*0.45),(-l*0.88,-h*0.95),(-l*1.12,-h*0.62),(-l*0.95,0),(0.05,0)],-1),t)
+def curls2(x0,x1,n,l,h,t) = join([curl2(l,h,t) | move(x0+(x1-x0)*i/(n-1),0,0) for i in range(n)])
+# a light window frame for the sides and the back
+def wl(w,h,b=0.09,t=0.12) = join([flat([(s*w*0.47-b/2,0),(s*w*0.47+b/2,0),(s*w*0.47+b/2,h),(s*w*0.47-b/2,h)],t) for s in (-1,1)]+[flat([(-w*0.5-b*2,-b),(w*0.5+b*2,-b),(w*0.5+b*2,0),(-w*0.5-b*2,0)],t*1.6),flat([(-w*0.5-b*1.8,h),(w*0.5+b*1.8,h),(w*0.5+b*3,h+b*2.1),(-w*0.5-b*3,h+b*2.1)],t*1.35),flat([(-0.025,0),(0.025,0),(0.025,h),(-0.025,h)],0.075)])
+def soft(m) = m | smooth(180) | mat("pk_pale",color=(0.68,0.665,0.635),roughness=0.95)
+_a = 33
+_y0 = 2.55
+_z = 6.55
+_L = slen(_y0,_a)
+def turn(m) = m | rot(0,0,90)
+_f = -1.75
+stone_ = grey(join([box(4.35,4.35,1.2,z0=-1.0) | move(0,0.35,0),batter(4.2,4.2,2.45,0.06,0.1) | move(0,0.35,0),steps(1.6,2,0.25,0.28) | move(-0.75,_f-0.02,0),
+ rubble(1.7,2.2,5,2,0.5,0.05,2) | move(1.15,_f+0.02,0.2),rubble(4.0,2.2,5,4,0.42,0.05,4) | rot(0,0,90) | move(2.06,0.35,0.2),rubble(4.0,2.2,5,4,0.42,0.05,5) | rot(0,0,-90) | move(-2.06,0.35,0.2),rubble(4.0,2.2,4,4,0.28,0.05,6) | rot(0,0,180) | move(0,2.40,0.2)]))
+honey_ = honey(join([quoins(4.14,4.14,2.4,5,0.05,0.56,0.32) | move(0,0.35,0.12),box(0.55,0.55,2.0,z0=6.6) | move(1.25,1.4,0),box(0.72,0.72,0.12,z0=8.5) | move(1.25,1.4,0)]))
+# the middle storey is limewashed, the upper one of boards
+wash_ = wool(join([box(4.25,4.2,2.15,z0=2.65) | move(0,0.35,0)]))
+wood_ = wood(join([box(4.5,4.3,1.75,z0=4.95) | move(0,0.35,0),turn(attic(4.35,2.40,_z,_a)) | move(0,0.35,-0.05),wing(0.98,1.95,0.07) | move(-0.75,_f-0.01,0.25)]+[box(0.05,0.05,1.65,z0=5.05) | move(-2.1+0.6*i,-1.82,0) for i in (0,7)]+[box(0.05,0.05,1.6,z0=5.05) | move(q*2.27,-1.3+0.66*i,0) for q in (-1,1) for i in (0,3,4)]))
+_wm = [(-1.25,3.30),(1.25,3.30)]
+beam_ = beam(join([tband(4.2,4.2,2.52,0.2,0.16) | move(0,0.35,0),tband(4.3,4.2,4.78,0.2,0.16) | move(0,0.35,0),
+ # balcony in front of the upper storey
+ box(4.5,0.95,0.09,z0=4.96) | move(0,-2.28,0),curls2(-1.9,1.9,3,0.55,0.22,0.16) | move(0,-2.2,4.96),rail(4.4,0.85,5,0.08) | move(0,-2.66,5.04)]
+ +[post(1.62,0.13,0.36) | move(x,-2.66,5.04) for x in (-2.13,2.13)]+[box(4.7,0.13,0.14,z0=6.62) | move(0,-2.66,0)]
+ # corner timbers and a brace on the limewash
+ +[box(0.18,0.18,2.1,z0=2.7) | move(q*2.08,y,0) for q in (-1,1) for y in (-1.70,2.40)]
+ +[winf(0.98,1.95,0.12,0.16) | move(-0.75,_f-0.02,0.25),wl(0.42,0.55,0.07,0.12) | move(1.15,_f-0.0,1.25)]
+ +[winf(0.72,1.0,0.08,0.12,2) | move(x,-1.76,z) for (x,z) in _wm]
+ +[winf(0.78,1.5,0.08,0.12) | move(0,-1.81,5.06)]+[wl(0.62,0.85,0.07,0.12) | move(x,-1.81,5.55) for x in (-1.35,1.35)]
+ +[wl(0.66,0.95) | rot(0,0,q*90) | move(q*2.14,y,3.3) for q in (-1,1) for y in (-0.6,1.3)]+[wl(0.60,0.80) | rot(0,0,q*90) | move(q*2.26,0.35,5.6) for q in (-1,1)]+[wl(0.66,0.95) | rot(0,0,180) | move(0,2.46,z) for z in (3.3,5.5)]
+ +[turn(barge(_y0,_z,_a,0.17,0.10,0.50) | move(q*2.86,0,0)) | move(0,-0.05,0) for q in (-1,1)]
+ +[turn(both(poles(5.6,5.6,_L,(0.30,0.74),0.045) | lay(_a,_y0,_z))) | move(0,-0.05,0)]))
+def panes(m) = m
+glow_ = glow(join([wing(0.72,1.0) | move(x,-1.76,z) for (x,z) in _wm]+[wing(0.78,1.5) | move(0,-1.81,5.06),wing(0.42,0.55) | move(1.15,_f-0.02,1.25)]+[wing(0.62,0.85) | move(x,-1.81,5.55) for x in (-1.35,1.35)]
+ +[wing(0.66,0.95) | rot(0,0,q*90) | move(q*2.14,y,3.3) for q in (-1,1) for y in (-0.6,1.3)]+[wing(0.60,0.80) | rot(0,0,q*90) | move(q*2.26,0.35,5.6) for q in (-1,1)]+[wing(0.66,0.95) | rot(0,0,180) | move(0,2.46,z) for z in (3.3,5.5)]))
+# mustard shutters, folded back
+def shut(w,h) = join([flat([(0,0),(w,0),(w,h),(0,h)],0.05),flat([(0.06,h*0.12),(w-0.06,h*0.12),(w-0.06,h*0.88),(0.06,h*0.88)],0.075)])
+def pair(w,h,o) = join([shut(w,h) | rot(0,0,-14) | move(o,0,0),shut(w,h) | rot(0,0,14) | move(-o-w*0.97,-w*0.24,0)])
+gold_ = mustard(join([pair(0.34,1.0,0.48) | move(x,-1.78,z) for (x,z) in _wm]+[pair(0.30,0.95,0.44) | rot(0,0,q*90) | move(q*2.15,y,3.3) for q in (-1,1) for y in (-0.6,1.3)]+[pair(0.30,0.95,0.44) | rot(0,0,180) | move(0,2.47,3.3)]))
+corn_ = mustard(join([cone(0.062,0.022,0.21,segs=5) | rot(180,12*(1 if k%2 else -1),0) | move(x+0.045*(1 if k%2 else -1),-2.67,6.44-0.085*k) for x in (-1.75,-1.48,1.50) for k in range(5)]),180)
+wool_ = wool(join([tube([(x+0.10*sin(2*pi*i/8),-2.67,6.28+0.28*cos(2*pi*i/8)) for i in range(9)],0.05,segs=5) for x in (0.62,)]),180)
+red_ = madder(join([tube([(x+0.10*sin(2*pi*i/8),-2.67,6.28+0.28*cos(2*pi*i/8)) for i in range(9)],0.05,segs=5) for x in (0.90,)]+[ripple(0.36,2,0.07,14) | move(0,-2.02,7.05)]),180)
+teal_ = teal(join([tube([(x+0.10*sin(2*pi*i/8),-2.67,6.28+0.28*cos(2*pi*i/8)) for i in range(9)],0.05,segs=5) for x in (1.18,)]+[ringsr(4.4,0.85,5,0.08,0.03,8) | move(0,-2.66,5.04)]),180)
+slate_ = slate(turn(both(slates(5.75,5.75,_L+0.03,5,8,3,0) | lay(_a,_y0,_z))) | move(0,-0.05,0))
+slate2_ = slate2(join([turn(both(slates(5.75,5.75,_L+0.03,5,8,3,1) | lay(_a,_y0,_z))),turn(ridges(5.5,_z+_y0*tan(radians(_a))+0.13,8))]) | move(0,-0.05,0))
+weigh_ = soft(turn(both(weights(5.6,5.6,_L,(0.30,0.74),4,0.17,2) | lay(_a,_y0,_z))) | move(0,-0.05,0))
+snow_ = snow(join([turn(both(snowp(5.5,5.5,_L,6,0.20,0.12,2,0.15) | lay(_a,_y0,_z))) | move(0,-0.05,0),snowb(0.74,0.74,0.10) | move(1.25,1.4,8.62)]+[snowb(4.3,0.12,0.06) | move(0,-2.66,5.89)]))

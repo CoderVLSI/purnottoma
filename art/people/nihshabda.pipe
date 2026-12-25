@@ -1,0 +1,54 @@
+# Nihshabda, the sage of Shikharapura who has not spoken for sixty years: a very thin old man, dark from the sun, one grey felt blanket, a long white beard, bare feet, bright amused eyes.
+skin_c = "#6b4129"
+cloth_c = "#8b8a86"
+sash_c = "#a09e98"
+hair_c = "#efece6"
+lip_c = "#7c4336"
+eye_c = "#6a4420"
+crown_n = 0
+hair_len = 0
+_w = 2
+bulk = 0.70
+extra_pose = [("spine",4),("chest",5),("head",-7)]+([("forearm_l",13),("forearm_r",13),("arm_l",7),("arm_r",7)] if clip=="sit" else [])
+#--- parts
+#include fc
+# a thin face: high cheekbones, hollow cheeks, a long nose
+_f2 = join(sphere(0.108,segs=36,rings=24) | scale(0.83,0.95,1.10) | move(0,0,1.737), sphere(0.070,segs=28,rings=18) | scale(0.88,0.98,1.06) | move(0,-0.026,1.668), tube([(0,-0.100,1.745),(0,-0.119,1.712),(0,-0.123,1.700),(0,-0.112,1.692)],[0.0085,0.0120,0.0135,0.0090],segs=10), both(sphere(0.027,segs=14,rings=10) | scale(0.4,0.8,1.35) | move(0.089,0.004,1.710)), both(sphere(0.0215,segs=16,rings=12) | scale(1.15,0.72,0.70) | move(0.050,-0.066,1.7035)), sphere(0.016,segs=14,rings=10) | move(0,-0.080,1.622))
+face = few(_f2 | remesh(0.0080), _f2 | cut(box(0.4,0.2,0.4,at=(0,0.120,1.80))) | remesh(0.0135) | decimate(0.30)) | hd() | mat("skin", color=skin_c, roughness=0.5, subsurface=0.3)
+eyes = both(sphere(0.0184,segs=few(20,7),rings=few(14,4)) | scale(1.24,few(0.46,0.62),0.68) | rot(0,-6,0) | move(0.037,-0.0935,1.7335)) | hd() | mat("eye_white", color="#fdfaf0", roughness=0.2)
+iris = both(sphere(few(0.0112,0.0120),segs=few(16,6),rings=few(10,3)) | scale(1,few(0.5,0.75),1) | move(0.036,-0.1005,1.7340)) | hd() | mat("iris", color=eye_c, emissive=eye_c, emission=0.45, roughness=0.2)
+glint = few(glints(), none())
+hoods = few(both(sphere(0.0203,segs=22,rings=14) | scale(1.30,0.60,0.70) | rot(0,-6,0) | move(0.037,-0.0932,1.7325) | cut(box(0.08,0.08,0.06) | rot(0,-8,0) | move(0.037,-0.095,1.7580))), none()) | hd() | mat("skin", color=skin_c, roughness=0.5, subsurface=0.3)
+lids = lash(0,few(1.0,0.8)) | hd() | mat("lash", color="#2a1a14", roughness=0.5)
+# one brow is up: he knows something, and will not say it
+def _bw(h) = tube(spline([(0.014,-0.1045,1.7710),(0.032,-0.1045,1.7820+h),(0.052,-0.0950,1.7820+h),(0.076,-0.0790,1.7660+0.4*h)],few(3,1)),few([0.0025,0.0042,0.0053,0.0058,0.0060,0.0058,0.0052,0.0042,0.0028,0.0010],[0.0030,0.0062,0.0060,0.0015]),segs=few(8,3))
+brows = join(_bw(0.0090), _bw(0) | mirror(x) | cut(box(0.2,0.4,0.2,at=(0.1,-0.1,1.78)))) | hairy()
+lines = fold(few(join(crow(), frown(3,1.795), both(tube([(0.0400,-0.0925,1.6950),(0.0480,-0.0830,1.6800),(0.0480,-0.0760,1.6640)],[0.0007,0.0014,0.0006],segs=5))), none()), "#4a2b1a")
+lips = few(join(arc_tube((0,-0.0990,1.6765),0.0225,0.0110,start=196,end=344,r=0.0045), tube([(-0.0250,-0.0940,1.6785),(0,-0.1030,1.6740),(0.0250,-0.0940,1.6785)],[0.0012,0.0034,0.0012],segs=8)), sphere(1,segs=7,rings=4) | scale(0.021,0.008,0.0065) | move(0,-0.1010,1.6710)) | hd() | mat("lips", color=lip_c, roughness=0.45)
+# the beard: thin and very long, down to the girdle
+def _bl(a, l, x) = tube(spline([(0.072*sin(a),-0.012-0.076*cos(a),1.662-0.026*cos(a)+0.034*(1-cos(a))),(0.066*sin(a),-0.030-0.092*cos(a),1.590),(0.050*sin(a)+x*0.4,-0.068-0.080*cos(a),1.470),(0.034*sin(a)+x,-0.092-0.076*cos(a),1.330),(0.012*sin(a)+x,-0.100-0.062*cos(a),l)],few(4,1)),few([0.007,0.012,0.0155,0.017,0.018,0.0185,0.0185,0.018,0.0175,0.017,0.016,0.0145,0.0125,0.010,0.007,0.004,0.001],[0.012,0.022,0.024,0.020,0.002]),segs=few(7,4))
+beard = join([few(bearded(0.066,0.95,0.007), join(sphere(0.066,segs=9,rings=6) | scale(1.05,0.86,0.95) | move(0,-0.044,1.630), both(tube([(0.0905,-0.008,1.724),(0.0850,-0.026,1.690),(0.0560,-0.060,1.645)],[0.004,0.013,0.021],segs=5))))]+[_bl(radians(a),1.170+0.05*rand(a+90,2)+0.0007*abs(a),0.010*(rand(a+90,5)-0.5)) for a in few(range(-75,76,15),(-60,-20,20,60))]+[both(tube(spline([(0.002,-0.1160,1.6900),(0.026,-0.1140,1.6850),(0.044,-0.1010,1.6620),(0.050,-0.0960,1.6200),(0.046,-0.1000,1.5750)],few(3,1)),few([0.006,0.0085,0.0098,0.0102,0.0100,0.0095,0.009,0.0082,0.0072,0.006,0.0045,0.003,0.001],[0.007,0.012,0.012,0.009,0.001]),segs=few(7,4)))]) | bind(p, ["head","chest"]) | mat("hair", color=hair_c, roughness=0.7)
+# bald above, white hair behind the ears down to the shoulders
+def _hl(a, l) = tube(spline([(0.088*sin(a),0.010+0.092*cos(a),1.775),(0.099*sin(a),0.014+0.108*cos(a),1.725),(0.104*sin(a),0.022+0.108*cos(a),1.640),(0.110*sin(a),0.030+0.100*cos(a),1.560),(0.126*sin(a),0.036+0.104*cos(a),l)],few(3,1)),few([0.006,0.012,0.0165,0.0185,0.0195,0.020,0.020,0.0195,0.018,0.016,0.013,0.008,0.002],[0.010,0.028,0.030,0.024,0.004]),segs=few(7,4))
+hair = join([_hl(radians(a),1.485+0.025*rand(a+99,3)) for a in few(range(-96,97,16),range(-90,91,36))]) | bind(p, ["head","neck"]) | mat("hair", color=hair_c, roughness=0.65)
+# skin that shows
+skin_feet = both(few(join(_foot, tube([(0.099,0.005,0.20),(0.100,0.002,0.34),(0.100,-0.003,0.46)],[0.0445,0.046,0.044],segs=16)), join(tube([(0.10,0.045,0.050),(0.10,-0.005,0.055),(0.103,-0.09,0.036),(0.105,-0.165,0.024)],[0.030,0.041,0.036,0.022],segs=7), tube([(0.10,0.011,0.05),(0.099,0.005,0.24)],[0.036,0.038],segs=6)))) | bind(p, ["shin_l","foot_l","toes_l","shin_r","foot_r","toes_r"]) | mat("skin", color=skin_c, roughness=0.5)
+skin_body = few(_slim | remesh(0.022), join(tube([(0,0.010,1.485),(0,0.006,1.540),(0,0,1.650)],[0.062,0.043,0.040],segs=9), both(tube([(0.30,0.003,1.378),(0.416,0.007,1.251),(0.47,-0.002,1.18),(0.580,-0.018,1.034)],[0.036,0.031,0.032,0.019],segs=6)))) | bind(p) | mat("skin", color=skin_c, roughness=0.5, subsurface=0.3)
+skin_arms = few(both(tube([(0.490,-0.005,1.154),(0.540,-0.013,1.085),(0.578,-0.0185,1.036),(0.598,-0.024,1.006)],[0.0275,0.0235,0.0215,0.0200],segs=14)), none()) | bind(p, ["forearm_l","hand_l","forearm_r","hand_r"]) | mat("skin", color=skin_c, roughness=0.5)
+# the blanket: round the body to the shins, over the arms, one end thrown over the left shoulder
+_G = [(0.27,0.212,0.168,0),(0.36,0.202,0.160,0),(0.43,0.196,0.154,0),(0.49,0.194,0.150,0),(0.55,0.194,0.148,0),(0.62,0.194,0.145,0),(0.80,0.186,0.131,0),(0.93,0.168,0.116,0),(1.03,0.142,0.106,0),(1.16,0.140,0.106,-0.002),(1.30,0.152,0.114,-0.007),(1.40,0.154,0.110,-0.001),(1.475,0.110,0.086,0.006),(1.515,0.068,0.066,0.010)]
+wrap = pleated([q for q in _G if q[0]<1.2] if light else _G,few(0.0090,0),9,few(64,14)) | bind(p, _all) | linen(cloth_c)
+garment = both(few(tube([(0.085,0,0.90),(0.098,0,0.60),(0.100,0.004,0.36)],[0.080,0.070,0.058],segs=10), tube([(0.100,-0.002,0.42),(0.100,0.004,0.20)],[0.040,0.038],segs=6))) | bind(p, _low) | mat("skin" if light else "linen", color=skin_c if light else cloth_c, roughness=0.8)
+sleeve = wide([0.024,0.064,0.074,0.082,0.092]) | linen(cloth_c)
+_h = [(1.545,0.074,0.076,0.010),(1.520,0.112,0.098,0.008),(1.470,0.186,0.136,0.004),(1.400,0.216,0.154,0.000),(1.310,0.232,0.168,-0.002),(1.200,0.244,0.180,-0.002),(1.060,0.250,0.190,0.000),(0.900,0.252,0.198,0.004)]
+_hn = few(48,11)
+def _bk(q, a, o=0) = ((q[1]+o+few(0.007,0)*clamp((1.50-q[0])*5,0,1)*cos(9*a))*sin(a), q[3]-(q[2]+o+few(0.007,0)*clamp((1.50-q[0])*5,0,1)*cos(9*a))*cos(a), q[0]-0.050*clamp((1.50-q[0])*3,0,1)*cos(a)**2+0.150*clamp((1.10-q[0])/0.2,0,1)*(0.5+0.5*cos(a))**2)
+shawl = sheet(rows=[[_bk(q,2*pi*i/_hn) for i in range(_hn+1)] for q in ([_h[i] for i in (0,2,3,5,7)] if light else _h)], t=0.012) | bind(p, ["chest","spine"]) | linen("#96948f")
+edge = few(tube([_bk(_h[7],2*pi*i/48) for i in range(50)],0.0080,segs=6), none()) | bind(p, ["chest","spine"]) | linen("#6e6c69")
+def _ha(z, a, o) = _bk((z,_at(_hu,z,1),_at(_hu,z,2),_at(_hu,z,3)),radians(a),o)
+_hu = [_h[7-i] for i in range(8)]
+_th = [(1.150,-66),(1.210,-42),(1.285,-18),(1.360,8),(1.440,34),(1.500,62),(1.508,95),(1.470,128),(1.360,150),(1.230,157),(1.080,160),(0.930,162)]
+def _thr(w, o, t) = sheet(rows=[[_ha(clamp(q[0]+w*v*cos(radians(q[1]))*0.9+w*0.25*v,0.901,1.544),q[1]-degrees(w*v*0.75)/0.22*0.30-degrees(w*v)*3.2*(1-abs(cos(radians(q[1])))),o) for v in few((-1,-0.5,0,0.5,1),(-1,1))] for q in few(spline(_th,3),_th)], t=t)
+throw_ = _thr(0.062,few(0.016,0.020),0.012) | bind(p, ["chest","spine"]) | linen(sash_c)
+throw_b = few(join([tube([_ha(clamp(q[0]+s*0.056*cos(radians(q[1]))*0.9+0.016*s,0.901,1.544),q[1]-degrees(s*0.0465)/0.22*0.30-degrees(s*0.062)*3.2*(1-abs(cos(radians(q[1])))),0.024) for q in spline(_th,3)],0.0055,segs=6) for s in (-1,1)]), none()) | bind(p, ["chest","spine"]) | linen("#8e2f28")
+sash = none() | hd()

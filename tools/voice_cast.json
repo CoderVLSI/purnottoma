@@ -435,6 +435,11 @@
    "voice": "Sudha-Devarakonda",
    "tag": "[elderly voice]",
    "pitch": 0.92
+  },
+  "nihshabda": {
+   "voice_id": "Ovo9zk6HP23ctuW9isov",
+   "voice": "Arjun",
+   "tag": ""
   }
  },
  "lines": {
@@ -1589,6 +1594,38 @@
   "da_10": {
    "speaker": "narrator_b",
    "text": "In the morning the watch asked her if anyone had gone by. Only a traveller, she said. And she moved over a little on her stone, as one does for someone."
+  },
+  "ds_01": {
+   "speaker": "narrator_b",
+   "text": "The horns were still. Beyond the gorge, upon the needle, someone was still awake who had not blown one."
+  },
+  "ds_02": {
+   "speaker": "pathika",
+   "text": "Sixty years, grandfather. Everyone here calls, and waits for the answer. And you?"
+  },
+  "ds_03": {
+   "speaker": "narrator_b",
+   "text": "The old man put a finger to his lips. Then he pointed: not at the mountain. At the traveller."
+  },
+  "ds_04": {
+   "speaker": "pathika",
+   "text": "Yes. You were the only one who asked who it is that answers."
+  },
+  "ds_05": {
+   "speaker": "narrator_b",
+   "text": "So that was the one note more. It had been there every time. People had only been too glad of their own voice to notice."
+  },
+  "ds_06": {
+   "speaker": "nihshabda",
+   "text": "Oh."
+  },
+  "ds_07": {
+   "speaker": "purushottama",
+   "text": "That was very well said."
+  },
+  "ds_08": {
+   "speaker": "narrator_b",
+   "text": "It was the only word that he spoke in sixty years, and nobody else heard it. In the morning they brought him tea. He was listening, as always. But now he was smiling, like someone who has been answered."
   },
   "an_01": {
    "speaker": "anapaya",

@@ -439,6 +439,47 @@ class Voices:
         g = 1 + .10 * white(self.rng, len(f0), lp(28, 1))
         return (self.bowed(f0, amp, 2) * g).astype(F)
 
+    # --- the instruments of the mountain city
+    def horn(self, f0, amp):
+        """Long horn of wood and brass: dark when soft, brazen when loud; the lips find each note from a little below."""
+        n = len(f0)
+        t = np.arange(n) / SR
+        f = f0 * 2 ** (-.07 * np.exp(-t / .055) + .0016 * white(self.rng, n, lp(7, 1)))
+        ph = TAU * np.cumsum(f) / SR
+        fc = 260 + 1250 * np.clip(amp, 0, 1.2) ** 2
+        y = 0
+        for k in range(1, 22):
+            fk = f * k
+            y = y + k ** -.35 / (1 + (fk / fc) ** 2.6) * (.6 + .9 / (1 + ((fk - 520) / 260) ** 2)) * np.sin(k * ph + .6 * k)
+        air = white(self.rng, n, bp(300, 1500, 1))
+        return ((y * (1 + .03 * white(self.rng, n, lp(18, 1))) + air * (.02 + .10 * np.exp(-t / .07))) * amp).astype(F)
+
+    def lute(self, f, dur=2.0):
+        """Long-necked lute: two gut strings to the note, a skin belly, a quick plectrum."""
+        def make():
+            y = 0
+            for c, g in ((-4, 1), (4, .8)):
+                k = np.arange(1, 20)
+                amp = g * k ** -.95 * np.abs(np.sin(k * np.pi * .14)) * 1.5 / (1 + (k * f / 3100) ** 2)
+                y = y + self.partials(f * 2 ** (c / 1200), dur, amp, .75 / (1 + .20 * k) * (300 / f) ** .3, k * np.sqrt(1 + 5e-5 * k * k), attack=.0015)
+            n = int(.05 * SR)
+            u = np.arange(n) / SR
+            y[:n] += .22 * np.sin(TAU * 205 * u) * np.exp(-u / .014) + .13 * white(self.rng, n, bp(500, 3200)) * np.exp(-u / .005)
+            return y
+        return self._c(("lut", round(f, 2)), make)
+
+    def jingle(self):
+        """A strap of small round bells, shaken once."""
+        def make():
+            y = np.zeros(int(.42 * SR))
+            for _ in range(9):
+                i = int(min(.1, abs(self.rng.normal(0, .016))) * SR)
+                t = tt(.3)
+                f = self.rng.uniform(2300, 4700)
+                y[i:i + len(t)] += self.rng.uniform(.3, 1) * (np.sin(TAU * f * t) + .4 * np.sin(TAU * f * 1.52 * t)) * np.exp(-t / self.rng.uniform(.03, .09))
+            return edges(y * .2, .001, .05)
+        return self._c(("jin",), make)
+
 # ------------------------------------------------------------------ mixing
 STRINGS = mul(lp(2300, 1), lp(5200, 2), hp(90, 1), peaks([(290, 160, .5), (520, 260, .4), (1150, 700, .45)], .75))
 AAH = mul(peaks([(680, 170, 1), (1120, 220, .62), (2750, 420, .22), (3500, 600, .1)], .03), lp(4800, 2), hp(110, 1))
@@ -451,7 +492,8 @@ class Mix:
     """Buses in one buffer that is circular for loops. bus -> (filter, gain, reverb send, is lead)."""
     BUS = {"tan": (hp(110, 1), 1, .25), "flute": (FLAT, 1, .42), "lead": (STRINGS, 1, .35), "strings": (STRINGS, 1, .4),
            "aah": (AAH, 1, .6), "ooh": (OOH, 1, .6), "low": (LOW, 1, .35), "pluck": (FLAT, 1, .38),
-           "bell": (FLAT, 1, .55), "hair": (HAIR, 1, .4), "drum": (FLAT, 1, .16), "tabla": (FLAT, 1, .2), "big": (FLAT, 1, .3)}
+           "bell": (FLAT, 1, .55), "hair": (HAIR, 1, .4), "drum": (FLAT, 1, .16), "tabla": (FLAT, 1, .2), "big": (FLAT, 1, .3),
+           "horn": (FLAT, 1, .55), "far": (bp(170, 1500, 1), .16, 2.0)}     # far: the other side of the valley, 8 dB under the near one
 
     def __init__(self, dur, loop, rng, rt=3.0):
         self.N, self.loop, self.rng, self.rt = int(round(dur * SR)), loop, rng, rt
@@ -1119,6 +1161,167 @@ def flight():           # over the city on a swan: each leap of the tune is wide
         s.bell(b, 0, n, .045, 1, .4)
     return s.done()
 
+# --- Shikharapura, the city that answers
+def across(s, bar, notes, inst, gain, later=4.0, oct=1, pan=.7, times=2, **k):
+    """What the mountain gives back: the same notes from the far side, `later` beats behind and softer, and once more, fainter still."""
+    for i in range(1, times + 1):
+        at, g, p = bar + i * later / s.per, gain * .5 ** (i - 1), pan * (1 if i % 2 else -.6)
+        if inst == "lute":
+            q = 0.0
+            for r, b, _ in parse(notes):
+                if r is not None:
+                    s.m.add("far", s.v.lute(r * s.sa * 2.0 ** oct), s.at(at, q) + s.hum(), g, p)
+                q += b
+        else:
+            s.play(at, notes, inst, "far", oct, g, p, **k)
+
+LIPS = dict(glide=.05, attack=.16, vib=5, dip=.25)      # how a long horn is blown
+
+def dhvani():           # Shikharapura by day: five open notes at walking pace; every call holds its last note until the mountain has said it again
+    s = Song("dhvani", 123.47, 84, 28, 4, scale="SRmPn", rt=4.4)
+    A = ["S:.5 m:.5 P:1 ^n:5 -:1", "S':.5 n:.5 P:.5 n:.5 ^m:5 -:1", "P:.5 n:.5 R':1 ^S':5 -:1", "n:.5 P:.5 m:.5 R:.5 n,:1 R:1 S:3 -:1"]
+    B = ["S':1 ^m':3 R':1 n:2 -:1", "R':1 ^S':3 P:1 m:2 -:1", "R:1 m:1 n:2 ^P:3 -:1", "m':1 R':1 S':.5 n:.5 P:1 ^S':3 -:1"]
+    low = "m:4 | R:3 n,:1 | S:4 | m:3 R:1 | R:2 m:2 | R:3 -:1 | n,:2 R:2 | S:3 -:1"
+    ca, cb = "S5 bVII v IV v IV bVII S5", "IV bVII S5 IV bVII v bVII S5"
+    al = "S5 S5 IV S5 " + ca + " " + cb + " " + ca
+    s.drone("P, S S S,", 1.5, .050)
+    s.chords(0, al, "strings", .034, att=.8, rel=1.2, bass=.075)
+    s.chords(12, cb + " " + ca, "ooh", .045, att=.8, rel=1.2)
+    s.arp(2, "IV S5 " + ca, (0, None, 2, 1, None, 2, 3, 1), inst="lute", gain=.045, oct=0)
+    s.arp(12, cb + " " + ca, (0, 2, 3, 2, 1, 2, 4, 3), inst="lute", gain=.045, oct=0)
+    s.bass(2, "IV S5 " + ca + " " + cb + " " + ca, "lute", (0, 2.5), .085)
+    call = "P,:.5 S:1.5 ^P:3 -:1"                       # the great horn, and the mountain
+    s.play(0, call, "horn", "horn", 1, .085, -.25, **LIPS)
+    across(s, 0, call, "horn", .095, 5, **LIPS)
+    k = dict(glide=.10, attack=.08, vib=13)
+    for i, x in enumerate(A):
+        s.pick(4 + 2 * i, x, "lute", 1, .26, -.2)
+        across(s, 4 + 2 * i, x, "lute", .28)
+        s.play(20 + 2 * i, x, "flute", oct=2, gain=.17, pan=-.2, **k)
+        s.play(20 + 2 * i, x, "hair", "hair", 1, .13, -.1, **k)
+        s.pick(20 + 2 * i, x, "lute", 1, .15, -.3)
+        across(s, 20 + 2 * i, x, "flute", .15, 4, 2, **k)
+    s.play(8, "S:4 | R:3 n,:1 | n,:2 R:2 | S:3 -:1", "hair", "hair", 0, .11, .1, **k)
+    for i, x in enumerate(B):
+        s.play(12 + 2 * i, x, "horn", "horn", 1, .070, -.25, **LIPS)
+        across(s, 12 + 2 * i, x, "horn", .080, 4, times=1, **LIPS)
+    s.play(12, low, "hair", "hair", 0, .11, .1, **k)
+    s.sing(20, "S:2 P:2 | m:3 R:1 | P:4 | m:3 -:1 | R:2 P:2 | m:3 S:1 | n,:2 R:2 | S:3 -:1", "ooh", 5, 1, .11, .03)
+    lib = {"D": (lambda: s.v.frame("dum"), 1.4, 0), "t": (lambda: s.v.frame("tek"), .6, .35), "s": (s.v.shaker, .5, -.5)}
+    s.knock(2, 24, "D . . t . . t . D . t . . . t .", lib, .5, .42)
+    s.knock(12, 14, ". s . s . s . s", lib, .5, .26)
+    s.gliss(3, 3, "P, S R m P n", .7, "lute", .08)
+    s.gliss(19, 3, "S R m P n S' R'", .8, "santoor", .05)
+    for b, n in ((0, "S'"), (4, "P"), (12, "S'"), (16, "n"), (20, "S'"), (26, "R'")):
+        s.bell(b, 0, n, .035, 1, .4)
+    return s.done()
+
+def answers():          # the Night of Answers: one horn, nothing, then the mountain; after that nobody can stand still. Steps of three, two and two
+    s = Song("answers", 123.47, 250, 48, 7, scale="SRGmPDn", rt=2.6)
+    A = """S:2 R:1 m:2 P:2 | n:2 P:1 ^m:4 | R:1 m:1 P:1 n:2 D:2 | S':2 n:1 ^P:4 | S':2 n:1 D:2 P:2 | m:1 P:1 D:1 ^P:2 m:2 | G:2 m:1 R:2 n,:2 | S:3 S:2 S:1 -:1"""
+    B = """^S':3 S':2 R':2 | G':2 R':1 ^S':4 | n:2 S':1 n:2 D:2 | ^P:6 -:1 | R':3 R':2 G':2 | R':2 n:1 ^S':4 | D:1 n:1 D:1 P:2 m:2 | G:2 R:1 S:3 -:1"""
+    lowA = """S:3 S:2 R:2 | R:3 R:4 | n,:3 R:2 R:2 | G:3 S:4 | m:3 m:2 m:2 | D,:3 S:2 S:2 | n,:3 n,:2 P,:2 | S:3 S:2 S:1 -:1"""
+    lowB = """G:3 G:2 S:2 | P:3 G:4 | R:3 R:2 m:2 | G:6 -:1 | m:3 m:2 m:2 | m:3 m:4 | m:3 S:2 R:2 | n,:3 S:3 -:1"""
+    ca, cb = "I bVII bVII I IV IV bVII I", "I I bVII I bVII IV IV I"
+    call = "P,:1 S:3 ^P:7 -:3"
+    s.play(0, call, "horn", "horn", 1, .160, -.2, **LIPS)
+    s.play(3, call, "horn", "far", 1, .190, .75, **LIPS)
+    al = " ".join([ca, ca, cb, ca, ca])                 # bars 6 to 45
+    s.chords(6, al, "strings", .036, att=.12, rel=.3, bass=.085)
+    s.arp(6, al, (0, 2, 3, 0, 4, 1, 3), step=1, inst="lute", gain=.050, oct=0)
+    s.pick(6, A, "lute", 1, .24, -.2)
+    k = dict(glide=.05, attack=.035, vib=12)
+    s.play(10, "|".join(A.split("|")[4:]), "reed", gain=.30, pan=.15, **k)
+    s.sing(14, A, "aah", 6, 1, .30)
+    s.pick(14, A, "lute", 1, .18, -.2)
+    s.play(14, A, "reed", gain=.24, pan=.15, **k)
+    for i, x in enumerate(B.split("|")):                # this side sings a bar, the other side sings the next
+        s.sing(22 + i, x, "aah", 4 if i % 2 == 0 else 7, 1, .30)
+        s.sing(22 + i, lowB.split("|")[i], "ooh", 3 if i % 2 == 0 else 5, 1, .18)
+    s.play(22, B, "hair", "hair", 1, .13, -.2, **k)
+    s.pick(22, B, "santoor", 1, .10, .3)
+    # the horns of both slopes throw a call to and fro over the running lute
+    run = "S':1 n:1 P:1 n:1 S':1 P:1 m:1 | m:1 P:1 m:1 R:1 m:1 R:1 n,:1 | R:1 m:1 P:1 n:1 S':1 n:1 R':1 | S':1 n:1 P:1 G:1 P:1 G:1 S:1"
+    s.pick(30, run + " | " + run, "lute", 1, .15, -.1)
+    lips = {**LIPS, "attack": .06}
+    for b, x in ((30, "S:3 ^P:4"), (32, "m:3 ^n:4"), (34, "S:3 ^S':4"), (36, "R:3 P:2 ^S':2")):
+        s.play(b, x, "horn", "horn", 1, .120, -.45, **lips)
+        s.play(b + 1, x, "horn", "far", 1, .170, .8, **lips)
+        s.sing(b + 1, "S':3 S':2 -:2", "aah", 6, 1, .20, .015)
+    s.sing(38, A, "aah", 8, 1, .34)
+    s.sing(38, lowA, "ooh", 5, 1, .22)
+    s.play(38, A, "reed", gain=.19, pan=.2, **k)
+    s.play(38, A, "flute", oct=2, gain=.13, pan=-.25, **k)
+    s.pick(38, A, "lute", 1, .16, -.2)
+    lib = {"D": (lambda: s.v.frame("dum"), 1.4, 0), "t": (lambda: s.v.frame("tek"), .6, .35), "F": (lambda: s.v.dhol(66, .8, .8), 1.0, 0),      # F: a street of feet
+           "f": (lambda: s.v.dhol(92, .6, .8), .6, -.3), "j": (s.v.jingle, .5, .5), "k": (s.v.rim, .5, -.4)}
+    s.knock(5, 1, ". . . t . t t", lib, 1, .18)
+    s.knock(6, 40, "D . t D . t . | D . t D t D t", lib, 1, .30)
+    s.knock(10, 36, "F . . F . F . | F . . F . f f", lib, 1, .27)
+    s.knock(14, 32, "j . j j . j .", lib, 1, .22)
+    s.knock(30, 8, "k . k k k k k", lib, 1, .11)
+    s.knock(37, 1, ". . . F! f F! f", lib, 1, .18)
+    s.knock(46, 1, "F!+D! . . . . . .", lib, 1, .24)     # the last stamp; it rings over the hills into the next call
+    s.chords(46, "S5", "strings", .020, att=.03, rel=1.6, bass=.05)
+    s.gliss(13, 3, "S R m P n S' R'", .8, "lute", .09)
+    s.gliss(37, 3, "S G P n S' G' P'", .8, "santoor", .07)
+    for b in (6, 14, 22, 30, 38, 46):
+        s.bell(b, 0, "S'", .045, 1, .3, 4)
+    return s.done()
+
+def sledge():           # down the mountain on two runners: every line tumbles and is up again; once the ground is gone and there is only wind
+    s = Song("sledge", 185.0, 160, 40, 4, scale="SRGmPDN", rt=1.8)
+    A = """S':.5 D:.25 P:.25 G:.5 P:.5 D:.5 P:.25 G:.25 ^R:1 | R':.5 S':.25 D:.25 P:.5 D:.5 S':.5 D:.25 P:.25 ^G:1 |
+           G':.5 R':.25 S':.25 D:.5 S':.5 R':.5 S':.25 D:.25 ^P:1 | D:.5 S':.5 D:.5 R':.5 S':.5 G':.5 ^R':1 |
+           P':.5 G':.25 R':.25 S':.5 R':.5 G':.5 R':.25 S':.25 ^D:1 | m':.5 R':.25 S':.25 D:.5 S':.5 R':.5 S':.25 D:.25 ^P:1 |
+           D:.25 P:.25 G:.5 P:.25 G:.25 R:.5 G:.25 R:.25 S:.5 R:.5 N,:.5 | S:.5 S:.5 G:.5 G:.5 ^S':1 -:1"""
+    B = """^P':3 G':1 | R':1.5 G':.5 ^S':2 | m':3 R':1 | S':1.5 R':.5 ^N:2 | D:1 S':1 ^m':2 | G':1.5 R':.5 S':1 G':1 | R':1 D:1 N:1 R':1 | S':3 -:1"""
+    lowB = "G':3 S':1 | N:2 G:2 | D:3 m:1 | P:4 | m:2 D:2 | P:2 G:2 | m:2 P:2 | G:3 -:1"
+    ca, cb = "I vi I V vi IV V I", "I vi IV V IV I V I"
+    al = "I IV " + ca + " " + ca + " " + cb
+    s.chords(0, al, "strings", .034, att=.10, rel=.3, bass=.075)
+    s.chords(30, ca + " IV V", "strings", .036, att=.10, rel=.3, bass=.080)
+    s.chords(18, cb, "aah", .042, att=.25, rel=.5)
+    s.arp(0, al, (0, 2, 3, 2, 4, 2, 3, 1), step=.25, inst="lute", gain=.034, oct=0)
+    s.arp(30, ca + " IV V", (0, 2, 3, 2, 4, 2, 3, 1), step=.25, inst="lute", gain=.036, oct=0)
+    s.arp(18, cb, (6, 5, 4, 3, 5, 4, 3, 2), step=.25, inst="santoor", gain=.040, oct=0)
+    k = dict(glide=.03, attack=.02, vib=10, dip=.45)
+    s.pick(2, A, "lute", 1, .20, -.2)
+    s.play(2, A, "hair", "hair", 1, .15, .2, **k)
+    s.play(10, A, "hair", "hair", 1, .19, .1, **k)
+    s.pick(10, A, "santoor", 1, .15, -.3)
+    s.play(18, B, "hair", "hair", 1, .15, -.1, glide=.08, attack=.04)
+    s.play(18, B, "flute", gain=.24, pan=.15, glide=.08, attack=.04)
+    s.sing(18, lowB, "ooh", 4, 0, .12)
+    call, lips = "P,:.5 S:1 ^P:3.5 -:3", {**LIPS, "attack": .07}        # in the air: a horn, and the mountain laughs back
+    s.play(26, call, "horn", "horn", 1, .130, -.3, **lips)
+    across(s, 26, call, "horn", .20, 6, times=1, **lips)
+    s.gliss(26, 0, "P'' G'' S'' P' G' R' S' P", 2.2, "santoor", .07)
+    s.gliss(29, 0, "S R G P D S' R' G' P' S''", 1.3, "lute", .12)
+    s.pick(30, A, "lute", 1, .20, -.2)
+    s.play(30, A, "hair", "hair", 1, .19, .1, **k)
+    s.pick(30, A, "santoor", 2, .06, .35)
+    s.play(30, A, "flute", oct=1, gain=.24, pan=.2, **k)
+    s.pick(38, "D:.25 S':.25 m':.25 S':.25 D:.25 m:.25 D:.25 S':.25 m':.5 R':.5 D:.5 m:.5 | N:.25 R':.25 P':.25 R':.25 N:.25 P:.25 N:.25 R':.25 P':.5 m':.5 R':.5 N:.5", "santoor", 1, .16, -.1)
+    lib = {"D": (lambda: s.v.frame("dum"), 1.3, 0), "d": (lambda: s.v.frame("dum"), .7, -.1), "t": (lambda: s.v.frame("tek"), .7, .3),
+           "j": (s.v.jingle, .9, .45), "i": (s.v.jingle, .45, -.45)}
+    for b, n in ((0, 26), (30, 10)):
+        s.knock(b, n, "D . t t D . t t D . t t d t D t", lib, .25, .26)     # the gallop
+        s.knock(b, n, "j . i . j . i i", lib, .25, .19)
+    s.knock(29, 1, ". . . . . . . . d . d . D t D t", lib, .25, .19)
+    x = np.arange(s.m.N) / s.m.N * TAU
+    air = lambda p: np.clip(.55 + .25 * np.sin(5 * x + p) + .2 * np.sin(13 * x + 2 * p), .1, None) ** 1.3 * (1 + 1.3 * np.exp(-((x / TAU * 40 - 27.6) / 1.3) ** 2))
+    loop_noise(s.m, bp(400, 1700, 1), (air(0), air(.8)), gain=.045)
+    loop_noise(s.m, bp(2000, 6000, 1), (air(1.4), air(2.4)), gain=.026)
+    for b, p in ((1.5, -.7), (5.5, .7), (9.5, -.7), (13.5, .7), (17.5, -.6), (21.5, .7), (25.6, 0), (33.5, -.7), (37.5, .7)):       # bends: something rushes by
+        t = tt(1.1)
+        y = noise_band(s.rng, len(t), 500 + 1500 * np.sin(np.pi * t / 1.1) ** 2, 700) * np.sin(np.pi * t / 1.1) ** 2
+        s.m.add("drum", y.astype(F), s.at(b) - .2, .10, p)
+    for b, n in ((2, "S'"), (6, "D"), (10, "S'"), (18, "P"), (22, "m'"), (26, "S'"), (30, "S'"), (34, "D")):
+        s.bell(b, 0, n, .045, 1, .4, 3)
+    s.swell(30, 1.6, .06)
+    return s.done()
+
 # --- the six shores and the way to them
 def shore_ke():         # Kemaru, the Black Earth: harp, cane pipe and a slow frame drum; major third, soft sixth and seventh
     s = Song("shore_ke", 146.83, 66, 16, 4, scale="SRGmPdn", rt=3.2)
@@ -1503,7 +1706,7 @@ def ending():
 
 MUSIC = dict(title=title, vaikuntha=vaikuntha, earth=earth, svarga=svarga, kingdom=kingdom, festival=festival, river=river, boats=boats, fields=fields, table=table,
              shore_ke=shore_ke, shore_yu=shore_yu, shore_le=shore_le, shore_dj=shore_dj, shore_at=shore_at, shore_hr=shore_hr, voyage=voyage, battle=battle, boss=boss,
-             animisha=animisha, blink=blink, flight=flight,
+             animisha=animisha, blink=blink, flight=flight, dhvani=dhvani, answers=answers, sledge=sledge,
              awakening=awakening, ending=ending)
 ONCE = {"awakening", "ending"}
 
@@ -1795,6 +1998,32 @@ def pow_dawn(s):
     s.choir(0, 2.0, (SA / 2, SA, SA * 1.25, SA * 1.5, SA * 2, SA * 2.5, SA * 3), .9, .25, 1.0); s.boom(0, 46, 1.8, 1.2); s.bell(0, SA * 2, .8, 5); s.bell(.3, SA * 3, .5, 4)
     s.spark(.1, 1.8, 40, "S R G P D S' R' G' P' S''", SA * 2, .7, 1, True); s.whoosh(0, 2.0, 300, 3000, .8, peak=.3, f2=900)
 
+# --- the Great Horn of Shikharapura
+def horn_notes(s, notes):
+    """One breath: [(seconds, Hz, loudness), ...] slurred into each other."""
+    f, a = [], []
+    for d, hz, g in notes:
+        f.append(np.full(int(d * SR), np.log2(hz))); a.append(np.full(int(d * SR), g))
+    f, a = (uniform_filter1d(np.concatenate(v), int(w * SR), mode="nearest") for v, w in ((f, .05), (a, .09)))
+    t = np.arange(len(f)) / SR
+    return s.v.horn(2 ** f, a * smooth(t / .13) * smooth((t[-1] - t) / .45))
+def afar(fn, wait, soft, tail):
+    """The far side of the valley: `wait` seconds of nothing in front, softer than the other effects, and a long fading end."""
+    make = SFX[fn.__name__]
+    def go():
+        y = make() * soft
+        n = int(tail * SR)
+        y[-n:] *= smooth(np.linspace(1, 0, n))
+        return np.concatenate([np.zeros(int(wait * SR)), y])
+    SFX[fn.__name__] = go
+@fx(3.1, wet=.25, rt=1.6)
+def horn_call(s):
+    s.add(horn_notes(s, [(.65, 123.47, .8), (1.0, 185.2, 1.0), (.95, 185.2, .85)]))
+@fx(3.9, wet=1.8, rt=3.4, tone=850)
+def horn_answer(s):
+    s.add(horn_notes(s, [(.65, 123.47, .62), (1.35, 185.2, .75), (.55, 246.94, .5)]), 0, .8)
+afar(horn_answer, .35, .5, 1.1)
+
 # ------------------------------------------------------------------ ambience (stereo, circular)
 AMB = {}
 def amb(level):
@@ -1914,6 +2143,40 @@ def amb_animisha(m, v):  # thin wind very high up, a bell far off, once or twice
     for t0, a, b, g in ((6.6, -.8, .1, .085), (14.3, .8, .2, .055)):
         for i in range(4):
             m.add("drum", wing(v, 1.0).astype(F), t0 + i * 1.05, g * (.6, 1, .85, .5)[i], a + (b - a) * i / 3)
+
+@amb(-27)
+def amb_dhvani(m, v):    # wind that comes over the ridge in gusts, yaks grazing far below, a raven, and once somebody blows a horn
+    r, x = m.rng, np.arange(m.N) / m.N * TAU
+    gust = lambda p: np.clip(.42 + .34 * np.sin(2 * x + p) + .20 * np.sin(5 * x + 2 * p + 1) + .10 * np.sin(11 * x + p), .06, None) ** 1.5
+    loop_noise(m, bp(70, 380, 1), (gust(0), gust(.5)), gain=.055)
+    loop_noise(m, bp(900, 3600, 1), (gust(.2) ** 1.3, gust(.8) ** 1.3), gain=.014)
+    for k, (fc, p) in enumerate(((360, .3), (560, 2.2), (870, 4.4))):
+        g = gust(.3 * k + .1)
+        ph = TAU * np.cumsum(fc * 2 ** (.30 * np.sin((2 + k) * x + p) + .10 * np.sin(7 * x + p))) / SR
+        ph = ph * (round(ph[-1] / TAU) * TAU / ph[-1])
+        for c in (0, 1):
+            n1, n2 = (filt(r.standard_normal(m.N).astype(F), lp(85, 2)) for _ in range(2))
+            m.b["drum"][c] += (.62 / (1 + k * .5) * g * (n1 * np.cos(ph) - n2 * np.sin(ph))).astype(F)
+    for f, pan, g, t in ((410, -.7, 1, .8), (505, .6, .7, 2.1), (352, .15, .55, 4.0)):      # three yaks, each with a bell of beaten bronze
+        while t < 19:
+            for j in range(int(r.integers(2, 5))):      # a few steps, then it stands and eats
+                y = v.partials(f * (1 if j % 2 else 1.012), .8, [.7, .45, .5, .25, .12], [.22, .16, .10, .07, .04], [1, 1.48, 2.32, 3.4, 4.7])
+                m.add("far", y.astype(F), t + r.normal(0, .02), .22 * g * r.uniform(.5, 1), pan)
+                t += r.uniform(.42, .75)
+            t += r.uniform(1.6, 3.6)
+    for t0, pan, g, n in ((6.3, .5, 1, 3), (17.6, -.65, .6, 2)):        # the raven
+        for i in range(n):
+            t = tt(.30)
+            f = 330 * (1 + .16 * np.sin(np.pi * t / .30)) * (1 - .10 * i / n)
+            y = osc_saw(f, len(t), 0) * (.55 + .45 * np.sin(TAU * 58 * t)) + .5 * white(r, len(t), bp(700, 2600))
+            y = filt(np.pad(y * np.sin(np.pi * t / .30) ** .6, (0, 2000)), peaks([(1150, 380, 1), (1750, 420, .7), (2900, 700, .2)], .02))
+            m.add("bell", y.astype(F), t0 + i * .47, .055 * g, pan)
+    t = tt(4.2)                                         # the horn: up a fourth, up a fifth, and the answer
+    f = 123.47 * 2 ** (np.log2(1.5) + np.log2(4 / 3) * smooth((t - .45) / .06) + np.log2(1.5) * smooth((t - 1.5) / .06))
+    a = .85 * smooth(t / .16) * smooth((4.2 - t) / 1.6)
+    y = v.horn(f, a)
+    m.add("far", y, 9.6, .085, -.35)
+    m.add("far", y, 14.4, .034, .6)
 
 # ------------------------------------------------------------------ files
 def encode(x, path, q=4.0, limit_bytes=1_200_000):

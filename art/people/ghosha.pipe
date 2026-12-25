@@ -1,0 +1,81 @@
+# Ghosha, the Horn-Keeper of Shikharapura: a big, broad man with a grey beard and a barrel chest, a heavy madder-red coat edged with dark yak wool, a brass horn on a strap, eyes that laugh.
+skin_c = "#b0744a"
+cloth_c = "#9a2a20"
+sash_c = "#d39a2e"
+gold_c = "#dca640"
+hair_c = "#86827e"
+lip_c = "#9a4f42"
+eye_c = "#4a3018"
+crown_n = 0
+hair_len = 0
+_w = 2
+bulk = 1.32
+extra_pose = [("chest",-2),("head",-1)]
+#--- parts
+#include fc
+skin_body = neck_()
+skin_arms = wrists()
+_f2 = join(_face, both(sphere(0.036,segs=16,rings=12) | scale(1,0.8,0.90) | move(0.043,-0.058,1.697)), sphere(0.054,segs=18,rings=12) | scale(1.15,0.95,0.80) | move(0,-0.030,1.634), sphere(0.0165,segs=14,rings=10) | scale(1.30,0.85,0.88) | move(0,-0.1090,1.7010)) | remesh(0.0092)
+face = _f2 | hd() | mat("skin", color=skin_c, roughness=0.5, subsurface=0.3)
+cheeks = cheeks_(_f2, "#b66b45", (0.056,-0.080,1.7010), 0.0205, 1, 0.004)
+cheeks_b = cheeks_(_f2, "#bb6243", (0.056,-0.080,1.7010), 0.0150)
+nose = blush(_f2, (0,-0.118,1.7010), 0.0135, 1.1, 0.8) | hd() | mat("skin_red", color="#b86845", roughness=0.6)
+# laughing eyes: the cheeks push the lower lids up
+eyes = both(sphere(0.0178,segs=20,rings=14) | scale(1.25,0.46,0.62) | rot(0,-4,0) | move(0.037,-0.0935,1.7335)) | hd() | mat("eye_white", color="#fbf7ec", roughness=0.2)
+iris = both(sphere(0.0106,segs=16,rings=10) | scale(1,0.5,1) | move(0.036,-0.1005,1.7345)) | hd() | mat("iris", color=eye_c, emissive=eye_c, emission=0.35, roughness=0.2)
+glint = glints()
+hoods = both(sphere(0.0200,segs=22,rings=14) | scale(1.30,0.60,0.66) | rot(0,-4,0) | move(0.037,-0.0932,1.7330) | cut(box(0.08,0.08,0.06) | rot(0,-4,0) | move(0.037,-0.095,1.7605))) | hd() | mat("skin", color=skin_c, roughness=0.5, subsurface=0.3)
+lids = lash(0,1.0) | hd() | mat("lash", color="#2a201c", roughness=0.5)
+lines = fold(join(crow(), frown(1)), "#84502f")
+brows = both(tube(spline([(0.014,-0.1055,1.7715),(0.032,-0.1050,1.7840),(0.052,-0.0950,1.7830),(0.072,-0.0780,1.7660)],3),[0.0030,0.0050,0.0062,0.0068,0.0070,0.0068,0.0060,0.0046,0.0030,0.0010],segs=8)) | hairy()
+lips = join(arc_tube((0,-0.1010,1.6760),0.0250,0.0130,start=196,end=344,r=0.0052), sphere(1,segs=14,rings=8) | scale(0.021,0.0065,0.0070) | move(0,-0.0990,1.6720)) | hd() | mat("lips", color=lip_c, roughness=0.4)
+teeth = sphere(1,segs=14,rings=8) | scale(0.0175,0.0050,0.0040) | move(0,-0.1035,1.6765) | hd() | mat("tooth", color="#f6efe0", roughness=0.4)
+# a great grey beard, parted below the chin into two plaits with brass rings
+def _bl(a, l) = tube(spline([(0.084*sin(a),-0.004-0.084*cos(a),1.668-0.026*cos(a)+0.030*(1-cos(a))),(0.094*sin(a),-0.020-0.100*cos(a),1.622-0.010*cos(a)),(0.072*sin(a)+0.012*(1 if a>0 else -1),-0.036-0.108*cos(a),1.565-0.02*cos(a)),(0.026*sin(a)+0.030*(1 if a>0 else -1),-0.064-0.090*cos(a)**2,l)],4),[0.010,0.017,0.021,0.0235,0.0245,0.0245,0.0235,0.022,0.020,0.018,0.015,0.012,0.008],segs=8)
+beard = join([bearded(0.070,0.95,0.004)]+[_bl(radians(a),1.512) for a in range(-77,78,14)]+[both(tube(spline([(0.002,-0.1170,1.6930),(0.030,-0.1190,1.6900),(0.062,-0.1000,1.6760),(0.088,-0.0800,1.6850),(0.095,-0.0760,1.7010)],3),[0.008,0.0115,0.0135,0.0145,0.0145,0.0135,0.012,0.010,0.008,0.006,0.0045,0.003,0.001],segs=8)), both(join([_pl0([(0.040+0.0012*k,-0.152-0.0052*k,1.522-0.0155*k) for k in range(8)],0.0250), cone(0.016,0.002,0.050) | rot(180,0,0) | move(0.050,-0.192,1.368)]))]) | hd() | mat("hair", color=hair_c, roughness=0.65)
+beard_g = both(join([torus(0.0175,0.0058,segs=18,rings=7) | move(0.0495,-0.189,z) for z in (1.392,1.403)])) | hd() | brass()
+hair = join([cap(0.112)]+[both(tube(spline([(0.088*sin(a),0.012+0.088*cos(a),1.775),(0.108*sin(a),0.014+0.112*cos(a),1.730),(0.112*sin(a),0.018+0.122*cos(a),1.665),(0.118*sin(a+0.1),0.020+0.130*cos(a+0.1),1.625)],3),[0.016,0.021,0.023,0.024,0.023,0.021,0.018,0.013,0.007,0.002],segs=7)) for a in [radians(d) for d in (8,30,52,74,94)]]) | hairy()
+# the keeper's cap: tall brown felt, a roll of teal and mustard wool, the ripple in brass
+hat = revolve([(0,1.948),(0.030,1.944),(0.058,1.930),(0.080,1.900),(0.096,1.860),(0.107,1.815),(0.108,1.795),(0,1.795)],segs=32) | scale(0.98,1.06,1) | rot(-5,0,0,origin=(0,0,1.80)) | move(0,0.010,0.004) | hd() | linen("#5b4636")
+def _tw(k) = [((0.1080+0.0100*cos(11*a+pi*k))*sin(a),0.011-(0.1180+0.0100*cos(11*a+pi*k))*cos(a),1.810-0.010*cos(a)+0.0110*sin(11*a+pi*k)) for a in [2*pi*i/77 for i in range(79)]]
+hat_b = tube(_tw(0),0.0155,segs=7) | smooth(180) | hd() | linen("#1f5c62")
+hat_c = tube(_tw(1),0.0155,segs=7) | smooth(180) | hd() | linen(sash_c)
+hat_g = join([torus(q,0.0040,segs=26,rings=6) for q in (0.034,0.022)]+[sphere(0.0100,segs=12,rings=8) | scale(1,1,0.6)]) | rot(68,0,0) | move(0,-0.0905,1.8750) | hd() | brass()
+# the coat
+_T = [(0.405,0.292,0.232,-0.006),(0.435,0.290,0.230,-0.006),(0.47,0.288,0.228,-0.006),(0.52,0.284,0.224,-0.007),(0.58,0.281,0.220,-0.008),(0.64,0.278,0.216,-0.009),(0.70,0.275,0.212,-0.010),(0.76,0.271,0.208,-0.012),(0.82,0.266,0.204,-0.014),(0.88,0.260,0.200,-0.016),(0.94,0.252,0.196,-0.018),(1.00,0.243,0.193,-0.020),(1.08,0.236,0.190,-0.020),(1.20,0.240,0.188,-0.016),(1.32,0.250,0.182,-0.010),(1.42,0.234,0.162,0.000),(1.485,0.155,0.120,0.008),(1.525,0.092,0.086,0.010)]
+coat = join(pleated(_T,0.0060,12,64,1.6), arms_([0.032,0.082,0.098,0.104,0.103,0.098,0.092,0.086,0.081,0.078])) | bind(p, _all+["arm_l","arm_r","forearm_l","forearm_r"]) | linen(cloth_c)
+def _fl(L, r, o) = join([tube([onto(_T,q[0],q[1],o) for q in L],r*0.85,segs=8)]+[sphere(r*(0.9+0.25*rand(i,2)),segs=7,rings=5) | move(onto(_T,q[0],q[1],o+0.002)) for i,q in zip(range(len(L)),L)])
+_ov = spline([(1.500,-20),(1.42,-4),(1.32,9),(1.20,17),(1.09,20)],6)
+_ow = [(1.00-0.0245*i,20.5) for i in range(20)]
+fleece = join(_fl(_ov,0.0165,0.006), both(tube([(0.490,-0.005,1.153),(0.548,-0.013,1.075)],[0.0850,0.0860],segs=18)), both(join([sphere(0.022*(0.9+0.3*rand(i+7*k,4)),segs=7,rings=5) | move(0.084*cos(2*pi*(i+0.5*k)/14),0.084*sin(2*pi*(i+0.5*k)/14),-0.022+0.040*k) | rot(0,143.4,0) | move(0.519,-0.009,1.114) for i in range(14) for k in range(2)]))) | bind(p, ["spine","chest","forearm_l","forearm_r"]) | fur()
+fleece_c = tube([onto(_T,q[0],q[1],0.006) for q in _ow],[0.0165+0.0050*(i%2) for i in range(len(_ow))],segs=8) | bind(p, _low) | fur()
+def _lu(z, j, o) = [((_at(_T,z,1)+o+0.0075*(1-2*((i+j)%2)))*cos(2*pi*i/64),_at(_T,z,3)+(_at(_T,z,2)+o+0.0075*(1-2*((i+j)%2)))*sin(2*pi*i/64),z) for i in range(64)]
+fleece_b = loft([[(0,0,0.445)],_lu(0.402,0,0.010),_lu(0.418,1,0.026),_lu(0.436,0,0.028),_lu(0.454,1,0.026),_lu(0.474,0,0.010)]) | bind(p, _low) | fur()
+# a woven yoke over the shoulders, striped, with a high dark collar
+def _yk(u0, u1, t) = usek(u0,u1,t) | scale(1.30,1.36,1) | move(0,-0.002,0.026)
+yoke = _yk(0.45,2.55,0.016) | bind(p, "chest") | linen("#1f5c62")
+yoke_b = join(_yk(1.10,1.34,0.021), _yk(2.30,2.62,0.022)) | bind(p, "chest") | linen(sash_c)
+yoke_c = _yk(1.62,1.98,0.021) | bind(p, "chest") | linen("#eadfc8")
+collar_f = tube([(_cp(0.70,2*pi*i/24)[0]*1.20,_cp(0.70,2*pi*i/24)[1]*1.20,_cp(0.70,2*pi*i/24)[2]+0.030+0.003*(i%2)) for i in range(25)],[0.0215+0.003*(i%2) for i in range(25)],segs=8) | bind(p, "chest") | fur()
+# ripples in mustard thread: a great one on the back, two on the skirts
+echo_ = ripple(_T,1.215,180,(0.024,0.050,0.076,0.102),0.0058,0.011) | bind(p, ["spine","chest"]) | linen("#e0a83a")
+echo_b = join([ripple(_T,0.625,a,(0.020,0.040,0.060),0.0050,0.012) for a in (-80,80)]) | bind(p, _low) | linen("#e0a83a")
+hem = band(_T,0.492,0.514,0.013,64) | bind(p, _low) | linen("#e0a83a")
+garment = join(both(tube([(0.095,0,0.95),(0.118,-0.004,0.74),(0.118,-0.006,0.50),(0.112,0.002,0.30),(0.106,0.008,0.17)],[0.120,0.116,0.102,0.092,0.074],segs=18)), loft([ring(0.80,0.185,0.126), ring(0.95,0.185,0.128), ring(1.035,0.165,0.120)])) | bind(p, _low) | linen("#4d3a2e")
+# belt of mustard wool, wound twice
+_B = [(0.95,0.250,0.196,-0.0185),(1.02,0.241,0.193,-0.0200),(1.12,0.238,0.190,-0.0190)]
+belt = join(band(_B,0.985,1.075,0.015), band(_B,1.022,1.038,0.022)) | bind(p, ["hips","spine"]) | linen(sash_c)
+sash = join([strip([(-0.105-0.020*s*v-0.012*s,-0.205-0.030*v,1.02-(0.30+0.05*s)*v) for v in [i/8 for i in range(9)]],0.026,(1,-0.25,0),0.012) for s in (-1,1)]+[sphere(0.030,segs=12,rings=9) | scale(1.1,0.7,1) | move(-0.105,-0.204,1.030)]) | bind(p, ["hips","thigh_r"]) | linen(sash_c)
+sash_b = join([strip([(-0.105-0.020*s*v-0.012*s,-0.205-0.030*v,1.02-(0.30+0.05*s)*v) for v in (0.86,0.93)],0.027,(1,-0.25,0),0.018) for s in (-1,1)]) | bind(p, ["thigh_r"]) | linen("#1f5c62")
+# the horn on its strap
+def _sp(L, o, h, n) = sheet(rows=[[(onto(_T,q[0]+h*v,q[1],o)) for v in (-1,0,1)] for q in spline(L,n)],t=0.010)
+strap = join(_sp([(1.350,-48),(1.28,-26),(1.20,-2),(1.12,24),(1.05,44),(1.02,56)],0.016,0.022,5), _sp([(1.350,-132),(1.28,-156),(1.20,-182),(1.12,-212),(1.05,-250),(1.02,-304)],0.020,0.022,6)) | bind(p, ["spine","chest"]) | mat("leather", color="#4a2e1c", roughness=0.75)
+strap_g = join([sphere(0.0085,segs=10,rings=7) | move(onto(_T,q[0],q[1],0.026)) for q in ((1.315,-37),(1.24,-14),(1.16,11),(1.085,34))]) | bind(p, ["spine","chest"]) | brass()
+_hq = spline([(0.150,-0.265,1.085),(0.215,-0.262,0.990),(0.275,-0.235,0.900),(0.320,-0.200,0.830),(0.372,-0.190,0.800),(0.430,-0.205,0.830),(0.462,-0.225,0.890)],4)
+_hr = [0.010+0.024*(i/24)**1.1 for i in range(25)]
+horn = tube([_hq[i] for i in range(19)],[_hr[i] for i in range(19)],segs=16) | bind(p, "hips") | mat("horn", color="#7a4a26", roughness=0.45)
+horn_g = join([tube([_hq[i] for i in range(17,25)],[0.031,0.032,0.034,0.037,0.042,0.050,0.062,0.078],segs=20)]+[tube([_hq[i],_hq[i+1]],_hr[i+1]+0.0045,segs=16) for i in (3,7,8,12)]+[tube([_hq[0],_hq[1]],[0.0165,0.0125],segs=14), torus(0.078,0.0055,segs=24,rings=7) | rot(0,28,0) | move(_hq[24])]) | bind(p, "hips") | brass()
+_hd = (_hq[24][0]-_hq[23][0],_hq[24][1]-_hq[23][1],_hq[24][2]-_hq[23][2])
+horn_d = tube([(_hq[24][0]+0.05*_hd[0],_hq[24][1]+0.05*_hd[1],_hq[24][2]+0.05*_hd[2]),(_hq[24][0]+0.20*_hd[0],_hq[24][1]+0.20*_hd[1],_hq[24][2]+0.20*_hd[2])],0.070,segs=20) | bind(p, "hips") | mat("dark", color="#3a2414", roughness=0.9)
+skin_feet = shoes("#1f5c62",0.24,0.014)
+boots_t = both(tube([(0.099,0.005,0.205),(0.099,0.005,0.262)],[0.074,0.080],segs=18)) | bind(p, ["shin_l","shin_r"]) | fur()

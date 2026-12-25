@@ -11,6 +11,7 @@ uniform vec3 street_col = vec3(0.42, 0.27, 0.14);
 uniform vec3 slab_col = vec3(0.40, 0.36, 0.29);
 uniform float laid = 0.0;		// the streets are great slabs too, with gold in the seams
 uniform float lamplight = 0.0;
+uniform float snow = 0.0;		// fresh snow: thick on the ground, thin where people walk
 uniform sampler2D waters : filter_linear, repeat_disable, hint_default_black;	// how deep in the water: the ground is open above 0.5
 uniform float water_size = 0.0;
 varying vec3 wp;
@@ -62,6 +63,12 @@ void fragment() {
 		float px = fwidth(r) + 0.001;
 		float d = min(dr, da);
 		c = mix(c, col_b, (1.0 - smoothstep(0.05, 0.05 + px * 1.5, d)) * clamp(0.12 / px, 0.25, 1.0));
+	}
+	if (snow > 0.0) {
+		float way = 0.0;
+		if (street_size > 0.0) { vec3 s = texture(streets, clamp(wp.xz / street_size + 0.5, 0.0, 1.0)).rgb; way = max(s.r, s.g); }
+		float lies = smoothstep(0.62, 0.38, f * 0.75 + way * 0.42 - snow * 0.12) * snow;
+		c = mix(c, vec3(0.80, 0.86, 0.95) * (0.9 + 0.12 * n(p * 5.0)), lies);
 	}
 	ALBEDO = c;
 	ROUGHNESS = tiles > 0.0 ? 0.35 : 0.95;

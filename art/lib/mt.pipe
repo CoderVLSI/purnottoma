@@ -1,0 +1,75 @@
+# The people of Shikharapura, the City That Answers: wool and felt against the cold, red cheeks, brass, knotted cords and ripple rings.
+# In the head of a form, besides the names of dv: blush_c = the red of the cheeks.
+#include dv
+def wool(m, c) = mat(m, "linen", color=c, roughness=0.95)
+def fur_(m, c="#efe6d6") = mat(m, "fur", color=c, roughness=1)
+def brass(m) = mat(m, "brass", color="#d9a441", metallic=0.65, roughness=0.32)
+def silver(m) = mat(m, "silver", color="#d3d6d8", metallic=0.65, roughness=0.3)
+def leather(m, c="#7a4a2b") = mat(m, "leather", color=c, roughness=0.75)
+def rope_(m, c="#d8c08c") = mat(m, "rope", color=c, roughness=0.95)
+iris = _ez(sphere(few(0.0118,0.0128),segs=few(18,6),rings=few(12,3)) | scale(1,few(0.5,0.85),1) | move(0.0362,-0.1002,1.7325)) | hd() | mat("iris", color=eye_c, emissive=eye_c, emission=0.15, roughness=0.15)
+# cheeks reddened by the wind, lying just on the skin
+cheeks = both(sphere(1,segs=few(20,7),rings=few(12,4)) | scale(0.0205,0.0052,0.0150) | rot(8,0,33) | move(0.0500,-0.0762,1.6950)) | hd() | mat("blush", color=blush_c, roughness=0.55, subsurface=0.3)
+# only the skin that long sleeves leave free: the neck and the wrists
+def mbody() = few(join(_torso | scale(0.93,0.90,1) | cut(box(1,1,1.4,at=(0,0,0.66))) , both(tube([(0.470,-0.002,1.180),(0.525,-0.010,1.106),(0.578,-0.0185,1.036)],[0.036*b,0.032*b,0.027*b],segs=14))), join(tube([(0,0.012,1.44),(0,0.012,1.53),(0,0.004,1.64)],[0.078*b,0.052*b,0.048*b],segs=8), both(tube([(0.500,-0.006,1.140),(0.578,-0.0185,1.036)],[0.034*b,0.027*b],segs=6)))) | bind(p) | _glow()
+# long sleeves down to the wrist
+_al = [(0.045,0.003,1.467),(0.10,0,1.442),(0.155,0,1.441),(0.205,0.001,1.430),(0.255,0.002,1.400),(0.305,0.003,1.362),(0.360,0.005,1.312),(0.416,0.007,1.251),(0.470,-0.002,1.180),(0.530,-0.011,1.100),(0.556,-0.015,1.066),(0.600,-0.024,1.000),(0.626,-0.032,0.952)]
+_ai = few([0,1,2,3,4,5,6,7,8,9,10,11,12],[0,1,3,5,7,8,9,10,12])
+def longs(r) = both(tube([_al[i] for i in _ai if i<len(r)], [r[i] for i in _ai if i<len(r)], segs=few(16,8))) | bind(p, ["chest","arm_l","arm_r","forearm_l","forearm_r"])
+def turnup(r, u0=0.505, u1=0.537) = both(tube([(u0,-0.007,1.133-(u0-0.505)*1.333),(u1,-0.012,1.133-(u1-0.505)*1.333)],[r,r*0.985],segs=few(16,8))) | bind(p, ["forearm_l","forearm_r"])
+# trousers tucked into felt boots; leg wraps of a long woven band
+def trews(r=1.0, z=0.26) = both(tube([(0.088,0,0.86),(0.106,-0.004,0.70),(0.108,-0.006,0.52),(0.105,0.004,0.38),(0.102,0.008,z)],[0.096*r,0.106*r,0.096*r,0.084*r,0.068*r],segs=few(18,8))) | bind(p, _low)
+def boots(c, up=0.30, o=0.010) = both(few(join(tube([(0.10,0.050,0.050),(0.10,0,0.056),(0.103,-0.09,0.042),(0.105,-0.165,0.036),(0.105,-0.192,0.058),(0.105,-0.196,0.074)],[0.036+o,0.043+o,0.040+o,0.027+o,0.015+o*0.5,0.006],segs=14), tube([(0.10,0.011,0.05),(0.099,0.006,0.16),(0.101,0.006,up)],[0.040+o,0.046+o,0.056+o],segs=14)), join(tube([(0.10,0.050,0.050),(0.10,-0.03,0.052),(0.105,-0.165,0.036),(0.105,-0.198,0.070)],[0.036+o,0.044+o,0.030+o,0.006],segs=7), tube([(0.10,0.011,0.05),(0.101,0.006,up)],[0.042+o,0.056+o],segs=7))) | cut(box(0.8,0.8,0.1,at=(0,0,-0.049)))) | bind(p, ["shin_l","foot_l","toes_l","shin_r","foot_r","toes_r"]) | mat("shoe", color=c, roughness=0.95)
+def soles(c="#4a3122") = few(both(tube([(0.10,0.060,0.010),(0.10,0,0.010),(0.103,-0.09,0.010),(0.105,-0.185,0.010)],[0.042,0.053,0.050,0.034],segs=14) | scale(1,1,0.55)), nil()) | bind(p, ["foot_l","toes_l","foot_r","toes_r"]) | leather(c)
+def boot_rim(z, r) = both(torus(r,0.016,segs=few(20,8),rings=few(8,4),at=(0.101,0.006,z))) | bind(p, ["shin_l","shin_r"])
+def legwraps(z1=0.46, z0=0.17) = both(few(join([torus(lerp(0.057,0.074,i/9),0.0165,segs=16,rings=6) | rot(8*(1-2*(i%2)),0,0) | move(lerp(0.100,0.1045,i/9),lerp(0.008,0.000,i/9),lerp(z0,z1,i/9)) for i in range(10)]+[tube([(0.100,0.008,z0-0.02),(0.1045,0,z1)],[0.060,0.074],segs=12)]), tube([(lerp(0.100,0.1045,i/6),lerp(0.008,0,i/6),lerp(z0-0.02,z1+0.01,i/6)) for i in range(7)],[lerp(0.062,0.080,i/6)+0.010*(i%2) for i in range(7)],segs=8))) | bind(p, ["thigh_l","shin_l","thigh_r","shin_r"])
+# a wrap over both shoulders, arms and all: v 0 at the neck, 1 at the edge; a 0 in front
+_wf0 = [(0.000,0.074,1.522),(0.12,0.112,1.490),(0.28,0.150,1.430),(0.45,0.174,1.340),(0.65,0.184,1.220),(0.85,0.190,1.100),(1.0,0.196,1.010)]
+_wb0 = [(0.000,0.082,1.540),(0.12,0.122,1.515),(0.28,0.160,1.450),(0.45,0.180,1.350),(0.65,0.190,1.220),(0.85,0.198,1.090),(1.0,0.206,0.990)]
+_ws0 = [(0.000,0.074,1.550),(0.12,0.122,1.547),(0.28,0.190,1.530),(0.45,0.243,1.492),(0.65,0.284,1.415),(0.85,0.308,1.320),(1.0,0.322,1.240)]
+def _wq(P, v, c) = _at(P, v, c)
+def _wk(a) = abs(sin(a))**2.6
+def wr(v, a, o=0) = ((_wq(_ws0,v,1)+o)*sin(a)*(1-0.10*v*sin(2*a)**2), -((_wq(_wf0,v,1) if cos(a)>0 else _wq(_wb0,v,1))+o+0.004*cos(9*a)*v)*(cos(a) if abs(cos(a))<0.001 else cos(a)/abs(cos(a))*abs(cos(a))**0.8), lerp((_wq(_wf0,v,2) if cos(a)>0 else _wq(_wb0,v,2)),_wq(_ws0,v,2),_wk(a))+o)
+_wbones = "chest"          # it lies on the shoulders and stays still; the arms come out from under it
+# The whole wrap is one sheet; a colour of stripes is a second thin sheet with the same corners, that stands out in its own
+# stripes (S) and hides behind the first one elsewhere: so all of them bend alike when the arms move. E: the edges of the stripes.
+def _wrs(E) = few([(E[k//3]+[0.004,0.5*(E[k//3+1]-E[k//3]),E[k//3+1]-E[k//3]-0.004][k%3],k//3) for k in range(3*(len(E)-1))], [(E[k//2]+[0.02,E[k//2+1]-E[k//2]-0.02][k%2],k//2) for k in range(2*(len(E)-1))])
+# (the numbers of a row and of an angle are worked out once, for the script runs anew in every picture)
+def _wrv(v, o) = (_at(_ws0,v,1)+o, _at(_wf0,v,1)+o, _at(_wb0,v,1)+o, _at(_wf0,v,2)+o, _at(_wb0,v,2)+o, _at(_ws0,v,2)+o, v)
+_wn = few(36,12)
+_wa = [(sin(a), (1 if cos(a)>0 else -1)*abs(cos(a))**0.8, _wk(a), 0.10*sin(2*a)**2, cos(a)>0, 0.004*cos(9*a)) for a in [2*pi*i/_wn for i in range(_wn)]]
+def _wp(q, a) = (q[0]*a[0]*(1-q[6]*a[3]), -((q[1] if a[4] else q[2])+a[5]*q[6])*a[1], lerp(q[3] if a[4] else q[4],q[5],a[2]))
+def _wrw(E, S, o, u) = [[_wp(q,a) for a in _wa] for q in [_wrv(q[0]*0.996+0.002,u+(0 if len(S)==0 else (o if max([0]+[1 for s in S if s==q[1]])>0 else -0.020))) for q in _wrs(E)]]
+def _back(L) = [L[len(L)-1-i] for i in range(len(L))]
+# the ends of the sheet go down into the neck, where the collar hides them
+def _deep(z) = [[(0.030*a[0],-0.030*a[1],z) for a in _wa]]
+def wrap_(E, S=[], o=few(0.0065,0.015)) = loft(_deep(1.470 if len(S)==0 else 1.440)+_wrw(E,S,o,0.007 if len(S)==0 else 0.004)+_back(_wrw(E,S,o,-0.007 if len(S)==0 else -0.004))+_deep(1.460 if len(S)==0 else 1.450)) | bind(p, _wbones)
+# a roll of cloth or a knitted ring round the neck
+def cowl(r=0.026, z=1.535) = join(torus(0.074,r,segs=few(24,10),rings=few(9,4)) | scale(1,0.98,1.15) | rot(6,0,0) | move(0,0.006,z), few(torus(0.070,r*0.85,segs=24,rings=9) | scale(1,0.98,1.1) | rot(-4,0,0) | move(0,0.008,z+0.030), nil())) | bind(p, ["chest","neck"])
+# ripple rings: the mark of the echo. They look toward -y
+def ripple(r, w=0.0045, n=3) = join([torus(r*(k+1)/n,w,segs=few(22,10),rings=few(5,3)) for k in range(few(0,n-1),n)]+[sphere(r*0.20,segs=few(10,6),rings=few(8,4))]) | rot(90,0,0)
+# a cord with knots in it
+def knotted(path, r=0.006, K=(1,3)) = join([tube(path,r,segs=few(8,4))]+[sphere(r*2.1,segs=few(10,5),rings=few(8,4)) | scale(1,1,0.85) | move(path[k][0],path[k][1],path[k][2]) for k in K])
+def tassel(q, l=0.06, r=0.013) = join(sphere(r*0.85,segs=few(9,5),rings=few(7,3)) | move(q[0],q[1],q[2]), cone(r*1.15,r*0.55,l,segs=few(10,5)) | move(q[0],q[1],q[2]-l*0.5-r*0.4))
+# a curved horn hanging from its cord, its mouth forward; about 0.34 long
+_hnp = spline([(0,0.150,0.105),(0,0.120,0.040),(0,0.060,-0.015),(0,-0.020,-0.035),(0,-0.100,-0.010),(0,-0.150,0.050)],few(3,1))
+def _hr0(i, n) = 0.007+0.031*(i/n)**1.5
+def horn_() = tube(_hnp,[_hr0(i,len(_hnp)-1) for i in range(len(_hnp))],segs=few(16,7))
+def horn_b() = join([tube([_hnp[len(_hnp)-few(2,2)],_hnp[len(_hnp)-1],(0,-0.166,0.072)],[0.036,0.043,0.050],segs=few(18,7)), tube([(0,0.170,0.140),(0,0.148,0.100)],[0.011,0.0095],segs=few(10,5))]+few([torus(_hr0(i,15)+0.001,0.004,segs=16,rings=6) | rot(q,0,0) | move(_hnp[min(i,len(_hnp)-1)][0],_hnp[min(i,len(_hnp)-1)][1],_hnp[min(i,len(_hnp)-1)][2]) for i,q in ((5,48),(9,100))],[]))
+# a tall load basket on the back: the way out from the back, its mouth above the shoulders
+def _bk(z, a, o=0) = ((_at(_bp,z,1)+o)*cos(a), _at(_bp,z,3)+(_at(_bp,z,2)+o)*sin(a), z)
+_bp = [(0.82,0.115,0.090,0.255),(1.00,0.150,0.120,0.292),(1.25,0.188,0.152,0.332),(1.50,0.220,0.178,0.366),(1.60,0.232,0.188,0.380)]
+_bz = few([0.82+0.78*i/15 for i in range(16)],[0.82,1.0,1.3,1.6])
+def basket_() = few(loft([[_bk(z,2*pi*i/44,0.0080*(1 if (i//2+k)%2 else -1)) for i in range(44)] for k,z in zip(range(16),_bz)]+[[_bk(1.575,2*pi*i/44,-0.016) for i in range(44)]]+[[_bk(1.52,2*pi*i/44,-0.020) for i in range(44)]]), loft([[_bk(z,2*pi*i/10) for i in range(10)] for z in _bz])) | bind(p, "chest") | smooth(25) | mat("wicker", color="#b98a4c", roughness=0.9)
+def basket_r() = join([tube([_bk(z,2*pi*i/few(36,10),0.004) for i in range(few(36,10)+1)],r,segs=few(8,3)) for z,r in few(((0.83,0.012),(1.19,0.009),(1.60,0.016)),((1.60,0.016),))]+few([tube([_bk(z,a,0.008) for z in (0.82,1.0,1.25,1.5,1.6)],0.0085,segs=6) for a in [radians(d) for d in (35,90,145,215,270,325)]],[])) | bind(p, "chest") | mat("wicker_dark", color="#7d5429", roughness=0.9)
+# the brow band and its straps
+def browband(z=1.812, w=0.017) = sheet(rows=[[((0.1015+0.004*(1-u*u))*sin(a)*1.0,0.012-(0.1115+0.004*(1-u*u))*cos(a),z+u*w-0.018*(1-cos(a))*1.0) for a in [radians(d) for d in range(-100,101,few(10,25))]] for u in few((-1,0,1),(-1,1))], t=0.008)
+_bs = _curve([(0.098,0.030,1.790),(0.104,0.075,1.755),(0.120,0.130,1.690),(0.152,0.200,1.600),(0.196,0.290,1.480),(0.206,0.330,1.380)],2)
+def bandstraps() = both(sheet(rows=[[(q[0],q[1]-0.4*u*0.013,q[2]+u*0.013) for u in (-1,1)] for q in _bs], t=0.008)) | bind(p, ["head","neck","chest"])
+# caps
+def fluff(R, r, n, z, y=0.012, tilt=0) = few(join([icosphere(r*(0.85+0.35*rand(i)),1) | rot(40*rand(i+3),30*rand(i+5),90*rand(i+9)) | move(R[0]*sin(2*pi*i/n),-R[1]*cos(2*pi*i/n),0.010*(rand(i+20)-0.5)) for i in range(n)]), torus(1,r/R[0],segs=14,rings=4) | scale(R[0],R[1],R[0])) | rot(tilt,0,0) | move(0,y,z)
+def moust(k=1.0, d=0) = both(tube(_curve([(0.003,-0.1135,1.6950),(0.022,-0.1100,1.6935),(0.040,-0.0980,1.6840-d),(0.050,-0.0880,1.6680-d)],3),shape([0.0060*k,0.0072*k,0.0078*k,0.0078*k,0.0072*k,0.0064*k,0.0054*k,0.0040*k,0.0024*k,0.0008*k],3),segs=few(8,4)))
+def tipped(m, a=-5, z=1.82) = m | move(0,0,-z) | rot(a,0,0) | move(0,0,z)
+sash = nil() | bind(p, "chest") | cloth(cloth_c)
+# the shoulders of a vest
+def yoke(u0=0.45, u1=3.0) = sheet(rows=[[_cp(lerp(u0,u1,k/few(3,1)),2*pi*i/few(36,14)) for i in range(few(37,15))] for k in range(few(4,2))], t=0.016) | bind(p, ["chest","spine"])

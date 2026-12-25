@@ -1,0 +1,59 @@
+# The Great Horn of Shikharapura: 14 m of wood and brass on a cradle of beams, on a round stone platform. The mouth looks out toward -y at 6 m, the mouthpiece is at the back, 2 m high
+#include pk
+_n = 28
+_P = bezier([(4.4,2.05),(-0.9,0.7),(-2.7,6.05),(-8.2,6.45)],_n)
+def rad(u) = 0.10+0.52*u**1.15+0.98*u**9
+_R = [rad(i/_n) for i in range(_n+1)]
+# a point on its skin: share u of the length, angle a, o outside
+def _i(u) = min(_n-1,int(u*_n))
+def _c(u) = (_lp(_P[_i(u)][0],_P[_i(u)+1][0],u*_n-_i(u)),_lp(_P[_i(u)][1],_P[_i(u)+1][1],u*_n-_i(u)))
+def sk(u,a,o) = [((rad(u)+o)*cos(radians(a)),_c(u)[0]-_tn(_P,_i(u))[1]*(rad(u)+o)*sin(radians(a)),_c(u)[1]+_tn(_P,_i(u))[0]*(rad(u)+o)*sin(radians(a)))][0]
+def hb(u,w,o,n=18) = hband(_P,_R,u*_n,w,o,n)
+_P1 = [_P[i] for i in range(16)]
+_P2 = [_P[i] for i in range(15,_n+1)]
+_R2 = [_R[i] for i in range(15,_n+1)]
+back_ = wood(loft([_hr(_P[i],_tn(_P,i),_R[i],14) for i in range(1,17)]))
+bell_ = beam(horn(_P2,_R2,24,0.07,8))
+rib_ = wood(join([tube([sk(u,a,0.015) for u in (0.70,0.76,0.82,0.87,0.91,0.945,0.975,0.997)],[0.02,0.05,0.055,0.05,0.045,0.04,0.035,0.03],segs=4) for a in range(15,375,30)]))
+_PL = [_P[i] for i in range(_n-5,_n+1)]
+_RL = [_R[i] for i in range(_n-5,_n+1)]
+brass_ = horn_(join([horn(_PL,[r-0.05 for r in _RL],24,0.05,6),
+ loft([_hr(_c(q),_tn(_P,0),r,12) for (q,r) in ((0.0,0.10),(0.0005,0.20),(0.006,0.22),(0.012,0.11),(0.045,0.10),(0.05,0.16),(0.06,0.16))]),
+ torus(_R[_n]+0.01,0.065,segs=30,rings=5) | rot(90-degrees(atan2(_tn(_P,_n)[1],-_tn(_P,_n)[0])),0,0) | move(0,_P[_n][0],_P[_n][1])]
+ +[hb(u,w,0.045) for (u,w) in ((0.10,0.14),(0.24,0.2),(0.40,0.16),(0.53,0.42),(0.685,0.16),(0.70,0.06))]
+ +[icosphere(0.055,0) | move(p[0],p[1],p[2]) for p in [sk(0.53,a,0.05) for a in range(0,360,30)]]))
+dark_ = night(loft([_hr(_P[_n-4+k],_tn(_P,_n-4),_R[_n-4]-0.09-0.01*k,18) for k in (0,1)]))
+# wool wound round the wood, and cords
+def wind(u0,u1,a0,t,r,m) = tube([sk(u0+(u1-u0)*i/m,a0+360*t*i/m,r*0.4) for i in range(m+1)],r,segs=4)
+red_ = madder(join([wind(0.12,0.225,0,4,0.045,32),wind(0.42,0.505,0,4,0.05,34)]+[hb(0.585,0.34,0.03),hb(0.33,0.30,0.03)]))
+yel_ = mustard(join([wind(0.12,0.225,180,4,0.03,32),hb(0.615,0.10,0.035),hb(0.555,0.10,0.035),hb(0.306,0.09,0.035),hb(0.354,0.09,0.035)]))
+# ripple rings on the cheeks of the bell
+ring_ = horn_(join([ripple(0.40,3,0.028,16) | rot(0,0,s*90) | rot(0,0,-s*13) | rot(-20*0,0,0) | move(s*(rad(0.80)+0.02),_c(0.80)[0],_c(0.80)[1]) for s in (-1,1)]))
+# the cradle: crossed beams, the horn lies in their upper fork
+_f = 31
+def zx(u,q=0.14) = _c(u)[1]-(rad(u)+q)/sin(radians(_f))
+def leg(u,s,t,up) = box(t,t*0.9,(zx(u)-0.5)/cos(radians(_f))+up,z0=-(zx(u)-0.5)/cos(radians(_f))) | rot(0,s*_f,0) | move(0,_c(u)[0]+s*t*0.46,zx(u))
+def tip(u,s,t,up) = hornlet(0.62,t*0.46,5) | rot(0,0,-s*90) | move(0,0,up-0.03) | rot(0,s*_f,0) | move(0,_c(u)[0]+s*t*0.46,zx(u))
+_S = ((0.135,0.20,0.95),(0.42,0.24,1.35),(0.735,0.30,2.15))
+def hx(u,z) = (zx(u)-z)*tan(radians(_f))
+def low(u,z,t) = box(2*hx(u,z)+0.9,t*0.7,t*0.8) | move(0,_c(u)[0],z)
+frame_ = wood(join([leg(u,s,t,up) for (u,t,up) in _S for s in (-1,1)]+[low(0.42,1.05,0.24),low(0.735,1.35,0.3),low(0.735,2.75,0.24)]
+ +[box(0.26,7.6,0.22,z0=0.58) | move(s*1.55,-0.7,0) for s in (-1,1)]
+ +[tube([(s*1.5,_c(0.735)[0]+3.0,0.75),(s*(hx(0.735,3.1)+0.05),_c(0.735)[0]+0.05,3.1)],0.12,segs=4) for s in (-1,1)]
+ +[tube([(s*1.5,_c(0.42)[0]+1.9,0.75),(s*(hx(0.42,1.75)+0.05),_c(0.42)[0]+0.05,1.75)],0.10,segs=4) for s in (-1,1)]))
+tips_ = horn_(join([tip(u,s,t,up) for (u,t,up) in _S for s in (-1,1)]))
+bend_ = beam(join([curl(0.55,0.26,0.24) | rot(0,0,q) | move(s*1.55,y,0.84) for s in (-1,1) for (y,q) in ((-4.45,0),(3.05,180))]))
+lash_ = wool(join([box(t*1.5,t*2.1,0.055) | rot(0,q*14,0) | move(0,_c(u)[0],zx(u)+(k-1)*0.085) for (u,t,up) in _S for (k,q) in ((0,1),(1,-1),(2,1))]))
+# hanging from the horn: cords of knots with tassels and small bells
+_K = [(u,s) for u in (0.24,0.53,0.685) for s in (-1,1)]
+cord_ = wool(join([cord(sag((s*(rad(u0)+0.03),_c(u0)[0],_c(u0)[1]),(s*(rad(u1)+0.03),_c(u1)[0],_c(u1)[1]),f,8),0.028) for s in (-1,1) for (u0,u1,f) in ((0.24,0.53,0.55),(0.53,0.685,0.35))]))
+_kp = [q for s in (-1,1) for (u0,u1,f) in ((0.24,0.53,0.55),(0.53,0.685,0.35)) for q in [sag((s*(rad(u0)+0.03),_c(u0)[0],_c(u0)[1]),(s*(rad(u1)+0.03),_c(u1)[0],_c(u1)[1]),f,8)[k] for k in (2,4,6)]]
+knot_ = madder(join([knots(_kp,0.075)]+[tassel(0.42,0.07,5) | move(_kp[i][0],_kp[i][1],_kp[i][2]-0.04) for i in range(0,len(_kp),2)]))
+knot2_ = teal(join([tassel(0.55,0.08,5) | move(_kp[i][0],_kp[i][1],_kp[i][2]-0.04) for i in range(1,len(_kp),2)]))
+# the platform
+stone_ = grey(join([revolve([(0,-1),(5.0,-1),(4.92,0.42),(0,0.42)],segs=36)]+[steps(3.2,2,0.6,0.42) | move(0,-4.86,0) | rot(0,0,a) for a in (0,180)]))
+rim_ = honey(join([around(loft([(z,[(x*k,y) for (x,y) in ((-0.43,-0.36),(0.43,-0.36),(0.37,0.34),(-0.37,0.34))]) for (z,k) in ((0.36,0.97),(0.6,0.95))]),35,4.72)]+[around(chip(0.85*rr(i,0.6,1),0.2,0.07),1,4.93,i*0.0277) | move(0,0,0.2) for i in range(1,36,2) if i%18>1 and i%18<17]))
+floor_ = pale(join([cyl(4.42,0.16,segs=36,z0=0.4)]))
+echo_ = slate(join([revolve([(r,0.55),(r+w,0.55),(r+w,0.578),(r,0.578),(r,0.55)],segs=24) for (r,w) in ((0.55,0.16),(1.35,0.14),(2.3,0.13),(3.35,0.12))]+[cyl(0.22,0.03,segs=12,z0=0.55)]))
+snow_ = snow(join([tube([sk(u,-90,-r*0.35) for u in (a,a+(b-a)*0.12,a+(b-a)*0.4,a+(b-a)*0.7,a+(b-a)*0.92,b)],[0.03,r*0.8,r,r*1.05,r*0.85,0.03],segs=7) for (a,b,r) in ((0.25,0.39,0.20),(0.62,0.68,0.3),(0.71,0.85,0.30))]
+ +[snowb(0.36,2.2,0.08) | move(s*1.55,y,0.79) for s in (-1,1) for y in (0.4,-2.4)]))

@@ -1,0 +1,20 @@
+# A mast that carries the ropes of the baskets. The ropes run along y and lie on the wheels at height 7.0, at x = -1.4 and +1.4; feet 1 m below the ground
+#include pk
+def lg(q,z) = (0,q*(0.14+1.12*(1-z/7.9)),z)
+beam_ = beam(join([tube([lg(q,-1.0),lg(q,3.5),lg(q,7.95)],[0.17,0.145,0.115],segs=7) for q in (-1,1)]
+ +[box(0.13,2*lg(1,z)[1]+0.36,0.17) | move(0,0,z) for z in (1.35,3.35,5.25)]
+ +[tube([lg(-1,1.35),lg(1,3.35)],0.055,segs=5),tube([lg(1,3.35),lg(-1,5.25)],0.055,segs=5)]
+ # the yoke: two beams whose ends sweep up like horns
+ +[prof([(0,0),(0,0)],0.1) for k in ()]
+ +[extrude2d([(-1.30,7.34),(-0.5,7.30),(0.5,7.30),(1.30,7.34),(1.62,7.50),(1.80,7.80),(1.76,8.12),(1.62,7.86),(1.42,7.64),(1.15,7.56),(-1.15,7.56),(-1.42,7.64),(-1.62,7.86),(-1.76,8.12),(-1.80,7.80),(-1.62,7.50)],0.14) | rot(90,0,0) | move(0,y+0.07,0) for y in (-0.24,0.24)]))
+wood_ = wood(join([box(0.20,0.62,0.20,z0=7.06) | move(0,0,0)]
+ # hangers that hold the wheels from the inner side
+ +[box(0.09,0.40,0.62,z0=6.78) | move(q*1.20,0,0) for q in (-1,1)]+[tube([(q*0.10,0,6.35),(q*0.98,0,7.36)],0.055,segs=5) for q in (-1,1)]
+ # rungs to climb
+ +[box(0.55,0.05,0.05) | move(0,-lg(1,z)[1]-0.12,z) for z in (0.75,1.95,2.55,3.95,4.55,5.75,6.25)]))
+iron_ = join([cyl(0.03,0.42,segs=6,axis=x) | move(q*1.34,0,6.90) for q in (-1,1)]+[torus(0.19-0.012*z,0.028,segs=8,rings=4) | rot(q*8,0,0) | move(0,lg(q,z)[1],z) for q in (-1,1) for z in (0.55,6.6)]) | smooth(50) | mat("pk_iron",color=(0.33,0.34,0.38),metallic=0.5,roughness=0.45)
+# wheels: a groove whose floor touches the rope at 7.0
+brass_ = horn_(join([revolve([(0,-0.07),(0.19,-0.07),(0.10,-0.02),(0.10,0.02),(0.19,0.07),(0,0.07)],segs=14) | rot(0,90,0) | move(q*1.4,0,6.90) for q in (-1,1)]+[revolve([(0,0),(0.10,0),(0.12,0.06),(0.05,0.10),(0.075,0.18),(0,0.30)],segs=8) | move(0,0,7.92)]+[ripple(0.19,2,0.04,12) | move(0,y,7.43) for y in (-0.33,0.33)]))
+stone_ = grey(join([box(0.95,0.95,1.1,z0=-1.0) | move(0,q*lg(1,0)[1],0) for q in (-1,1)]+[rock(0.36,3*i+q+2,0.62) | move(0.40*cos(i*1.26+0.3),q*lg(1,0)[1]+0.40*sin(i*1.26+0.3),0.12) for i in range(5) for q in (-1,1)]))
+cord_ = madder(join([tube([(0.17*cos(2*pi*i/8),lg(q,2.3)[1]+0.17*sin(2*pi*i/8),2.3+0.06*k) for i in range(9)],0.032,segs=4) for q in (-1,1) for k in (-1,0,1)]+[tassel(0.5,0.06,5) | move(q*1.74,-0.24,7.62) for q in (-1,1)]),180)
+snow_ = snow(join([snowb(2.2,0.6,0.09) | move(0,0,7.56)]+[snowb(0.12,2*lg(1,z)[1]+0.3,0.05) | move(0,0,z+0.085) for z in (1.35,3.35,5.25)]))
