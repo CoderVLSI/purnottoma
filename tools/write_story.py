@@ -10,6 +10,7 @@ def L(i, who, text, at=0.4): return {"id": i, "speaker": who, "text": text, "at"
 def fx(t, **k): return {"type": t, "at": k.pop("at", 0), **k}
 def cam(a, b, la, lb, f=(42, 38), **k): return {"from": a, "to": b, "look_from": la, "look_to": lb, "fov": list(f), **k}
 P = "purushottama"
+W2 = "pathika"      # the Wayfarer: his eight-armed form is sudurlabha, so the people (and most of the devas) see only this
 
 VOID = {"sky": {"top": "#000004", "mid": "#010108", "horizon": "#02020c", "below": "#000004", "sun": "#ffe0a0", "cloud": "#060614", "cloud_dark": "#010106", "sun_dir": [0, 0.1, -1], "sun_size": 0, "glow": 0.0, "rays": 0, "stars": 0, "clouds": 0},
         "sun": {"dir": [0.4, 0.7, 0.6], "color": "#ffdca0", "energy": 0.35, "shadow": False}, "fill": {"dir": [-0.4, 0.4, -1], "color": "#ffc070", "energy": 1.1}, "ambient": "#3a3860", "ambient_energy": 0.25, "glow": 1.0}
@@ -131,7 +132,7 @@ for n, st, who, kneel, title, src, q, ans, others in T:
     at = lambda x, y, zz: [round(x + ox, 2), y, round(zz + z, 2)]
     small = who == "kanu"; eye = 0.85 if kneel else (1.0 if small else 1.5)
     asker = {"model": who, "at": at(-1.0, 0, 0.2), "yaw": 62, "clip": ("sorrow" if who != "deva" else "idle") if kneel else ("bless" if who in ("deva", "amma") else "idle"), "sit": 0, "snap": True, "rim": 0.35, "scale": 0.68 if small else 1.0}
-    him = {"model": P, "at": at(1.1, 0, -0.5), "yaw": -38, "clip": "bless", "snap": True, "rim": 0.45}
+    him = {"model": W2, "at": at(1.1, 0, -0.5), "yaw": -38, "clip": "bless", "snap": True, "rim": 0.45}
     pre = f"te{n}"
     risen = {**asker, "clip": "bless" if who != "deva_king" else "idle", "yaw": 62}
     crowd = [{"model": m, "name": f"o{i}", "at": at(-2.5 - 1.2 * i, 0, -0.9 - 0.5 * i), "yaw": 60, "clip": "bless", "snap": True, "rim": 0.3, "offset": 0.8 + i, "scale": 0.68 if m == "kanu" else 1.0} for i, m in enumerate(others)]
@@ -140,11 +141,11 @@ for n, st, who, kneel, title, src, q, ans, others in T:
        "title": {"text": title, "sub": src, "at": 0.5, "dur": 4.4, "place": "top"}, "actors": [asker, him] + crowd, "lines": [L(pre + "_q", who if who != "deva" else ("gardener" if n == 5 else "gatekeeper"), q, 1.4)],
        "fx": [fx("motes", count=60, area=[12, 5, 10], pos=at(0, 0, 0))]},
       {"set": st, "dur": 10, "cam": cam(at(-0.9, 1.25, 3.1), at(-0.35, 1.5, 2.3), at(0.95, 1.6, -0.5), at(1.0, 1.66, -0.5), (40, 34)),
-       "actors": [him, asker], "lines": [L(pre + "_a1", P, ans[0], 0.5), L(pre + "_a2", P, ans[1])],
-       "fx": [fx("halo", pos=at(1.1, 1.75, -1.4), size=3.4, amount=0.5, rise=3), fx("motes", count=80, area=[9, 5, 8], pos=at(0, 0, 0))]},
+       "actors": [him, asker], "lines": [L(pre + "_a1", W2, ans[0], 0.5), L(pre + "_a2", W2, ans[1])],
+       "fx": [fx("halo", pos=at(1.1, 1.75, -1.4), size=2.6, amount=0.22, rise=3), fx("motes", count=80, area=[9, 5, 8], pos=at(0, 0, 0))]},
       {"set": st, "dur": 8.5, "fade_out": 0.9, "fade_out_color": "#fff4dc", "cam": cam(at(-0.2, 1.3, 4.6), at(-0.4, 2.1, 6.8), at(-0.1, 1.2, 0), at(-0.4, 1.4, -1), (42, 46)),
-       "actors": [risen, him] + crowd, "lines": [L(pre + "_a3", P, ans[2], 0.5)],
-       "fx": [fx("halo", pos=at(1.1, 1.75, -1.4), size=4.2, amount=0.65, rise=1), fx("petals", count=90, area=[14, 8, 11], pos=at(0, 0, 0), color="#ffd0b0", color2="#fff0e0"), fx("motes", count=110, area=[14, 6, 11], pos=at(0, 0, 0)), fx("sfx", at="end-2.5", name="heal", db=-9)]},
+       "actors": [risen, him] + crowd, "lines": [L(pre + "_a3", W2, ans[2], 0.5)],
+       "fx": [fx("halo", pos=at(1.1, 1.75, -1.4), size=2.8, amount=0.28, rise=1), fx("petals", count=90, area=[14, 8, 11], pos=at(0, 0, 0), color="#ffd0b0", color2="#fff0e0"), fx("motes", count=110, area=[14, 6, 11], pos=at(0, 0, 0)), fx("sfx", at="end-2.5", name="heal", db=-9)]},
     ]}
     if st == "earth_shore":
         for sh in teach[f"teach_{n}"]["shots"]: sh["cam"] = slope(sh["cam"])
@@ -347,11 +348,44 @@ for l in LIVES:
     lives.append({**{k: l[k] for k in ("form", "teller", "name", "call", "done", "title", "note")}, "chapters": ids})
 # after the ending: the forms have gone home into the One, and a mother and a wife ask for theirs
 tales["life_home"] = {"shots": life("li_home", [
-    ("lamp_town", "wide", "ila", P, [("ila", "They say that you all went back into him, all twenty-four. Then tell me, where is my boy?")], {"actors": [{"model": "charu", "at": [-1.9, 0, -0.5], "yaw": 60, "clip": "idle", "snap": True, "rim": 0.35}], "shot": card("Where the Wave Goes", "one more evening")}),
-    ("lamp_town", "right", "ila", P + ":bless", [(P, "Where he always was, Mother. A wave goes home to the sea. It does not stop being water.")], {}),
-    ("lamp_town", "left", "ila", P, [("ila", "Hm. You do have his eyes. Have you eaten?")], {}),
-    ("lamp_town", "two", "charu", P, [("charu", "You are late, lamplighter."), (P, "The road was dark, Charu. I had to light it.")], {}),
-    ("lamp_night", "leave", "charu:bless", P + ":bless", [("narrator", "And that night, all the lamps in the town leaned the same way.")], {"actors": [{"model": "ila", "at": [-1.8, 0, -0.6], "yaw": 60, "clip": "bless", "snap": True, "rim": 0.35}, {"model": "arun", "at": [2.4, 0, 0.3], "yaw": -70, "clip": "bless", "snap": True, "rim": 0.35}], "fx": [fx("motes", count=170, area=[16, 6, 12], color="#ffd080"), fx("sfx", at=1, name="heal", db=-8)]}),
+    ("lamp_town", "wide", "ila", W2, [("ila", "They say that you all went back into him, all twenty-four. Then tell me, where is my boy?")], {"actors": [{"model": "charu", "at": [-1.9, 0, -0.5], "yaw": 60, "clip": "idle", "snap": True, "rim": 0.35}], "shot": card("Where the Wave Goes", "one more evening")}),
+    ("lamp_town", "right", "ila", W2 + ":bless", [(P, "Where he always was, Mother. A wave goes home to the sea. It does not stop being water.")], {}),
+    ("lamp_town", "left", "ila", W2, [("ila", "Hm. You do have his eyes. Have you eaten?")], {}),
+    ("lamp_town", "two", "charu", W2, [("charu", "You are late, lamplighter."), (P, "The road was dark, Charu. I had to light it.")], {}),
+    ("lamp_night", "leave", "charu:bless", W2 + ":bless", [("narrator", "And that night, all the lamps in the town leaned the same way.")], {"actors": [{"model": "ila", "at": [-1.8, 0, -0.6], "yaw": 60, "clip": "bless", "snap": True, "rim": 0.35}, {"model": "arun", "at": [2.4, 0, 0.3], "yaw": -70, "clip": "bless", "snap": True, "rim": 0.35}], "fx": [fx("motes", count=170, area=[16, 6, 12], color="#ffd080"), fx("sfx", at=1, name="heal", db=-8)]}),
+])}
+
+# ---- the eight-armed form is sudurlabha: how he goes among people, and the two who were ripe to see him as he is
+def shown(a, more=()):      # the traveller is there until the light takes him, and then the one the sages wait for
+    return {"actors": [{"model": P, "name": "him", "at": [0.75, 0, -0.5], "yaw": -24, "clip": "bless", "snap": True, "rim": 0.75, "rim_color": "#ffd080", "glow_color": "#fff0c8"}, *a],
+            "fx": [fx("glow", at=0, dur=3.4, ease="out", actor="him", **{"from": 1, "to": 0}), fx("flash", dur=1.4, amount=0.9, color="#fff0d0"), fx("halo", pos=[0.75, 1.75, -1.6], size=6.5, amount=0.9, rise=2), fx("light", pos=[0.4, 2.2, 1.6], energy=6, range=14, rise=1.5, color="#ffdca0"),
+                   fx("motes", count=260, area=[14, 8, 11], color="#ffe0a0", color2="#c0c8ff"), fx("petals", count=120, area=[14, 8, 11], color="#ffd070", color2="#fff4e0"), fx("sfx", name="awaken"), *more]}
+turning = {"fx": [fx("glow", at="end-2.2", dur=2.2, actor="r", **{"from": 0, "to": 1}), fx("gather", at="end-2.8", dur=2.8, pos=[0.72, 1.3, 0], area=[8, 5, 8], count=300, color="#ffd070", color2="#fff4e0")]}
+STONE = {"model": "vn_stone", "at": [1.75, 0, -1.3], "yaw": -25}
+reveal = lambda c, t, sub: {"shot": {"cam": c, "tail": 1.4, "title": {"text": t, "sub": sub, "at": 1.6, "dur": 5.0, "place": "top"}}}
+tales["sudurlabha"] = {"shots": life("su", [
+    ("dawn_void", "one", P + ":bless", None, [("narrator", "The sages have a word for this form of his: sudurlabha. Very hard to come by."), ("narrator", "Some sit a thousand years for one glimpse of it, and the devas themselves go on longing.")], {"music": "vaikuntha", "shot": {"cam": cam([2.4, 1.0, 5.4], [1.0, 1.5, 3.7], [0, 1.6, 0], [0, 1.6, 0], (44, 38)), "title": {"text": "Sudurlabha", "sub": "very hard to behold", "at": 0.5, "dur": 5.0, "place": "top"}}, "fx": [fx("halo", pos=[0, 1.7, -1.2], size=5, amount=0.7, rise=2)]}),
+    ("dawn_void", "wide", P + ":idle", None, [(P, "Whoever is weeping did not ask to be dazzled. They asked to be heard.")], {"shot": {"cam": cam([-1.1, 1.5, 2.9], [-0.5, 1.65, 2.1], [0, 1.66, 0], [0, 1.7, 0], (38, 32))}, "fx": [fx("glow", at="end-2.0", dur=2.0, actor="l", **{"from": 0, "to": 1}), fx("gather", at="end-2.6", dur=2.6, pos=[0, 1.3, 0], area=[8, 5, 8], count=260, color="#ffd070", color2="#fff4e0")]}),
+    ("earth_green", "leave", W2 + ":idle", None, [("narrator", "So among people he goes as a traveller, with two hands and a dusty cloth. When one of them needs more than that, one form comes, the one that fits."), ("narrator", "Most of them will never know who it was that stopped to listen.")], {"fx": [fx("glow", at=0, dur=1.8, ease="out", actor="l", **{"from": 1, "to": 0})]}),
+])}
+tales["darshan_vanapura"] = {"shots": life("dv", [
+    ("village_dusk", "wide", "vriddha", W2, [("narrator", "When the drums had gone home, the keeper of the stones was still sitting by the fourth."), ("vriddha", "Ninety years I have cut letters. Lately I read the spaces between them. That is where the story is.")], {"actors": [STONE], "shot": {**card("What the Keeper Saw", "in Vanapura, the City of Groves")}}),
+    ("village_dusk", "left", "vriddha", W2, [("vriddha", "You have walked my streets for days, traveller, and the dust has not once stuck to you.")], {}),
+    ("village_dusk", "right", "vriddha", W2, [(W2, "And what do you make of that, keeper?")], {}),
+    ("village_dusk", "left", "vriddha", W2, [("vriddha", "Nothing. All my life I wanted things to be true. I am too old to want. I only look.")], {}),
+    ("village_dusk", "right", "vriddha", W2, [(W2, "Then look.")], turning),
+    ("village_dusk", "wide", None, None, [("narrator", "The devas had longed for this, and were told to wait. It was given to an old man who had stopped asking.")], {**shown([{"model": "vriddha", "at": [-1.5, 0, 0.9], "yaw": 130, "clip": "sorrow", "snap": True, "rim": 0.5}]), **reveal(cam([-3.4, 1.7, 7.0], [-2.4, 1.75, 5.9], [-0.1, 1.15, 0], [0.0, 1.25, 0], (46, 42)), "Darshan", "the beholding")}),
+    ("village_dusk", "two", "vriddha:bless", W2, [("vriddha", "So it is you who has been reading my stones."), (W2, "Every one. There is a mistake in the second. I am fond of it.")], {}),
+    ("village_dusk", "leave", "vriddha:bless", None, [("narrator", "He never cut a word of it on any stone. When they asked what he had seen, he said: a traveller. And he went on smiling until spring.")], {"actors": [STONE]}),
+])}
+tales["darshan_nadipura"] = {"shots": life("dn", [
+    ("moon_lake", "wide", "ritambhara", W2, [("narrator", "The last light had gone out to sea, and she had not moved from her step."), ("ritambhara", "Forty years ago I asked this river to show me God. It said: water. So I stayed, to learn to hear better.")], {"shot": {**card("What the River Had Been Saying", "in Nadipura, the City of Ferries")}}),
+    ("moon_lake", "right", "ritambhara", W2, [(W2, "All these days you have never asked me who I am.")], {}),
+    ("moon_lake", "left", "ritambhara", W2, [("ritambhara", "One does not ask the sea whether it is wet. Sit, child. It must be lonely, to be loved by so many and recognised by none.")], {}),
+    ("moon_lake", "right", "ritambhara", W2, [(W2, "Close your eyes, mother. And now do not.")], turning),
+    ("moon_lake", "wide", None, None, [("narrator", "What sages have burned a thousand years to glimpse was sitting up late with an old woman, by the water.")], {**shown([{"model": "ritambhara", "at": [-1.5, 0, 0.9], "yaw": 130, "clip": "bless", "snap": True, "rim": 0.5}]), **reveal(cam([-3.4, 1.7, 7.0], [-2.4, 1.75, 5.9], [-0.1, 1.15, 0], [0.0, 1.25, 0], (46, 42)), "Darshan", "the beholding")}),
+    ("moon_lake", "left", "ritambhara:bless", P, [("ritambhara", "Yes. That is what the water was trying to say.")], {}),
+    ("moon_lake", "leave", "ritambhara:bless", None, [("narrator", "In the morning she was on her step again. She told no one, and no one asked. She was only an old woman looking at a river, and she was seeing it for the first time.")], {}),
 ])}
 
 for sh in grace["shots"][:2]:        # further up the beach, away from the Earth-Heart
@@ -418,8 +452,8 @@ for k, (form, title, pid, need, after, farewell) in enumerate(LEGENDS):
         {"set": st, "music": "earth" if f["stage"] < 5 else "svarga", "dur": 7, "fade_in": 0.6, "cam": cam(at(3.4, 1.5, 6.6), at(1.7, eye + 0.2, 4.4), at(0, eye + 0.5, -1), at(0, eye + 0.1, 0), (46, 38), ease="inout"),
          "title": {"text": title, "sub": f"for {q['name']}", "at": 0.4, "dur": 4.6, "place": "top"}, "actors": [one(0, 0, 20, "sorrow" if knee else "idle"), dark], "lines": n1, "fx": [smoke, fx("sfx", at=0.4, name="foe_spawn", db=-8)]},
         {"set": st, "dur": 5, "fade_out": 0.5, "cam": cam(at(-1.2, eye + 0.1, 2.9), at(-0.6, eye, 2.1), at(0.1, eye, 0), at(0.05, eye - 0.02, 0), (38, 33)),
-         "actors": [one(0, 0, -18, "sorrow" if knee else "idle"), dark, {"model": P, "at": at(1.5, 0, -2.6), "yaw": -25 * side, "clip": "idle", "snap": True, "rim": 0.8}], "lines": [L(f"grief_{pid}", pid, q["grief"], 0.5)],
-         "fx": [smoke, fx("halo", at=1.2, pos=at(1.5, 1.7, -3.4), size=3.2, amount=0.6, rise=2.5)]}]}
+         "actors": [one(0, 0, -18, "sorrow" if knee else "idle"), dark, {"model": W2, "at": at(1.5, 0, -2.6), "yaw": -25 * side, "clip": "idle", "snap": True, "rim": 0.45}], "lines": [L(f"grief_{pid}", pid, q["grief"], 0.5)],
+         "fx": [smoke, fx("halo", at=1.2, pos=at(1.5, 1.7, -3.4), size=2.4, amount=0.25, rise=2.5)]}]}
     extra[f"after_{form}"] = {"shots": [
         {"set": st, "music": "vaikuntha", "dur": 6, "fade_in": 0.6, "cam": cam(at(-1.7, 1.5, 4.2), at(-1.0, 1.55, 3.3), at(0.2, 1.35, 0), at(0.15, 1.4, 0), (42, 37)),
          "actors": [one(-0.85, 0.1, 62, "bless" if m != "deva" else "idle"), him(0.8, -0.1, -48)],
@@ -467,12 +501,12 @@ json.dump({"arms": ARMS, "mortals": MORTALS}, open(f"{R}/arms.json", "w"), inden
 cast_file = os.path.join(R, "..", "tools", "voice_cast.json"); V0 = json.load(open(cast_file)); cast = V0["cast"]
 like = lambda a, b: cast.setdefault(a, {**cast[b]})
 for f in forms: like(f, P)
-like("vishvarupa", P); like("teacher", "devan"); like("city_king", "raja")
+like("vishvarupa", P); like(W2, P); like("ritambhara", "amma"); like("vriddha", "devan"); like("teacher", "devan"); like("city_king", "raja")
 for i, q in who.items():
     like(i, q["model"] if q["model"] != "deva" else ("gardener" if i in ("vanika", "madhu", "usha", "rani", "megha") else "gatekeeper"))
-old = V0["lines"]; new = {k: v for k, v in old.items() if not k.startswith(("li_", "need_", "after_", "grief_", "thanks_", "vi_"))}
+old = V0["lines"]; new = {k: v for k, v in old.items() if not k.startswith(("li_", "su_", "dv_", "dn_", "need_", "after_", "grief_", "thanks_", "vi_"))}
 for c, v in story["cutscenes"].items():
-    if c.startswith(("life_", "need_", "after_")) or c == "vishvarupa":
+    if c.startswith(("life_", "need_", "after_")) or c in ("vishvarupa", "sudurlabha", "darshan_vanapura", "darshan_nadipura"):
         for sh in v["shots"]:
             for l in sh.get("lines", []):
                 if l["speaker"] != "sumati": new[l["id"]] = {"speaker": l["speaker"], "text": l["text"]}      # Sumati speaks with her hands

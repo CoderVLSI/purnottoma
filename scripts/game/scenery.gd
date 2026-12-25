@@ -80,7 +80,7 @@ static func ground(root: Node3D, a: String, b: String, radius: float, tiles := 0
 	i.position.y = -2.0
 	root.add_child(i)
 
-static func water(root: Node3D, y: float, deep: String, crest: String, size := 500.0, off := Vector3.ZERO) -> void:
+static func water(root: Node3D, y: float, deep: String, crest: String, size := 500.0, off := Vector3.ZERO, amp := 0.35) -> void:
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(size, size)
 	pm.subdivide_width = 120
@@ -89,6 +89,7 @@ static func water(root: Node3D, y: float, deep: String, crest: String, size := 5
 	m.shader = preload("res://shaders/water.gdshader")
 	m.set_shader_parameter("deep", Color(deep))
 	m.set_shader_parameter("crest", Color(crest))
+	m.set_shader_parameter("amp", amp)
 	var i := MeshInstance3D.new()
 	i.mesh = pm
 	i.material_override = m
@@ -147,6 +148,11 @@ static func arena(root: Node3D, stage: Dictionary, radius: float) -> Array:
 			var a := TAU * (i + 0.5) / 11.0
 			var at := Vector3(sin(a), 0, cos(a)) * (radius + 13.0 + 5.0 * (i % 3))
 			put(root, ["vn_house", "vn_house2", "vn_house", "vn_treehouse"][i % 4], at, a + PI, 1.0, i % 2 == 0)
+	if stage["id"] == "shore":                     # and those of Nadipura behind the beach
+		for i in 11:
+			var a := TAU * (i - 3.8) / 16.0
+			var at := Vector3(sin(a), 0, cos(a)) * (radius + 13.0 + 5.0 * (i % 3))
+			put(root, ["nd_house", "nd_house2", "nd_house"][i % 3], at, a + PI, 1.0, i % 2 == 0)
 	if th.has("sea"):
 		water(root, 0.18, "#2b7f95", "#dff4ee", 300.0, Vector3(0, 0, -150.0 - radius - 4.0))
 	var obstacles: Array = []

@@ -7,12 +7,16 @@ uniform float tiles = 0.0;
 uniform sampler2D streets : filter_linear_mipmap, repeat_disable, hint_default_black;	// red: trodden earth, green: paving, blue: lamplight
 uniform float street_size = 0.0;
 uniform float lamplight = 0.0;
+uniform sampler2D waters : filter_linear, repeat_disable, hint_default_black;	// how deep in the water: the ground is open above 0.5
+uniform float water_size = 0.0;
 varying vec3 wp;
 float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
+	if (water_size > 0.0 && texture(waters, clamp(wp.xz / water_size + 0.5, 0.002, 0.998)).r > 0.5)
+		discard;
 	vec2 p = wp.xz * freq;
 	float f = n(p) * 0.5 + n(p * 2.7) * 0.3 + n(p * 9.0) * 0.2;
 	vec3 c = mix(col_a, col_b, smoothstep(0.3, 0.7, f)) * (0.85 + 0.3 * n(p * 40.0));

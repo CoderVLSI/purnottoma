@@ -8,6 +8,10 @@ Third-person 3D action game. Godot 4.7.2, GDScript, **GL Compatibility** rendere
   eight weapons of his own (`data/weapons.json`). His other signs:
   twilight-indigo skin, ivory and vermilion cloth, a tall petal crown, a crescent-and-flame dawn mark, and the **Dawn Ring**,
   a broken circle of sixteen rays behind his shoulders which he also throws as a weapon.
+- **His eight-armed form is sudurlabha**, very hard to behold. It is never shown to ordinary people: not in a street, not in a scene with the
+  freed, not in their words. Among people he is the **Wayfarer** (`pathika`): two arms, a staff, a gourd. Whoever may see the eight arms:
+  the devas at a distance and those in Vaikuntha, the asuras (once the people are out of the arena), and one accomplished sage in each
+  kingdom, once, after all is done (`darshan_<kingdom>`). They keep it to themselves. In code: `world.veiled`, `Game.veil`.
 - The three human lives are original too (`LIVES` in `tools/write_story.py`): they share the spirit of the epics (duty, friendship,
   teaching), not their plots. No exile, no abduction, no charioteer.
 - The 24 forms (`data/avatars.json`) are new. They are benevolent, dignified, protective. Never comic, never gory.
@@ -31,6 +35,13 @@ gate. `data/kingdom.json` holds all of it: crossings and streets, buildings, peo
 The crowd (`crowd.gd`, `shaders/crowd.gdshader`) is one MultiMesh for each kind of person, with the bones in a texture; phones show fewer
 people, without shadows. Budget on a phone: about as many draw calls as a battle (800).
 
+## The river kingdom
+Nadipura is on Earth too, around battles 4 to 6, and follows the same rules: `data/river.json` (written by `tools/write_river.py`), `river.gd`
+(`RiverKingdom extends Kingdom`), `Game.town` 1, saved as `river` beside `kingdom`. Its water is a picture of depths (`river_water.png`):
+the ground shader cuts it out, `settle()` keeps feet out of it, bridges are rectangles that carry. Tall sails stay at sea; only the ferry
+and the small lights pass under the bridges. A further kingdom needs its JSON, a class for what is special, and a line in `Game.towns`,
+`TOWN_KEYS` and `main.kingdom()`.
+
 ## Files and owners
 | Path | What |
 |---|---|
@@ -40,7 +51,7 @@ people, without shadows. Budget on a phone: about as many draw calls as a battle
 | `assets/audio/{music,sfx,voice}/*.ogg` | audio. Voice files are optional: `voice/<line id>.ogg` |
 | `data/*.json` | forms, stages, cutscene scripts; `story.json` and `people.json` are written by `tools/write_story.py` |
 | `tools/legends.py` | the 24 battles, every weapon with its numbers, and the mortals; written to `data/legends.json` and `data/arms.json` |
-| `art/world/vn_*.pipe`, `art/lib/vn.pipe`, `art/lib/crowd.pipe` | the buildings of the kingdom; the poses of its crowd |
+| `art/world/vn_*.pipe`, `art/world/nd_*.pipe`, `art/lib/vn.pipe`, `art/lib/crowd.pipe` | the buildings of the two kingdoms; the poses of its crowd |
 | `assets/crowd/*.res` | light people for the crowd, from `tools/bake_crowd.gd` |
 | `scripts/`, `scenes/` | game code. `arms.gd` and `shot.gd`: the weapons of the forms, `reticle.gd`: the aim |
 Budget: a character under 1.8 MB and 48k triangles, a prop under 400 KB. No textures (vertex/plain materials only).

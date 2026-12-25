@@ -11,7 +11,8 @@ const SPEAKERS: Dictionary = {
 	"arun": ["Arun", "#f09880"], "arun_boy": ["Arun", "#f09880"], "charu": ["Charu", "#90d8d0"],
 	"nada": ["Nada", "#f0a8d0"], "nada_boy": ["Nada", "#f0a8d0"], "nadatanu": ["Nadatanu", "#ffd27a"], "sumati": ["Sumati, with her hands", "#f0c0c8"],
 	"bhanu": ["Bhanu", "#98b8f0"], "bhanu_boy": ["Bhanu", "#98b8f0"], "hala": ["The ploughman", "#c8d080"], "raja": ["Pratap", "#d0a8f0"],
-	"teacher": ["The teacher", "#c8d080"], "city_king": ["The king of the city", "#d0a8f0"], "vishvarupa": ["Vishvarupa", "#ffd27a"]}
+	"teacher": ["The teacher", "#c8d080"], "city_king": ["The king of the city", "#d0a8f0"], "vishvarupa": ["Vishvarupa", "#ffd27a"],
+	"pathika": ["The Wayfarer", "#ffd27a"], "vriddha": ["Vriddha, keeper of the stones", "#d8c0e8"], "ritambhara": ["Ritambhara, who sits by the river", "#a8d8e8"]}
 
 var bars: float = 0.0
 var fade: float = 1.0

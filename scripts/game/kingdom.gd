@@ -7,6 +7,7 @@ signal gate_used
 signal battle_wanted(battle: int)
 signal night_wanted(on: bool, dance: bool)
 signal film_over
+signal darshan_wanted
 
 const SICK := {"top": "#3a4260", "mid": "#8b8a94", "low": "#c79a78", "sun": "#e8b890", "a": "#4a5230", "b": "#6b5a3c", "fog": "#8a8480"}
 const WELL := {"top": "#2f66b0", "mid": "#8fc0dc", "low": "#ffe2b4", "sun": "#fff0cc", "a": "#4b7430", "b": "#6f8a3c", "fog": "#c4d6c4"}
@@ -36,7 +37,8 @@ func v3(a: Array) -> Vector3:
 
 func _ready() -> void:
 	K = Game.kingdom_data
-	level = clampi(Game.battles, 0, 3)
+	level = Game.town_level()
+	veiled = true
 	night = Game.kingdom.night and Game.kingdom_done()
 	radius = 80.0
 	_rng.seed = 11
@@ -51,7 +53,7 @@ func _ready() -> void:
 	_deeds()
 	_talk()
 	_count()
-	spawn_player(Vector3(0, 0, 67.5))
+	spawn_player(v3(K.spawn))
 	crowd.player = player
 	for n in get_children():                # people and animals with all their parts are drawn only when they can be made out
 		if Game.anim(n):
@@ -64,11 +66,14 @@ func _ready() -> void:
 				(n as DirectionalLight3D).directional_shadow_max_distance = 32.0
 
 func theme() -> Dictionary:
+	return _mood(SICK, WELL, NIGHT)
+
+func _mood(sick: Dictionary, well: Dictionary, dark: Dictionary) -> Dictionary:
 	if night:
-		return NIGHT
+		return dark
 	var out := {}
-	for k: String in WELL:
-		out[k] = "#" + Color(SICK[k] as String).lerp(Color(WELL[k] as String), level / 3.0).to_html(false)
+	for k: String in well:
+		out[k] = "#" + Color(sick[k] as String).lerp(Color(well[k] as String), level / 3.0).to_html(false)
 	return out
 
 # ---- the place
@@ -137,6 +142,10 @@ func _town() -> void:
 	for l: Array in K.more_lamps:
 		if lit:
 			_flame(v3(l))
+	_stones()
+
+## Stones with the history of the place, and the way out.
+func _stones() -> void:
 	for s: Dictionary in K.stones:
 		var at := v3(s.at)
 		var to := _street(at)
@@ -168,9 +177,10 @@ func _open(p: Vector3, room: float) -> bool:
 	for o: Array in obstacles:
 		if Vector2(p.x - o[0].x, p.z - o[0].z).length() < float(o[1]) + room:
 			return false
-	for t: Array in (K.troubles as Array) + (K.hiding as Array) + (K.plots as Array):
-		if Vector2(p.x - t[0], p.z - t[1]).length() < 2.0 + room:
-			return false
+	for l: Array in [K.troubles] + (K.deeds as Array).map(func(d: Dictionary) -> Array: return K[d.places]):
+		for t: Array in l:
+			if Vector2(p.x - t[0], p.z - t[1]).length() < 2.0 + room:
+				return false
 	return true
 
 func _forest() -> void:
@@ -343,9 +353,10 @@ func _animals() -> void:
 
 func _troubles() -> void:
 	for i in 3:
+		var b := Game.town * 3 + i + 1
 		var at := v3(K.troubles[i])
-		var l: Dictionary = Game.legends[i]
-		var who := Game.caller(i + 1)
+		var l: Dictionary = Game.legends[b - 1]
+		var who := Game.caller(b)
 		if level > i:
 			continue
 		var smoke := Fx.particles(Color(0.10, 0.07, 0.16, 0.30), 90, 6.0, 2.6)
@@ -381,7 +392,7 @@ func _troubles() -> void:
 			_beam(at, Color("#b98aff"), 0.5)
 		_spots.append({"at": at, "r": 3.4, "text": func() -> String:
 			return "%s\n“%s”\n[F]  Answer" % [l.title, who.grief] if i == level else "The dark is thick here as well.\nBut someone else has been calling for longer.",
-			"act": (func() -> void: battle_wanted.emit(i + 1)) if i == level else Callable()})
+			"act": (func() -> void: battle_wanted.emit(b)) if i == level else Callable()})
 
 func _beam(at: Vector3, c: Color, a := 0.35) -> MeshInstance3D:
 	var cm := CylinderMesh.new()
@@ -404,26 +415,29 @@ func done(id: String) -> bool:
 
 func _deeds() -> void:
 	for d: Dictionary in K.deeds:
-		var list: Array = {"lamps": K.lamps, "trees": K.plots, "children": K.hiding}[d.id]
+		var list: Array = K[d.places]
 		for i in list.size():
 			var at := v3(list[i])
 			if (Game.kingdom[d.id] as Array).has(i):
 				_finished(d.id, i, at, true)
 			elif level >= int(d.battle):
 				var c := Color(Game.form(d.form).sash as String).lerp(Color.WHITE, 0.3)
-				var marks := [_beam(at, c)]
-				if d.id == "children":
-					var child := Scenery.put(self, ["kanu", "mini"][i % 2], at, atan2(-at.x, -at.z), 0.64)
-					var ap := Game.anim(child)
-					if ap:
-						ap.play("sorrow")
-					marks.append(child)
-				_deed_nodes[[d.id, i]] = marks
+				_deed_nodes[[d.id, i]] = [_beam(at, c)] + _sign(d.id, i, at)
 				var spot := {"at": at, "r": 2.6, "form": d.form}
 				spot.text = func() -> String:
-					return "%s\n[F]  %s" % [d.title, d.prompt] if player.form.id == d.form else "%s\nThis is for %s, %s\n[F]  Become %s" % [d.title, Game.form(d.form).name, Game.form(d.form).meaning, Game.form(d.form).name]
+					return ("%s\n%s" if d.has("wait") else "%s\n[F]  %s") % [d.title, d.prompt] if player.form.id == d.form else "%s\nThis is for %s, %s\n[F]  Become %s" % [d.title, Game.form(d.form).name, Game.form(d.form).meaning, Game.form(d.form).name]
 				spot.act = func() -> void: _do(d, i, at, spot)
 				_spots.append(spot)
+
+## What waits at the place of a task.
+func _sign(id: String, i: int, at: Vector3) -> Array:
+	if id != "children":
+		return []
+	var child := Scenery.put(self, ["kanu", "mini"][i % 2], at, atan2(-at.x, -at.z), 0.64)
+	var ap := Game.anim(child)
+	if ap:
+		ap.play("sorrow")
+	return [child]
 
 func _do(d: Dictionary, i: int, at: Vector3, spot: Dictionary) -> void:
 	if player.form.id != d.form:
@@ -435,6 +449,9 @@ func _do(d: Dictionary, i: int, at: Vector3, spot: Dictionary) -> void:
 	player.act("cast", 0.9)
 	var c := player.color()
 	Fx.ring(self, at, c, 3.2)
+	_work(d, i, at, marks)
+
+func _work(d: Dictionary, i: int, at: Vector3, marks: Array) -> void:
 	if d.id == "children":
 		Game.sfx("heal")
 		_followers.append([marks[1], i])
@@ -458,7 +475,7 @@ func _mark(d: Dictionary, i: int) -> void:
 			_flame(v3(l))
 	if Game.kingdom_done():
 		await get_tree().create_timer(4.2).timeout
-		message.emit("Queen Pallavi is waiting at her hall", 3.5)
+		message.emit(K.waiting, 3.5)
 
 func _finished(id: String, _i: int, at: Vector3, at_once: bool) -> void:
 	if id == "lamps":
@@ -509,7 +526,9 @@ func _count() -> void:
 	if level < 3:
 		l.append("Someone is calling: look for the violet light")
 	elif Game.kingdom_done() and not Game.kingdom.fest:
-		l.append("Speak with Queen Pallavi")
+		l.append(K.speak)
+	elif Game.kingdom.fest and not Game.kingdom.beheld:
+		l.append(K.sage_hint)
 	task = "\n".join(l)
 
 # ---- words
@@ -524,35 +543,49 @@ func _talk() -> void:
 
 func _speaker(s: Dictionary, spot: Array, model_id: String, deed_id := "") -> void:
 	var at := v3(spot)
-	if night and s.id == "pallavi":
-		at = Vector3(0.0, 0, 10.6)
+	if night and s.id == K.ruler:
+		at = v3(K.night_at)
 	var to := _street(at)
 	if at.distance_to(to) < 0.8:
 		to = Vector3(0, 0, 80)
-	var n := Scenery.put(self, model_id, at, atan2(to.x - at.x, to.z - at.z), Soul.height(model_id))
+	var n := Scenery.put(self, model_id, at, atan2(to.x - at.x, to.z - at.z), float(Crowd.SMALL.get(model_id, 1.0)))
 	var ap := Game.anim(n)
 	if ap:
 		ap.play("idle")
 		ap.seek(_rng.randf(), true)
 	obstacles.append([at, 0.4])
 	var rest: float = n.rotation.y
+	var ready := func() -> bool: return s.id == K.sage and Game.kingdom.fest and not Game.kingdom.beheld and level == 3
 	var lines := func() -> Array:
+		if ready.call():
+			return [K.sage_ready]
+		if s.id == K.sage and Game.kingdom.beheld:
+			return K.sage_after
 		if deed_id != "":
 			return [s.after] if done(deed_id) else s.lines
 		return s.lines[4 if Game.kingdom.fest and level == 3 else level]
 	_spots.append({"at": at, "r": 2.7, "who": n, "rest": rest, "text": func() -> String:
 			var l: Array = lines.call()
 			var k: int = _said.get(s.id, 0) % l.size()
-			var out := "%s\n“%s”" % [s.name, l[k]]
-			if s.id == "pallavi" and Game.kingdom_done():
-				return out + ("\n[F]  Let the Night of Lamps begin" if not night else "\n[F]  Let the morning come")
+			var out := "%s\n“%s”" % [s.name, _words(l[k])]
+			if s.id == K.ruler and Game.kingdom_done():
+				return out + ("\n[F]  Let the %s begin" % (K.festival_name as String).trim_prefix("The ") if not night else "\n[F]  Let the morning come")
+			if ready.call():
+				return out + ("\n[F]  Sit down beside her" if K.sage == "ritambhara" else "\n[F]  Sit down beside him")
 			return out + ("\n[F]  Go on listening" if l.size() > 1 else ""),
 		"act": func() -> void:
-			if s.id == "pallavi" and Game.kingdom_done():
+			if s.id == K.ruler and Game.kingdom_done():
 				night_wanted.emit(not night, true)
+				return
+			if ready.call():
+				darshan_wanted.emit()
 				return
 			_said[s.id] = _said.get(s.id, 0) + 1
 			Game.sfx("ui_move", -8.0)})
+
+## They call him what they see: a traveller, or the form that came for them.
+func _words(t: String) -> String:
+	return t.replace("{you}", "traveller" if Game.form_id == "" else Game.form(Game.form_id).name as String)
 
 func _process(dt: float) -> void:
 	if filming:
@@ -588,7 +621,7 @@ func _process(dt: float) -> void:
 			var l: Array = K.chatter[4 if night else level]
 			_bark = l[(f.slot * 7 + f.dye * 3 + hash(f.kind)) % l.size()]
 		if f:
-			text = "“%s”" % _bark
+			text = "“%s”" % _words(_bark)
 	prompt.emit(text.replace("[F]", "[ Touch ]") if Game.touch else text)
 
 func _input(ev: InputEvent) -> void:
@@ -603,6 +636,10 @@ func _unhandled_input(ev: InputEvent) -> void:
 
 # ---- the camera flies over the town while someone speaks
 
+func _way(which: String) -> Array:
+	return {"arrival": [[Vector3(26, 25, 92), Vector3(0, 6, 10)], [Vector3(14, 15, 60), Vector3(-2, 5, 0)], [Vector3(0.6, 2.6, 74.0), Vector3(0, 2.0, 55)]],
+		"festival": [[Vector3(0, 5, 24), Vector3(0, 3, 8)], [Vector3(-19, 5.0, 14), Vector3(0, 4, 0)], [Vector3(-26, 17, 34), Vector3(6, 7, -4)], [Vector3(30, 28, 66), Vector3(0, 7, -4)]]}[which]
+
 func film(which: String) -> void:
 	filming = true
 	player.control = false
@@ -613,8 +650,7 @@ func film(which: String) -> void:
 	cam.far = 900.0
 	add_child(cam)
 	cam.make_current()
-	var way: Array = {"arrival": [[Vector3(26, 25, 92), Vector3(0, 6, 10)], [Vector3(14, 15, 60), Vector3(-2, 5, 0)], [Vector3(0.6, 2.6, 74.0), Vector3(0, 2.0, 55)]],
-		"festival": [[Vector3(0, 5, 24), Vector3(0, 3, 8)], [Vector3(-19, 5.0, 14), Vector3(0, 4, 0)], [Vector3(-26, 17, 34), Vector3(6, 7, -4)], [Vector3(30, 28, 66), Vector3(0, 7, -4)]]}[which]
+	var way := _way(which)
 	var lines: Array = K[which]
 	var total := 0.0
 	for l: Array in lines:

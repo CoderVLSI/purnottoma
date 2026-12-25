@@ -24,8 +24,19 @@ var cleared: int:               ## places at peace
 var legends: Array = []         ## why each form came, one for each battle
 var arms := {}                  ## the weapon of each form, by its id
 var mortals: Array = []         ## he as a mortal, and as the form of all forms: only in the battles that call for them
-var kingdom_data := {}           ## the forest kingdom: places, people, words
-var kingdom := {}                ## what was done there
+var towns: Array = []           ## the kingdoms that can be walked: the forest (places, people, words) and the river
+var deeds: Array = [{}, {}]     ## what was done in each of them
+var town := 0                   ## the kingdom he is in, or was in last
+var kingdom_data: Dictionary:
+	get:
+		return towns[town]
+var kingdom: Dictionary:
+	get:
+		return deeds[town]
+	set(v):
+		deeds[town] = v
+const TOWN_KEYS := ["kingdom", "river"]      ## their names in the save file and in the menus
+var veil := false               ## it was told why people see only a traveller
 var beheld := false             ## the form of all forms was seen
 var seen_opening := false
 var form_id := ""               ## "" is Purushottama himself
@@ -51,8 +62,8 @@ func _ready() -> void:
 	teachings = _json("res://data/story.json").teachings
 	lives = _json("res://data/story.json").lives
 	legends = _json("res://data/legends.json")
-	kingdom_data = _json("res://data/kingdom.json")
-	kingdom = _new_kingdom()
+	towns = [_json("res://data/kingdom.json"), _json("res://data/river.json")]
+	deeds = [_new_kingdom(0), _new_kingdom(1)]
 	var a: Dictionary = _json("res://data/arms.json")
 	arms = a.arms
 	mortals = a.mortals
@@ -140,7 +151,7 @@ func form(id: String) -> Dictionary:
 	for f: Dictionary in mortals:
 		if f.id == id:
 			return f
-	return {"id": "purushottama", "name": "Purushottama", "meaning": "The Eight-Armed", "stage": 0, "index": 0,
+	return {"id": "purushottama", "name": "Purushottama", "meaning": "Whom Few Behold", "stage": 0, "index": 0,
 		"skin": "#4a4fa3", "cloth": "#f4ead2", "sash": "#e2512f", "power": "Eightfold Ring", "kind": "eightfold",
 		"line": "I am here."}
 
@@ -178,7 +189,7 @@ func save_game() -> void:
 		return
 	var f := FileAccess.open(SAVE, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"unlocked": unlocked, "freed": freed, "heard": heard, "battles": battles, "beheld": beheld, "kingdom": kingdom, "opening": seen_opening, "sens": sensitivity}))
+		f.store_string(JSON.stringify({"unlocked": unlocked, "freed": freed, "heard": heard, "battles": battles, "beheld": beheld, "veil": veil, "kingdom": deeds[0], "river": deeds[1], "opening": seen_opening, "sens": sensitivity}))
 
 func load_game() -> void:
 	if not FileAccess.file_exists(SAVE):
@@ -195,23 +206,33 @@ func restore(d: Dictionary) -> void:
 	battles = clampi(int(d.get("battles", int(d.get("cleared", 0)) * 3)), 0, legends.size())      # older saves counted places
 	beheld = bool(d.get("beheld", false))
 	seen_opening = bool(d.get("opening", false))
-	kingdom = _new_kingdom()
-	var k: Variant = d.get("kingdom", {})
-	if k is Dictionary:
-		for i: String in ["seen", "night", "fest"]:
-			kingdom[i] = bool(k.get(i, false))
-		for t: Dictionary in kingdom_data.deeds:
-			for i: Variant in k.get(t.id, []):
-				if int(i) >= 0 and int(i) < int(t.total) and not (kingdom[t.id] as Array).has(int(i)):
-					(kingdom[t.id] as Array).append(int(i))
+	veil = bool(d.get("veil", false))
+	for w in towns.size():
+		var into := _new_kingdom(w)
+		deeds[w] = into
+		var k: Variant = d.get(TOWN_KEYS[w], {})
+		if k is Dictionary:
+			for i: String in ["seen", "night", "fest", "beheld"]:
+				into[i] = bool(k.get(i, false))
+			for t: Dictionary in towns[w].deeds:
+				for i: Variant in k.get(t.id, []):
+					if int(i) >= 0 and int(i) < int(t.total) and not (into[t.id] as Array).has(int(i)):
+						(into[t.id] as Array).append(int(i))
 	sensitivity = clampf(float(d.get("sens", 1.0)), 0.3, 3.0)
 
-func _new_kingdom() -> Dictionary:
-	return {"seen": false, "night": false, "fest": false, "lamps": [], "trees": [], "children": []}
+func _new_kingdom(w := town) -> Dictionary:
+	var k := {"seen": false, "night": false, "fest": false, "beheld": false}
+	for t: Dictionary in towns[w].deeds:
+		k[t.id] = []
+	return k
 
-## All three tasks in the forest kingdom are finished.
+## How many of the three battles of a kingdom are won.
+func town_level(w := town) -> int:
+	return clampi(battles - 3 * w, 0, 3)
+
+## All three tasks in the kingdom are finished.
 func kingdom_done() -> bool:
-	return battles >= 3 and (kingdom_data.deeds as Array).all(func(t: Dictionary) -> bool: return (kingdom[t.id] as Array).size() >= int(t.total))
+	return town_level() == 3 and (kingdom_data.deeds as Array).all(func(t: Dictionary) -> bool: return (kingdom[t.id] as Array).size() >= int(t.total))
 
 func has_progress() -> bool:
 	return seen_opening or battles > 0 or not unlocked.is_empty()
@@ -222,7 +243,9 @@ func reset() -> void:
 	heard = []
 	battles = 0
 	beheld = false
-	kingdom = _new_kingdom()
+	veil = false
+	town = 0
+	deeds = [_new_kingdom(0), _new_kingdom(1)]
 	seen_opening = false
 	form_id = ""
 	weapon_index = 0

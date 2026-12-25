@@ -112,7 +112,7 @@ func _process(_dt: float) -> void:
 		_near = 99
 		text = "[F]  Pass through the gate"
 	elif player.position.distance_to(Vector3(0, 0, -15.5)) < 2.6:
-		text = "The serpent throne. He rests here when the worlds are at peace.\n[F]  Return to the eight-armed form" if Game.form_id != "" else "The serpent throne. He rests here when the worlds are at peace."
+		text = "The serpent throne. He rests here when the worlds are at peace.\n[F]  Return to your own form" if Game.form_id != "" else "The serpent throne. He rests here when the worlds are at peace."
 		_near = 98
 	elif player.position.distance_to(_lamp) < 2.8:
 		_near = 97
@@ -120,7 +120,8 @@ func _process(_dt: float) -> void:
 	else:
 		for q: Array in _people:
 			if player.position.distance_to(q[0]) < 1.9:
-				text = "%s\n“%s”" % [q[1].name, q[1].thanks]
+				var l: Dictionary = Game.legends[Game.legends.find_custom(func(e: Dictionary) -> bool: return e.person == q[1].id)]
+				text = "%s, dreaming\n“%s”\nIn this dream it is %s who stands here." % [q[1].name, q[1].thanks, Game.form(l.form).name]
 		for i in _shrines.size():
 			if player.position.distance_to(_shrines[i][0]) < 2.0:
 				_near = i

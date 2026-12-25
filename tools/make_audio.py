@@ -627,6 +627,50 @@ def kingdom():
     s.beats(4, 24, "s . c . s . c .", gain=.09)
     return s.done()
 
+def river():            # Nadipura by day: three beats that rock like a ferry
+    s = Song("river", 185.0, 84, 36, 3, scale="SRGMPDn", rt=2.8)
+    A = """G:1 P:1.5 D:.5 | ^S':2 D:1 | P:.5 D:.5 P:1 G:1 | ^R:3 | G:1 P:1 G:1 | R:.5 G:.5 R:1 S:1 | D,:1 S:1 R:1 | S:2.5 -:.5"""
+    B = """^S':2 R':1 | G':1 R':1 S':1 | D:1.5 S':.5 D:1 | ^P:3 | D:1 S':1 D:1 | P:1 G:1 R:1 | G:.5 R:.5 S:1 D,:1 | S:2.5 -:.5"""
+    ca, cb = "I vi IV V I vi IV I", "vi IV bVII V IV I bVII I"
+    al = "I IV I V " + ca + " " + cb + " " + ca + " " + ca
+    s.drone("P, S S S,", 1.5, .07)
+    s.chords(0, al, "strings", .018, att=.6, rel=.9, bass=.045)
+    s.arp(0, al, (0, 2, 4, 3, 4, 2), gain=.085, oct=0)
+    s.arp(12, cb, (5, 4, 2, 3, 2, 1), gain=.05, inst="harp", oct=1)
+    s.melody(4, A, "flute", 1, .27, glide=.12, attack=.07)
+    s.melody(12, B, "flute", 1, .27, glide=.12, attack=.07)
+    s.melody(20, A, "lead", 1, .10)
+    s.melody(20, A, "flute", 1, .22, .2, glide=.12)
+    s.melody(28, A, "flute", 1, .26, glide=.12, attack=.07)
+    s.chords(28, ca, "ooh", .030, att=.7, rel=.9)
+    s.gliss(3, 1, "S R G P D S'", 1.1, "santoor", .07)
+    s.gliss(11, 1, "S' D P G R S", 1.1, "santoor", .06)
+    s.beats(4, 32, "dha . na dhin . na", gain=.15)
+    s.beats(12, 24, "s . . s . s", gain=.07)
+    for b, n in ((0, "S"), (12, "P"), (20, "S"), (28, "P")):
+        s.bell(b, 0, n, .05, 1, .4)
+    return s.done()
+
+def boats():            # the Night of Small Boats: hardly a drum, for nobody rows
+    s = Song("boats", 146.83, 66, 24, 4, scale="SRGMPDN", rt=4.4)
+    A = """P:1.5 G:.5 R:1 S:1 | ^R:3 G:1 | P:1.5 D:.5 P:1 G:1 | ^R:4 | G:1 P:1 D:1 ^S':1 | N:1 D:1 P:2 | G:1.5 R:.5 S:1 D,:1 | S:3 -:1"""
+    B = """^S':2 N:1 D:1 | P:1 D:1 ^S':2 | R':1.5 S':.5 N:1 D:1 | ^P:4 | D:1 P:1 G:1 P:1 | G:1 R:1 S:2 | R:1 G:1 R:1 D,:1 | S:3 -:1"""
+    ca, cb = "I V IV V I vi IV I", "vi IV V I IV I V I"
+    al = ca + " " + cb + " " + ca
+    s.drone("P, S S S,", 1.5, .10)
+    s.chords(0, al, "ooh", .045, att=1.1, rel=1.6, bass=.035)
+    s.chords(8, cb + " " + ca, "strings", .016, oct=1, att=1.2, rel=1.6)
+    s.arp(0, al, (0, 2, 3, 5, 4, 3, 2, 3), gain=.075, swing=.04)
+    s.arp(8, cb, (5, 4, 3, 2, 4, 3, 2, 1), step=.5, inst="harp", gain=.07)
+    s.melody(0, A, "flute", 1, .25, glide=.16, attack=.12, vib=12)
+    s.melody(8, B, "flute", 1, .25, glide=.16, attack=.12, vib=12)
+    s.melody(16, A, "lead", 0, .10)
+    s.melody(16, A, "flute", 1, .22, .2, glide=.16, attack=.12, vib=12)
+    s.beats(8, 16, "D . . . s . . . d . . . s . . .", step=.25, gain=.08)
+    for b in range(0, 24, 2):
+        s.bell(b, (0, 2, 1)[b // 2 % 3], ("S'", "P", "G'", "R'", "D")[b // 2 % 5], .055, 1, (-.6, .5, .1)[b // 2 % 3], 6)
+    return s.done()
+
 def festival():
     s = Song("festival", 174.61, 126, 32, 4, scale="SRGMPDn", rt=1.8)
     A = """S:.5 S:.5 G:.5 M:.5 P:1 P:1 | D:.5 P:.5 M:.5 G:.5 M:2 | R:.5 R:.5 G:.5 M:.5 G:1 R:1 | S:1 G:1 ^P:2 |
@@ -811,7 +855,7 @@ def ending():
     s.m.add("big", s.v.dhol(50, 2.0), s.at(17), .25)
     return s.done(-17.5)
 
-MUSIC = dict(title=title, vaikuntha=vaikuntha, earth=earth, svarga=svarga, kingdom=kingdom, festival=festival, battle=battle, boss=boss,
+MUSIC = dict(title=title, vaikuntha=vaikuntha, earth=earth, svarga=svarga, kingdom=kingdom, festival=festival, river=river, boats=boats, battle=battle, boss=boss,
              awakening=awakening, ending=ending)
 ONCE = {"awakening", "ending"}
 

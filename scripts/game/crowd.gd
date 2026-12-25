@@ -5,7 +5,7 @@ extends Node3D
 
 enum {IDLE, WALK, BLESS, CHEER, SIT, TALK}
 
-const KINDS := ["amma", "meera", "raghu", "devan", "kanu", "bhanu", "charu", "vira", "lata", "gopal", "mini", "vriddha", "dhola"]
+const KINDS := ["amma", "meera", "raghu", "devan", "kanu", "bhanu", "charu", "vira", "lata", "gopal", "mini", "vriddha", "dhola", "nabin", "ruma", "dara"]
 const SMALL := {"kanu": 0.66, "mini": 0.62}
 
 class Folk:
@@ -21,6 +21,7 @@ class Folk:
 	var lane := 0.0             ## how far from the middle of the street
 	var rest := 0.0             ## seconds of standing about
 	var ring := 0.0             ## radius of the circle they dance or run in
+	var hub := Vector3.ZERO     ## and its middle
 	var face := 0.0             ## where they look when no one is near
 	var speed := 1.0
 	var dye := 0
@@ -113,11 +114,11 @@ func _process(dt: float) -> void:
 		var was := f.clip
 		if f.ring > 0.0:                    # round and round
 			f.yaw = wrapf(f.yaw + f.pace / f.ring * dt, -PI, PI)
-			f.at = Vector3(-cos(f.yaw), 0, sin(f.yaw)) * f.ring if f.pace > 0.0 else f.at
+			f.at = f.hub + Vector3(-cos(f.yaw), 0, sin(f.yaw)) * f.ring if f.pace > 0.0 else f.at
 			_show(f)
 			continue
-		if l < 6.5 and f.usual != SIT:      # he is here: stand still, look, join the palms
-			f.clip = BLESS
+		if l < 6.5 and f.usual != SIT:      # he is here: stand still and look; before a form that came to help, join the palms
+			f.clip = BLESS if Game.form_id != "" else (TALK if f.dye % 3 == 0 else IDLE)
 			f.yaw = lerp_angle(f.yaw, atan2(d.x, d.z), 1.0 - exp(-7.0 * dt))
 			if f.pace > 0.0 and l < 0.7:    # and let him through
 				f.at -= d.normalized() * dt * 1.6

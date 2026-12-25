@@ -16,6 +16,7 @@ var heart_hp := 0.0
 var heart_max := 0.0
 var foe_speed := 1.0            ## lowered by the time-walker's power
 var combat := false
+var veiled := false             ## people are about: his eight-armed form is sudurlabha, so they see only a traveller
 
 func spawn_player(at: Vector3) -> void:
 	player = Player.new()

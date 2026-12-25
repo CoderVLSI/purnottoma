@@ -9,7 +9,7 @@ var chapter := {}               ## the chapter whose battle is being fought
 var _first := true              ## this battle was not won before
 var _turns := true              ## the form of this battle comes forth in it: always the first time, and later if he goes as himself
 var _chosen_form := ""
-var _from_kingdom := false     ## the battle was begun in the streets of the forest kingdom, and ends there
+var _from_kingdom := false     ## the battle was begun in the streets of a kingdom, and ends there
 var _life_at := Vector3.INF     ## where he stood in Vaikuntha when he sat down to listen
 const LIFE_AFTER := {1: "dipadhara", 3: "halayogi", 5: "nadatanu"}      ## he is born a mortal once these places are at peace
 var _mode := "title"
@@ -97,13 +97,14 @@ func hub(at := Vector3.INF) -> void:
 				hud.say("Someone is waiting beside %s's shrine" % Game.form(l.form).name, 3.5)
 			return
 
-## Vanapura, the forest kingdom.
+## Vanapura, the forest kingdom, or Nadipura, the kingdom on the river.
 func kingdom(at := Vector3.INF, dance := false) -> void:
-	_mode = "kingdom"
 	_from_kingdom = false
+	await _veil()
+	_mode = "kingdom"
 	get_tree().paused = false
 	await hud.fade(1.0, 0.4)
-	var k := Kingdom.new()
+	var k: Kingdom = [Kingdom, RiverKingdom][Game.town].new()
 	k.gate_used.connect(hub)
 	k.battle_wanted.connect(func(b: int) -> void:
 		if not _busy:
@@ -113,13 +114,23 @@ func kingdom(at := Vector3.INF, dance := false) -> void:
 	k.night_wanted.connect(func(on: bool, dancing: bool) -> void:
 		k.player.control = false
 		Game.kingdom.night = on
-		kingdom(Vector3(0, 0, 16.0) if on else Vector3(0, 0, -34.0), on and dancing and not Game.kingdom.fest))
+		kingdom(k.v3(k.K.night_from if on else k.K.day_from), on and dancing and not Game.kingdom.fest))
+	k.darshan_wanted.connect(func() -> void:      # the one who was ripe for it sees him as he is, and no one else does
+		k.player.control = false
+		Game.music("")
+		await cutscene("darshan_" + (k.K.name as String).to_lower())
+		Game.kingdom.beheld = true
+		Game.save_game()
+		k.player.set_form("", true)
+		_town_music(k)
+		await hud.fade(0.0, 0.8)
+		k.player.control = true)
 	_set_world(k)
 	if at.is_finite():
 		k.player.position = at
 	if k.night:
 		k.player.cam_yaw = 0.0
-	Game.music("festival" if k.night else ("earth" if k.level < 2 else "kingdom"), "amb_forest")
+	_town_music(k)
 	_mouse(true)
 	if not Game.kingdom.seen or dance:
 		var first: bool = not Game.kingdom.seen
@@ -134,7 +145,21 @@ func kingdom(at := Vector3.INF, dance := false) -> void:
 		Game.save_game()
 	else:
 		await hud.fade(0.0, 0.8)
-		hud.say(Game.kingdom_data.name if not k.night else "The Night of Lamps", 2.5)
+		hud.say(Game.kingdom_data.name if not k.night else k.K.festival_name, 2.5)
+
+func _town_music(k: Kingdom) -> void:
+	Game.music(k.K.music[2] if k.night else k.K.music[0 if k.level < 2 else 1], k.K.amb)
+
+## Before anyone sees him among people: why they see only a traveller.
+func _veil() -> void:
+	if Game.veil:
+		return
+	Game.music("")
+	await hud.fade(1.0, 0.4)
+	_set_world(null)
+	await cutscene("sudurlabha")
+	Game.veil = true
+	Game.save_game()
 
 ## Someone who loved him tells the next part of his life; when all of it was told, he may choose a part to hear again.
 func _listen(life: Dictionary) -> void:
@@ -219,6 +244,7 @@ func start_battle(b: int) -> void:
 	_set_world(null)
 	if b % 3 == 1 and _first:
 		await cutscene("stage_%d" % stage_no)
+	await _veil()
 	await cutscene("need_" + (Game.legends[b - 1].form as String))
 	await _enter_stage(0)
 
@@ -344,7 +370,7 @@ func _wave_cleared(wave: int) -> void:
 	hud.say(("%s is at peace" if whole else "%s is not at peace yet") % s.info.name, 2.0)
 	await get_tree().create_timer(2.4).timeout
 	if _from_kingdom:
-		var t: Array = Game.kingdom_data.troubles[battle - 1]
+		var t: Array = Game.kingdom_data.troubles[(battle - 1) % 3]
 		kingdom(Vector3(t[0], 0, t[1]) * 0.93)
 	else:
 		hub()
@@ -402,7 +428,8 @@ func _chosen(id: String) -> void:
 	elif id.begins_with("place_"):
 		world.player.control = false
 		hud.place_menu(int(id.trim_prefix("place_")))
-	elif id == "kingdom":
+	elif Game.TOWN_KEYS.has(id):
+		Game.town = Game.TOWN_KEYS.find(id)
 		kingdom()
 	elif id == "book":
 		hud.book_menu()

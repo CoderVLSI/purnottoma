@@ -384,6 +384,22 @@
    "voice": "Sudha-Devarakonda",
    "tag": "[sad]",
    "pitch": 1
+  },
+  "pathika": {
+   "voice_id": "HaMFsXI8UkXH6YBJ1YXy",
+   "voice": "Shashank, Warm, Deep & Articulate",
+   "tag": ""
+  },
+  "ritambhara": {
+   "voice_id": "AfGQOwNTk8JotVVaad3o",
+   "voice": "Sudha-Devarakonda",
+   "tag": "[elderly voice]",
+   "pitch": 0.92
+  },
+  "vriddha": {
+   "voice_id": "Ovo9zk6HP23ctuW9isov",
+   "voice": "Arjun",
+   "tag": ""
   }
  },
  "lines": {
@@ -1342,6 +1358,98 @@
   "li_home_06": {
    "speaker": "narrator",
    "text": "And that night, all the lamps in the town leaned the same way."
+  },
+  "su_01": {
+   "speaker": "narrator",
+   "text": "The sages have a word for this form of his: sudurlabha. Very hard to come by."
+  },
+  "su_02": {
+   "speaker": "narrator",
+   "text": "Some sit a thousand years for one glimpse of it, and the devas themselves go on longing."
+  },
+  "su_03": {
+   "speaker": "purushottama",
+   "text": "Whoever is weeping did not ask to be dazzled. They asked to be heard."
+  },
+  "su_04": {
+   "speaker": "narrator",
+   "text": "So among people he goes as a traveller, with two hands and a dusty cloth. When one of them needs more than that, one form comes, the one that fits."
+  },
+  "su_05": {
+   "speaker": "narrator",
+   "text": "Most of them will never know who it was that stopped to listen."
+  },
+  "dv_01": {
+   "speaker": "narrator",
+   "text": "When the drums had gone home, the keeper of the stones was still sitting by the fourth."
+  },
+  "dv_02": {
+   "speaker": "vriddha",
+   "text": "Ninety years I have cut letters. Lately I read the spaces between them. That is where the story is."
+  },
+  "dv_03": {
+   "speaker": "vriddha",
+   "text": "You have walked my streets for days, traveller, and the dust has not once stuck to you."
+  },
+  "dv_04": {
+   "speaker": "pathika",
+   "text": "And what do you make of that, keeper?"
+  },
+  "dv_05": {
+   "speaker": "vriddha",
+   "text": "Nothing. All my life I wanted things to be true. I am too old to want. I only look."
+  },
+  "dv_06": {
+   "speaker": "pathika",
+   "text": "Then look."
+  },
+  "dv_07": {
+   "speaker": "narrator",
+   "text": "The devas had longed for this, and were told to wait. It was given to an old man who had stopped asking."
+  },
+  "dv_08": {
+   "speaker": "vriddha",
+   "text": "So it is you who has been reading my stones."
+  },
+  "dv_09": {
+   "speaker": "pathika",
+   "text": "Every one. There is a mistake in the second. I am fond of it."
+  },
+  "dv_10": {
+   "speaker": "narrator",
+   "text": "He never cut a word of it on any stone. When they asked what he had seen, he said: a traveller. And he went on smiling until spring."
+  },
+  "dn_01": {
+   "speaker": "narrator",
+   "text": "The last light had gone out to sea, and she had not moved from her step."
+  },
+  "dn_02": {
+   "speaker": "ritambhara",
+   "text": "Forty years ago I asked this river to show me God. It said: water. So I stayed, to learn to hear better."
+  },
+  "dn_03": {
+   "speaker": "pathika",
+   "text": "All these days you have never asked me who I am."
+  },
+  "dn_04": {
+   "speaker": "ritambhara",
+   "text": "One does not ask the sea whether it is wet. Sit, child. It must be lonely, to be loved by so many and recognised by none."
+  },
+  "dn_05": {
+   "speaker": "pathika",
+   "text": "Close your eyes, mother. And now do not."
+  },
+  "dn_06": {
+   "speaker": "narrator",
+   "text": "What sages have burned a thousand years to glimpse was sitting up late with an old woman, by the water."
+  },
+  "dn_07": {
+   "speaker": "ritambhara",
+   "text": "Yes. That is what the water was trying to say."
+  },
+  "dn_08": {
+   "speaker": "narrator",
+   "text": "In the morning she was on her step again. She told no one, and no one asked. She was only an old woman looking at a river, and she was seeing it for the first time."
   },
   "need_dipadhara_1": {
    "speaker": "narrator",

@@ -228,9 +228,13 @@ func _process(_dt: float) -> void:
 	if world == null or world.player == null:
 		return
 	var p := world.player
-	_form.text = p.form.name
+	_form.text = "The Wayfarer" if world.veiled and Game.form_id == "" else p.form.name
 	_hp.value = p.hp / Player.MAX_HP
 	_power.value = 1.0 - p.cooldown / p.cooldown_max
+	var plain := world.veiled and Game.form_id == ""      # a traveller has no power to show
+	_power.visible = not plain
+	_power_label.visible = not plain
+	_hp.visible = world.combat or not world.veiled
 	_power_label.text = "%s   %s" % [p.form.power, "ready" if p.cooldown <= 0.0 else "%d" % ceili(p.cooldown)]
 	(_vignette.material as ShaderMaterial).set_shader_parameter("hurt", clampf(1.0 - p.hp / 45.0, 0.0, 1.0) if world.combat else 0.0)
 	var st := world as Stage
@@ -379,10 +383,10 @@ func place_menu(n: int) -> void:
 		if won:
 			t.add_theme_stylebox_override("normal", panel(Color(Color(Game.form(l.form).sash as String).darkened(0.62), 0.9), Color(Game.form(l.form).sash as String).lightened(0.2)))
 		v.add_child(t)
-	if n == 1:
-		var k := _button("Walk in Vanapura, the forest kingdom", "kingdom", true, 19)
+	if n <= Game.towns.size():
+		var k := _button("Walk in %s, %s" % [Game.towns[n - 1].name, Game.towns[n - 1].called], Game.TOWN_KEYS[n - 1], true, 19)
 		k.custom_minimum_size = Vector2(560, 60)
-		k.add_theme_stylebox_override("normal", panel(Color(0.10, 0.27, 0.13, 0.94), GOLD, 2))
+		k.add_theme_stylebox_override("normal", panel([Color(0.10, 0.27, 0.13, 0.94), Color(0.06, 0.24, 0.32, 0.94)][n - 1], GOLD, 2))
 		v.add_child(k)
 	v.add_child(_button("Back to the gate", "gate"))
 	_focus_first(v)

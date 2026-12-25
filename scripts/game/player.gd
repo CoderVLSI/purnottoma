@@ -17,6 +17,7 @@ var cam_yaw := 0.0
 var cam_pitch := -0.24
 var velocity := Vector3.ZERO
 var form: Dictionary
+var model_id := ""              ## how he looks: his form, or among people the traveller
 var weapon: Dictionary
 var cooldown := 0.0             ## seconds until the power is ready
 var cooldown_max := 10.0
@@ -85,7 +86,9 @@ func set_form(id: String, quiet := false) -> void:
 	big = 3.0 if id == "vishvarupa" else 1.0
 	if _model:
 		_model.queue_free()
-	_model = Game.model(form.id)
+	var hidden: bool = world.veiled and id == ""
+	model_id = "pathika" if hidden else form.id as String
+	_model = Game.model(model_id)
 	add_child(_model)
 	_model.scale = Vector3.ONE * big
 	_ap = Game.anim(_model)
@@ -99,7 +102,7 @@ func set_form(id: String, quiet := false) -> void:
 		Fx.ring(world, position, c, 3.5)
 		Fx.burst(world, position + Vector3.UP, c, 30, 6.0)
 		Game.sfx("form_change")
-		world.message.emit("%s, %s" % [form.name, form.meaning], 2.2)
+		world.message.emit("The Wayfarer. So people see him" if hidden else "%s, %s" % [form.name, form.meaning], 2.2)
 
 func cycle_form(step: int) -> void:
 	if world.combat:                # one battle, one form

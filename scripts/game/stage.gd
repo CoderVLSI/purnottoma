@@ -73,6 +73,9 @@ func begin(n: int) -> void:
 				_queue.append(TYPES[k])
 		_queue.shuffle()
 	else:
+		for s in souls:                 # he goes to the great asura as himself, and that form is not for every eye
+			s.queue_free()
+		souls.clear()
 		player.heal(Player.MAX_HP)
 		boss = spawn(info.boss)
 	if n == 1 and not info.has("mortal"):

@@ -3,6 +3,9 @@
 A third-person 3D action game for **Godot 4.7** about Purushottama, an original eight-armed deity inspired by Narayana.
 From Vaikuntha he goes out to protect Earth and the devas, and awakens twenty-four new forms on the way.
 
+- **Sudurlabha, very hard to behold.** His eight-armed form is not for every eye. Among people he walks as a two-armed traveller, the
+  Wayfarer, and they never learn who he was. The eight arms are seen only in Vaikuntha and by the asuras he meets in battle; of all
+  the people in the kingdoms, only one sage in each is given that sight, once, after a lifetime, and tells no one
 - **Eight arms, eight new weapons**, each with its own attack
 - **Twenty-four original forms**, each with its own model, power, weapon and reason to come. **Every battle belongs to one form:**
   someone calls, Purushottama goes out as himself, sees what is needed, and becomes the one form that can give it
@@ -24,6 +27,10 @@ From Vaikuntha he goes out to protect Earth and the devas, and awakens twenty-fo
   fills with life with each of the first three battles, which can be begun from its streets. Nine people have a story to tell, four stones hold
   the history, and the three forms that came for its people each have a peaceful task: lamps to light, trees to plant, hidden children to bring
   home. Then the queen calls the Night of Lamps
+- **A second kingdom, on the water:** Nadipura, the City of Ferries, by the sea of battles 4 to 6: canals and bridges, houses on stilts, a
+  market on the great bridge, a lighthouse, a hall under an upturned ship, and more than a hundred and eighty people (fewer on a phone).
+  Its three tasks belong to the three forms that came for its people: ferry the last passengers across, stand still until a drowned
+  voice can be heard, bring sweet rain to the cisterns. Then Tarini, the Steerswoman, calls the Night of Small Boats
 - **Three places only:** Vaikuntha (the hub), Earth and Svarga (four places each, three battles in each place), with two bosses
 - **In-engine cutscenes:** opening, every place, before and after each of the 24 battles, both bosses, an awakening for each form, and an ending
 - **Everything 3D is modelled in code** with [Bob](https://github.com/bndrwe/bob); music and effects are synthesised by a script
@@ -31,6 +38,8 @@ From Vaikuntha he goes out to protect Earth and the devas, and awakens twenty-fo
 ![Scenes from the story](docs/story.png)
 
 ![Vanapura, the forest kingdom](docs/vanapura.png)
+
+![Nadipura, the river kingdom](docs/nadipura.png)
 
 ## Play
 Open the folder in Godot 4.7 or newer (standard build) and press F5.
@@ -70,12 +79,14 @@ BOB=/path/to/bob python3 tools/build_models.py              # all models from ar
 BOB=/path/to/bob python3 tools/build_models.py vajrakaya    # one
 python3 tools/write_story.py                                # creation, teachings, people, legends, lives
 python3 tools/make_audio.py                                 # music and effects (numpy, ffmpeg)
-python3 tools/kingdom_map.py                                # the streets of the kingdom, from data/kingdom.json
+python3 tools/write_river.py                                # Nadipura: its water, houses, people and words
+python3 tools/kingdom_map.py                                # the streets of a kingdom, from data/kingdom.json
+python3 tools/kingdom_map.py river                          # the streets and the water of Nadipura
 BOB=/path/to/bob python3 tools/build_models.py --crowd /tmp/crowd meera raghu    # the people of the crowd, then
 godot --headless --path . -s tools/bake_crowd.gd -- /tmp/crowd                   # their light meshes in assets/crowd
 ```
 The cutscenes are voiced with ElevenLabs. The cast and every line are in `tools/voice_cast.json`; the scenes time themselves to the
-recordings, and a line without one shows as a subtitle (the human lives, the kingdom, the scenes around the 24 battles and Vishvarupa are cast, but not recorded yet; Sumati speaks with her hands). To record a line again, delete its file in `assets/audio/voice` and run:
+recordings, and a line without one shows as a subtitle (the human lives, the kingdoms, the Wayfarer, the scenes around the 24 battles and Vishvarupa are cast, but not recorded yet; Sumati speaks with her hands). To record a line again, delete its file in `assets/audio/voice` and run:
 ```sh
 ELEVENLABS_API_KEY=... python3 tools/make_voices.py          # --dry shows how many characters it would use
 ```
@@ -88,11 +99,13 @@ godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- stage 1   # a
 godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- arms      # every weapon of every form
 godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- flow 1    # the whole game around a place
 godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- kingdom   # the forest kingdom, its tasks and its festival
+godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- river     # the river kingdom, its bridges, tasks and festival
 ```
 
 ## Sources of the teachings
 The words are this game's own retelling, not translations. Each scene names the verses it follows: Bhagavad Gita 2.14, 2.22 to 2.25,
 2.47, 2.48, 2.70, 6.5, 6.6, 9.29; Isha Upanishad 1 and 6; Katha Upanishad 1.1.20, 1.2.18 to 20, 1.3.14; Chandogya Upanishad 6.13;
-Brihadaranyaka Upanishad 1.3.28. The creation draws on Rig Veda 10.129 and Taittiriya Upanishad 2.1 and 2.6.
+Brihadaranyaka Upanishad 1.3.28. That his own form is very hard to see, and that even the devas long for it, follows Bhagavad Gita 11.52
+and 11.53; the word *sudurlabha*, very rare, stands in 7.19. The creation draws on Rig Veda 10.129 and Taittiriya Upanishad 2.1 and 2.6.
 
 The rest is a new story, not scripture. Design notes: [DESIGN.md](DESIGN.md). Bob is MIT licensed by its author.
