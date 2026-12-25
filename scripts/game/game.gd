@@ -37,6 +37,7 @@ var kingdom: Dictionary:
 		deeds[town] = v
 const TOWN_KEYS := ["kingdom", "river", "fields"]      ## their names in the save file and in the menus
 var veil := false               ## it was told why people see only a traveller
+var met := false                ## he has sat with Anapaya, and she holds the light for him
 var beheld := false             ## the form of all forms was seen
 var seen_opening := false
 var form_id := ""               ## "" is Purushottama himself
@@ -47,6 +48,7 @@ var save_enabled := true
 var _music: Array[AudioStreamPlayer] = []
 var _music_name := ""
 var _amb: AudioStreamPlayer
+var _say: AudioStreamPlayer
 var _sfx: Array[AudioStreamPlayer] = []
 var _sfx_next := 0
 var _streams := {}
@@ -85,6 +87,7 @@ func _ready() -> void:
 	for i in 2:
 		_music.append(_player("Music"))
 	_amb = _player("Music")
+	_say = _player("Voice")
 	for i in 14:
 		_sfx.append(_player("SFX"))
 	load_game()
@@ -94,6 +97,13 @@ func _player(bus: String) -> AudioStreamPlayer:
 	p.bus = bus
 	add_child(p)
 	return p
+
+## One spoken line outside of a cutscene.
+func speak(id: String) -> void:
+	var file := "res://assets/audio/voice/%s.ogg" % id
+	if ResourceLoader.exists(file):
+		_say.stream = load(file)
+		_say.play()
 
 func _json(path: String) -> Variant:
 	return JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -189,7 +199,7 @@ func save_game() -> void:
 		return
 	var f := FileAccess.open(SAVE, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"unlocked": unlocked, "freed": freed, "heard": heard, "battles": battles, "beheld": beheld, "veil": veil, "kingdom": deeds[0], "river": deeds[1], "fields": deeds[2], "opening": seen_opening, "sens": sensitivity}))
+		f.store_string(JSON.stringify({"unlocked": unlocked, "freed": freed, "heard": heard, "battles": battles, "beheld": beheld, "veil": veil, "met": met, "kingdom": deeds[0], "river": deeds[1], "fields": deeds[2], "opening": seen_opening, "sens": sensitivity}))
 
 func load_game() -> void:
 	if not FileAccess.file_exists(SAVE):
@@ -207,6 +217,7 @@ func restore(d: Dictionary) -> void:
 	beheld = bool(d.get("beheld", false))
 	seen_opening = bool(d.get("opening", false))
 	veil = bool(d.get("veil", false))
+	met = bool(d.get("met", false))
 	for w in towns.size():
 		var into := _new_kingdom(w)
 		deeds[w] = into
@@ -244,6 +255,7 @@ func reset() -> void:
 	battles = 0
 	beheld = false
 	veil = false
+	met = false
 	town = 0
 	deeds = [_new_kingdom(0), _new_kingdom(1), _new_kingdom(2)]
 	seen_opening = false

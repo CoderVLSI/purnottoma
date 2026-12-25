@@ -24,6 +24,7 @@ const AT_ONCE := 9
 var info: Dictionary
 var wave := 0
 var part := 0                   ## which of the three battles of this place
+var graced := false             ## she has held the light once in this battle
 var revealed := false
 var boss: Enemy
 var _queue: Array[String] = []
@@ -162,7 +163,7 @@ func hurt_heart(v: float) -> void:
 		_toll = 2.5
 		Game.sfx("heart_hurt", -3.0)
 		message.emit(("%s: hold them back" if info.has("mortal") else "The %s is under attack") % heart_name(), 1.6)
-	if heart_hp <= 0.0:
+	if heart_hp <= 0.0 and not _held():
 		_lose(("%s is lost" if info.has("mortal") else "The %s has dimmed") % heart_name())
 
 func heart_name() -> String:
@@ -175,7 +176,27 @@ func player_down() -> void:
 		revealed = true
 		last_light.emit()
 		return
-	_lose("The light withdraws, for a moment")
+	if not _held():
+		_lose("The light withdraws, for a moment")
+
+## Anapaya's gift: once in every battle, when the light goes out, she is holding it.
+func _held() -> bool:
+	if graced or _over or not Game.met:
+		return false
+	graced = true
+	player.hp = maxf(player.hp, Player.MAX_HP * 0.6)
+	heart_hp = maxf(heart_hp, heart_max * 0.45)
+	player.control = true
+	player.invulnerable = 3.0
+	Fx.ring(self, player.position, Color("#ffc8a0"), 14.0)
+	Fx.burst(self, player.position + Vector3.UP * 1.2, Color("#ffd8b0"), 90, 7.0, 1.8)
+	for e: Enemy in enemies.duplicate():
+		if e != boss:
+			e.hurt(18.0, (e.position - player.position) * Vector3(1, 0, 1), 12.0, 2.0)
+	Game.sfx("heal")
+	Game.speak("an_hold")
+	message.emit("“Not yet, my love. I am holding it.”", 3.2)
+	return true
 
 func _lose(why: String) -> void:
 	if _over:

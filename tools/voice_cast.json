@@ -411,6 +411,12 @@
    "voice": "Sudha-Devarakonda",
    "tag": "[warm]",
    "pitch": 1
+  },
+  "anapaya": {
+   "voice_id": "AfGQOwNTk8JotVVaad3o",
+   "voice": "Sudha-Devarakonda",
+   "tag": "[tender]",
+   "pitch": 1.03
   }
  },
  "lines": {
@@ -1502,6 +1508,42 @@
    "speaker": "narrator_b",
    "text": "In the morning he was blind again, and gleaning, and in excellent spirits. He told no one. They only noticed that he had begun to wish each grain good day."
   },
+  "an_01": {
+   "speaker": "anapaya",
+   "text": "You have dust on your feet again. Good. I was afraid that they might stop asking."
+  },
+  "an_02": {
+   "speaker": "purushottama",
+   "text": "Every time the gate closes behind me I think: now I have left her."
+  },
+  "an_03": {
+   "speaker": "anapaya",
+   "text": "And every time you find me there before you. In the woman who shares her last bread. In the hand that does not let go."
+  },
+  "an_04": {
+   "speaker": "purushottama",
+   "text": "The sages have counted my forms. No one has ever counted yours."
+  },
+  "an_05": {
+   "speaker": "anapaya",
+   "text": "There is nothing to count. I have only the one. I stay."
+  },
+  "an_06": {
+   "speaker": "anapaya",
+   "text": "They think that it begins when you come. But before anyone can call, they must believe, for one breath, that they will be heard. That breath is me."
+  },
+  "an_07": {
+   "speaker": "purushottama",
+   "text": "They ask me who you are. What shall I tell them?"
+  },
+  "an_08": {
+   "speaker": "anapaya",
+   "text": "That I am never apart. And when they ask you where I live, do not point at the sky."
+  },
+  "an_09": {
+   "speaker": "anapaya",
+   "text": "Go. Someone is about to call. And if one day the light in front of you goes out, do not turn round. I am holding it."
+  },
   "need_dipadhara_1": {
    "speaker": "narrator_b",
    "text": "In the burning grove a mother has hidden her child, and the smoke is so thick that she can no longer find the door."
@@ -2205,6 +2247,10 @@
   "vi_08": {
    "speaker": "vishvarupa",
    "text": "Do not be afraid. I am the end of the night, and I have come for you as well."
+  },
+  "an_hold": {
+   "speaker": "anapaya",
+   "text": "Not yet, my love. I am holding it."
   }
  }
 }

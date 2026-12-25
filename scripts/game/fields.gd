@@ -121,11 +121,11 @@ func _strings() -> void:
 				var u := (j + 0.5) / 7.0
 				at.append(Vector3(s * (14.0 + 6.0 * k), 3.7 - 0.7 * 4.0 * u * (1.0 - u), lerpf(3.2, 8.8, u)))
 	var sm := SphereMesh.new()
-	sm.radius = 0.11
-	sm.height = 0.22
+	sm.radius = 0.075
+	sm.height = 0.15
 	sm.radial_segments = 8
 	sm.rings = 4
-	_many(sm, Fx.glow(Color("#ffbe62"), 2.8), at)
+	_many(sm, Fx.glow(Color("#ffae4a"), 1.7), at)
 	var cm := CylinderMesh.new()
 	cm.top_radius = 0.05
 	cm.bottom_radius = 0.07

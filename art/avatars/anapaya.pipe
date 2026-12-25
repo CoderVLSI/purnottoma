@@ -1,0 +1,247 @@
+# Anapaya, She Who Is Never Apart: the consort of Purushottama, the light left on in the window.
+# He has eight arms and goes out; she has two open hands and stays. Dawn rose falling to the indigo of his skin,
+# his ivory as a mantle, his vermilion at the girdle, a flame for a crown jewel, a ring of first stars, a clay lamp in the left palm.
+# The parts below replace all of the shared body, name by name.
+skin_c = "#ad7444"
+hair_c = "#17101a"
+lip_c = "#b0484a"
+gold_c = "#f0b73a"
+sash_c = "#e2512f"
+ivory_c = "#f6ead0"
+crown_n = 0
+hair_len = 0
+human = 0
+#--- parts
+S = 0.926
+ND = 0.016        # the head sits this much lower than on the shared rig: a shorter neck
+rig = skeleton("biped", 1.85*S, names="humanoid", root=true,
+  add=[("braid",(-0.095*S,0.02*S,1.56*S),(-0.115*S,-0.125*S,1.36*S),"chest"), ("braid2",0,(-0.105*S,-0.14*S,1.12*S),"braid"), ("braid3",0,(-0.12*S,-0.17*S,0.84*S),"braid2"),
+    ("skirt",(0,0,0.92*S),(0,0,0.50*S),"hips"),
+    ("mantle",(0,0.17*S,1.40*S),(0,0.21*S,0.95*S),"chest"), ("mantle2",0,(0,0.25*S,0.52*S),"mantle"), ("mantle3",0,(0,0.30*S,0.08*S),"mantle2"),
+    ("flame",(0.5697*S,-0.0185*S,0.9526*S),(0.5202*S,-0.0185*S,0.9186*S),"hand_l")])
+# ---- poses: the lamp is upright in every clip and hardly moves, she breathes round it
+_w = sin(pi*t/2)
+_w2 = sin(pi*t/2-1)
+_br = sin(2*pi*t/3)
+_lt = (180,55.5,-115)
+def lamp(q,x,y,z) = reach(q, "hand_l", (x*S,y*S,z*S), bend=(0.8,0.5,-1), turn=_lt)
+def open_r(q,x,y,z,r) = reach(q, "hand_r", (-x*S,y*S,z*S), bend=(-0.7,0.6,-1), turn=r)
+_down = (-21.7,-44.6,-67.5)
+_up = (-172,36.9,-79.5)
+_give = (175.4,-43.8,57.8)
+def stand(a,c) = pose(rig, move=(0.005*a,0,0.003*a), hips=(0,3+0.8*a,0), spine=(0,-4-0.6*a,0), chest=(1.0*c,-1,2), head=(4+0.6*c,3,-3+1.5*c), arm_l=(-4,24,0), arm_r=(-4,-24,0),
+  skirt=(0.6*c,-0.6*a,0), mantle=(0.8*c,0,0), mantle2=(1.2*a,0.5*c,0), mantle3=(1.6*c,0.8*a,0), braid3=(-1.0*a,0.8*c,0))
+_i = open_r(lamp(pose(stand(_w,_w2), flame=(5*sin(1.5*pi*t+1),0,4*sin(2*pi*t))),0.190,-0.250,1.170+0.003*_w2), 0.330,-0.110,0.990+0.003*_w2, _down)
+_bs = pose(stand(_br,_br), head=(2,0,0), flame=(4*sin(4*pi*t/3),0,3*sin(2*pi*t)))
+_b = open_r(lamp(_bs,0.190,-0.250,1.170+0.003*_br), 0.285,-0.235,1.350+0.006*_br, _up)
+_g = 2*pi*t/0.7
+_rk = pose(rig, move=(0,0.01,-0.012+0.006*cos(2*_g)), hips=(0,2*sin(_g),5*cos(_g)), spine=(4,-2*sin(_g),-3*cos(_g)), chest=(4,0,-3*cos(_g)), head=(-3,0,0), skirt=(2+1.5*sin(2*_g),1.5*sin(_g),4*cos(_g)), mantle=(9,0,0), mantle2=(7+3*sin(2*_g),0,0), mantle3=(6+4*sin(2*_g-1),0,0), braid=(-3,0,0), braid2=(4+2*sin(2*_g),0,2*sin(_g)), flame=(-10,0,6*sin(_g)))
+def step(q,k,s) = reach(q, "foot_l" if s>0 else "foot_r", (s*0.075*S,(0.045-0.070*cos(k))*S,(0.084+0.022*max(0,sin(k)))*S), bend=(0,-1,0), turn=(-7*sin(k),0,0))
+_rs = step(step(_rk,_g,1),_g+pi,-1)
+_r = open_r(lamp(_rs,0.190,-0.270,1.180), 0.320,-0.100+0.06*sin(2*pi*t/0.7),1.010, _down)
+_a1 = open_r(lamp(pose(stand(0,0),chest=(4,0,12),mantle2=(5,0,0)),0.215,-0.230,1.190), 0.170,-0.440,1.400, _up)
+_a = keys(t,[(0,_i),(0.35,_a1),(0.60,_a1),(1.0,_i)])
+_c1 = open_r(lamp(pose(stand(0,0),chest=(-5,0,0),head=(-7,0,0),mantle=(5,0,0),mantle2=(6,0,0)),0.200,-0.300,1.500), 0.450,-0.230,1.420, _give)
+_c = keys(t,[(0,_i),(0.35,_c1),(0.7,_c1),(1.2,_i)])
+p = _b if clip=="bless" else (_r if clip=="run" else (_a if clip=="attack" else (_c if clip=="cast" else _i)))
+def bd(m, k) = m | scale(S) | bind(p, k)
+def hed(m) = bd(m | move(0,0,-ND), "head")
+def au(m) = mat(m, "gold", color=gold_c, metallic=1, roughness=0.28) | smooth(80)
+def silk(m, c) = mat(m, "silk", color=c, roughness=0.62) | smooth(65)
+def skin(m) = mat(m, "skin", color=skin_c, roughness=0.52, subsurface=0.3) | smooth(80)
+def lit(m, c, e) = mat(m, "flame", color=c, emissive=c, emission=e, roughness=0.4)
+def sgn(q) = 1 if q>=0 else -1
+def cat(l) = [q for r in l for q in r]
+
+# ---- the head is one drawn surface: half width and front and back line by height, with soft hills for nose, cheeks, lips and chin
+_h1 = spline([(1.604,0.014,-0.052),(1.609,0.026,-0.071),(1.620,0.0372,-0.083),(1.640,0.0522,-0.0885),(1.665,0.0658,-0.0915),(1.700,0.0785,-0.0945),(1.735,0.0845,-0.0970),(1.770,0.0862,-0.0990),(1.800,0.0825,-0.0935),(1.825,0.0680,-0.0760),(1.843,0.0450,-0.0480),(1.852,0.014,-0.013)],5)
+_h2 = spline([(1.604,-0.032),(1.609,-0.018),(1.620,-0.004),(1.640,0.018),(1.665,0.045),(1.700,0.072),(1.735,0.090),(1.770,0.096),(1.800,0.090),(1.825,0.070),(1.843,0.042),(1.852,0.013)],5)
+_kx = [(q[0],q[1]) for q in _h1]
+_kf = [(q[0],q[2]) for q in _h1]
+_kb = [(q[0],q[1]) for q in _h2]
+def HX(z) = keys(z,_kx,ease="linear")
+def HF(z) = keys(z,_kf,ease="linear")
+def HB(z) = keys(z,_kb,ease="linear")
+def g(x,z,x0,z0,sx,sz) = exp(-((x-x0)/sx)**2-((z-z0)/sz)**2)
+def hill(x,z) = 0.0062*g(x,z,0,1.728,0.0080,0.026)+0.0150*g(x,z,0,1.7030,0.0095,0.0130)+0.0050*g(x,z,0,1.6985,0.0165,0.0075)-0.0068*g(x,z,0.0365,1.7345,0.0205,0.0125)+0.0060*g(x,z,0.047,1.700,0.024,0.022)+0.0022*g(x,z,0.036,1.763,0.026,0.0095)+0.0052*g(x,z,0,1.6680,0.0235,0.0125)-0.0022*g(x,z,0,1.6505,0.018,0.0055)+0.0088*g(x,z,0,1.6250,0.0175,0.0135)-0.0012*g(x,z,0.0265,1.6690,0.005,0.006)
+def FN(x,z) = max(0.0,1-min(1.0,abs(x)/HX(z))**2.3)**(1/2.3)
+def FY(x,z) = (HF(z)+HB(z))/2-(HB(z)-HF(z))/2*FN(x,z)-hill(abs(x),z)*min(1.0,1.8*FN(x,z))
+_ff = [sin(q-0.24*sin(2*q)) for q in [radians(-86+4.778*i) for i in range(37)]]
+_fb = [radians(94+17.2*i) for i in range(11)]
+def frow(z) = [(HX(z)*s,FY(HX(z)*s,z),z) for s in _ff]+[(HX(z)*sin(q),(HF(z)+HB(z))/2-(HB(z)-HF(z))/2*cos(q),z) for q in _fb]
+_fz = [1.604,1.606,1.609,1.613,1.618,1.624]+[1.630+0.0053*i for i in range(29)]+[1.785,1.795,1.806,1.817,1.828,1.838,1.846,1.852]
+_ear = join(sphere(0.026,segs=14,rings=10) | scale(0.36,0.72,1.22) | rot(0,0,18) | move(0.0850,0.004,1.713), sphere(0.0085,segs=10,rings=8,at=(0.0835,-0.003,1.686)))
+face = hed(join(loft([frow(z) for z in _fz]), both(_ear))) | smooth(80) | skin()
+# the eyes, lips and brows lie on that surface
+def eyx(u) = 0.0158+0.0430*u
+def eyb(u) = 1.7312+0.0048*u
+def eyu(u) = eyb(u)+0.0104*max(0.0,sin(pi*u**0.86))**0.75
+def eyl(u) = eyb(u)-0.0056*max(0.0,sin(pi*u**1.12))**0.9
+def ball(u,v) = 0.0034*max(0.0,sin(pi*u)*sin(pi*v))**0.55
+def on_eye(x,z,k) = (x, FY(x,z)-0.0004-k-ball(clamp((x-0.0158)/0.0430,0,1),clamp((z-eyl(clamp((x-0.0158)/0.0430,0,1)))/(eyu(clamp((x-0.0158)/0.0430,0,1))-eyl(clamp((x-0.0158)/0.0430,0,1))+0.00001),0,1)), z)
+_white = sheet(rows=[[on_eye(eyx(u),lerp(eyl(u),eyu(u),v),0) for v in [j/5 for j in range(6)]] for u in [0.02+0.96*i/14 for i in range(15)]], t=0.0008)
+eyes = hed(both(_white)) | smooth(80) | mat("eye_white", color="#fffaf0", emissive="#fff4e4", emission=0.10, roughness=0.25)
+_ec = (0.0372,1.7352)
+def disc(cx,cz,r,k,n=18) = sheet(rows=[[on_eye(cx+q*r*cos(2*pi*i/n), clamp(cz+q*r*sin(2*pi*i/n), eyl(clamp((cx+q*r*cos(2*pi*i/n)-0.0158)/0.0430,0,1))+0.0002, eyu(clamp((cx+q*r*cos(2*pi*i/n)-0.0158)/0.0430,0,1))-0.0002), k) for i in range(n)] for q in (0.02,0.55,1.0)], t=0.0004, wrap_u=true)
+iris_rim = hed(both(disc(_ec[0],_ec[1],0.0100,0.0006))) | mat("iris_rim", color="#2a1409", roughness=0.2)
+iris = hed(both(disc(_ec[0],_ec[1]-0.0004,0.0084,0.0010))) | mat("iris", color="#6e3a16", emissive="#a85c1c", emission=0.14, roughness=0.2)
+pupils = hed(both(disc(_ec[0],_ec[1],0.0043,0.0014,14))) | mat("pupil", color="#0d0706", roughness=0.1)
+_gl = disc(_ec[0]+0.0032,_ec[1]+0.0034,0.0017,0.0019,10)
+_gl2 = disc(_ec[0]-0.0032,_ec[1]+0.0034,0.0017,0.0019,10)
+glint = hed(join(_gl, _gl2 | scale(-1,1,1))) | mat("glint", color="#ffffff", emissive="#ffffff", emission=1.2)
+def lz(u,v) = eyu(u)-0.0004+0.0062*v*max(0.0,sin(pi*(0.05+0.90*u)))**0.6
+_lid = sheet(rows=[[(eyx(u),FY(eyx(u),lz(u,v))-0.0006-0.0034*max(0.0,sin(pi*u))**0.5*(1-v)**0.6,lz(u,v)) for v in (0,0.2,0.4,0.6,0.8,1)] for u in [i/10 for i in range(11)]], t=0.0008)
+lids = hed(both(_lid)) | smooth(80) | mat("lid", color="#8d5230", roughness=0.5)
+_lash = [(eyx(u),FY(eyx(u),eyu(u))-0.0014-0.0030*max(0.0,sin(pi*min(u,1)))**0.5,eyu(u)) for u in [0.01+0.98*i/13 for i in range(14)]]+[(0.0618,FY(0.0618,1.7386)-0.0008,1.7386),(0.0650,FY(0.0650,1.7412)-0.0004,1.7412)]
+_low = [(eyx(u),FY(eyx(u),eyl(u))-0.0010,eyl(u)) for u in [0.10+0.88*i/11 for i in range(12)]]
+_lashes = both(join(tube(_lash,[0.0006+0.0015*sin(pi*(0.10+0.78*i/15)) for i in range(16)],segs=5), tube(_low,[0.0003+0.0005*i/11 for i in range(12)],segs=4)))
+def brz(u) = 1.7600+0.0092*sin(pi*(0.14+0.58*u))
+_brow = sheet(rows=[[(0.0160+0.0480*u,FY(0.0160+0.0480*u,brz(u)+v*0.0026*(1-u)**0.55*(0.25+0.75*min(1,u*4)))-0.0007,brz(u)+v*(0.0026*(1-u)**0.55*(0.25+0.75*min(1,u*4))+0.0003)) for v in (-1,0,1)] for u in [i/10 for i in range(11)]], t=0.0008)
+brows = hed(join(both(_brow),_lashes)) | smooth(80) | mat("hair", color="#1c1012", roughness=0.6)
+_mw = 0.0222
+def mz(q) = 1.6652+0.0052*q*q-0.0009*exp(-(q/0.2)**2)
+def lpu(q) = mz(q)+0.0066*max(0.0,1-q*q)**0.85*(1-0.24*exp(-(q/0.16)**2))
+def lpd(q) = mz(q)-0.0084*max(0.0,1-q*q)**0.70
+def lip(q,v,z,k) = (_mw*q, FY(_mw*q,z)-0.0002-k*max(0.0,sin(pi*v))**0.7*max(0.0,1-q*q)**0.6, z)
+_lq = [-1+i/8 for i in range(17)]
+lips = hed(join(sheet(rows=[[lip(q,v,lerp(mz(q),lpu(q),v),0.0026) for v in (0,0.17,0.35,0.55,0.8,1)] for q in _lq], t=0.0008), sheet(rows=[[lip(q,v,lerp(lpd(q),mz(q),v),0.0040) for v in (0,0.15,0.35,0.55,0.75,0.9,1)] for q in _lq], t=0.0008))) | smooth(80) | mat("lips", color=lip_c, roughness=0.38)
+mouth = hed(tube([(_mw*1.03*q,FY(_mw*1.03*q,mz(q))-0.0004,mz(q)) for q in _lq],[0.0002+0.0006*(1-q*q) for q in _lq],segs=5)) | mat("mouth", color="#6a2226", roughness=0.6)
+mark = hed(sphere(0.0050,segs=16,rings=10) | scale(1,0.40,1) | move(0,FY(0,1.7735)-0.0005,1.7735)) | smooth(80) | mat("bindi", color="#c81e2c", emissive="#c81e2c", emission=0.35, roughness=0.35)
+
+# ---- neck, forearms, open hands, feet: only what the dress leaves bare
+_tr = [(1.02,0.110,0.081,0),(1.10,0.101,0.077,0),(1.20,0.115,0.086,-0.003),(1.29,0.134,0.102,-0.013),(1.37,0.138,0.089,-0.005),(1.43,0.132,0.075,0.004),(1.475,0.094,0.061,0.009),(1.505,0.053,0.047,0.012),(1.545,0.0400,0.0405,0.011),(1.59,0.0370,0.0385,0.007),(1.645,0.0370,0.0385,0.004)]
+_t1 = spline([(q[0],q[1],q[2]) for q in _tr],3)
+_t2 = spline([(q[0],q[3]) for q in _tr],3)
+skin_body = bd(loft([ring(a[0],a[1],a[2],c[1]) for a,c in zip(_t1,_t2) if a[0]>1.385]), ["chest","neck","head","shoulder_l","shoulder_r"]) | skin()
+_fore = tube(spline([(0.372,0.005,1.302),(0.416,0.007,1.251),(0.47,-0.002,1.18),(0.540,-0.013,1.085),(0.581,-0.0188,1.032)],3),[0.0385,0.0370,0.0355,0.0345,0.0345,0.0345,0.0340,0.0325,0.0300,0.0270,0.0242,0.0224,0.0214],segs=16)
+skin_arms = bd(both(_fore), ["arm_l","forearm_l","arm_r","forearm_r"]) | skin()
+# a hand at its wrist: fingers down -z, palm to -x, thumb to -y; c is the curl of each finger in degrees a joint
+def fin(y,l,c,s,r) = tube(spline([(0.002,y*0.86,-0.056),(0,y,-0.086),(-l*0.40*sin(radians(c)),y+s*0.4,-0.086-l*0.40*cos(radians(c))),(-l*(0.40*sin(radians(c))+0.33*sin(radians(2*c))),y+s*0.75,-0.086-l*(0.40*cos(radians(c))+0.33*cos(radians(2*c)))),(-l*(0.40*sin(radians(c))+0.33*sin(radians(2*c))+0.27*sin(radians(2.8*c))),y+s,-0.086-l*(0.40*cos(radians(c))+0.33*cos(radians(2*c))+0.27*cos(radians(2.8*c))))],2)+[(-l*(0.40*sin(radians(c))+0.33*sin(radians(2*c))+0.33*sin(radians(2.8*c))),y+s*1.03,-0.086-l*(0.40*cos(radians(c))+0.33*cos(radians(2*c))+0.33*cos(radians(2.8*c))))],[r*q for q in (1.12,1.15,1.12,1.05,1.02,0.96,0.95,0.90,0.78,0.36)],segs=9)
+def oval(z,t,w,y=0,x=0) = [(x+t*cos(2*pi*i/16)*(1-0.12*cos(4*pi*i/16)),y+w*sin(2*pi*i/16),z) for i in range(16)]
+def hand(c,th) = join(join(sphere(0.0212,segs=16,rings=10), loft([oval(-0.094,0.0040,0.0300,0,0.001),oval(-0.088,0.0085,0.0340,0,0.001),oval(-0.070,0.0118,0.0355),oval(-0.048,0.0140,0.0345),oval(-0.030,0.0162,0.0300),oval(-0.014,0.0190,0.0240),oval(0.004,0.0200,0.0210)]), sphere(1,segs=14,rings=10) | scale(0.0135,0.0170,0.037) | rot(16,0,0) | move(-0.0045,-0.0205,-0.040),
+    tube(spline([(-0.002,-0.012,-0.018),(-0.006,-0.033,-0.043),(-0.008-0.4*th,-0.049,-0.068),(-0.010-th,-0.058,-0.092)],2)+[(-0.0105-1.1*th,-0.0590,-0.0965)],[0.0145,0.0140,0.0124,0.0106,0.0098,0.0090,0.0076,0.0040],segs=9)) | remesh(0.0068),
+  fin(-0.0265,0.068,c[0],-0.0075,0.0079), fin(-0.0090,0.076,c[1],-0.0020,0.0081), fin(0.0088,0.071,c[2],0.0035,0.0078), fin(0.0258,0.056,c[3],0.0100,0.0069))
+def at_wrist(m) = m | rot(0,-31,0) | move(0.579,-0.0185,1.034)
+skin_hands = bd(join(at_wrist(hand((13,15,17,20),0.010)), at_wrist(hand((5,7,10,14),0.004)) | scale(-1,1,1)), ["hand_l","hand_r"]) | smooth(80) | skin()
+_foot = join(tube(spline([(0.098,0.046,0.040),(0.099,0.010,0.046),(0.101,-0.050,0.036),(0.104,-0.100,0.024),(0.106,-0.126,0.019)],2),[0.026,0.031,0.034,0.036,0.035,0.034,0.033,0.030,0.022],segs=14) | scale(1,1,1), tube([(0.098,0.016,0.040),(0.098,0.012,0.090),(0.097,0.006,0.150),(0.096,0.002,0.190)],[0.033,0.029,0.030,0.036],segs=14),
+  [tube([(0.105+q[0]*0.8,-0.112,0.018),(0.105+q[0],-0.140-q[1],0.014),(0.105+q[0],-0.156-q[1],0.011)],[q[2],q[2],q[2]*0.75],segs=8) for q in [(-0.021,0.004,0.0118),(-0.006,0.003,0.0092),(0.007,-0.001,0.0085),(0.018,-0.007,0.0080),(0.028,-0.015,0.0072)]])
+skin_feet = bd(both(_foot), ["shin_l","foot_l","toes_l","shin_r","foot_r","toes_r"]) | skin()
+
+# ---- bodice to the girdle, sleeves to the elbow
+_bo = 0.0085
+_bz = [(a[0],a[1]+_bo,a[2]+_bo,c[1]) for a,c in zip(_t1,_t2) if a[0]<1.462]
+_slv = tube(spline([(0.09,0,1.420),(0.160,0,1.427),(0.243,0.002,1.396),(0.318,0.004,1.344),(0.392,0.006,1.274)],3),[0.049,0.0505,0.0515,0.0515,0.0510,0.0505,0.0500,0.0490,0.0480,0.0475,0.0470,0.0470,0.0470],segs=18)
+bodice = silk(bd(join(loft([ring(q[0],q[1],q[2],q[3]) for q in _bz]), both(_slv)) | remesh(0.0235), ["spine","chest","shoulder_l","arm_l","shoulder_r","arm_r","hips"]), "#7e2440")
+def loop(q, k, r) = tube(ring(q[0],q[1]+k,q[2]+k,q[3],30)+[ring(q[0],q[1]+k,q[2]+k,q[3],30)[0]], r, segs=6)
+armlets = au(bd(both(join(torus(0.0475,0.0040,segs=22,rings=5), torus(0.0480,0.0027,segs=22,rings=4) | move(0,0,0.013)) | rot(0,-45.4,0) | move(0.390,0.006,1.276)), ["arm_l","arm_r"]))
+neckline = au(bd(loop(_bz[-1],0.001,0.0050), ["chest","neck","shoulder_l","shoulder_r"]))
+
+# ---- the skirt: long pleats, dawn rose at the waist and evening indigo at the hem
+_sr = [(q[0],q[1]) for q in spline([(0.075,0.262),(0.20,0.232),(0.40,0.202),(0.62,0.181),(0.80,0.169),(0.92,0.153),(1.00,0.128),(1.050,0.115)],6)]
+def sr(z) = keys(z,_sr,ease="linear")
+_N = 80
+def pleat(z,i) = 0.0140*clamp((0.99-z)/0.75,0,1)*(cos(16*2*pi*i/_N)+0.30*cos(5*2*pi*i/_N+1))
+def yc(z) = 0.006+0.026*(1-z)
+def sp(z,i,k=0) = ((sr(z)+pleat(z,i)+k)*cos(2*pi*i/_N), yc(z)+(sr(z)*0.80+pleat(z,i)*1.15+k)*sin(2*pi*i/_N), z)
+_sz = [0.078,0.12,0.165,0.215,0.27,0.33,0.395,0.465,0.54,0.62,0.71,0.81,0.92,1.045]
+def rgb(a,b,k) = (a[0]+(b[0]-a[0])*k, a[1]+(b[1]-a[1])*k, a[2]+(b[2]-a[2])*k)
+def dusk(k) = keys(k,[(0,(0.120,0.115,0.360)),(0.25,(0.215,0.145,0.410)),(0.5,(0.380,0.155,0.380)),(0.75,(0.510,0.165,0.315)),(1,(0.550,0.175,0.285))],ease="linear")
+def tier(j) = silk(bd(loft([[sp(z,i) for i in range(_N)] for z in (_sz[j],_sz[j+1])]+([[sp(0.950,i,-0.006) for i in range(_N)]] if j==11 else [])), "hips" if j==12 else "skirt"), dusk(j/12))
+garment = tier(0)
+skirt1 = tier(1)
+skirt2 = tier(2)
+skirt3 = tier(3)
+skirt4 = tier(4)
+skirt5 = tier(5)
+skirt6 = tier(6)
+skirt7 = tier(7)
+skirt8 = tier(8)
+skirt9 = tier(9)
+skirt10 = tier(10)
+skirt11 = tier(11)
+skirt12 = tier(12)
+def hem(z,r,k=0.002) = tube([sp(z,i,k) for i in range(_N)]+[sp(z,0,k)], r, segs=5 if r>0.005 else 4)
+def sq(k) = (0.165+0.052*(k%4)+0.014*sin(5*k), 42+(k*11)%38)
+# his vermilion, a narrow fall from the girdle
+def fy(z) = yc(z)-sr(z)*0.80-0.0165*clamp((0.99-z)/0.5,0.15,1)-0.004
+_sv = [1.018-0.60*i/14 for i in range(15)]
+def fx(z,x) = (x*(0.030+0.030*(1.025-z)/0.6), fy(z)+0.010*x*x-0.0035*cos(x*9.4), z-(0.030*(1-abs(x)) if z<0.44 else 0))
+sash = silk(bd(sheet(rows=[[fx(z,x) for x in (-1,-0.66,-0.33,0,0.33,0.66,1)] for z in _sv], t=0.007), "skirt"), sash_c)
+sash_trim = au(bd(join(join(hem(0.080,0.0070), hem(0.112,0.0032)), join([sphere(0.0050 if k%3 else 0.0068,segs=6,rings=4) | move(sp(sq(k)[0],sq(k)[1],0.001)[0],sp(sq(k)[0],sq(k)[1],0.001)[1],sq(k)[0]) for k in range(30)]), [tube([fx(z,s) for z in _sv],0.0030,segs=5) for s in (-1,1)]+[tube([fx(_sv[14],x) for x in (-1,-0.5,0,0.5,1)],0.0052,segs=6), sphere(0.0095,segs=10,rings=8,at=(0,fy(0.425)-0.004,0.385))]), "skirt"))
+belt = au(bd(join(torus(0.1275,0.0095,segs=36,rings=8) | scale(1,0.785,1.25) | move(0,0.006,1.030), torus(0.1300,0.0042,segs=32,rings=4) | scale(1,0.785,1) | move(0,0.006,1.007), sphere(0.0230,segs=14,rings=8) | scale(1.25,0.50,1.25) | move(0,-0.1055,1.026), sphere(0.0068,segs=6,rings=4,at=[(0.137*sin(radians(d)),0.006-0.110*cos(radians(d)),0.990) for d in range(-170,171,17) if abs(d)>16])), "hips"))
+
+# ---- hair: parted, drawn back under the mantle, and one thick braid over the right shoulder
+_hf = [radians(9*i) for i in range(40)]
+def grow(a,z) = ((min(a,360-a)/(80+900*max(0.0,1.700-z)))**2+(max(0.0,z-1.705)/0.094)**2)**0.5
+def lift(a,z) = 0.0165*ease(clamp((grow(a,z)-0.96)/0.24,0,1),"smooth")*(1-0.45*exp(-((min(a,360-a))/7)**2)*(1 if z>1.77 else 0))-0.006+0.0011*cos(radians(a*12)+z*70)*clamp((grow(a,z)-1)/0.2,0,1)
+def hrow(z) = [((HX(z)+lift(degrees(q),z))*sin(q)*(abs(sin(q))+0.0001)**(-0.13), (HF(z)+HB(z))/2-((HB(z)-HF(z))/2+lift(degrees(q),z))*sgn(cos(q))*abs(cos(q))**0.87, z+(max(0.0,z-1.80)/0.052)*(lift(degrees(q),z)+0.004)) for q in _hf]
+_cap = loft([[(q[0],q[1],q[2]-ND) for q in hrow(z)] for z in [1.640,1.66,1.68,1.70,1.72,1.74,1.76,1.774,1.786,1.797,1.808,1.818,1.828,1.838,1.846,1.852]])
+_bp = spline([(-0.030,0.048,1.640),(-0.064,0.044,1.598),(-0.098,0.022,1.545),(-0.114,-0.050,1.478),(-0.113,-0.108,1.400),(-0.105,-0.140,1.300),(-0.098,-0.132,1.180),(-0.104,-0.132,1.070),(-0.116,-0.160,0.950),(-0.122,-0.178,0.850)],6)
+_bn = len(_bp)
+def bw(i) = 0.0185*(0.75+0.35*sin(pi*min(1,0.18+i/_bn*0.9)))*(1-0.42*(i/_bn)**2)
+def strand(k) = tube([(_bp[i][0]+bw(i)*1.05*sin(i*0.52+2*pi*k/3), _bp[i][1]-bw(i)*0.62*sin(2*(i*0.52+2*pi*k/3)), _bp[i][2]) for i in range(_bn)],[bw(i)*0.98 for i in range(_bn)],segs=7)
+_tail = [tube([(-0.122+0.006*k,-0.178,0.855),(-0.123+0.013*k,-0.180+0.005*abs(k),0.815),(-0.123+0.007*k,-0.180,0.765)],[0.007,0.010,0.002],segs=7) for k in (-1,0,1)]
+hair = bd(join([_cap]+[strand(k) for k in range(3)]+_tail), ["head","neck","braid","braid2","braid3"]) | smooth(80) | mat("hair", color=hair_c, roughness=0.42)
+def bloom(r) = join([sphere(1,segs=5,rings=4) | scale(r*0.36,r*0.16,r*0.55) | rot(-18,0,0) | move(0,0,r*0.52) | rot(0,72*i,0) for i in range(5)])
+def on_braid(i,s,r) = bloom(r) | rot(0,41*i,0) | rot(-8,0,-18*s) | move(_bp[i][0]+s*bw(i)*1.25,_bp[i][1]-bw(i)*1.25,_bp[i][2])
+_fl = [(15,-1),(19,1),(23,-1),(27,1),(31,-1),(35,1),(39,-1),(43,1),(47,-1),(51,1)]
+blossoms = bd(join([on_braid(q[0],q[1],0.0165) for q in _fl]), ["braid","braid2","braid3"]) | smooth(100) | mat("jasmine", color="#fffaf0", emissive="#fff2dc", emission=0.25, roughness=0.6)
+braid_tie = au(bd(join(join([sphere(0.0036,segs=5,rings=4) | move(_bp[q[0]][0]+q[1]*bw(q[0])*1.25,_bp[q[0]][1]-bw(q[0])*1.25-0.0035,_bp[q[0]][2]) for q in _fl]), torus(0.0150,0.0050,segs=18,rings=7) | move(-0.122,-0.178,0.853), torus(0.0145,0.0035,segs=18,rings=6) | move(-0.122,-0.177,0.864)), ["braid","braid2","braid3"]))
+
+# ---- the mantle: his ivory, from the crown down the back to the ground
+_m1 = spline([(1.8800,0.003,0.004),(1.8770,0.034,0.004),(1.8640,0.060,0.004),(1.842,0.083,0.004),(1.810,0.1015,0.004),(1.770,0.1105,0.005),(1.720,0.1125,0.009),(1.665,0.1105,0.017),(1.610,0.1130,0.032),(1.555,0.1270,0.056),(1.500,0.1540,0.086),(1.430,0.1900,0.104),(1.330,0.2030,0.112),(1.180,0.2060,0.120),(0.930,0.2140,0.152),(0.600,0.2380,0.198),(0.300,0.2700,0.240),(0.050,0.3000,0.282)],2)
+_m2 = spline([(1.8800,0.003),(1.8770,0.036),(1.8640,0.066),(1.842,0.090),(1.810,0.1100),(1.770,0.1180),(1.720,0.1140),(1.665,0.1020),(1.610,0.0880),(1.555,0.0720),(1.500,0.0580),(1.430,0.0540),(1.330,0.0560),(1.180,0.0620),(0.930,0.0700),(0.600,0.0760),(0.300,0.0820),(0.050,0.0880)],2)
+def fold(u,z) = 0.0190*clamp((1.55-z)/1.2,0,1)*cos(6*pi*u)
+def mp(i,u,k=0) = ((_m1[i][1]+k)*sin(pi/2*u*(1+0.06*clamp((_m1[i][0]-1.5)/0.2,0,1))), _m1[i][2]+(_m2[i][1]+k)*cos(pi/2*u*(1+0.06*clamp((_m1[i][0]-1.5)/0.2,0,1)))+fold(u,_m1[i][0]), _m1[i][0]-ND*clamp((_m1[i][0]-1.5)/0.12,0,1))
+_mu = [-1+i/13 for i in range(27)]
+_mn = len(_m1)
+_mb = ["head","neck","chest","mantle","mantle2","mantle3"]
+mantle = silk(bd(sheet(rows=[[mp(i,u) for u in _mu] for i in range(_mn)], t=0.005), _mb), ivory_c) | smooth(80)
+# embroidered on the back: an open ring and a flame, the lamp in the window
+_mX = [(-q[0],q[1]) for q in _m1]
+_mY = [(-q[0],q[2]) for q in _m1]
+_mD = [(-q[0],q[1]) for q in _m2]
+def MY(x,z) = keys(-z,_mY,ease="linear")+keys(-z,_mD,ease="linear")*(1-(x/keys(-z,_mX,ease="linear"))**2)**0.5+fold(asin(x/keys(-z,_mX,ease="linear"))/(pi/2),z)+0.0060
+def on_back(x,z) = (x,MY(x,z),z)
+_er = [radians(-55+290*i/28) for i in range(29)]
+_ef = [(0.0,-0.045),(0.018,-0.037),(0.026,-0.016),(0.020,0.010),(0.007,0.036),(0,0.062),(-0.007,0.036),(-0.020,0.010),(-0.026,-0.016),(-0.018,-0.037),(0,-0.045)]
+_emblem = join([tube([on_back(0.095*cos(q),1.09+0.095*sin(q)) for q in _er],0.0028,segs=5), tube([on_back(q[0],1.085+q[1]) for q in spline(_ef,2)],0.0026,segs=5)]+[sphere(0.0060,segs=6,rings=4) | move(on_back(0.112*cos(radians(-55+290*i/14)),1.09+0.112*sin(radians(-55+290*i/14)))[0],on_back(0.112*cos(radians(-55+290*i/14)),1.09+0.112*sin(radians(-55+290*i/14)))[1],1.09+0.112*sin(radians(-55+290*i/14))) for i in range(0,15,2)]
+  +[sphere(0.0044,segs=6,rings=4) | move(on_back(q[0],q[1])[0],on_back(q[0],q[1])[1],q[1]) for q in [(-0.17+0.068*(k%6)+0.034*((k//6)%2),0.20+0.085*(k//6)) for k in range(18)]])
+mantle_edge = au(bd(join(_emblem, [tube([mp(i,s) for i in range(2,_mn)],0.0042,segs=5) for s in (-1,1)]+[tube([mp(_mn-1,u) for u in _mu],0.0058,segs=5), tube([mp(_mn-2,u,0.0062) for u in _mu if abs(u)<0.86],0.0030,segs=5)]), _mb))
+
+# ---- gold: necklace, earrings, bangles, anklets
+_nk = [radians(d) for d in range(-84,85,12)]
+_ty = [(a[0],a[1]) for a in _t1]
+_tz = [(a[0],a[2]) for a in _t1]
+_tc = [(q[0],q[1]) for q in _t2]
+def TY(x,z,k) = keys(z,_tc,ease="linear")-(keys(z,_tz,ease="linear")+k)*max(0.0,1-(x/(keys(z,_ty,ease="linear")+k))**2)**0.5
+def np(q,r,z0,dz) = (r*sin(q),TY(r*sin(q),z0-dz*cos(q),0.0110),z0-dz*cos(q))
+collar = au(bd(join(tube([np(q,0.064,1.492,0.030) for q in _nk],0.0028,segs=6), [sphere(1,segs=6,rings=5) | scale(0.0046,0.0036,0.0095) | move(np(q,0.064,1.482,0.031)[0],np(q,0.064,1.482,0.031)[1]-0.001,np(q,0.064,1.482,0.031)[2]) for q in [radians(d) for d in range(-60,61,15)]], tube([np(q,0.080,1.475,0.135) for q in _nk],0.0026,segs=6), torus(0.0150,0.0024,segs=20,rings=6) | rot(90,0,0) | move(0,TY(0,1.326,0.0110)-0.002,1.326), sphere(1,segs=12,rings=8) | scale(0.0060,0.0045,0.0095) | move(0,TY(0,1.326,0.0110)-0.003,1.325)), ["chest","neck"]))
+bracelets = au(bd(both(join([torus(0.0265+0.0007*k,0.0027,segs=18,rings=5) | rot(0,-37,0) | move(0.5605-0.0066*k,-0.0160+0.0010*k,1.0585+0.0088*k) for k in range(3)])), ["forearm_l","forearm_r"]))
+anklets = au(bd(both(join(torus(0.0345,0.0045,segs=22,rings=5,at=(0.098,0.012,0.082)), sphere(0.0050,segs=6,rings=4,at=[(0.098+0.036*sin(radians(d)),0.012-0.036*cos(radians(d)),0.073) for d in range(-90,91,30)]))), ["shin_l","shin_r"]))
+
+# ---- the crown: slim gold leaves like his petals, and one steady flame where a jewel would be
+_cz = 1.836
+def cr(d,k=0) = ((HX(1.822)+0.0205+k)*sin(radians(d)), 0.002-((HB(1.822)-HF(1.822))/2+0.0215+k-(0.0125 if cos(radians(d))<0 else 0)*cos(radians(d))**2)*cos(radians(d)), _cz-0.010*cos(radians(d)))
+def leaf(l,w) = sheet(rows=[[(x*w*max(0.002,sin(pi*(0.16+0.84*v)))**0.9, 0.004*abs(x)-0.012*sin(pi*v)*0.6, l*v) for x in (-1,-0.5,0,0.5,1)] for v in [i/6 for i in range(7)]], t=0.0036)
+def on_crown(m,d) = m | rot(0,0,d) | move(cr(d)[0],cr(d)[1],cr(d)[2])
+_cring = [cr(d) for d in range(0,361,10)]
+_fr = [(0.0,0.004),(0.0135,0.012),(0.0205,0.032),(0.0190,0.056),(0.0110,0.082),(0.0035,0.106),(0,0.128)]
+_frame = [tube(spline([(s*q[0],0,q[1]) for q in _fr],2),[0.0036-0.0022*i/12 for i in range(13)],segs=6) for s in (-1,1)]
+crown = au(hed(join(both(join(sphere(0.0050,segs=7,rings=5,at=(0.0875,-0.0085,1.686)), torus(0.0115,0.0021,segs=18,rings=5) | rot(90,0,0) | move(0.0880,-0.0085,1.6700), sphere(1,segs=7,rings=6) | scale(0.0045,0.0045,0.0085) | move(0.0880,-0.0085,1.6500))), [tube(_cring,0.0046,segs=6), tube([(q[0]*1.02,q[1]*1.02,q[2]+0.0125) for q in _cring],0.0026,segs=4)]+[sphere(0.0036,segs=6,rings=4,at=[(cr(d,0.002)[0],cr(d,0.002)[1],cr(d)[2]+0.0062) for d in range(-90,91,15)])]+[on_crown(q,0) for q in _frame]+[on_crown(sphere(0.0050,segs=8,rings=6),0) | move(0,0,0.130)]+[on_crown(leaf(0.098-0.0145*abs(k),0.0120) | rot(3,0,0), 0+k*19) for k in (-4,-3,-2,-1,1,2,3,4)])))
+def fire(h,r) = revolve([(r*q[0],h*q[1]) for q in [(0.05,0),(0.55,0.05),(0.92,0.17),(1.0,0.30),(0.84,0.46),(0.56,0.63),(0.30,0.80),(0.12,0.93),(0.0,1.0)]],segs=14)
+jewel = lit(hed(on_crown(fire(0.058,0.0110) | move(0,0,0.020),0)), "#ff9c30", 1.3)
+jewel_heart = lit(hed(on_crown(fire(0.034,0.0114) | move(0,0,0.0195),0)), "#ffc860", 1.5)
+# ---- behind her head the first stars: an open ring, counterpart of his dawn
+_hs = [-48+276*i/20 for i in range(21)]
+halo = hed(tube([(0.228*cos(radians(-48+276*i/44)),0.165,1.755+0.228*sin(radians(-48+276*i/44))) for i in range(45)],0.0024,segs=5)) | smooth(80) | mat("halo", color="#ffe2a8", emissive="#ffd48a", emission=1.0, metallic=0.4, roughness=0.3)
+halo_stars = hed(join([sphere((0.0098 if i==10 else (0.0074 if i%2==0 else 0.0044))*(0.72+0.28*sin(pi*i/20)),segs=7,rings=4) | move(0.228*cos(radians(_hs[i])),0.165,1.755+0.228*sin(radians(_hs[i]))) for i in range(21)])) | smooth(100) | mat("star", color="#fff8ea", emissive="#fff0d8", emission=2.4)
+
+# ---- the clay lamp on her left palm, with a living flame
+def held(m) = m | move(-0.0262,-0.0561,0.0237) | rot(0,0,115) | rot(0,-55.5,0) | rot(-180,0,0) | move(0.579,-0.0185,1.034)
+def bowl(k) = [(0.0,0.002),(0.018,0.000),(0.030,0.006),(0.0400,0.018),(0.0435,0.028),(0.0405,0.0285),(0.034,0.018),(0.020,0.011),(0.0,0.010)]
+lamp_clay = bd(held(join(revolve(bowl(0),segs=28), sphere(1,segs=12,rings=8) | scale(0.012,0.016,0.006) | move(0,-0.043,0.0250))), "hand_l") | smooth(70) | mat("clay", color="#b5643a", roughness=0.8)
+lamp_rim = au(bd(held(torus(0.0425,0.0022,segs=28,rings=6) | move(0,0,0.0285)), "hand_l"))
+lamp_oil = bd(held(cyl(0.0375,0.003,segs=24) | move(0,0,0.0215)), "hand_l") | mat("oil", color="#e8a040", emissive="#ff9a30", emission=0.7, roughness=0.15)
+lamp_flame = lit(bd(held(fire(0.062,0.0135) | move(0,0,0.0235)), "flame"), "#ff962a", 1.4)
+lamp_heart = lit(bd(held(fire(0.034,0.0142) | move(0,0,0.0230)), "flame"), "#ffc860", 1.6)

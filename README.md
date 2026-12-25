@@ -31,6 +31,12 @@ From Vaikuntha he goes out to protect Earth and the devas, and awakens twenty-fo
   market on the great bridge, a lighthouse, a hall under an upturned ship, and more than a hundred and eighty people (fewer on a phone).
   Its three tasks belong to the three forms that came for its people: ferry the last passengers across, stand still until a drowned
   voice can be heard, bring sweet rain to the cisterns. Then Tarini, the Steerswoman, calls the Night of Small Boats
+- **A third kingdom, of grain:** Dhanyapura, the City of One Table, among the fields of battles 7 to 9: clay granaries, a windmill, the
+  First Pot, and one long table at which nobody eats alone. The earth goes from cracked to ploughed to green to gold. Three tasks: walk
+  four fields with the plough, bring five gardens to life by walking round them, and sit down and breathe with the sick. Then Kedar, who
+  eats last, calls everyone to the Long Table
+- **Anapaya, his consort:** "she who is never apart". She stays beside the throne in Vaikuntha with a light that never went out, has
+  other words for him after every place, and once in every battle, when the light goes out, she is holding it
 - **Three places only:** Vaikuntha (the hub), Earth and Svarga (four places each, three battles in each place), with two bosses
 - **In-engine cutscenes:** opening, every place, before and after each of the 24 battles, both bosses, an awakening for each form, and an ending
 - **Everything 3D is modelled in code** with [Bob](https://github.com/bndrwe/bob); music and effects are synthesised by a script
@@ -40,6 +46,10 @@ From Vaikuntha he goes out to protect Earth and the devas, and awakens twenty-fo
 ![Vanapura, the forest kingdom](docs/vanapura.png)
 
 ![Nadipura, the river kingdom](docs/nadipura.png)
+
+![Dhanyapura, the kingdom of grain, at the Long Table](docs/dhanyapura.png)
+
+![Anapaya, his consort, in Vaikuntha](docs/anapaya.png)
 
 ## Play
 Open the folder in Godot 4.7 or newer (standard build) and press F5.
@@ -82,11 +92,13 @@ python3 tools/make_audio.py                                 # music and effects 
 python3 tools/write_river.py                                # Nadipura: its water, houses, people and words
 python3 tools/kingdom_map.py                                # the streets of a kingdom, from data/kingdom.json
 python3 tools/kingdom_map.py river                          # the streets and the water of Nadipura
+python3 tools/write_fields.py                               # Dhanyapura: its fields, table, houses, people and words
+python3 tools/kingdom_map.py fields                         # the streets of Dhanyapura
 BOB=/path/to/bob python3 tools/build_models.py --crowd /tmp/crowd meera raghu    # the people of the crowd, then
 godot --headless --path . -s tools/bake_crowd.gd -- /tmp/crowd                   # their light meshes in assets/crowd
 ```
 The cutscenes are voiced with ElevenLabs. The cast and every line are in `tools/voice_cast.json`; the scenes time themselves to the
-recordings, and a line without one shows as a subtitle (the human lives, the kingdoms, the Wayfarer, the scenes around the 24 battles and Vishvarupa are cast, but not recorded yet; Sumati speaks with her hands). To record a line again, delete its file in `assets/audio/voice` and run:
+recordings, and a line without one shows as a subtitle. Every line is recorded (Sumati speaks with her hands). To record a line again, delete its file in `assets/audio/voice` and run:
 ```sh
 ELEVENLABS_API_KEY=... python3 tools/make_voices.py          # --dry shows how many characters it would use
 ```
@@ -100,6 +112,8 @@ godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- arms      # e
 godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- flow 1    # the whole game around a place
 godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- kingdom   # the forest kingdom, its tasks and its festival
 godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- river     # the river kingdom, its bridges, tasks and festival
+godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- fields    # the kingdom of grain, its tasks and its festival
+godot --headless --fixed-fps 30 --path . res://tests/smoke.tscn -- consort   # Anapaya, her words and her gift
 ```
 
 ## Sources of the teachings

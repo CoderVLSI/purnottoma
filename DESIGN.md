@@ -42,6 +42,16 @@ the ground shader cuts it out, `settle()` keeps feet out of it, bridges are rect
 and the small lights pass under the bridges. A further kingdom needs its JSON, a class for what is special, and a line in `Game.towns`,
 `TOWN_KEYS` and `main.kingdom()`.
 
+## The kingdom of grain
+Dhanyapura (battles 7 to 9): `data/fields.json` (written by `tools/write_fields.py`), `fields.gd` (`FieldsKingdom extends Kingdom`), `Game.town` 2,
+saved as `fields`. The plough goes ahead of him and lays the furrow in slots along his way; a garden has twelve parts, each green when he has
+passed it; a breath with the sick takes five seconds and a miss costs nothing. Houses are drawn by quarters of the town, plants by eighths.
+
+## Anapaya
+His consort, original like him: she has one form and stays, he has many and goes. She is the breath before a call, the courage to believe
+that one will be heard. Two arms, an open hand and a lamp. In code: `hub.gd` (`HERS`, her words by places won), cutscene `anapaya`, `Game.met`,
+`Stage._held()`: once in every battle she holds the light when he falls or the heart goes out. She never appears on Earth as herself.
+
 ## Files and owners
 | Path | What |
 |---|---|
@@ -51,7 +61,7 @@ and the small lights pass under the bridges. A further kingdom needs its JSON, a
 | `assets/audio/{music,sfx,voice}/*.ogg` | audio. Voice files are optional: `voice/<line id>.ogg` |
 | `data/*.json` | forms, stages, cutscene scripts; `story.json` and `people.json` are written by `tools/write_story.py` |
 | `tools/legends.py` | the 24 battles, every weapon with its numbers, and the mortals; written to `data/legends.json` and `data/arms.json` |
-| `art/world/vn_*.pipe`, `art/world/nd_*.pipe`, `art/lib/vn.pipe`, `art/lib/crowd.pipe` | the buildings of the two kingdoms; the poses of its crowd |
+| `art/world/vn_*.pipe`, `art/world/nd_*.pipe`, `art/world/dh_*.pipe`, `art/lib/vn.pipe`, `art/lib/crowd.pipe` | the buildings of the three kingdoms; the poses of its crowd |
 | `assets/crowd/*.res` | light people for the crowd, from `tools/bake_crowd.gd` |
 | `scripts/`, `scenes/` | game code. `arms.gd` and `shot.gd`: the weapons of the forms, `reticle.gd`: the aim |
 Budget: a character under 1.8 MB and 48k triangles, a prop under 400 KB. No textures (vertex/plain materials only).

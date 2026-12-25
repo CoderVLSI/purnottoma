@@ -399,6 +399,18 @@ tales["darshan_dhanyapura"] = {"shots": life("dd", [
     ("field_spring", "leave", "unmesha:bless", None, [("narrator", "In the morning he was blind again, and gleaning, and in excellent spirits. He told no one. They only noticed that he had begun to wish each grain good day.")], {}),
 ])}
 
+# ---- Anapaya, his consort: he goes, and she is why someone still dares to call
+A = "anapaya"
+tales["anapaya"] = {"shots": life("an", [
+    ("vk_court", "wide", A, P, [(A, "You have dust on your feet again. Good. I was afraid that they might stop asking.")], {"music": "vaikuntha", "shot": {**card("Anapaya", "she who is never apart")}, "fx": [fx("motes", count=160, area=[14, 7, 11], color="#ffd0b0", color2="#fff0d8")]}),
+    ("vk_court", "right", A, P, [(P, "Every time the gate closes behind me I think: now I have left her.")], {}),
+    ("vk_court", "left", A, P, [(A, "And every time you find me there before you. In the woman who shares her last bread. In the hand that does not let go.")], {}),
+    ("vk_court", "right", A, P, [(P, "The sages have counted my forms. No one has ever counted yours.")], {}),
+    ("vk_court", "left", A, P, [(A, "There is nothing to count. I have only the one. I stay."), (A, "They think that it begins when you come. But before anyone can call, they must believe, for one breath, that they will be heard. That breath is me.")], {}),
+    ("vk_court", "two", A + ":bless", P, [(P, "They ask me who you are. What shall I tell them?"), (A, "That I am never apart. And when they ask you where I live, do not point at the sky.")], {}),
+    ("vk_court", "leave", A + ":bless", P + ":bless", [(A, "Go. Someone is about to call. And if one day the light in front of you goes out, do not turn round. I am holding it.")], {"fx": [fx("motes", count=220, area=[14, 7, 11], color="#ffd0b0", color2="#fff0d8"), fx("halo", pos=[0, 1.7, -1.6], size=6, amount=0.7, rise=2), fx("sfx", at=1, name="heal", db=-8)]}),
+])}
+
 for sh in grace["shots"][:2]:        # further up the beach, away from the Earth-Heart
     sh["cam"] = slope(sh["cam"])
     for v in [sh["cam"][k] for k in ("from", "to", "look_from", "look_to")] + [a["at"] for a in sh["actors"]]: v[0] += 3.4; v[2] += 4.5
@@ -512,14 +524,15 @@ json.dump({"arms": ARMS, "mortals": MORTALS}, open(f"{R}/arms.json", "w"), inden
 cast_file = os.path.join(R, "..", "tools", "voice_cast.json"); V0 = json.load(open(cast_file)); cast = V0["cast"]
 like = lambda a, b: cast.setdefault(a, {**cast[b]})
 for f in forms: like(f, P)
-like("vishvarupa", P); like(W2, P); like("ritambhara", "amma"); like("vriddha", "devan"); like("unmesha", "devan"); cast.setdefault("narrator_b", {**cast["meera"], "tag": "[warm]", "pitch": 1}); like("teacher", "devan"); like("city_king", "raja")
+like("vishvarupa", P); like(W2, P); like("ritambhara", "amma"); like("vriddha", "devan"); like("unmesha", "devan"); cast.setdefault("anapaya", {**cast["meera"], "tag": "[tender]", "pitch": 1.03}); cast.setdefault("narrator_b", {**cast["meera"], "tag": "[warm]", "pitch": 1}); like("teacher", "devan"); like("city_king", "raja")
 for i, q in who.items():
     like(i, q["model"] if q["model"] != "deva" else ("gardener" if i in ("vanika", "madhu", "usha", "rani", "megha") else "gatekeeper"))
-old = V0["lines"]; new = {k: v for k, v in old.items() if not k.startswith(("li_", "su_", "dv_", "dn_", "dd_", "need_", "after_", "grief_", "thanks_", "vi_"))}
+old = V0["lines"]; new = {k: v for k, v in old.items() if not k.startswith(("li_", "su_", "dv_", "dn_", "dd_", "an_", "need_", "after_", "grief_", "thanks_", "vi_"))}
 for c, v in story["cutscenes"].items():
-    if c.startswith(("life_", "need_", "after_")) or c in ("vishvarupa", "sudurlabha", "darshan_vanapura", "darshan_nadipura", "darshan_dhanyapura"):
+    if c.startswith(("life_", "need_", "after_")) or c in ("vishvarupa", "sudurlabha", "darshan_vanapura", "darshan_nadipura", "darshan_dhanyapura", "anapaya"):
         for sh in v["shots"]:
             for l in sh.get("lines", []):
                 if l["speaker"] != "sumati": new[l["id"]] = {"speaker": "narrator_b" if l["speaker"] == "narrator" else l["speaker"], "text": l["text"]}      # Sumati speaks with her hands; these scenes have a second narrator
+new["an_hold"] = {"speaker": A, "text": "Not yet, my love. I am holding it."}      # in a battle, when the light goes out
 V0["lines"] = new; json.dump(V0, open(cast_file, "w"), indent=1, ensure_ascii=False)
 print(len(new), "spoken lines;", sum(not os.path.exists(os.path.join(R, "..", "assets/audio/voice", k + ".ogg")) for k in new), "not recorded")

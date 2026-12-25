@@ -81,6 +81,15 @@ func hub(at := Vector3.INF) -> void:
 		_mouse(false)
 		hud.teachings_menu())
 	h.teller_used.connect(_listen)
+	h.consort_used.connect(func() -> void:
+		if _busy:
+			return
+		h.player.control = false
+		Game.music("")
+		await cutscene("anapaya")
+		Game.met = true
+		Game.save_game()
+		hub(h.player.position))
 	_set_world(h)
 	if at.is_finite():
 		h.player.position = at
@@ -90,6 +99,11 @@ func hub(at := Vector3.INF) -> void:
 	if at.is_finite():
 		return
 	hud.say("Vaikuntha", 2.5)
+	if not Game.met and Game.battles > 0:
+		await get_tree().create_timer(3.2).timeout
+		if world == h and not _busy and not hud.menu_open():
+			hud.say("Beside the throne, someone has left a light on", 3.5)
+		return
 	for l: Dictionary in Game.lives:
 		if Game.unlocked.has(l.form) and Game.next_chapter(l) == 0:
 			await get_tree().create_timer(3.2).timeout

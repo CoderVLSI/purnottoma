@@ -21,6 +21,8 @@ func _ready() -> void:
 			await _lives()
 		"kingdom":
 			await _kingdom()
+		"consort":
+			await _consort()
 		"fields":
 			await _fields()
 		"river":
@@ -736,6 +738,66 @@ func _river() -> void:
 		_check(Game.battles == 5 and main.world.level == 2, "and another street is free")
 	main.queue_free()
 	await _sleep(0.3)
+
+func _consort() -> void:
+	Game.met = false
+	Game.battles = 0
+	Game.form_id = ""
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	await _sleep(0.2)
+	main.hub()
+	await _until("Vaikuntha", 20.0, func() -> bool: return main.world is Hub and not main._busy and main.hud._fade.color.a < 0.1)
+	var h: Hub = main.world
+	h.player.position = h.settle(h._consort + Vector3(-1.2, 0, 1.6), 0.5)
+	await _sleep(0.5)
+	_check(main.hud._prompt.text.contains("Anapaya"), "she is beside the throne")
+	_press("interact")
+	await _until("they sit together", 10.0, func() -> bool: return main.told.has("anapaya"))
+	await _sleep(1.0)
+	_skip(main)
+	await _until("and he is back in Vaikuntha", 30.0, func() -> bool:
+		_skip(main)
+		return Game.met and main.world is Hub and not main._busy and main.hud._fade.color.a < 0.1)
+	for n in 9:                               # she has something to say after every place, twice
+		Game.battles = 3 * n
+		await _sleep(0.3)
+		var first: String = main.hud._prompt.text
+		_press("interact")
+		await _sleep(0.3)
+		_check(first.contains("“") and main.hud._prompt.text != first, "she speaks after %d places" % n)
+	var d: Variant = JSON.parse_string(JSON.stringify({"met": Game.met}))
+	Game.met = false
+	Game.restore(d)
+	_check(Game.met, "and it is remembered")
+	main.queue_free()
+	await _sleep(0.3)
+	# her gift: once in a battle, and only once; without her, not at all
+	for how in 3:
+		Game.met = how > 0
+		var s := _make(1)
+		var told := []
+		s.lost.connect(func(why: String) -> void: told.append(why))
+		s.begin(0)
+		s.player.control = true
+		await _sleep(0.2)
+		var fall := func() -> void:
+			if how == 2:
+				s.hurt_heart(9999.0)
+			else:
+				s.player.invulnerable = 0.0
+				s.player.ward = 0.0
+				s.player.hurt(9999.0)
+		fall.call()
+		if how == 0:
+			_check(told.size() == 1, "before he has sat with her a fall is a fall")
+		else:
+			_check(told.is_empty() and s.graced and s.player.hp > 50.0 and s.heart_hp > 0.0 and s.player.control, "she holds the light")
+			fall.call()
+			_check(told.size() == 1, "but only once")
+		s.queue_free()
+		await _sleep(0.3)
+	Game.met = false
 
 func _fields() -> void:
 	Game.town = 2
