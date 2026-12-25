@@ -1,0 +1,36 @@
+# A keeper of books in Djolimara, the City of Clay: a wide indigo robe worked with gold thread, a patterned cap, a leather book-case at the side.
+skin_c = "#56341f"
+cloth_c = "#f1e6cc"
+sash_c = "#e0a83c"
+gold_c = "#d9a441"
+hair_c = "#120e0d"
+lip_c = "#7a4034"
+eye_c = "#24160d"
+crown_n = 0
+hair_len = 0
+_w = 2
+bulk = 1.02
+#--- parts
+#include folk
+face = join(_face, both(sphere(0.0125,segs=12,rings=9) | scale(1,0.95,0.85) | move(0.0135,-0.1035,1.7035)), sphere(0.050,segs=16,rings=12) | scale(1.0,0.8,0.7) | move(0,-0.036,1.640)) | remesh(few(0.0085,0.0135)) | hd() | mat("skin", color=skin_c, roughness=0.5, subsurface=0.3)
+lips = mouth(1.4)
+brows = hairy(brow(0.002,1.15))
+hair = cap(0.107) | hairy()
+beard = join(bearded(0.060,0.66), both(tube([(0.004,-0.1130,1.6955),(0.026,-0.1080,1.6925),(0.043,-0.0960,1.6780)],[0.0034,0.0040,0.0020],segs=7))) | hairy()
+hat = loft([ring(1.798,0.101,0.112,0.013,30), ring(1.84,0.102,0.112,0.015,30), ring(1.882,0.097,0.106,0.017,30), ring(1.897,0.078,0.086,0.018,30)]) | hd() | linen("#8c3b24")
+hat_b = join([torus(0.104,0.006,segs=34,rings=6) | scale(1,1.09,1.2) | move(0,0.014,z) for z in (1.803,1.862)]+[gem(0.0125,0.021,0.010) | move(0,-0.112,0) | rot(0,0,360*i/14) | scale(0.93,1,1) | move(0,0.014,1.833) for i in range(14)]) | hd() | linen("#efcf82")
+garment = both(tube([(0.085,0,0.95),(0.108,-0.004,0.74),(0.112,-0.008,0.52),(0.110,-0.003,0.40)],[0.112,0.112,0.102,0.098],segs=18)) | bind(p, _low) | cloth("#27407c")
+trousers = both(tube([(0.111,-0.006,0.46),(0.108,0.002,0.30),(0.101,0.008,0.15)],[0.092,0.090,0.064],segs=18)) | bind(p, _low) | linen(cloth_c)
+_R = [(0.3,0.268,0.196,0),(0.33,0.2671,0.1945,0),(0.36,0.2662,0.193,0),(0.5,0.262,0.186,0),(0.75,0.254,0.172,0),(0.95,0.24,0.158,0),(1.1,0.224,0.146,0),(1.25,0.214,0.142,-0.002),(1.36,0.206,0.14,-0.002),(1.44,0.172,0.122,0.003),(1.495,0.112,0.092,0.008),(1.52,0.08,0.076,0.01)]
+robe = join(loft([hoop(_R,q[0],0,56,0.009*clamp((1.25-q[0])*3,0,1),14) for q in _R])) | bind(p, _all) | cloth("#27407c")
+sleeve = wide([0.030,0.078,0.092,0.106,0.130]) | cloth("#27407c")
+sash = join(band(_R,0.310,0.330,0.013,56), band(_R,0.352,0.364,0.013,56)) | bind(p, _all) | linen(sash_c)
+sleeve_b = rim_(0.1235,0.1315,0.024) | linen(sash_c)
+# gold thread on the breast: a neck slit, a spiral, nested diamonds
+def _fy(z, x) = _at(_R,z,3)-_at(_R,z,2)*sqrt(max(0.05,1-(x/_at(_R,z,1))**2))-0.004
+def _th(pts, r=0.0048) = tube([(q[0],_fy(q[1],q[0]),q[1]) for q in pts], r, segs=6)
+threads = join([usekh(0,0.42,0.012), _th([(-0.030,1.475),(-0.030,1.40),(-0.028,1.33),(-0.028,1.27),(0,1.235),(0.028,1.27),(0.028,1.33),(0.030,1.40),(0.030,1.475)],0.0055), _th([(0,1.47),(0,1.40),(0,1.33),(0,1.27)],0.0035)]+[_th([(0.092+(0.006+0.0019*i)*cos(0.62*i),1.285+(0.006+0.0019*i)*sin(0.62*i)) for i in range(24)],0.0042)]+[_th([(-0.092+k*0.040*c[0],1.285+k*0.054*c[1]) for c in ((0,1),(0.5,0.5),(1,0),(0.5,-0.5),(0,-1),(-0.5,-0.5),(-1,0),(-0.5,0.5),(0,1))],0.0042) for k in (0.45,1)]+[_th([(-0.056+0.016*i,1.175+0.020*(i%2)) for i in range(8)],0.0042)]) | bind(p, ["spine","chest"]) | linen("#f0c65e")
+satchel = join(box(0.030,0.150,0.180) | bevel(all,0.010) | move(-0.268,-0.030,0.93), box(0.036,0.156,0.080) | bevel(all,0.010) | move(-0.268,-0.030,0.985)) | bind(p, "hips") | mat("leather", color="#8a4a2a", roughness=0.6)
+clasp = join(gem(0.017,0.024,0.008) | rot(0,0,-90) | move(-0.289,-0.030,0.965), box(0.034,0.158,0.006) | move(-0.268,-0.030,0.878)) | bind(p, "hips") | linen("#f0c65e")
+strap = tube(spline([(-0.262,-0.088,1.01),(-0.190,-0.128,1.14),(-0.04,-0.156,1.30),(0.090,-0.130,1.440),(0.130,-0.01,1.532),(0.090,0.130,1.43),(-0.06,0.156,1.26),(-0.200,0.110,1.10),(-0.262,0.030,1.01)],3),0.009,segs=6) | bind(p, _top) | mat("leather", color="#8a4a2a", roughness=0.6)
+sandal = sandals("#a5602f")

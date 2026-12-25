@@ -417,6 +417,18 @@
    "voice": "Sudha-Devarakonda",
    "tag": "[tender]",
    "pitch": 1.03
+  },
+  "shore_f": {
+   "voice_id": "AfGQOwNTk8JotVVaad3o",
+   "voice": "Sudha-Devarakonda",
+   "tag": "[warmly]",
+   "pitch": 0.98
+  },
+  "shore_m": {
+   "voice_id": "mTX2MaBD2CZR41Db9iDg",
+   "voice": "Kabir",
+   "tag": "[warmly]",
+   "pitch": 1
   }
  },
  "lines": {
@@ -2247,6 +2259,30 @@
   "vi_08": {
    "speaker": "vishvarupa",
    "text": "Do not be afraid. I am the end of the night, and I have come for you as well."
+  },
+  "sh_ke": {
+   "speaker": "shore_f",
+   "text": "A good word is hidden deeper than the green stone, and yet you may find it with the girl who grinds the corn. So we ask everyone."
+  },
+  "sh_yu": {
+   "speaker": "shore_m",
+   "text": "The best of all is like water. It feeds everything, and it quarrels with nothing, and it goes gladly to the low places that everyone else walks round."
+  },
+  "sh_le": {
+   "speaker": "shore_f",
+   "text": "You step into the same river, and other water is already running over your feet. Do not be sad about it. That is how it stays a river."
+  },
+  "sh_dj": {
+   "speaker": "shore_m",
+   "text": "Every life is a life. One may be born before another, but no life is older, and no life is worth more. Sing it until the children are tired of it."
+  },
+  "sh_at": {
+   "speaker": "shore_f",
+   "text": "Not for ever on this earth. Only a little while. Even jade will break, even gold, even the long green feathers. So plant today, and sing while you plant."
+  },
+  "sh_hr": {
+   "speaker": "shore_m",
+   "text": "I was young once, and I walked alone, and I lost my way. Then I met another on the road, and I thought that I was rich. People are the joy of people."
   },
   "an_hold": {
    "speaker": "anapaya",

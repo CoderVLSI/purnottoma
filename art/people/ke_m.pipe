@@ -1,0 +1,36 @@
+# A scribe of Kemaru, the Black Earth: pleated white linen, a broad collar of blue beads, a reed behind the ear, a scroll at the belt.
+skin_c = "#8d5735"
+cloth_c = "#f5f0e2"
+sash_c = "#2b8c94"
+gold_c = "#dba941"
+hair_c = "#15100f"
+lip_c = "#8f4a3a"
+eye_c = "#3a2413"
+crown_n = 0
+hair_len = 0
+_w = 2
+bulk = 0.98
+#--- parts
+#include folk
+lids = lash(0.012,1.35) | hd() | mat("lash", color="#120d0d", roughness=0.4)
+_wr = [[((0.093+0.020*sqrt(v)+0.0028*cos(22*a))*sin(a),0.010+(0.103+0.016*sqrt(v)+0.0028*cos(22*a))*cos(a),1.790-0.185*v) for a in [radians(d) for d in range(-112,113,7)]] for v in [i/6 for i in range(7)]]
+hair = join(cap(0.115), sheet(rows=_wr, t=0.022), sheet(rows=[[(0.092*sin(a),-0.004-0.106*cos(a),1.806-0.026*v) for a in [radians(d) for d in range(-60,61,12)]] for v in (0,0.5,1)], t=0.012)) | hairy()
+fillet = torus(0.106,0.0085,segs=34,rings=7) | scale(0.96,1.05,1.5) | move(0,0.006,1.812) | hd() | mat("gilt", color=gold_c, metallic=0.6, roughness=0.35)
+_K = [(0.36,0.222,0.176,0),(0.56,0.214,0.160,0),(0.80,0.202,0.142,0),(0.95,0.182,0.126,0),(1.05,0.150,0.110,0)]
+kilt = pleated(_K,0.006,16,64) | bind(p, _low) | linen("#f7f2e4")
+garment = join(both(tube([(0.080,0,0.93),(0.090,-0.004,0.74),(0.100,-0.006,0.52)],[0.085,0.090,0.088],segs=16))) | bind(p, _low) | linen("#e9e0cb")
+skin_legs = both(tube([(0.106,-0.004,0.62),(0.106,-0.006,0.50),(0.103,0.004,0.36),(0.100,0.010,0.26),(0.099,0.006,0.16)],[0.076,0.062,0.060,0.052,0.044],segs=16)) | bind(p, ["thigh_l","shin_l","thigh_r","shin_r"]) | mat("skin", color=skin_c, roughness=0.5)
+_T = [(1.02,0.152,0.114,0),(1.14,0.152,0.112,0),(1.30,0.188,0.132,-0.004),(1.41,0.186,0.130,0),(1.475,0.130,0.100,0.007)]
+tunic = join(gown(_T), sleeves([0.028,0.073,0.080,0.080])) | bind(p, _top+["arm_l","arm_r"]) | linen("#faf6ea")
+sash = sheet(rows=[[(x*(0.040+0.050*v),-0.140-0.052*v-0.006*cos(x*12.6),1.03-0.60*v) for x in (-1,-0.75,-0.5,-0.25,0,0.25,0.5,0.75,1)] for v in [i/10 for i in range(11)]], t=0.010) | bind(p, _low) | cloth(sash_c)
+# the woven end is the same sheet once more, in front only below: so it never leaves the sash
+hem = sheet(rows=[[(x*(0.040+0.050*v),-0.140-0.052*v-0.006*cos(x*12.6)-(0.007 if i==7 or i==9 else -0.004),1.03-0.60*v) for x in (-1,-0.75,-0.5,-0.25,0,0.25,0.5,0.75,1)] for i,v in zip(range(11),[i/10 for i in range(11)])], t=0.008) | bind(p, _low) | mat("gilt", color=gold_c, metallic=0.6, roughness=0.35)
+girdle = band([(1.0,0.168,0.122,0),(1.09,0.150,0.112,0)],1.012,1.066,0.012) | bind(p, "hips") | cloth(sash_c)
+collar_a = join(usek(0,0.55), usek(2.45,3)) | bind(p, "chest") | mat("gilt", color=gold_c, metallic=0.6, roughness=0.35)
+collar_b = usekh(0.55,1.2,0.012) | mat("faience", color="#1f8f9c", roughness=0.35)
+collar_c = usekh(1.2,1.8,0.012) | mat("carnelian", color="#b8452b", roughness=0.4)
+collar_d = usekh(1.8,2.45,0.012) | mat("lapis", color="#27509a", roughness=0.4)
+bracelets = cuffs((0.525,-0.010,1.106),-37,0.041,0.050) | bind(p, ["forearm_l","forearm_r"]) | mat("lapis", color="#27509a", roughness=0.4)
+reed = tube([(0.112,0.055,1.735),(0.120,-0.02,1.755),(0.124,-0.105,1.778)],[0.0050,0.0050,0.0015],segs=6) | hd() | mat("reed", color="#c79a4c", roughness=0.8)
+scroll = join(cyl(0.026,0.23,segs=14) | rot(0,64,0) | move(0.150,-0.118,1.045), both(cyl(0.029,0.012,segs=14) | move(0,0,0.050)) | rot(0,64,0) | move(0.150,-0.118,1.045)) | bind(p, "hips") | mat("papyrus", color="#e0c58c", roughness=0.9)
+sandal = sandals("#b98a4a")

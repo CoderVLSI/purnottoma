@@ -6,6 +6,7 @@ uniform float freq = 0.12;
 uniform float tiles = 0.0;
 uniform sampler2D streets : filter_linear_mipmap, repeat_disable, hint_default_black;	// red: trodden earth, green: paving, blue: lamplight
 uniform float street_size = 0.0;
+uniform vec4 street_at = vec4(0.0, 0.0, 1.0, 0.0);	// middle of the picture, and the cosine and sine of its turn
 uniform float lamplight = 0.0;
 uniform sampler2D waters : filter_linear, repeat_disable, hint_default_black;	// how deep in the water: the ground is open above 0.5
 uniform float water_size = 0.0;
@@ -21,7 +22,8 @@ void fragment() {
 	float f = n(p) * 0.5 + n(p * 2.7) * 0.3 + n(p * 9.0) * 0.2;
 	vec3 c = mix(col_a, col_b, smoothstep(0.3, 0.7, f)) * (0.85 + 0.3 * n(p * 40.0));
 	if (street_size > 0.0) {
-		vec2 uv = wp.xz / street_size + 0.5;
+		vec2 from = wp.xz - street_at.xy;
+		vec2 uv = vec2(from.x * street_at.z - from.y * street_at.w, from.x * street_at.w + from.y * street_at.z) / street_size + 0.5;
 		if (uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0) {
 			vec3 s = texture(streets, uv).rgb;
 			c = mix(c, vec3(0.42, 0.27, 0.14) * (0.8 + 0.35 * n(p * 22.0)) * (0.9 + 0.2 * f), s.r);

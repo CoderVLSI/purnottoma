@@ -1,0 +1,37 @@
+# Shared pieces of Leukanthe, the White Isle: soft white walls, red columns that widen upward, sea-blue bands, bronze and clay tiles.
+#include dh
+def white(m) = m | smooth(38) | mat("le_white",color=(0.97,0.94,0.88),roughness=0.95)
+def marble(m) = m | smooth(35) | mat("le_marble",color=(0.80,0.76,0.68),roughness=0.85)
+def sea(m,a=38) = m | smooth(a) | mat("le_blue",color=(0.07,0.33,0.58),roughness=0.6)
+def seaf(m) = m | smooth(180) | mat("le_blue",color=(0.07,0.33,0.58),roughness=0.6)
+def red(m) = m | smooth(62) | mat("le_red",color=(0.68,0.20,0.11),roughness=0.8)
+def tile(m,a=75) = m | smooth(a) | mat("le_tile",color=(0.80,0.41,0.24),roughness=0.9)
+def saff(m,a=50) = m | smooth(a) | mat("le_saffron",color=(0.95,0.68,0.18),roughness=0.85)
+def bronze(m) = m | smooth(62) | mat("le_bronze",color=(0.78,0.50,0.22),metallic=0.55,roughness=0.38)
+def olive(m,c=(0.47,0.55,0.34)) = m | smooth(70) | mat("le_olive",color=c,roughness=0.9)
+# a doorway or window a little narrower at the top, flat on y = 0 with its back toward +y, and its frame
+def tr(w,h) = [(-w/2,0),(w/2,0),(w*0.42,h),(-w*0.42,h)]
+def slab(q,t) = extrude2d(q,t) | rot(90,0,0) | move(0,t,0)
+def jamb(w,h,r=0.08,t=0.14) = slab([(-w/2-r,0),(-w/2,0),(-w*0.42,h),(w*0.42,h),(w/2,0),(w/2+r,0),(w*0.42+r,h),(w*0.42+2.2*r,h),(w*0.42+2.2*r,h+1.7*r),(-w*0.42-2.2*r,h+1.7*r),(-w*0.42-2.2*r,h),(-w*0.42-r,h)],t)
+# a column: the shaft narrower at its foot, and the cushion on it
+def shaft(r,h,s=10) = revolve([(r*0.80,0),(r*0.92,h*0.5),(r*1.02,h*0.87)],segs=s)
+def cushion(r,h,s=10) = revolve([(0,h*0.86),(r*1.05,h*0.86),(r*1.58,h*0.905),(r*1.45,h*0.955)],segs=s)
+def foot(r,h,s=10) = box(r*3.3,r*3.3,h*0.05,z0=h*0.95)
+# a running wave, n crests from x0 to x1, h high; a leaping dolphin; a lily; a swallow: all flat, looking toward -y
+_wv = [(0,0),(0.32,0.34),(0.52,0.88),(0.76,1.0),(1.01,0.74),(0.89,0.47),(0.73,0.66),(0.67,0.32),(1.0,0)]
+def crest(w,h) = flat([(w*(x-0.5),h*z) for (x,z) in _wv])
+def waves(x0,x1,z,h,n) = join([crest((x1-x0)/n,h) | move(x0+(x1-x0)*(i+0.5)/n,0,z) for i in range(n)])
+def about(m,r,n,a0=0) = join([m | move(0,-r,0) | rot(0,0,a0+360*i/n) for i in range(n)])
+_dl = [(1.0,0.0),(0.84,0.11),(0.70,0.24),(0.48,0.35),(0.28,0.38),(0.12,0.54),(0.08,0.38),(-0.2,0.28),(-0.5,0.06),(-0.70,-0.18),(-0.98,-0.14),(-0.82,-0.32),(-0.84,-0.56),(-0.62,-0.36),(-0.35,-0.10),(0,0.05),(0.16,0.05),(0.08,-0.16),(0.36,0.04),(0.65,0.0),(0.84,-0.03)]
+def dolphin(k,s=1) = flat([(k*x*s,k*z) for (x,z) in (_dl if s>0 else [_dl[20-i] for i in range(21)])])
+def lily(h) = join([flat([(-0.02*h,0),(0.02*h,0),(0.012*h,0.7*h),(-0.012*h,0.7*h)])]+[flat([(0,0.62*h),(0.10*h*s,0.72*h),(0.25*h*s,0.98*h),(0.05*h*s,0.80*h)] if s>0 else [(0.05*h*s,0.80*h),(0.25*h*s,0.98*h),(0.10*h*s,0.72*h),(0,0.62*h)]) for s in (-1,1)]+[flat([(0,0.66*h),(0.06*h,0.84*h),(0,1.04*h),(-0.06*h,0.84*h)])]+[flat([(0,0),(0.05*h,0.02*h),(0.20*h,0.42*h),(0.05*h,0.22*h)]),flat([(0,0),(-0.05*h,0.22*h),(-0.20*h,0.42*h),(-0.05*h,0.02*h)])])
+def swallow(k) = flat([(k*x,k*z) for (x,z) in [(0.55,0.05),(0.35,0.16),(0.15,0.12),(-0.15,0.62),(-0.12,0.10),(-0.7,0.22),(-0.35,0.02),(-0.72,-0.14),(-0.10,-0.06),(0.0,-0.52),(0.22,-0.04)]])
+# a pitched roof of clay tiles, the ridge along x from x0 to x1, eaves at y0 and y1, foot at z, height h
+def pitch(x0,x1,y0,y1,z,h) = join([sheet(rows=[[(x,yc+s*(y1-y0)/2*u,z+h*(1-u)) for x in (x0,x1)] for u in (0,1)],t=0.09) for yc in [(y0+y1)/2] for s in (-1,1)])
+def ribs(x0,x1,y0,y1,z,h,n) = join([tube([(x0+(x1-x0)*(i+0.5)/n,yc,z+h+0.05),(x0+(x1-x0)*(i+0.5)/n,yc+s*(y1-y0)*0.505,z+0.045)],0.10,segs=4) for i in range(n) for yc in [(y0+y1)/2] for s in (-1,1)]
+ +[tube([(x0-0.04,(y0+y1)/2,z+h+0.10),(x1+0.04,(y0+y1)/2,z+h+0.10)],0.13,segs=6)])
+# a jar on a narrow foot with two ears; the painted belly band is a jarb of the same size
+_jr = [(0,0),(0.12,0),(0.10,0.05),(0.24,0.26),(0.30,0.48),(0.24,0.68),(0.11,0.78),(0.10,0.88),(0.17,0.95),(0.12,0.95),(0.07,0.86),(0,0.84)]
+def jar(k,x,y,z,n=12) = join([revolve(_jr,segs=n)]+[tube([(s*0.10,0,0.89),(s*0.24,0,0.86),(s*0.25,0,0.68)],0.022,segs=4) for s in (-1,1)]) | scale(k) | move(x,y,z)
+def jarb(k,x,y,z,n=12) = join([revolve([(0.20,0.40),(0.296,0.40),(0.308,0.48),(0.293,0.55),(0.20,0.55)],segs=n), revolve([(0.10,0.22),(0.228,0.22),(0.252,0.27),(0.10,0.27)],segs=n), revolve([(0.10,0.625),(0.272,0.625),(0.246,0.68),(0.10,0.68)],segs=n)]) | scale(k) | move(x,y,z)
+def colp(k,r,h,s=10) = shaft(r,h,s) if k==0 else (cushion(r,h,s) if k==1 else foot(r,h,s))

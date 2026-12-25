@@ -1,0 +1,43 @@
+# A flower seller of Atlanco, the Lake of Gardens: a white blouse with woven bands, a red wrapped skirt, plaits wound with ribbons and marigolds.
+skin_c = "#b07448"
+cloth_c = "#b5372d"
+sash_c = "#2a9a90"
+gold_c = "#e0b04a"
+hair_c = "#14100f"
+lip_c = "#a5483c"
+eye_c = "#2a1a10"
+crown_n = 0
+hair_len = 0
+_w = 2
+bulk = 0.89
+#--- parts
+#include folk
+brows = hairy(brow(0.004,0.95))
+_cr = [(0.086*sin(a),0.012-0.094*cos(a),1.838+0.012*cos(a)) for a in [2*pi*i/26 for i in range(26)]]
+hair = join([cap(0.112)]+few([sphere(0.0225,segs=10,rings=7) | scale(1.05,0.85,1.1) | rot(0,28*(1-2*(i%2)),0) | rot(0,0,360*i/26) | move(q[0],q[1],q[2]) for i,q in zip(range(26),_cr)], [torus(0.090,0.0255,segs=18,rings=6) | scale(0.95,1.05,1.1) | rot(-8,0,0) | move(0,0.012,1.842)])+[both(sphere(0.040,segs=14,rings=10) | scale(0.55,1.2,1.1) | move(0.083,0.030,1.730)), sphere(0.050,segs=14,rings=10) | scale(1.1,0.7,0.7) | move(0,0.090,1.690)]) | hairy()
+ribbon = few(join([torus(0.0225,0.0052,segs=12,rings=6) | scale(1.05,1.0,1.1) | rot(0,90,0) | rot(0,0,360*(i+0.5)/26+22) | move(q[0],q[1],q[2]) for i,q in zip(range(26),_cr) if i%2]), nil()) | hd() | linen("#2a9a90")
+def _mg(r) = join([sphere(1,segs=7,rings=5) | scale(r*0.42,r*0.25,r*0.42) | rot(-14,0,0) | move(0,0,r*0.72) | rot(0,360*k/8,0) for k in range(8)]+[sphere(r*0.52,segs=9,rings=7) | scale(1,0.7,1) | move(0,-r*0.18,0)])
+flowers = few(join([_mg(q[3]) | rot(-12,0,q[4]) | move(q[0],q[1],q[2]) for q in [(0.066,-0.075,1.836,0.030,44),(0.094,-0.030,1.822,0.026,74),(0.030,-0.104,1.848,0.024,18)]]), join([icosphere(q[3]*1.15,1) | move(q[0],q[1],q[2]) for q in [(0.072,-0.075,1.838,0.030),(0.098,-0.030,1.824,0.026),(0.030,-0.106,1.850,0.026)]])) | hd() | mat("marigold", color="#f59a1c", roughness=0.8)
+ears = both(join(sphere(0.0075,segs=9,rings=7,at=(0.093,-0.010,1.690)), sphere(0.009,segs=9,rings=7) | scale(1,1,1.5) | move(0.094,-0.010,1.668))) | hd() | mat("jade", color="#3aa886", roughness=0.25)
+_S = [(0.13,0.226,0.188,0),(0.17,0.2242,0.1858,0),(0.23,0.2215,0.1825,0),(0.27,0.2197,0.1803,0),(0.35,0.216,0.176,0),(0.6,0.212,0.16,0),(0.8,0.212,0.148,0),(0.95,0.194,0.128,0),(1.05,0.146,0.106,0)]
+skirt = gown(_S,48) | bind(p, _low) | cloth(cloth_c)
+garment = both(tube([(0.085,0,0.90),(0.100,0,0.55),(0.100,0.004,0.24)],[0.092,0.082,0.068],segs=10)) | bind(p, _low) | cloth(cloth_c)
+hem = join(band(_S,0.140,0.170,0.007,48), band(_S,0.262,0.280,0.007,48)) | bind(p, _low) | linen("#f5b83c")
+steps = join(peaks(_S,0.206,0.026), diamonds(_S,0.240,0.013,0.018,48,3)) | bind(p, _low) | linen("#fbf2dc")
+_B = [(0.72,0.236,0.17,0),(0.76,0.2338,0.1673,0),(0.801,0.2315,0.1646,0),(0.85,0.2288,0.1613,0),(0.9,0.226,0.158,0),(1.05,0.208,0.146,0),(1.2,0.196,0.142,-0.004),(1.32,0.192,0.14,-0.006),(1.42,0.18,0.128,0),(1.48,0.122,0.096,0.007),(1.515,0.078,0.074,0.01)]
+blouse = gown(_B,few(48,24),0.05) | bind(p, _all) | linen("#fdf8ec")
+sleeve = wide([0.028,0.074,0.088,0.100,0.116]) | linen("#fdf8ec")
+band_a = join(band(_B,0.725,0.757,0.006), band(_B,0.845,0.860,0.006)) | bind(p, _all) | linen("#c03a2c")
+neck_a = usekh(0,0.5) | linen("#c03a2c")
+neck_b = usekh(0.5,0.72) | linen("#f5a72e")
+sleeve_b = rim_(0.1105,0.1175,0.034) | linen("#c03a2c")
+band_b = diamonds(_B,0.801,0.043) | bind(p, _all) | linen("#2a9a90")
+band_c = few(join(diamonds(_B,0.801,0.019,0.027), diamonds(_B,0.801,0.022,0.016,48,3)), nil()) | bind(p, _all) | linen("#f5a72e")
+# a woven panel on the breast: flowers and steps
+def _fr(m, x, z) = m | move(x, _at(_B,z,3)-_at(_B,z,2)*sqrt(1-(x/_at(_B,z,1))**2)-0.004, z)
+panel = strip([(0,_at(_B,z,3)-_at(_B,z,2)-0.003,z) for z in few((1.10,1.16,1.22,1.28,1.34,1.38),(1.10,1.24,1.38))],0.052,(1,0,0),few(0.010,0.026)) | bind(p, ["spine","chest"]) | linen("#c03a2c")
+panel_b = join([_fr(gem(0.017,0.024,0.014),x,z) for z in (1.135,1.195,1.255,1.315) for x in (-0.027,0.027)]) | bind(p, ["spine","chest"]) | linen("#2a9a90")
+panel_c = few(join([_fr(gem(0.0095,0.0135,0.014),0,z) for z in (1.165,1.225,1.285,1.345)]+[strip([(s*0.056,_at(_B,z,3)-_at(_B,z,2)-0.001,z) for z in (1.10,1.16,1.22,1.28,1.34,1.38)],0.005,(1,0,0),0.014) for s in (-1,1)]), nil()) | bind(p, ["spine","chest"]) | linen("#f5b83c")
+beads = few(join([sphere(0.0115,segs=9,rings=7,at=_cp(0.95,2*pi*i/32)) for i in range(32)]), cord(0.95,0.0135)) | bind(p, "chest") | mat("jade", color="#3aa886", roughness=0.25)
+bracelets = few(both(join([torus(0.036,0.005,segs=16,rings=6) | rot(0,-37,0) | move(0.535-0.012*k,-0.013,1.093+0.016*k) for k in range(3)])), cuffs((0.523,-0.010,1.108),-37,0.040,0.034)) | bind(p, ["forearm_l","forearm_r"]) | mat("jade", color="#3aa886", roughness=0.25)
+sandal = sandals("#c08a4a")

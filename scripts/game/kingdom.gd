@@ -152,7 +152,7 @@ func _stones() -> void:
 		Scenery.put(self, "vn_stone", at, atan2(to.x - at.x, to.z - at.z))
 		obstacles.append([at, 0.9])
 		_spots.append({"at": at, "r": 2.6, "text": func() -> String:
-			return "%s\n“%s”" % [s.title, s.text] if level >= int(s.get("need", 0)) else s.blank})
+			return "%s\n“%s”" % [s.title, s.text] if level >= int(s.get("need", 0)) and (Game.kingdom.get("shores", []) as Array).size() >= int(s.get("shores", 0)) else s.blank})
 	_spots.append({"at": v3(K.gate) + Vector3(0, 0, 2.5), "r": 3.0, "text": func() -> String: return "[F]  Return to Vaikuntha",
 		"act": func() -> void:
 			Game.sfx("gate_open")
@@ -225,11 +225,12 @@ func _forest() -> void:
 		hills.append(Transform3D(Basis(Vector3.UP, a * 3.0).scaled(Vector3.ONE * _rng.randf_range(1.6, 2.6)), Vector3(cos(a), 0, sin(a)) * _rng.randf_range(145, 170)))
 	Scenery.scatter(self, "ea_cliff", hills, false)
 
-## Many plants, in eight parts of the circle, so that those behind the camera cost nothing.
+## Many plants, in eight parts of the circle (four on a phone), so that those behind the camera cost nothing.
 func _wedges(id: String, places: Array[Transform3D], shadow := true) -> void:
 	var part := {}
+	var n := 4 if Game.touch else 8
 	for t in places:
-		part.get_or_add(int(floorf((atan2(t.origin.z, t.origin.x) + PI) / TAU * 8.0)) % 8, [] as Array[Transform3D]).append(t)
+		part.get_or_add(int(floorf((atan2(t.origin.z, t.origin.x) + PI) / TAU * n)) % n, [] as Array[Transform3D]).append(t)
 	for k: int in part:
 		Scenery.scatter(self, id, part[k], shadow)
 
@@ -591,7 +592,17 @@ func _speaker(s: Dictionary, spot: Array, model_id: String, deed_id := "") -> vo
 func _words(t: String) -> String:
 	return t.replace("{you}", "traveller" if Game.form_id == "" else Game.form(Game.form_id).name as String)
 
+## Those with a name are whole models of many parts: from far away they are not drawn.
+func _distant() -> void:
+	_far_set = true
+	for n in get_children():
+		if n is Node3D and n != player and not n is Crowd and not n is Shore and Game.anim(n):
+			for m in Game.meshes(n):
+				m.visibility_range_end = 38.0 if Game.touch else 100.0
+
 func _process(dt: float) -> void:
+	if not _far_set:
+		_distant()
 	if filming:
 		prompt.emit("")
 		return
@@ -617,16 +628,25 @@ func _process(dt: float) -> void:
 	if not _near.is_empty():
 		text = (_near.text as Callable).call()
 	else:
-		var f := crowd.near(player.position)
+		var f := _here().near(player.position)
 		if f == null:
 			_bark_who = null
 		elif f != _bark_who:
 			_bark_who = f
-			var l: Array = K.chatter[4 if night else level]
+			var l: Array = _chatter()
 			_bark = l[(f.slot * 7 + f.dye * 3 + hash(f.kind)) % l.size()]
 		if f:
 			text = "“%s”" % _words(_bark)
 	prompt.emit(text.replace("[F]", "[ Touch ]") if Game.touch else text)
+
+## The people round him, and what they say.
+var _far_set := false
+
+func _here() -> Crowd:
+	return crowd
+
+func _chatter() -> Array:
+	return K.chatter[4 if night else level]
 
 func _input(ev: InputEvent) -> void:
 	if filming and ev is InputEventScreenTouch and ev.is_pressed():

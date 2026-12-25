@@ -1,0 +1,41 @@
+# A boatbuilder of Hrafnvik, the Winter Fjord: blue wool with a woven border, a grey cloak with a fur collar, a plaited red-gold beard.
+skin_c = "#e6b592"
+cloth_c = "#5b4a3c"
+sash_c = "#3d6288"
+gold_c = "#c9ccd0"
+hair_c = "#a8602c"
+lip_c = "#b8705e"
+eye_c = "#5f8fb4"
+crown_n = 0
+hair_len = 0
+_w = 2
+bulk = 1.10
+#--- parts
+#include folk
+skin_body = under_long()
+skin_arms = wrists()
+brows = hairy(brow(0.000,1.4))
+lids = lash(0,0.8) | hd() | mat("lash", color="#5a3520", roughness=0.6)
+hair = join([cap(0.114), combed(5), sheet(rows=[[((0.094+0.014*sqrt(v)+0.004*cos(16*a))*sin(a),0.014+(0.102+0.016*sqrt(v)+0.004*cos(16*a))*cos(a),1.775-0.215*v) for a in [radians(d) for d in range(-92,93,6)]] for v in [i/6 for i in range(7)]], t=0.022), plait([(0,0.136+0.004*sin(i),1.800-0.019*i) for i in range(15)],0.026)]) | hairy()
+beard = join([bearded(0.068,0.92,0.002), tube([(0,-0.066,1.632),(0,-0.082,1.590),(0,-0.098,1.556),(0,-0.108,1.535)],[0.052,0.044,0.030,0.020],segs=16), both(tube(spline([(0.003,-0.1140,1.6950),(0.030,-0.1100,1.6900),(0.056,-0.0900,1.6620),(0.060,-0.0880,1.6300)],3),[0.008,0.010,0.011,0.0115,0.011,0.010,0.009,0.007,0.005,0.002],segs=8)), plait([(0,-0.112-0.006*i,1.545-0.017*i) for i in range(7)],0.021)]) | hairy()
+ring_ = torus(0.0145,0.0055,segs=14,rings=6) | scale(1.2,1,1.4) | move(0,-0.148,1.424) | hd() | mat("silver", color="#d4d7da", metallic=0.7, roughness=0.3)
+tip = cone(0.004,0.014,0.040) | move(0,-0.150,1.398) | hairy()
+_T = [(0.62,0.252,0.192,0),(0.655,0.2489,0.1877,0),(0.69,0.2458,0.1834,0),(0.8,0.236,0.17,0),(0.95,0.212,0.146,0),(1.04,0.172,0.126,0),(1.14,0.174,0.126,0),(1.3,0.206,0.146,-0.004),(1.41,0.202,0.14,0),(1.48,0.142,0.108,0.007),(1.515,0.084,0.078,0.01)]
+tunic = join(pleated(_T,0.0060,12,48), sleeves([0.030,0.082,0.088,0.078,0.066,0.062,0.054])) | bind(p, _all+["arm_l","arm_r","forearm_l","forearm_r"]) | cloth(sash_c)
+trim = band(_T,0.628,0.690,0.012) | bind(p, _low) | linen("#8c2f28")
+neck_b = usekh(0,0.62,0.013) | linen("#8c2f28")
+cuff_ = both(tube([(0.505,-0.007,1.133),(0.535,-0.012,1.093)],[0.0585,0.0560],segs=14)) | bind(p, ["forearm_l","forearm_r"]) | linen("#8c2f28")
+weave = diamonds(_T,0.659,0.027,0.026) | bind(p, _low) | linen("#eac66a")
+cuff_b = both(torus(0.0580,0.004,segs=16,rings=5) | rot(0,-37,0) | move(0.520,-0.010,1.113)) | bind(p, ["forearm_l","forearm_r"]) | linen("#eac66a")
+garment = join(both(tube([(0.085,0,0.95),(0.106,-0.004,0.74),(0.108,-0.008,0.52),(0.105,0.002,0.38)],[0.112,0.106,0.086,0.076],segs=16)), loft([ring(0.80,0.170,0.112), ring(0.95,0.160,0.110), ring(1.035,0.134,0.097)])) | bind(p, _low) | linen(cloth_c)
+wraps = both(join([torus(0.0680-0.0018*k,0.0165,segs=few(20,7),rings=few(7,3)) | rot(9*(1-2*(k%2)),0,0) | move(0.1045-0.0006*k,0.003+0.001*k,0.415-0.030*k) for k in range(8)])) | bind(p, ["shin_l","shin_r"]) | linen("#b9a582")
+skin_feet = shoes("#5e3d26",0.205,0.010)
+boot = both(torus(0.060,0.014,segs=few(20,9),rings=few(8,4),at=(0.099,0.005,0.200))) | bind(p, ["shin_l","shin_r"]) | mat("fur", color="#d8c8ae", roughness=1)
+sash = band([(0.99,0.192,0.136,0),(1.09,0.173,0.126,0)],1.010,1.052,0.012) | bind(p, "hips") | mat("leather", color="#5a3620", roughness=0.7)
+strap = join(strip([(0.045+0.010*v,-0.146-0.040*v,1.03-0.20*v) for v in (0,0.33,0.66,1)],0.013,(1,0,0),0.008), box(0.075,0.045,0.080) | bevel(all,0.014) | move(-0.120,-0.142,0.975)) | bind(p, "hips") | mat("leather", color="#7a4a2a", roughness=0.7)
+buckle = join(torus(0.022,0.006,segs=18,rings=7) | rot(90,0,0) | move(0.020,-0.153,1.031), sphere(0.0075,segs=9,rings=7,at=(-0.120,-0.168,0.972))) | bind(p, "hips") | mat("silver", color="#d4d7da", metallic=0.7, roughness=0.3)
+def _kp(v, d, o=0) = ((0.178+0.100*v+0.010*cos(8*radians(d))*v+o)*sin(radians(d))*(1+0.10*v),0.012+(0.132+0.118*v+0.010*cos(8*radians(d))*v+o)*cos(radians(d)),1.500-1.10*v)
+cloak = sheet(rows=[[_kp(v,-80+160*i/28) for i in range(29)] for v in (0,0.05,0.14,0.28,0.44,0.6,0.76,0.9,1)], t=0.012) | bind(p, _all) | linen("#6d7680")
+cloak_b = sheet(rows=[[_kp(v,-80+160*i/28,0.005) for i in range(29)] for v in (0.945,0.985)], t=0.012) | bind(p, _all) | linen("#8c2f28")
+fur = few(tufts(54,1.65,0.034,0,360), cord(1.65,0.047)) | bind(p, "chest") | mat("fur", color="#d8c8ae", roughness=1)
+brooch = join(torus(0.027,0.0065,segs=20,rings=8) | rot(90,0,0) | move(-0.078,-0.186,1.405), cyl(0.004,0.075,segs=7,axis=x) | rot(0,38,0) | move(-0.078,-0.192,1.405)) | bind(p, "chest") | mat("silver", color="#d4d7da", metallic=0.7, roughness=0.3)

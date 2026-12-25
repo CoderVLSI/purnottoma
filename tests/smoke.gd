@@ -50,10 +50,11 @@ func _ready() -> void:
 	print("SMOKE %s fails=%d" % [a[0], fails])
 	get_tree().quit(1 if fails else 0)
 
-func _check(ok: bool, what: String) -> void:
+func _check(ok: bool, what: String) -> bool:
 	if not ok:
 		fails += 1
 		print("  FAIL ", what)
+	return ok
 
 func _make(n: int, part := 0) -> Stage:
 	var s := Stage.new()
@@ -678,6 +679,8 @@ func _river() -> void:
 	var k: RiverKingdom = main.world
 	# he can go over the bridges, and nowhere else over the water
 	for b in k._bridges:
+		if b.pier:
+			continue
 		var p := k.settle(Vector3(b.at.x, 0, b.at.y), 0.5)
 		_check(Vector2(p.x, p.z).distance_to(b.at) < 0.1, "a bridge carries him at %s" % b.at)
 		var from := b.at + b.along * (b.half.y + 1.0)
@@ -691,6 +694,7 @@ func _river() -> void:
 		if k.depth(Vector2(p.x, p.z)) > 0.0:
 			_check(false, "he stands in the water at %s" % p)
 			break
+	await _voyage(k)
 	# the three tasks
 	for i in 5:
 		await _at(k, k.v3(K.ferry[i]), "naukanatha")
@@ -712,6 +716,7 @@ func _river() -> void:
 	Game.kingdom = {}
 	Game.restore(kept)
 	_check(Game.kingdom_done() and Game.veil, "and are remembered")
+	_check(Game.kingdom.shores.size() == 6, "and so are the six shores")
 	k.player.position = k.v3(K.speakers[0].at) + Vector3(0.4, 0, 1.6)
 	await _sleep(0.6)
 	_press("interact")
@@ -931,6 +936,91 @@ func _fields() -> void:
 	await _sleep(0.3)
 
 ## Goes to a place, and takes the form that fits it.
+## By boat to all six shores, with real steering, and home again.
+func _voyage(k: RiverKingdom) -> void:
+	_check(k.shores.size() == 6 and k._bridges.filter(func(b: RiverKingdom.Bridge) -> bool: return b.pier).size() == 9, "six shores, and piers to all of them")
+	k.player.position = k.settle(Vector3(106, 0, -80), 0.5)
+	_check(k.player.position.distance_to(Vector3(106, 0, -80)) < 0.1, "the pier carries him")
+	_check(k.settle(Vector3(106, 0, -87.5), 0.5).z > -86.5, "and ends")
+	await _sleep(0.4)
+	for i in 6:
+		var s := k.shores[i]
+		_check(k._near.has("act"), "a boat is there")
+		_press("interact")
+		await _sleep(0.3)
+		if not _check(k.player.aboard, "he takes the oar"):
+			return
+		await _row(k, s.w([4.6, 41.0]), "to " + (s.info.name as String))
+		_check(k._land_at.is_finite(), "he can go ashore")
+		var landed := k._land_at
+		_press("interact")
+		await _sleep(0.4)
+		_check(not k.player.aboard and k._on_shore == s and s.detail.visible, "and stands on the pier of " + (s.info.name as String))
+		for q: Dictionary in k._spots:       # every place of this shore can be reached
+			if (q.at as Vector3).distance_to(s.at) < 29.0:
+				var near := false
+				for a in 24:
+					var p := k.settle(k.settle(q.at + Vector3(sin(TAU * a / 24.0), 0, cos(TAU * a / 24.0)) * (float(q.r) - 0.3), 0.5), 0.5)
+					near = near or (p.distance_to(q.at) < float(q.r) and k.settle(p, 0.5).distance_to(p) < 0.05)
+				_check(near, "a place at %s can be reached" % q.at)
+		for way: Array in [["keeper", [0.9, 1.6]], ["place", [0.0, 1.2]]]:
+			var t: Array = s.plan[way[0]]
+			k.player.position = k.settle(s.w([t[0] - way[1][0], t[1] + way[1][1]]), 0.5)
+			await _sleep(0.4)
+			_check(k._near.has("act"), "%s of %s" % [way[0], s.info.name])
+			_press("interact")
+			await _sleep(0.4)
+		_check(s.done(), "the light of %s burns" % s.info.name)
+		for f in s.crowd.folk:
+			_check(Vector2(f.at.x - s.at.x, f.at.z - s.at.z).length() < 31.0, "%s stays on land" % f.kind)
+		k.player.position = landed
+		if i == 5:
+			await _until("the six lights are shown", 30.0, func() -> bool: return k.filming)
+			_press("interact")
+		await _sleep(0.6)
+	_press("interact")
+	await _sleep(0.3)
+	await _row(k, Vector3(102.4, 0, -80), "home")
+	_press("interact")
+	await _sleep(0.4)
+	_check(not k.player.aboard and k._on_shore == null and not k.shores[2].detail.visible, "and he is back in the city")
+	for sh in k.shores:                     # their ground, great house and light are seen from everywhere
+		_check(Game.meshes(sh).filter(func(m: MeshInstance3D) -> bool: return m.visibility_range_end > 0.0).is_empty(), "%s is seen from afar" % sh.info.name)
+
+func _row(k: RiverKingdom, goal: Vector3, name: String) -> void:
+	var b := k._helm
+	var way := [goal]
+	var from: Vector2 = b.at
+	if from.distance_to(Vector2(goal.x, goal.z)) > 60.0:        # out into open water first, then in from there
+		var a := Vector2(0, -66)
+		way = []
+		for q: Vector2 in [from, Vector2(goal.x, goal.z)]:
+			var d := (q - a)
+			way.append(Vector3(a.x + d.normalized().x * 125.0, 0, minf(a.y + d.normalized().y * 125.0, -100.0)))
+		way.append(goal)
+	await _until("he rows " + name, 90.0, func() -> bool:
+		if way.is_empty():
+			return true
+		var to := Vector2(way[0].x, way[0].z) - (b.at as Vector2)
+		var turn := angle_difference(float(b.a), to.angle())
+		var near := to.length() < (4.0 if way.size() == 1 else 14.0)
+		for m: Array in [["move_right", turn], ["move_left", -turn]]:
+			if m[1] > 0.06 and not near:
+				Input.action_press(m[0], minf(1.0, m[1] * 2.0))
+			else:
+				Input.action_release(m[0])
+		if absf(turn) < 0.7 and not near and (float(b.v) < 7.0 or to.length() > 16.0):
+			Input.action_press("move_forward")
+		else:
+			Input.action_release("move_forward")
+		if near:
+			way.pop_front()
+		return way.is_empty())
+	Input.action_release("move_forward")
+	Input.action_release("move_left")
+	Input.action_release("move_right")
+	await _sleep(2.5)
+
 func _at(k: Kingdom, at: Vector3, form: String) -> void:
 	k.player.velocity = Vector3.ZERO
 	k.player.position = k.settle(k.settle(at + Vector3(0.9, 0, 0.9), 0.5), 0.5)
@@ -1046,18 +1136,25 @@ func _shots(dir: String, which: Array) -> void:
 			if Game.kingdom.night or int(q[1]) > 3:
 				for d: Dictionary in Game.kingdom_data.deeds:
 					Game.kingdom[d.id] = range(int(d.total))
+			if q.size() > 5 and q[5].contains("s"):       # all six lights burn
+				Game.kingdom.shores = range(6)
 			w = [Kingdom, RiverKingdom, FieldsKingdom][Game.town].new()
 			add_child(w)
 			w.player.position = Vector3(float(q[2]), 0, float(q[3]))
 			w.player.cam_yaw = deg_to_rad(float(q[4]))
 			w.player.yaw = w.player.cam_yaw + PI
+			if q.size() > 5 and q[5].contains("b"):       # in the boat, bow to where he looks
+				var b: Dictionary = w._fleet[0]
+				b.at = Vector2(float(q[2]), float(q[3]))
+				b.a = -PI / 2 - deg_to_rad(float(q[4]))
+				w._board.call_deferred(b)
 			if q.size() > 5 and q[5].contains("a"):
 				var cam := Camera3D.new()
 				cam.far = 900.0
 				cam.fov = 58.0
 				w.add_child(cam)
-				cam.position = Vector3(float(q[2]), 62, float(q[3]))
-				cam.look_at(Vector3(0, 0, -6))
+				cam.position = Vector3(float(q[2]), float(q[6]) if q.size() > 6 else 62.0, float(q[3]))
+				cam.look_at(Vector3(float(q[7]), 0, float(q[8])) if q.size() > 8 else Vector3(0, 0, -6))
 				cam.make_current()
 		elif id in ["gate", "place", "book", "leaf", "between"] or id.begins_with("hub") or id == "lamp" or id == "page" or id == "lives":
 			w = Hub.new()

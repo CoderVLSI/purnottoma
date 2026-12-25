@@ -1,0 +1,34 @@
+# A weaver of Leukanthe, the White Isle: a long folded dress pinned at the shoulders, a saffron mantle, waved hair bound with a sea-blue ribbon.
+skin_c = "#cf9a70"
+cloth_c = "#faf6ec"
+sash_c = "#e0a23a"
+gold_c = "#dcae4c"
+hair_c = "#5a3218"
+lip_c = "#b4584a"
+eye_c = "#4d5a34"
+crown_n = 0
+hair_len = 0
+_w = 2
+bulk = 0.87
+#--- parts
+#include folk
+brows = hairy(brow(0.004,0.9))
+hair = join([cap(0.112), sphere(0.058,segs=18,rings=12) | scale(0.95,1.05,0.90) | move(0,0.128,1.768), torus(0.040,0.016,segs=20,rings=8) | rot(70,0,0) | move(0,0.108,1.776)]+[combed(5)]+[both(tube(spline([(0.090,-0.030,1.765),(0.097,-0.036,1.730),(0.091,-0.034,1.700),(0.097,-0.036,1.670)],3),[0.008,0.0085,0.008,0.0075,0.007,0.0065,0.006,0.005,0.004,0.002],segs=7))]) | hairy()
+ribbon = join(torus(0.104,0.0075,segs=34,rings=7) | scale(0.93,1.06,1.5) | rot(14,0,0) | move(0,0.010,1.824), torus(0.047,0.007,segs=20,rings=6) | rot(72,0,0) | move(0,0.116,1.774), both(strip([(0.012+0.022*v,0.176-0.030*v+0.010*sin(5*v),1.745-0.17*v) for v in [i/7 for i in range(8)]],0.010,(1,0,0),0.006))) | hd() | linen("#2f7fb4")
+earrings_ = both(join(sphere(0.0075,segs=10,rings=8,at=(0.094,-0.006,1.690)), cone(0.010,0.002,0.022) | move(0.095,-0.006,1.671))) | hd() | mat("gilt", color=gold_c, metallic=0.6, roughness=0.35)
+_G = [(0.12,0.23,0.198,0),(0.155,0.2269,0.1945,0),(0.206,0.2224,0.1894,0),(0.3,0.214,0.18,0),(0.55,0.204,0.158,0),(0.8,0.204,0.144,0),(0.93,0.19,0.128,0),(1.05,0.146,0.108,0),(1.1,0.152,0.116,0),(1.2,0.15,0.118,-0.004),(1.3,0.168,0.128,-0.008),(1.4,0.17,0.122,-0.002),(1.475,0.122,0.094,0.006)]
+dress = join(loft([hoop(_G,q[0],0,72,0.0075*clamp((1.35-q[0])*3,0,1),18) for q in _G]), sleeves([0.026,0.068,0.076,0.082])) | bind(p, _all+["arm_l","arm_r"]) | linen("#fbf7ee")
+garment = both(tube([(0.085,0,0.90),(0.100,0,0.55),(0.100,0.004,0.24)],[0.092,0.082,0.068],segs=10)) | bind(p, _low) | linen("#efe6d2")
+# the fold that falls from the shoulders over the girdle
+_F = [(0.965,0.206,0.148,0),(1.05,0.186,0.138,-0.002),(1.14,0.176,0.134,-0.004),(1.30,0.182,0.139,-0.009),(1.40,0.178,0.132,-0.002),(1.455,0.146,0.112,0.004)]
+fold = loft([hoop([(0,0,0,0)]+[q for q in _F],q[0],0,60,0.0065*clamp((1.40-q[0])*6,0,1),15) for q in _F]) | bind(p, _top) | linen("#fdfaf2")
+hem = join(band(_G,0.130,0.150,0.017,72), band(_G,0.200,0.212,0.017,72)) | bind(p, _low) | linen("#2f7fb4")
+fold_b = band(_F,0.972,0.994,0.009,60) | bind(p, _top) | linen("#2f7fb4")
+wave = waves(_G,0.175,0.019,0.024,72) | bind(p, _low) | linen("#2f7fb4")
+pins = both(join(cyl(0.016,0.009,segs=16) | rot(68,0,16) | move(0.108,-0.074,1.482), sphere(0.0075,segs=9,rings=7,at=(0.110,-0.080,1.486)))) | bind(p, "chest") | mat("gilt", color=gold_c, metallic=0.6, roughness=0.35)
+# the mantle lies round the back and over both arms' sides
+_c = spline([(-0.120,-0.176,0.60),(-0.148,-0.158,0.86),(-0.150,-0.140,1.03),(-0.060,-0.166,1.16),(0.060,-0.158,1.33),(0.128,-0.080,1.480),(0.130,0.010,1.522),(0.112,0.116,1.450),(0.040,0.150,1.26),(-0.050,0.156,1.08),(-0.060,0.176,0.78)],4)
+sash = sheet(rows=[[(q[0]+v*0.040,q[1]-(0.006 if q[1]<0 else -0.006)*cos(3*pi*v),q[2]-v*0.050) for v in [k/7 for k in range(-7,8,few(1,7))]] for q in _c], t=0.010) | bind(p, _all) | cloth(sash_c)
+bracelets = both(join([torus(0.0345,0.0045,segs=16,rings=6) | rot(0,-37,0) | move(0.530-0.012*k,-0.012,1.100+0.016*k) for k in range(2)])) | bind(p, ["forearm_l","forearm_r"]) | mat("gilt", color=gold_c, metallic=0.6, roughness=0.35)
+necklace = tube([_cp(0.35,2*pi*i/28) for i in range(29)],0.0045,segs=6) | bind(p, "chest") | mat("gilt", color=gold_c, metallic=0.6, roughness=0.35)
+sandal = sandals("#a86f3f")

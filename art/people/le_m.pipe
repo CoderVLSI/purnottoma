@@ -1,0 +1,33 @@
+# A sailor and potter of Leukanthe, the White Isle: a white tunic with a wave border, a sea-blue cloak on one shoulder, an olive wreath.
+skin_c = "#c08a60"
+cloth_c = "#faf6ec"
+sash_c = "#2f6fa8"
+gold_c = "#d8aa48"
+hair_c = "#4a2c1a"
+lip_c = "#a5604c"
+eye_c = "#4a4a28"
+crown_n = 0
+hair_len = 0
+_w = 2
+bulk = 1.04
+#--- parts
+#include folk
+brows = hairy(brow(0.002,1.25))
+_curl = [(a,z) for z in range(5) for a in range(12-2*z if z>1 else 12)]
+hair = join([cap(0.113)]+[icosphere(few(0.0235,0.027),few(1,0)) | move((0.100-0.021*max(0,z-1))*sin(radians(a*360/(12-2*z if z>1 else 12)+15*z)),0.016+(0.108-0.022*max(0,z-1))*cos(radians(a*360/(12-2*z if z>1 else 12)+15*z)),1.752+0.030*z-0.004*max(0,z-2)**2+(0.020 if z==1 and cos(radians(a*30+15))<-0.35 else 0)) for a,z in _curl if z>0 or cos(radians(a*360/(12-2*z if z>1 else 12)+15*z))>-0.35]) | hairy()
+beard = join(bearded(0.063,0.78), both(tube(spline([(0.003,-0.1125,1.6935),(0.026,-0.1080,1.6915),(0.046,-0.0920,1.6700)],3),[0.0058,0.0068,0.0070,0.0068,0.0060,0.0050,0.0040],segs=8))) | hairy()
+wreath = join([sphere(1,segs=few(7,4),rings=few(6,3)) | scale(few(0.0075,0.012),few(0.0035,0.007),few(0.021,0.032)) | rot(20,0,52*(1-2*(k%2))) | rot(0,(1 if a<180 else -1)*58,0) | move(0,-0.118,0) | rot(0,0,a) | move(0,0.010,1.806+0.008*(k%2)) for k in range(0,26,few(1,2)) for a in [180+(k-12.5)*12.6]]+[torus(0.110,0.0035,segs=30,rings=5) | scale(0.96,1.05,1) | move(0,0.010,1.806)]) | hd() | mat("leaf", color="#7d9a55", roughness=0.7)
+_T = [(0.52,0.234,0.182,0),(0.545,0.2328,0.1799,0),(0.576,0.2312,0.1773,0),(0.615,0.2293,0.1741,0),(0.64,0.228,0.172,0),(0.8,0.216,0.152,0),(0.93,0.202,0.138,0),(1.02,0.166,0.12,0),(1.08,0.174,0.128,0),(1.18,0.178,0.128,-0.002),(1.3,0.194,0.138,-0.006),(1.41,0.19,0.134,0),(1.475,0.134,0.102,0.007)]
+tunic = join(pleated(_T,0.0040,16,64), sleeves([0.028,0.077,0.084,0.086])) | bind(p, _all+["arm_l","arm_r"]) | linen("#fbf7ee")
+garment = both(tube([(0.080,0,0.93),(0.092,-0.004,0.74),(0.100,-0.006,0.58)],[0.085,0.088,0.084],segs=14)) | bind(p, _low) | linen("#e6decb")
+skin_legs = both(tube([(0.106,-0.004,0.70),(0.106,-0.006,0.52),(0.103,0.004,0.38),(0.100,0.012,0.28),(0.099,0.006,0.16)],[0.080,0.062,0.058,0.055,0.044],segs=16)) | bind(p, ["thigh_l","shin_l","thigh_r","shin_r"]) | mat("skin", color=skin_c, roughness=0.5)
+hem = join(band(_T,0.525,0.540,0.010,64), band(_T,0.612,0.624,0.010,64)) | bind(p, _low) | linen("#28639c")
+key = waves(_T,0.576,0.026,0.020,64) | bind(p, _low) | linen("#28639c")
+sash = loft([hoop(_T,z,o,32) for z,o in ((1.028,0.004),(1.032,0.013),(1.062,0.013),(1.066,0.004))]) | bind(p, "hips") | mat("leather", color="#9a5f35", roughness=0.7)
+buckle = torus(0.017,0.0055,segs=16,rings=7) | rot(90,0,0) | move(0,-0.144,1.047) | bind(p, "hips") | mat("bronze", color="#c98f45", metallic=0.7, roughness=0.35)
+# the cloak: over the left shoulder, across the back, round the right hip
+_c = spline([(0.150,-0.170,0.74),(0.150,-0.168,1.00),(0.146,-0.160,1.24),(0.136,-0.100,1.465),(0.128,0.0,1.518),(0.118,0.112,1.465),(0.080,0.166,1.26),(0.040,0.172,1.02),(0.020,0.196,0.74)],4)
+cloak = sheet(rows=[[(q[0]+v*(0.052+0.020*abs(i-16)/16),q[1]-(0.007 if q[1]<0 else -0.007)*cos(3*pi*v),q[2]-0.010*v) for v in [k/8 for k in range(-8,9,few(1,4))]] for i,q in zip(range(len(_c)),_c)], t=0.010) | bind(p, _all) | cloth(sash_c)
+edge = join([strip([(q[0]+s*(0.047+0.020*abs(i-16)/16),q[1]-(0.014 if q[1]<0 else -0.014),q[2]-0.010*s) for i,q in zip(range(len(_c)),_c) if i%few(1,2)==0],0.007,(1,0,0),0.008) for s in (-1,1)]) | bind(p, _all) | linen("#f3e2b2")
+brooch = join(cyl(0.021,0.010,segs=18,axis=y) | move(0.128,-0.142,1.428), sphere(0.010,segs=10,rings=8,at=(0.128,-0.148,1.428))) | bind(p, "chest") | mat("bronze", color="#c98f45", metallic=0.7, roughness=0.35)
+sandal = sandals("#8a5630")

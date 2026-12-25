@@ -1,0 +1,29 @@
+# Shared pieces of Djolimara, the City of Clay: smooth leaning walls, buttresses with rounded tips, bundles of palm beams, indigo and gold.
+#include dh
+def banco(m,c=(0.79,0.55,0.36)) = m | smooth(50) | mat("dj_clay",color=c,roughness=0.98)
+def pale(m,a=180) = m | smooth(a) | mat("dj_pale",color=(0.96,0.87,0.70),roughness=0.95)
+def ochre(m) = m | smooth(50) | mat("dj_ochre",color=(0.62,0.27,0.13),roughness=0.95)
+def indigo(m) = m | smooth(50) | mat("dj_indigo",color=(0.09,0.13,0.38),roughness=0.9)
+def palm(m) = m | smooth(75) | mat("dj_palm",color=(0.33,0.20,0.12),roughness=0.9)
+def carved(m) = m | smooth(35) | mat("dj_wood",color=(0.47,0.27,0.14),roughness=0.8)
+def gold(m) = m | smooth(50) | mat("dj_gold",color=(0.98,0.74,0.24),metallic=0.55,roughness=0.32)
+# a leaning clay body: foot (w0,d0), head (w1,d1), a little hollow in the middle like a wall shaped by hand
+def body(w0,d0,w1,d1,z0,h,r=0.5,m=3) = loft([(z0+h*u,rq(w0+(w1-w0)*(u+0.25*u*(1-u)),d0+(d1-d0)*(u+0.25*u*(1-u)),r,m)) for u in (0,0.33,0.66,1)])
+# a buttress from (x0,y0,z0) to (x1,y1,z1), r at the foot, k*r at the shoulder, with a rounded tip above it
+def butt(x0,y0,z0,x1,y1,z1,r,k=0.55,s=9) = tube([(x0+(x1-x0)*u,y0+(y1-y0)*u,z0+(z1-z0)*u) for u in (0,0.45,0.86,0.93,1)]+[(x1,y1,z1+r*0.55),(x1,y1,z1+r*0.95)],[r,r*(k+0.30),r*k,r*k*1.22,r*k*1.0,r*k*0.62,r*k*0.12],segs=s)
+# n beams in a row from x0 to x1 at height z, out from the wall y by l
+def beams(x0,x1,y,z,n,l=0.6,r=0.09) = join([cyl(r,l+0.35,segs=5,axis="y") | move(x0+(x1-x0)*i/max(1,n-1),y-l/2+0.17,z) for i in range(n)])
+# patterns like those of mud-dyed cloth: a zigzag band, a chain of diamonds, a kora, an open book
+def zig(x0,x1,z,h,n,t=0.09) = flat([(x0+(x1-x0)*i/n,z+h*(i%2)) for i in range(n+1)]+[(x0+(x1-x0)*(n-i)/n,z+h*((n-i)%2)+t) for i in range(n+1)])
+def dia(w,h) = flat([(-w/2,0),(0,-h/2),(w/2,0),(0,h/2)])
+def dias(x0,x1,z,n,w,h) = join([dia(w,h) | move(x0+(x1-x0)*i/max(1,n-1),0,z) for i in range(n)])
+def disc(r,n=14) = flat([(r*cos(2*pi*i/n),r*sin(2*pi*i/n)) for i in range(n)])
+def leafn(w,h,c=0.08) = join([flat([(0.02*w,0),(w,c*h),(w,h),(0.02*w,h*(1-c))]), flat([(-0.02*w,0),(-0.02*w,h*(1-c)),(-w,h),(-w,c*h)])])
+# a calabash bowl
+def cala(r,x,y,z,n=12) = revolve([(0,0),(r*0.55,r*0.10),(r*0.95,r*0.48),(r,r*0.78),(r*0.9,r*0.78),(r*0.5,r*0.25),(0,r*0.2)],segs=n) | move(x,y,z)
+# a doorway with soft upper corners, flat on y = 0 with its back toward +y; its heavy frame; a wooden lattice; a carved door leaf hung at x = 0
+def gq(w,h) = [(-w/2,0),(w/2,0),(w*0.47,h*0.88),(w*0.40,h*0.96),(w*0.26,h),(-w*0.26,h),(-w*0.40,h*0.96),(-w*0.47,h*0.88)]
+def gate(w,h,t) = extrude2d(gq(w,h),t) | rot(90,0,0) | move(0,t,0)
+def gatef(w,h,r) = tube([(x,0,z) for (x,z) in [gq(w,h)[k] for k in (1,2,3,4,5,6,7,0)]],r,segs=5)
+def latt(w,h,r=0.07) = join([gatef(w,h,r)]+[box(0.05,0.05,h*0.97,z0=0) | move(x*w,0.02,0) for x in (-0.22,0,0.22)]+[box(w*0.96,0.05,0.05) | move(0,0.02,h*u) for u in (0.25,0.5,0.75)])
+def leaf_d(w,h,s) = join([box(w,0.08,h,z0=0) | move(s*w/2,0,0)]+[box(w*0.80,0.05,0.07) | move(s*w/2,-0.06,h*u) for u in (0.06,0.36,0.66,0.94)]+[flat([(-0.14*w,0),(0,-0.10*h),(0.14*w,0),(0,0.10*h)],0.05) | move(s*w/2,-0.04,h*u) for u in (0.21,0.51,0.80)])

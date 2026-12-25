@@ -524,7 +524,7 @@ json.dump({"arms": ARMS, "mortals": MORTALS}, open(f"{R}/arms.json", "w"), inden
 cast_file = os.path.join(R, "..", "tools", "voice_cast.json"); V0 = json.load(open(cast_file)); cast = V0["cast"]
 like = lambda a, b: cast.setdefault(a, {**cast[b]})
 for f in forms: like(f, P)
-like("vishvarupa", P); like(W2, P); like("ritambhara", "amma"); like("vriddha", "devan"); like("unmesha", "devan"); cast.setdefault("anapaya", {**cast["meera"], "tag": "[tender]", "pitch": 1.03}); cast.setdefault("narrator_b", {**cast["meera"], "tag": "[warm]", "pitch": 1}); like("teacher", "devan"); like("city_king", "raja")
+like("vishvarupa", P); like(W2, P); like("ritambhara", "amma"); like("vriddha", "devan"); like("unmesha", "devan"); cast.setdefault("shore_f", {**cast["meera"], "tag": "[warmly]", "pitch": 0.98}); cast.setdefault("shore_m", {**cast["raghu"], "tag": "[warmly]", "pitch": 1}); cast.setdefault("anapaya", {**cast["meera"], "tag": "[tender]", "pitch": 1.03}); cast.setdefault("narrator_b", {**cast["meera"], "tag": "[warm]", "pitch": 1}); like("teacher", "devan"); like("city_king", "raja")
 for i, q in who.items():
     like(i, q["model"] if q["model"] != "deva" else ("gardener" if i in ("vanika", "madhu", "usha", "rani", "megha") else "gatekeeper"))
 old = V0["lines"]; new = {k: v for k, v in old.items() if not k.startswith(("li_", "su_", "dv_", "dn_", "dd_", "an_", "need_", "after_", "grief_", "thanks_", "vi_"))}
@@ -533,6 +533,8 @@ for c, v in story["cutscenes"].items():
         for sh in v["shots"]:
             for l in sh.get("lines", []):
                 if l["speaker"] != "sumati": new[l["id"]] = {"speaker": "narrator_b" if l["speaker"] == "narrator" else l["speaker"], "text": l["text"]}      # Sumati speaks with her hands; these scenes have a second narrator
+from shores import SHORES
+for sh in SHORES: new["sh_" + sh["id"]] = {"speaker": "shore_" + sh["voice"], "text": sh["says"]}      # what is said on the six shores
 new["an_hold"] = {"speaker": A, "text": "Not yet, my love. I am holding it."}      # in a battle, when the light goes out
 V0["lines"] = new; json.dump(V0, open(cast_file, "w"), indent=1, ensure_ascii=False)
 print(len(new), "spoken lines;", sum(not os.path.exists(os.path.join(R, "..", "assets/audio/voice", k + ".ogg")) for k in new), "not recorded")

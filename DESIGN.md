@@ -42,6 +42,12 @@ the ground shader cuts it out, `settle()` keeps feet out of it, bridges are rect
 and the small lights pass under the bridges. A further kingdom needs its JSON, a class for what is special, and a line in `Game.towns`,
 `TOWN_KEYS` and `main.kingdom()`.
 
+Beyond its sea lie the six shores (`tools/shores.py`, `shore.gd`), island towns of invented peoples inspired by real civilizations. Rules:
+no copied monument, no idol, no caricature; the sayings are our own paraphrases and name the text that they follow; the history of each has one
+kind stranger without a name, and nobody there ever learns who it was. They add no realm (all of it is Earth) and do not count for the
+kingdom's three tasks, so the story does not wait for them. A shore's detail is drawn only from nearby; its light is seen from everywhere.
+The crowd hands the graphics card only the people in view (`crowd.gd`).
+
 ## The kingdom of grain
 Dhanyapura (battles 7 to 9): `data/fields.json` (written by `tools/write_fields.py`), `fields.gd` (`FieldsKingdom extends Kingdom`), `Game.town` 2,
 saved as `fields`. The plough goes ahead of him and lays the furrow in slots along his way; a garden has twelve parts, each green when he has

@@ -1,0 +1,10 @@
+# A paper lantern of Yunshui on a bent pole, unlit; its light place, in the open heart of the lantern, is at 2.55 m where the game adds the flame
+#include yu
+foot_ = granite(join([cyl(0.30,0.14,segs=8,z0=0), cyl(0.21,0.16,segs=8,z0=0.14)]))
+pole_ = walnut_(join([tube([(0,0,0.2),(-0.10,0,0.9),(-0.34,0,1.7),(-0.46,0,2.4),(-0.40,0,2.95),(-0.20,0,3.20),(0,0,3.22),(0.10,0,3.14)],[0.062,0.055,0.050,0.045,0.040,0.034,0.028,0.020],segs=7), tube([(0,0,3.21),(0,0,2.98)],0.012,segs=4)]))
+band_ = lac(join([tube([(-0.027,0,0.42),(-0.04,0,0.52)],0.072,segs=7),tube([(-0.445,0,2.30),(-0.46,0,2.40)],0.060,segs=7)]))
+# the lantern: ribs all round, paper on the shoulders and the foot, open at the heart
+def rr(z) = 0.10+0.19*sqrt(max(0,1-((z-2.55)/0.31)**2))
+ribs_ = lac(join([tube([(rr(z)*cos(a),rr(z)*sin(a),z) for z in (2.25,2.35,2.47,2.63,2.75,2.85)],0.011,segs=3) for a in [2*pi*i/6 for i in range(6)]])) | smooth(180)
+paper_ = paper(join([revolve([(rr(z),z) for z in (2.25,2.31,2.38)]+[(rr(z)-0.012,z) for z in (2.38,2.31,2.25)]+[(rr(2.25),2.25)],segs=10),revolve([(rr(z),z) for z in (2.72,2.79,2.85)]+[(rr(z)-0.012,z) for z in (2.85,2.79,2.72)]+[(rr(2.72),2.72)],segs=10)]))
+gold_ = gilt(join([cyl(0.125,0.05,segs=10,z0=2.85),cone(0.12,0.03,0.09,segs=10) | move(0,0,2.94),cyl(0.125,0.05,segs=10,z0=2.20),cone(0.05,0.02,0.24,segs=5) | move(0,0,2.06),sphere(0.035,segs=6,rings=4) | move(0,0,2.18)]))

@@ -129,6 +129,8 @@ func kingdom(at := Vector3.INF, dance := false) -> void:
 		k.player.control = false
 		Game.kingdom.night = on
 		kingdom(k.v3(k.K.night_from if on else k.K.day_from), on and dancing and not Game.kingdom.fest))
+	if k is RiverKingdom:
+		(k as RiverKingdom).sea_music.connect(func() -> void: _town_music(k))
 	k.darshan_wanted.connect(func() -> void:      # the one who was ripe for it sees him as he is, and no one else does
 		k.player.control = false
 		Game.music("")

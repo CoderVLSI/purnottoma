@@ -1,0 +1,7 @@
+# A street light of Atlanco: a painted stone brazier on a stepped post, marigolds at its foot. Unlit; the fire comes at 2.55 m
+#include at
+rock_ = rock(join([lean(0.42,-0.42,0.42,0,0.22,0.05), lean(0.31,-0.31,0.31,0.22,0.42,0.03)]+[sphere(0.10,segs=6,rings=4) | move(0.13*cos(i*1.57),0.13*sin(i*1.57),2.45) for i in range(4)]+[cyl(0.27,0.06,segs=10,z0=2.42)]))
+lime_ = lime(join([lean(0.17,-0.17,0.17,0.42,1.72,0.02), bx(-0.24,0.24,-0.24,0.24,1.72,1.80), bx(-0.21,0.21,-0.21,0.21,1.12,1.20)]))
+red_ = red(join([bx(-0.19,0.19,-0.19,0.19,0.42,0.74), revolve([(0,1.80),(0.24,1.80),(0.15,2.0),(0.18,2.10),(0.33,2.36),(0.34,2.50),(0.28,2.50),(0.25,2.40),(0,2.38)],segs=12)]))
+turq_ = turq(join([torus(0.345,0.03,segs=12,rings=3,at=(0,0,2.47)), torus(0.165,0.035,segs=10,rings=3,at=(0,0,2.03))]+[disc(0.105,8,0.03) | move(0,-0.155,1.46) | rot(0,0,a) for a in (0,90,180,270)]))
+gold_ = gold(join([head(0.355*cos(i*0.785+0.39),0.355*sin(i*0.785+0.39),0.21,0.075) for i in range(8) if i%2]+[petals(0.05,5,0.045) | move(0,-0.155,1.46) | rot(0,0,a) for a in (0,90,180,270)]))

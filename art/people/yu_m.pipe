@@ -1,0 +1,35 @@
+# A tea merchant and poet of Yunshui, the Cloud Water Town: a long celadon robe, crossed white collar, a soft black gauze cap.
+skin_c = "#dcae86"
+cloth_c = "#4f8078"
+sash_c = "#2f3f52"
+gold_c = "#d2b06a"
+hair_c = "#17131a"
+lip_c = "#b0695a"
+eye_c = "#2e1d14"
+crown_n = 0
+hair_len = 0
+_w = 2
+bulk = 0.94
+#--- parts
+#include folk
+skin_body = under_long()
+skin_arms = wrists()
+eyes = both(sphere(0.0165,segs=few(18,8),rings=few(12,5)) | scale(1.25,0.45,0.56) | rot(0,-9,0) | move(0.037,-0.0935,1.7325)) | hd() | mat("eye_white", color="#fbf7ec", roughness=0.2)
+brows = hairy(brow(0.002,1.0))
+hair = join(cap(0.111), sphere(0.040,segs=16,rings=12,at=(0,0.045,1.872)), both(tube([(0.093,-0.012,1.775),(0.092,-0.022,1.735)],[0.004,0.003],segs=7))) | hairy()
+hat = join(loft([ring(1.803,0.104,0.114,0.012,30), ring(1.835,0.103,0.112,0.014,30), ring(1.868,0.096,0.104,0.018,30), ring(1.888,0.070,0.078,0.022,30)]), loft([ring(1.86,0.072,0.050,0.056,24), ring(1.915,0.070,0.046,0.058,24), ring(1.930,0.052,0.032,0.058,24)]), torus(0.105,0.008,segs=34,rings=7) | scale(1.0,1.09,1.6) | move(0,0.012,1.808), both(strip([(0.030+0.050*v,0.122+0.030*sin(pi*v),1.830-0.26*v) for v in [i/7 for i in range(8)]],0.015,(1,0,0),0.006))) | hd() | mat("gauze", color="#23212b", roughness=0.7)
+_R = [(0.13,0.226,0.186,0),(0.185,0.2231,0.1819,0),(0.4,0.212,0.166,0),(0.7,0.202,0.146,0),(0.92,0.186,0.128,0),(1.05,0.16,0.118,0),(1.16,0.158,0.116,0),(1.3,0.186,0.134,-0.004),(1.41,0.186,0.132,0),(1.48,0.126,0.098,0.007),(1.515,0.08,0.074,0.01)]
+robe = join(gown(_R,48), sleeves([0.028,0.074,0.082,0.080,0.080,0.084,0.092])) | bind(p, _all+["arm_l","arm_r","forearm_l","forearm_r"]) | cloth(cloth_c)
+garment = both(tube([(0.085,0,0.90),(0.100,0,0.55),(0.100,0.004,0.22)],[0.095,0.085,0.070],segs=10)) | bind(p, _low) | cloth(cloth_c)
+_cl = spline([(0.080,0.040,1.536),(0.074,-0.040,1.522),(0.040,-0.112,1.462),(-0.020,-0.139,1.370),(-0.086,-0.134,1.250),(-0.134,-0.094,1.110)],4)
+collar_w = join(strip([(q[0]*0.94,q[1]-0.001,q[2]+0.010) for q in _cl],0.016,(0.9,-0.1,0.6),0.012), strip([(-q[0]*0.94,q[1]+0.004,q[2]+0.010) for q in [_cl[i] for i in range(14)]],0.016,(-0.9,-0.1,0.6),0.012)) | bind(p, ["spine","chest","neck"]) | linen("#faf7ee")
+collar = join(strip([(q[0]-0.016,q[1]-0.004,q[2]-0.014) for q in _cl],0.021,(0.9,-0.1,0.6),0.012), strip([(-q[0]+0.016,q[1]+0.002,q[2]-0.014) for q in [_cl[i] for i in range(14)]],0.021,(-0.9,-0.1,0.6),0.012)) | bind(p, ["spine","chest","neck"]) | linen("#2c4450")
+slit = band(_R,0.135,0.185,0.007) | bind(p, _low) | linen("#2c4450")
+cuff_ = both(tube([(0.505,-0.007,1.133),(0.545,-0.013,1.080)],[0.093,0.097],segs=14)) | bind(p, ["forearm_l","forearm_r"]) | linen("#2c4450")
+under = both(tube([(0.530,-0.011,1.10),(0.552,-0.014,1.071)],[0.066,0.066],segs=12)) | bind(p, ["forearm_l","forearm_r"]) | linen("#faf7ee")
+girdle = band([(0.99,0.172,0.123,0),(1.10,0.160,0.117,0)],1.012,1.072,0.010) | bind(p, "hips") | linen(sash_c)
+sash = join([strip([(0.030+0.020*s+0.012*s*v,-0.132-0.050*v,1.04-(0.60+0.06*s)*v) for v in [i/9 for i in range(10)]],0.013,(1,0,0),0.008) for s in (-1,1)]) | bind(p, _low) | linen(sash_c)
+jade = join(torus(0.024,0.009,segs=20,rings=8) | rot(90,0,0) | move(-0.085,-0.152,0.900), tube([(-0.085,-0.135,1.02),(-0.085,-0.152,0.924)],0.0035,segs=5)) | bind(p, _low) | mat("jade", color="#9cc9a4", roughness=0.25)
+tassel = cone(0.012,0.006,0.085) | move(-0.085,-0.156,0.832) | bind(p, _low) | mat("silk", color="#b8412f", roughness=0.7)
+skin_feet = shoes("#25232c",0.12)
+soles = both(tube([(0.10,0.055,0.010),(0.103,-0.09,0.010),(0.105,-0.180,0.010)],[0.046,0.048,0.034],segs=12) | scale(1,1,0.4) | move(0,0,0.004)) | bind(p, ["foot_l","toes_l","foot_r","toes_r"]) | linen("#f2eee2")

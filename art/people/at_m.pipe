@@ -1,0 +1,42 @@
+# A gardener-poet of Atlanco, the Lake of Gardens: a white cloak knotted on the shoulder with a border of flowers, jade at ears and neck, a band of green feathers.
+skin_c = "#a5683f"
+cloth_c = "#f7f2e6"
+sash_c = "#c03a2c"
+gold_c = "#e0b04a"
+hair_c = "#14100f"
+lip_c = "#8f4a38"
+eye_c = "#2a1a10"
+crown_n = 0
+hair_len = 0
+_w = 2
+bulk = 1.0
+#--- parts
+#include folk
+brows = hairy(brow(0.001,1.1))
+_wr = [[((0.093+0.014*sqrt(v))*sin(a),0.010+(0.103+0.012*sqrt(v))*cos(a),1.790-0.150*v) for a in [radians(d) for d in range(-106,107,8)]] for v in [i/5 for i in range(6)]]
+hair = join(cap(0.114), sheet(rows=_wr, t=0.020), sheet(rows=[[(0.092*sin(a),-0.004-0.107*cos(a),1.810-0.030*v) for a in [radians(d) for d in range(-60,61,12)]] for v in (0,0.5,1)], t=0.012)) | hairy()
+fillet = torus(0.106,0.0085,segs=34,rings=7) | scale(0.97,1.06,1.8) | move(0,0.006,1.818) | hd() | linen("#c03a2c")
+feathers = join([sheet(rows=[[(u*0.0125*sin(pi*clamp(v*0.86+0.12,0,1))**0.6,0.012*u*u-0.030*v*v,0.125*L*v) for u in (-1,0,1)] for v in [i/6 for i in range(7)]], t=0.005) | rot(-20,10*k,0) | rot(0,0,62+k*13) | move(0.088-0.013*abs(k)*0.5,0.012+0.020*k,1.812) for k,L in zip((-2,-1,0,1,2),(0.72,0.9,1.08,0.95,0.78))]) | hd() | mat("quetzal", color="#1f8f66", roughness=0.5)
+plume = few(join([sheet(rows=[[(u*0.0085*sin(pi*clamp(v*0.86+0.12,0,1))**0.6,-0.022*v*v-0.006,0.062*v) for u in (-1,0,1)] for v in [i/4 for i in range(5)]], t=0.005) | rot(-20,10*k,0) | rot(0,0,62+k*13) | move(0.092,0.012+0.020*k,1.812) for k in (-1.5,-0.5,0.5,1.5)]), nil()) | hd() | mat("macaw", color="#d8452f", roughness=0.5)
+ears = both(join(cyl(0.0135,0.014,segs=16,axis=x) | move(0.098,-0.014,1.700), sphere(0.0070,segs=9,rings=7,at=(0.106,-0.014,1.700)))) | hd() | mat("jade", color="#3aa886", roughness=0.25)
+_T = [(0.6,0.226,0.168,0),(0.63,0.2239,0.1647,0),(0.665,0.2214,0.1608,0),(0.8,0.212,0.146,0),(0.95,0.198,0.134,0),(1.04,0.16,0.118,0),(1.14,0.16,0.118,0),(1.3,0.19,0.136,-0.004),(1.41,0.188,0.132,0),(1.475,0.132,0.1,0.007)]
+tunic = join(gown(_T,48), sleeves([0.028,0.074,0.081,0.080])) | bind(p, _all+["arm_l","arm_r"]) | linen("#fbf7ec")
+garment = both(tube([(0.080,0,0.93),(0.092,-0.004,0.74),(0.100,-0.006,0.64)],[0.085,0.088,0.084],segs=14)) | bind(p, _low) | linen("#e6decb")
+skin_legs = both(tube([(0.106,-0.004,0.72),(0.106,-0.006,0.52),(0.103,0.004,0.38),(0.100,0.012,0.28),(0.099,0.006,0.16)],[0.080,0.062,0.058,0.055,0.044],segs=16)) | bind(p, ["thigh_l","shin_l","thigh_r","shin_r"]) | mat("skin", color=skin_c, roughness=0.5)
+hem = band(_T,0.605,0.665,0.006) | bind(p, _low) | linen("#c03a2c")
+hem_b = both(tube([(0.283,0.002,1.392),(0.306,0.003,1.373)],[0.0825,0.0835],segs=16)) | bind(p, ["arm_l","arm_r"]) | linen("#c03a2c")
+steps = peaks(_T,0.636,0.022) | bind(p, _low) | linen("#f5d36a")
+girdle = band([(0.99,0.178,0.127,0),(1.09,0.160,0.118,0)],1.008,1.070,0.011) | bind(p, _low) | cloth(sash_c)
+sash = sheet(rows=[[(x*(0.046+0.014*v),-0.146-0.044*v,1.03-0.50*v) for x in (-1,-0.5,0,0.5,1)] for v in [i/8 for i in range(9)]], t=0.010) | bind(p, _low) | cloth(sash_c)
+sash_b = sheet(rows=[[(x*(0.046+0.014*v),-0.146-0.044*v-(0.007 if i==6 or i==8 else -0.004),1.03-0.50*v) for x in (-1,-0.5,0,0.5,1)] for i,v in zip(range(9),[i/8 for i in range(9)])], t=0.008) | bind(p, _low) | linen("#2f9c93")
+# the cloak: knotted on the right shoulder, falling round the back and the left side
+_ck = [[((0.150+0.100*v+0.008*cos(9*a)*v)*sin(a)*(1+0.10*v),0.012+(0.118+0.075*v+0.008*cos(9*a)*v)*cos(a),1.512-0.055*sin(a)**2*(1 if v<0.01 else 0)-0.90*v-0.010*v*cos(a)) for a in [radians(-78+156*i/26) for i in range(27)]] for v in (0,0.06,0.16,0.3,0.45,0.6,0.75,0.88,0.94,1)]
+cloak = sheet(rows=_ck, t=0.010) | bind(p, _all) | linen("#fdf9ef")
+def _cb(i0, i1) = sheet(rows=[[(1.022*q[0],1.022*q[1]+0.006*cos(radians(-78+156*j/26)),q[2]) for j,q in zip(range(27),_ck[i])] for i in range(i0,i1+1)], t=0.012)
+def _cp2(v, d, o) = ((0.150+0.100*v+0.008*cos(9*radians(d))*v+o)*sin(radians(d))*(1+0.10*v),0.012+(0.118+0.075*v+0.008*cos(9*radians(d))*v+o)*cos(radians(d)),1.512-0.90*v-0.010*v*cos(radians(d)))
+border = join(_cb(7,9), both(sheet(rows=[[_cp2(0.06+0.94*i/12,d,0.006) for d in (70,74,78)] for i in range(13)], t=0.012))) | bind(p, _all) | linen("#c03a2c")
+flowers = few(sheet(rows=[[((1.055 if i==8 and j%3==1 else 0.955)*q[0],(1.055 if i==8 and j%3==1 else 0.955)*q[1]+0.006*cos(radians(-78+6*j)),q[2]) for j,q in zip(range(27),_ck[i])] for i in range(len(_ck))], t=0.006), nil()) | bind(p, _all) | linen("#f5a72e")
+knot = join(tube(spline([(0.140,0.030,1.512),(0.120,-0.050,1.522),(0.060,-0.110,1.476),(-0.010,-0.140,1.425),(-0.080,-0.120,1.468),(-0.130,-0.040,1.526),(-0.146,0.040,1.512)],few(4,2)),0.017,segs=few(9,5)), sphere(0.030,segs=14,rings=10) | scale(1.1,0.8,1) | move(-0.012,-0.148,1.424), strip([(-0.026-0.030*v,-0.156-0.004*v,1.42-0.12*v) for v in [i/4 for i in range(5)]],0.014,(1,0,0.2),0.010), strip([(0.004+0.022*v,-0.156-0.004*v,1.42-0.10*v) for v in [i/4 for i in range(5)]],0.014,(1,0,-0.2),0.010)) | bind(p, ["chest"]) | linen("#fdf9ef")
+beads = few(join([sphere(0.0105,segs=9,rings=7,at=_cp(0.45,2*pi*i/30)) for i in range(30)]), cord(0.45,0.0125)) | bind(p, "chest") | mat("jade", color="#3aa886", roughness=0.25)
+bracelets = cuffs((0.525,-0.010,1.106),-37,0.041,0.040) | bind(p, ["forearm_l","forearm_r"]) | mat("gilt", color=gold_c, metallic=0.6, roughness=0.35)
+sandal = sandals("#c08a4a")

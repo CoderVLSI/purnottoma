@@ -28,9 +28,15 @@ From Vaikuntha he goes out to protect Earth and the devas, and awakens twenty-fo
   the history, and the three forms that came for its people each have a peaceful task: lamps to light, trees to plant, hidden children to bring
   home. Then the queen calls the Night of Lamps
 - **A second kingdom, on the water:** Nadipura, the City of Ferries, by the sea of battles 4 to 6: canals and bridges, houses on stilts, a
-  market on the great bridge, a lighthouse, a hall under an upturned ship, and more than a hundred and eighty people (fewer on a phone).
+  market on the great bridge, a lighthouse, a hall under an upturned ship, a harbour quarter built by guests from over the sea, and more
+  than three hundred and fifty people (fewer on a phone).
   Its three tasks belong to the three forms that came for its people: ferry the last passengers across, stand still until a drowned
   voice can be heard, bring sweet rain to the cisterns. Then Tarini, the Steerswoman, calls the Night of Small Boats
+- **Six shores of other peoples:** take the oar at the pier of Nadipura, and row out over the open sea to six island towns, each with its own
+  houses, trees, clothes, music and words: Kemaru (after the old Nile), Yunshui (after Song China), Leukanthe (after the Aegean), Djolimara
+  (after the Mande lands on the Niger), Atlanco (after old Mexico) and Hrafnvik (after the Norse north). They are invented places, on the same
+  Earth. The river has carried something away from each. Bring it back, light the great light, and hear a saying of that people, in our own
+  words. Every shore remembers a stranger who once helped and left no name
 - **A third kingdom, of grain:** Dhanyapura, the City of One Table, among the fields of battles 7 to 9: clay granaries, a windmill, the
   First Pot, and one long table at which nobody eats alone. The earth goes from cracked to ploughed to green to gold. Three tasks: walk
   four fields with the plough, bring five gardens to life by walking round them, and sit down and breathe with the sick. Then Kedar, who
@@ -46,6 +52,8 @@ From Vaikuntha he goes out to protect Earth and the devas, and awakens twenty-fo
 ![Vanapura, the forest kingdom](docs/vanapura.png)
 
 ![Nadipura, the river kingdom](docs/nadipura.png)
+
+![The six shores](docs/shores.png)
 
 ![Dhanyapura, the kingdom of grain, at the Long Table](docs/dhanyapura.png)
 

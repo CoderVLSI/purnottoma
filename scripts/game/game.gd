@@ -225,7 +225,7 @@ func restore(d: Dictionary) -> void:
 		if k is Dictionary:
 			for i: String in ["seen", "night", "fest", "beheld"]:
 				into[i] = bool(k.get(i, false))
-			for t: Dictionary in towns[w].deeds:
+			for t: Dictionary in towns[w].deeds + towns[w].get("extras", []):
 				for i: Variant in k.get(t.id, []):
 					if int(i) >= 0 and int(i) < int(t.total) and not (into[t.id] as Array).has(int(i)):
 						(into[t.id] as Array).append(int(i))
@@ -233,7 +233,7 @@ func restore(d: Dictionary) -> void:
 
 func _new_kingdom(w := town) -> Dictionary:
 	var k := {"seen": false, "night": false, "fest": false, "beheld": false}
-	for t: Dictionary in towns[w].deeds:
+	for t: Dictionary in towns[w].deeds + towns[w].get("extras", []):
 		k[t.id] = []
 	return k
 

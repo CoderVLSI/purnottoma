@@ -1,0 +1,21 @@
+# A tea and silk stall of Yunshui, 3 m wide, under a little tiled roof; counter toward -y
+#include yu
+def pan(y0,z0,y1,z1,w,n,s) = sheet(rows=[[((-w/2+w*c/n),s*(y0+(y1-y0)*u),z0+(z1-z0)*(1-(1-u)**1.5)+0.045*(c%2)+0.16*abs(2*c/n-1)**5*(1-u)) for c in range(n+1)] for u in (0,0.5,1)],t=0.05)
+roof_ = slate(join([pan(1.25,2.32,0,2.95,3.5,14,s) for s in (-1,1)]))
+ridge_ = ridgy(tube([(-1.85,0,3.12),(-1.6,0,3.0),(0,0,2.99),(1.6,0,3.0),(1.85,0,3.12)],0.065,segs=5))
+post_ = lac(join([pil(0.06,h,x,y,0,6) for x in (-1.4,1.4) for (y,h) in ((-0.92,2.42),(0.95,2.42))]+[box(3.1,0.09,0.12) | move(0,y,2.36) for y in (-0.92,0.95)]+[box(0.09,1.9,0.12) | move(x,0,2.36) for x in (-1.4,1.4)]))
+top_ = walnut_(join([box(3.0,1.0,0.08) | move(0,-0.55,0.86), box(2.8,0.75,0.70,z0=0.12) | move(0,-0.52,0), box(2.7,0.45,0.06) | move(0,0.75,0.75), box(2.7,0.45,0.06) | move(0,0.75,1.40)]+[box(0.07,0.45,1.42,z0=0) | move(x,0.75,0) for x in (-1.32,0,1.32)]))
+lat_ = thin(jade(join([lat(1.25,0.56,6,3) | move(x,-0.93,0.20) for x in (-0.68,0.68)])))
+silkA_ = silk(join([cyl(0.10,0.80,segs=8,axis=y) | move(0.42,-0.55,1.00),sheet(rows=[[(0.42+0.30*(u-0.5),-0.93-0.17*min(1,v*8)-0.02*sin(5*u+v),1.09-v) for u in (0,0.33,0.66,1)] for v in (0,0.125,0.62)],t=0.02),cyl(0.09,0.42,segs=8,axis=y) | move(-1.1,0.75,0.87),cyl(0.09,0.42,segs=8,axis=y) | move(-0.44,0.75,0.87)]),(0.84,0.16,0.22),"yu_silk1")
+silkB_ = silk(join([cyl(0.10,0.80,segs=8,axis=y) | move(0.78,-0.55,1.00),sheet(rows=[[(0.78+0.30*(u-0.5),-0.93-0.17*min(1,v*8)-0.02*sin(5*u+v),1.09-v) for u in (0,0.33,0.66,1)] for v in (0,0.125,0.52)],t=0.02),cyl(0.09,0.42,segs=8,axis=y) | move(-0.88,0.75,0.87)]),(0.18,0.55,0.62),"yu_silk2")
+silkC_ = silk(join([cyl(0.10,0.80,segs=8,axis=y) | move(1.14,-0.55,1.00),sheet(rows=[[(1.14+0.30*(u-0.5),-0.93-0.17*min(1,v*8)-0.02*sin(5*u+v),1.09-v) for u in (0,0.33,0.66,1)] for v in (0,0.125,0.58)],t=0.02),cyl(0.09,0.42,segs=8,axis=y) | move(-0.66,0.75,0.87),cyl(0.09,0.42,segs=8,axis=y) | move(-0.77,0.75,1.02)]),(0.95,0.72,0.30),"yu_silk3")
+def tin(k,x,y,z) = revolve([(0,0),(0.12,0),(0.15,0.06),(0.15,0.24),(0.08,0.29),(0.08,0.36),(0,0.37)],segs=8) | scale(k) | move(x,y,z)
+ware_ = silk(join([tin(1,0.35+0.33*i,0.75,1.43) for i in range(4)]+[tin(1,-1.1+0.33*i,0.75,1.43) for i in range(3)]+[revolve([(0,0),(0.09,0),(0.16,0.08),(0.13,0.17),(0.05,0.20),(0.03,0.25),(0,0.26)],segs=9) | move(-0.95,-0.62,0.90),tube([(-0.82,-0.62,0.97),(-0.72,-0.62,1.00),(-0.67,-0.62,1.08)],[0.03,0.022,0.016],segs=5),tube([(-1.07,-0.62,1.05),(-1.18,-0.62,1.04),(-1.17,-0.62,0.94),(-1.09,-0.62,0.94)],0.016,segs=4)]
+ +[revolve([(0,0),(0.03,0),(0.06,0.07),(0.045,0.07),(0,0.03)],segs=7) | move(x,y,0.90) for (x,y) in ((-0.62,-0.80),(-0.45,-0.72),(-0.60,-0.62))]),(0.93,0.95,0.95),"yu_porcelain")
+band_ = silk(join([cyl(0.153,0.06,segs=8) | move(0.35+0.33*i,0.75,1.58) for i in range(4)]+[cyl(0.153,0.06,segs=8) | move(-1.1+0.33*i,0.75,1.58) for i in range(3)]),(0.15,0.36,0.62),"yu_blueware")
+def bask(x,y,z,r) = revolve([(0,0),(r*0.8,0),(r,r*0.55),(r*0.9,r*0.55),(0,r*0.38)],segs=10) | move(x,y,z)
+bask_ = join([bask(-0.18,-0.62,0.9,0.22),bask(-1.05,-1.35,0,0.32),bask(0.0,-1.38,0,0.30)]) | smooth(50) | mat("yu_cane",color=(0.80,0.64,0.36),roughness=1)
+tea_ = leafy(join([revolve([(0,0.10),(0.14,0.06),(0.20,0),(0,0)],segs=8) | scale(k) | move(x,y,z) for (x,y,z,k) in ((-0.18,-0.62,0.98,1),(-1.05,-1.35,0.13,1.45))]),(0.34,0.46,0.20))
+fruit_ = bloom(join([sphere(0.08,segs=6,rings=4) | move(0.18*sqrt(i/7)*cos(2.4*i),-1.38+0.18*sqrt(i/7)*sin(2.4*i),0.20) for i in range(7)]),(0.96,0.52,0.12))
+lamp1_ = paper(join([lamp_(0.62,x,-1.12,2.28,8) for x in (-1.4,1.4)]))
+gold_ = gilt(join([caps(0.62,x,-1.12,2.28) for x in (-1.4,1.4)]))

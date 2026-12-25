@@ -25,6 +25,7 @@ var invulnerable := 0.0
 var haste := 1.0
 var ward := 0.0                 ## seconds of the adamant mirror left
 var control := true
+var aboard := false             ## he stands in a boat, which moves him
 var autopilot := false          ## for the automatic test
 var shake := 0.0
 
@@ -155,7 +156,7 @@ func _process(dt: float) -> void:
 		cam_yaw -= pad.x * 2.8 * dt * Game.sensitivity
 		cam_pitch = clampf(cam_pitch - pad.y * 2.0 * dt * Game.sensitivity, -1.1, 0.35)
 	var wish := Vector3.ZERO
-	if control:
+	if control and not aboard:
 		var i := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 		wish = Basis(Vector3.UP, cam_yaw) * Vector3(i.x, 0, i.y)
 		if autopilot:
@@ -212,7 +213,9 @@ func _camera(dt: float) -> void:
 	var near := clampf(arms.charge * 2.5, 0.0, 1.0)          # over the shoulder while the bow is drawn
 	_cam.fov = lerpf(_cam.fov, 62.0 - 14.0 * near, 1.0 - exp(-10.0 * dt))
 	var target := position + Vector3.UP * 1.75 * (big * 0.8 if big > 1.0 else 1.0)
-	var want := target + b * Vector3(0.55 + 0.45 * near, 0.35, (5.6 - 2.2 * near) * (big * 0.8 if big > 1.0 else 1.0))
+	if aboard:
+		target.y += 0.9
+	var want := target + b * Vector3(0.55 + 0.45 * near, 0.35, (5.6 - 2.2 * near + (4.4 if aboard else 0.0)) * (big * 0.8 if big > 1.0 else 1.0))
 	if big > 1.0:                   # the form of all forms is so large that he would hide his foe: look past his shoulder
 		want += Basis(Vector3.UP, cam_yaw) * Vector3(2.6, 1.6, 1.5)
 	want = world.in_sight(target, want)

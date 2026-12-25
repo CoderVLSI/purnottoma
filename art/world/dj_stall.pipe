@@ -1,0 +1,15 @@
+# A stall of Djolimara, 3 m wide, counter toward -y: indigo cloth, gold, slabs of salt and calabashes under a woven mat
+#include dj
+wood_ = palm(join([tube([(x,y,0),(x+0.03,y,1.2),(x,y,h)],[0.07,0.055,0.055],segs=6) for (x,y,h) in ((-1.42,-0.85,2.2),(1.42,-0.85,2.2),(-1.42,0.9,2.5),(1.42,0.9,2.5))]+[tube([(x,y,h-0.12),(x+s*0.13,y,h+0.10)],0.04,segs=5) for (x,y,h) in ((-1.42,-0.85,2.2),(1.42,-0.85,2.2)) for s in (-1,1)]+[tube([(-1.6,y,z),(1.6,y,z)],0.045,segs=6) for (y,z) in ((-0.85,2.26),(0.9,2.55))]+[tube([(x,-1.08,2.25),(x,1.1,2.62)],0.035,segs=5) for x in (-1.0,0,1.0)]))
+mat_ = straw(join([sheet(rows=[[(-1.68+0.42*i,-1.18+2.36*v,2.33+0.36*v+0.035*(i%2)-0.05*sin(pi*v)) for i in range(9)] for v in (0,0.5,1)],t=0.05)]+[cone(0.05,0.012,0.14,segs=3) | rot(180,0,0) | move(-1.6+0.2*i,-1.19,2.26) for i in range(17)]),(0.80,0.62,0.36))
+clay_ = banco(join([block(2.95,0.86,0.86,0,0.16,0.01) | move(0,-0.52,0)]))
+top_ = carved(box(3.0,0.98,0.09,z0=0.85) | move(0,-0.55,0))
+rice_ = pale(join([dias(-1.2,1.2,0.46,7,0.24,0.36) | move(0,-0.95,0), zig(-1.35,1.35,0.10,0.12,18,0.06) | move(0,-0.95,0)]))
+def bolt(x,y,z,r=0.085,l=0.62) = cyl(r,l,segs=8,axis="y") | move(x,y,z)
+def hang(x,w,z0) = sheet(rows=[[(x-w/2+w*u,0.86-0.05*sin(3*pi*u),2.50+(z0-2.50)*v) for u in (0,0.25,0.5,0.75,1)] for v in (0,0.5,1)],t=0.025)
+ind_ = indigo(join([bolt(-1.26,-0.60,1.025), bolt(-1.08,-0.60,1.025), bolt(-0.90,-0.60,1.025), bolt(-1.17,-0.60,1.175), bolt(-0.99,-0.60,1.175), hang(-0.85,0.95,1.05), hang(0.95,0.7,1.2)]))
+blu_ = join([hang(0.1,0.75,0.95), bolt(-1.08,-0.60,1.325)]) | smooth(50) | mat("dj_sky",color=(0.24,0.42,0.68),roughness=0.9)
+band_ = pale(join([cyl(0.089,0.05,segs=8,axis="y") | move(x,-0.60+0.14*s,z) for (x,z) in ((-1.26,1.025),(-1.08,1.025),(-0.90,1.025),(-1.17,1.175),(-0.99,1.175)) for s in (-1,1)]+[flat([(x-0.055,z),(x,z-0.08),(x+0.055,z),(x,z+0.08)],0.02) | move(0,0.80,0) for x in (-1.15,-0.85,-0.55) for z in (1.35,1.7,2.05)]),50)
+cal_ = join([cala(0.21,-0.50,-0.66,0.89), cala(0.21,0.0,-0.66,0.89), cala(0.15,-0.25,-0.32,0.89), cala(0.18,1.22,0.02,0.89), cala(0.16,1.22,0.02,0.99)]+[revolve([(0,0),(0.10,0.02),(0.13,0.11),(0.08,0.20),(0.035,0.28),(0.045,0.42),(0,0.43)],segs=8) | move(x,-0.24,0.89) for x in (0.18,0.42)]) | smooth(60) | mat("dj_calabash",color=(0.86,0.58,0.24),roughness=0.6)
+gold_ = gold(join([torus(0.052,0.016,segs=9,rings=4) | rot(50*rand(i),40*rand(i+4),0) | move(-0.50+0.09*cos(i*2.4),-0.66+0.09*sin(i*2.4),1.05+0.012*i) for i in range(5)]+[icosphere(0.035+0.02*rand(i),0) | move(0.0+0.035*sqrt(i)*cos(i*2.4),-0.66+0.035*sqrt(i)*sin(i*2.4),1.09-0.004*i) for i in range(13)]))
+salt_ = join([box(0.34,0.075,0.50) | rot(-14,0,3*(i-1)) | move(0.86-0.0*i,-0.30-0.15*i,1.15) for i in range(3)]+[box(0.32,0.30,0.07) | rot(0,0,8*i) | move(1.24,-0.66,0.93+0.075*i) for i in range(3)]) | smooth(30) | mat("dj_salt",color=(0.95,0.95,0.97),roughness=0.55)

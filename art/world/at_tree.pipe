@@ -1,0 +1,9 @@
+# The old water-cypress of Atlanco, 7.6 m: a fluted trunk on spreading feet, soft grey-green clouds of leaves with hanging moss
+#include at
+def lobe(a,k) = 1+k*cos(6*a)+0.4*k*cos(3*a+1)
+trunk_ = bark(join([loft([[(x+r*lobe(2*pi*j/12,k)*cos(2*pi*j/12),y+r*lobe(2*pi*j/12,k)*sin(2*pi*j/12),z) for j in range(12)] for (z,r,k,x,y) in ((-0.1,1.10,0.26,0,0),(0.35,0.74,0.22,0,0),(1.2,0.52,0.14,0.05,0),(2.6,0.42,0.08,-0.05,0.05),(5.2,0.18,0,0.1,0))])]
+ +[tube([(0,0,z-0.5),(0.55*r*cos(a),0.55*r*sin(a),z+0.1),(r*cos(a),r*sin(a),z+0.55)],[0.22,0.15,0.06],segs=4) for (a,r,z) in ((0.3,1.7,2.4),(1.7,1.6,2.7),(3.0,1.8,2.35),(4.3,1.6,2.8),(5.3,1.7,2.5))]))
+_P = [(2.15,0.5,3.35,1.25),(0.45,2.0,3.6,1.15),(-1.9,1.05,3.3,1.2),(-1.55,-1.35,3.6,1.15),(0.75,-1.85,3.25,1.2),(1.25,1.0,4.75,1.25),(-1.0,0.9,4.9,1.2),(0.1,-0.95,4.7,1.3),(0.1,0.15,6.25,1.3)]
+leaf_ = leafy(join([weep(r,r*1.25) | rot(0,0,53*i) | move(x,y,z) for i in range(9) for (x,y,z,r) in [_P[i]]]),(0.27,0.42,0.19))
+leaf2_ = leafy(join([weep(0.74*r,r*0.95,8) | rot(0,0,31*i) | move(x*1.03,y*1.03,z+0.42*r) for i in (0,2,3,4,5,7,8) for (x,y,z,r) in [_P[i]]]),(0.47,0.60,0.27))
+moss_ = leafy(join([cone(0.09,0.01,l,segs=3) | rot(180,0,40*i) | move(_P[i%5][0]*1.05+0.7*cos(i*2.1),_P[i%5][1]*1.05+0.7*sin(i*2.1),_P[i%5][2]-1.05-l/2+0.4) for i in range(12) for l in [0.8+0.5*rand(i)]]),(0.66,0.69,0.48))

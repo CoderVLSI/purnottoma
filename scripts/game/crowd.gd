@@ -5,7 +5,8 @@ extends Node3D
 
 enum {IDLE, WALK, BLESS, CHEER, SIT, TALK}
 
-const KINDS := ["amma", "meera", "raghu", "devan", "kanu", "bhanu", "charu", "vira", "lata", "gopal", "mini", "vriddha", "dhola", "nabin", "ruma", "dara", "bela", "moti", "hariya"]
+const KINDS := ["amma", "meera", "raghu", "devan", "kanu", "bhanu", "charu", "vira", "lata", "gopal", "mini", "vriddha", "dhola", "nabin", "ruma", "dara", "bela", "moti", "hariya",
+	"ke_m", "ke_f", "yu_m", "yu_f", "le_m", "le_f", "dj_m", "dj_f", "at_m", "at_f", "hr_m", "hr_f"]
 const SMALL := {"kanu": 0.66, "mini": 0.62}
 
 class Folk:
@@ -27,13 +28,13 @@ class Folk:
 	var dye := 0
 	var skin := 1.0
 	var phase := 0.0
-	var moved := true
-	var slot := 0
+	var slot := 0               ## which one of their kind
 
 var player: Player
 var folk: Array[Folk] = []
 var nodes := {}                 ## name of a crossing -> Vector3
 var ways := {}                  ## name of a crossing -> the ones next to it
+var span := 95.0                ## how far from the middle they get
 var _mm := {}
 var _mats: Array[ShaderMaterial] = []
 
@@ -85,51 +86,71 @@ func gather() -> void:
 		mm.use_colors = true                # without it the compatibility renderer turns the colours of the mesh black
 		mm.mesh = mesh
 		mm.instance_count = count[kind]
-		mm.custom_aabb = AABB(Vector3(-95, -2, -95), Vector3(190, 12, 190))
+		mm.custom_aabb = AABB(Vector3(-span, -2, -span), Vector3(2 * span, 12, 2 * span))
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
 		mi.material_override = mat
 		if Game.touch:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mi)
-		_mm[kind] = mm
-	for f in folk:
-		(_mm[f.kind] as MultiMesh).set_instance_color(f.slot, Color.WHITE)
-		_show(f)
+		_mm[kind] = mi
+		for i in mm.instance_count:
+			mm.set_instance_color(i, Color.WHITE)
+	_show()
 
 func lamplight(v: float) -> void:
 	for m in _mats:
 		m.set_shader_parameter("lit", v)
 
-func _show(f: Folk) -> void:
-	var mm: MultiMesh = _mm[f.kind]
-	mm.set_instance_transform(f.slot, Transform3D(Basis(Vector3.UP, f.yaw).scaled(Vector3.ONE * f.size), f.at))
-	mm.set_instance_custom_data(f.slot, Color(f.clip + f.phase, f.speed, f.dye, f.skin))
+## Hands the graphics card only those whom one can see, or whose shadow falls into the picture.
+func _show() -> void:
+	var cam := get_viewport().get_camera_3d()
+	var all := cam == null or cam.global_position.y > 16.0          # from high above, all of them
+	var eye := cam.global_position if cam else Vector3.ZERO
+	var ahead := -cam.global_basis.z if cam else Vector3.FORWARD
+	var view := get_viewport().get_visible_rect().size
+	var side := cos(minf(atan(tan(deg_to_rad(cam.fov * 0.5)) * maxf(1.0, view.x / maxf(view.y, 1.0))) + 0.22, 1.5)) if cam else 0.0
+	var far := 85.0 if Game.touch else 150.0
+	var n := {}
+	for f in folk:
+		if not all:
+			var d := f.at - eye
+			var l := d.length()
+			if l > 11.0 and (l > far or d.dot(ahead) < l * side):
+				continue
+		var i: int = n.get(f.kind, 0)
+		n[f.kind] = i + 1
+		var mm: MultiMesh = _mm[f.kind].multimesh
+		mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, f.yaw).scaled(Vector3.ONE * f.size), f.at))
+		mm.set_instance_custom_data(i, Color(f.clip + f.phase, f.speed, f.dye, f.skin))
+	for kind: String in _mm:
+		var mi: MultiMeshInstance3D = _mm[kind]
+		mi.multimesh.visible_instance_count = n.get(kind, 0)
+		mi.visible = n.has(kind)
 
 func _process(dt: float) -> void:
+	_step(dt)
+	_show()
+
+func _step(dt: float) -> void:
 	var p := player.position if player else Vector3.INF
 	for f in folk:
 		var d := (p - f.at) * Vector3(1, 0, 1)
 		var l := d.length_squared()
-		var was := f.clip
 		if f.ring > 0.0:                    # round and round
 			f.yaw = wrapf(f.yaw + f.pace / f.ring * dt, -PI, PI)
 			f.at = f.hub + Vector3(-cos(f.yaw), 0, sin(f.yaw)) * f.ring if f.pace > 0.0 else f.at
-			_show(f)
 			continue
 		if l < 6.5 and f.usual != SIT:      # he is here: stand still and look; before a form that came to help, join the palms
 			f.clip = BLESS if Game.form_id != "" else (TALK if f.dye % 3 == 0 else IDLE)
 			f.yaw = lerp_angle(f.yaw, atan2(d.x, d.z), 1.0 - exp(-7.0 * dt))
 			if f.pace > 0.0 and l < 0.7:    # and let him through
 				f.at -= d.normalized() * dt * 1.6
-			_show(f)
 			continue
 		if f.pace > 0.0:
 			if f.rest > 0.0:
 				f.rest -= dt
 				f.clip = IDLE
-				if was != f.clip:
-					_show(f)
 				continue
 			f.clip = WALK
 			var a: Vector3 = nodes[f.from]
@@ -148,11 +169,9 @@ func _process(dt: float) -> void:
 			else:
 				f.yaw = lerp_angle(f.yaw, atan2(g.x, g.z), 1.0 - exp(-5.0 * dt))
 				f.at += Vector3(sin(f.yaw), 0, cos(f.yaw)) * f.pace * dt
-			_show(f)
 		elif f.clip != f.usual or absf(angle_difference(f.yaw, f.face)) > 0.02:
 			f.clip = f.usual
 			f.yaw = lerp_angle(f.yaw, f.face, 1.0 - exp(-4.0 * dt))
-			_show(f)
 
 ## The closest one within reach, to hear what they say.
 func near(at: Vector3, reach := 2.3) -> Folk:

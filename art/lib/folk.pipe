@@ -1,0 +1,78 @@
+# Shared cuts and stitches for the people of the Six Shores.
+# `_w = 2` in the head of a form: only the crowd's own poses change it to a sine, so here we know whether light people are wanted.
+light = _w<1.5
+def few(a, b) = b if light else a
+def nil() = icosphere(0.002,0) | move(0,0,1.2)                 # a trifle that the crowd goes without
+def cord(u, r, n=12) = tube([_cp(u,2*pi*i/n) for i in range(n+1)], r, segs=5)      # a string of beads or a fur, seen from afar
+face = _face | remesh(few(0.0085,0.0150)) | hd() | mat("skin", color=skin_c, roughness=0.5, subsurface=0.3)
+# the crowd's skin, eyes and hands: a third of the corners in the same places
+_slim = join(_torso | scale(0.95,0.93,1), both(_arm))      # a little slimmer than the cloth over it
+skin_body = _slim | remesh(few(0.022,0.034)) | bind(p) | mat("skin", color=skin_c, roughness=0.5, subsurface=0.3)
+skin_feet = both(few(_foot, tube([(0.10,0.045,0.055),(0.10,0,0.06),(0.103,-0.09,0.036),(0.105,-0.165,0.024)],[0.034,0.042,0.036,0.022],segs=8) | add(tube([(0.10,0.011,0.05),(0.099,0.005,0.24)],[0.036,0.046],segs=8)))) | bind(p, ["shin_l","foot_l","toes_l","shin_r","foot_r","toes_r"]) | mat("skin", color=skin_c, roughness=0.5)
+skin_hands = few(both(_palm), both(join(sphere(0.040,segs=8,rings=5) | scale(0.62,0.9,1.25) | rot(0,-31,0) | move(0.602,-0.026,0.998),
+  tube([(0.590,-0.05,1.01),(0.600,-0.080,0.975),(0.612,-0.088,0.945)],[0.014,0.012,0.009],segs=4), tube([(0.622,-0.026,0.975),(0.640,-0.034,0.935),(0.641,-0.048,0.898)],[0.030,0.026,0.012],segs=6) | scale(1,1,1)))) | bind(p, ["hand_l","fingers_l","hand_r","fingers_r"]) | mat("skin", color=skin_c, roughness=0.5)
+eyes = both(sphere(0.0175,segs=few(18,8),rings=few(12,5)) | scale(1.25,0.45,0.62) | rot(0,-8,0) | move(0.037,-0.0935,1.733)) | hd() | mat("eye_white", color="#fbf7ec", roughness=0.2)
+iris = both(sphere(few(0.0100,0.0115),segs=few(14,6),rings=few(10,4)) | scale(1,few(0.5,0.6),1) | move(0.036,-0.1005,1.733)) | hd() | mat("iris", color=eye_c, emissive=eye_c, emission=0.35, roughness=0.2)
+pupils = few(both(sphere(0.0048,segs=12,rings=8) | scale(1,0.5,1) | move(0.036,-0.1042,1.733)), nil()) | hd() | mat("pupil", color="#0d0a18", roughness=0.1)
+_all = ["hips","spine","chest","thigh_l","shin_l","thigh_r","shin_r"]
+_low = ["hips","thigh_l","shin_l","thigh_r","shin_r"]
+_top = ["hips","spine","chest"]
+_slv = ["chest","arm_l","forearm_l","arm_r","forearm_r"]
+def linen(m, c) = mat(m, "linen", color=c, roughness=0.8)      # cloth that keeps its colour in a crowd; cloth() is dyed anew for everyone
+def hairy(m) = m | hd() | mat("hair", color=hair_c, roughness=0.55)
+# a garment is a profile of rows (height, half width, half depth, middle), from the hem up
+def _sg(P, z) = max([0]+[i for i in range(len(P)-1) if P[i][0]<=z])
+def _at(P, z, c) = lerp(P[_sg(P,z)][c], P[_sg(P,z)+1][c], clamp((z-P[_sg(P,z)][0])/(P[_sg(P,z)+1][0]-P[_sg(P,z)][0]),0,1))
+def hoop(P, z, o=0, n=32, w=0, k=12) = _hp(P,z,o,few(n,24),few(w,0),k)
+def _hp(P, z, o, n, w, k) = [((_at(P,z,1)+o+w*cos(2*pi*k*i/n))*cos(2*pi*i/n), _at(P,z,3)+(_at(P,z,2)+o+w*cos(2*pi*k*i/n))*sin(2*pi*i/n), z) for i in range(n)]
+def gown(P, n=few(48,24), tip=-0.05) = loft([[(0,0,P[0][0]+tip)]]+[hoop(P,q[0],0,n) for q in P])
+def pleated(P, w, k=12, n=few(48,24), d=3) = loft([[(0,0,P[0][0]-0.05)]]+[hoop(P,q[0],0,n,w*clamp((P[len(P)-1][0]-q[0])*d,0,1),k) for q in P])
+# A band is a closed slab with as many corners round as the garment under it: then both bend alike when the legs move.
+# A woven band is one more slab, whose corners stand out (1) or hide in the first (0) by the rows of its pattern, from the top.
+def band(P, z0, z1, o=0.006, n=few(48,24)) = loft([[(0,0,z0+0.035)],hoop(P,z0,o,n)]+[hoop(P,q[0],o,n) for q in P if q[0]>z0+0.01 and q[0]<z1-0.01]+[hoop(P,z1,o,n)])
+def _wv(P, z, row, n, o) = [((_at(P,z,1)+(o if row[i%len(row)] else -0.008))*cos(2*pi*i/n),_at(P,z,3)+(_at(P,z,2)+(o if row[i%len(row)] else -0.008))*sin(2*pi*i/n),z) for i in range(n)]
+def woven(P, zs, M, o=0.018, n=few(48,24)) = loft([_wv(P,z,r,few(n,24),few(o,o+0.006)) for z,r in zip(zs,M)]+[[(0,0,zs[len(zs)-1]+0.035)]])
+_no = [0,0,0,0]
+def diamonds(P, z, h, o=0.022, n=few(48,24), k=1) = woven(P,(z+h,z,z-h),[_no,[1 if i==k else 0 for i in range(4)],_no],o,n)
+def peaks(P, z, h, o=0.014, n=few(48,24)) = woven(P,(z+h,z-h*0.9,z-h),[[0,1,0,0],[1,1,1,0],_no],o,n)
+def waves(P, z, h, o=0.014, n=few(48,24)) = woven(P,(z+h,z-h*0.9,z-h),[[0,0,1,0],[1,1,0,0],_no],o,n)
+def put(m, P, z, a, o=0.003) = m | move(0,0.009,0) | rot(0,0,degrees(atan2(sin(radians(a))*_at(P,z,2),cos(radians(a))*_at(P,z,1)))) | move((_at(P,z,1)+o)*sin(radians(a)), _at(P,z,3)-(_at(P,z,2)+o)*cos(radians(a)), z)
+def gem(w, h, t=0.030) = extrude2d([(w,0),(0,h),(-w,0),(0,-h)],t) | rot(90,0,0) | move(0,t/2,0)
+def tri(w, h, t=0.030) = extrude2d([(w,0),(0,h),(-w,0)],t) | rot(90,0,0) | move(0,t/2,0)
+def around(m, P, z, n, o=0.003, a0=0) = join([put(m,P,z,a0+360*i/n,o) for i in range(n)])
+def strip(path, w, d=(1,0,-0.8), t=0.010) = sheet(rows=[[(q[0]+v*w*d[0],q[1]+v*w*d[1],q[2]+v*w*d[2]) for v in (-1,-0.5,0,0.5,1)] for q in path], t=t)
+_aw = [(0.045,0.003,1.467),(0.10,0,1.432),(0.19,0,1.443),(0.30,0.003,1.378),(0.416,0.007,1.251),(0.47,-0.002,1.18),(0.53,-0.011,1.10)]
+def sleeves(r) = both(tube([_aw[i] for i in range(len(r))], r, segs=few(14,9)))
+def wide(r) = both(tube([_aw[i] if i<len(r)-1 else (0.392,0.006,1.280) for i in range(len(r))], r, segs=few(16,9))) | bind(p, ["chest","arm_l","arm_r"])      # ends above the elbow and leaves the forearm free
+def rim_(r0, r1, h) = both(tube([(0.392-h*0.64,0.006,1.280+h*0.80),(0.393,0.006,1.279)],[r0,few(r1,r1+0.004)],segs=few(16,9))) | bind(p, ["chest","arm_l","arm_r"])
+# the body under long sleeves: only what can be seen
+def under_long() = _torso | scale(0.95,0.93,1) | remesh(few(0.022,0.030)) | bind(p) | mat("skin", color=skin_c, roughness=0.5, subsurface=0.3)
+def wrists() = both(tube([(0.500,-0.006,1.140),(0.540,-0.013,1.085),(0.578,-0.0185,1.036)],[0.036*b,0.032*b,0.027*b],segs=14)) | bind(p, ["forearm_l","hand_l","forearm_r","hand_r"]) | mat("skin", color=skin_c, roughness=0.5)
+def cuffs(at, d, r, h) = both(cyl(r,h,segs=18) | rot(0,d,0) | move(at[0],at[1],at[2]))
+# a wide collar lying over the shoulders, between the rings u0 and u1 (0 at the neck, 3 at the edge)
+_cx = [0.074,0.108,0.143,0.176]
+_cy = [0.076,0.110,0.139,0.154]
+_cf = [1.520,1.480,1.432,1.380]
+_cs = [1.540,1.538,1.534,1.522]
+def _cp(u, a) = (lerp(_cx[min(2,int(u))],_cx[min(2,int(u))+1],u-min(2,int(u)))*sin(a), -lerp(_cy[min(2,int(u))],_cy[min(2,int(u))+1],u-min(2,int(u)))*cos(a), lerp(lerp(_cf[min(2,int(u))],_cf[min(2,int(u))+1],u-min(2,int(u))),lerp(_cs[min(2,int(u))],_cs[min(2,int(u))+1],u-min(2,int(u))),sin(a)**2))
+def usek(u0, u1, t=0.010) = sheet(rows=[[_cp(lerp(u0,u1,k/2),2*pi*i/36) for i in range(37)] for k in range(3)], t=t) if not light else sheet(rows=[[_cp(u,2*pi*i/16) for i in range(17)] for u in (u0,u1)], t=t)
+def usekh(u0, u1, t=0.010) = usek(u0,u1,t) | bind(p, "chest")
+# heads
+def cap(r=0.112, up=1.05, back=0.014) = sphere(r,segs=few(30,16),rings=few(20,11)) | scale(0.89,0.97,up) | move(0,back,1.747) | cut(box(0.4,0.2,0.26,at=(0,-0.148,1.655)))
+# hair combed back from a parting in k strands, and a beard that follows the jaw
+def _cb0(k, z=1.812, r=0.0140) = both(join([tube(spline([(-0.002,-0.090+0.020*i,z+0.011*i),(0.040,-0.082+0.022*i,z-0.004+0.011*i),(0.080,-0.036+0.018*i,z-0.036+0.010*i),(0.093,0.020+0.006*i,z-0.074)],3),r,segs=8) for i in range(k)]))
+def combed(k) = few(_cb0(k),cap(0.119,1.07))
+def bearded(r, up, d=0) = join(sphere(r,segs=few(22,12),rings=few(16,8)) | scale(1.05,0.86,up) | move(0,-0.037-d,1.630), both(tube(spline([(0.0905,-0.008,1.724),(0.0850,-0.026,1.690),(0.0700,-0.048,1.658),(0.0480,-0.066,1.640)],3),[0.0040,0.0080,0.0120,0.0150,0.0180,0.0200,0.0210,0.0210,0.0200,0.0180],segs=10) | scale(1,1,1)))
+def tufts(n, u, r, a0, a1) = join([icosphere(r*(0.85+0.4*rand(i)),1) | scale(1,1,0.75) | rot(40*rand(i+3),30*rand(i+5),90*rand(i+9)) | move(_cp(u+0.42*(i%3-1),radians(a0+(a1-a0)*i/n))[0],_cp(u+0.42*(i%3-1),radians(a0+(a1-a0)*i/n))[1],_cp(u+0.42*(i%3-1),radians(a0+(a1-a0)*i/n))[2]+0.004) for i in range(n)])
+def _pl0(path, r) = join([sphere(r*(1-0.35*i/len(path)),segs=10,rings=7) | scale(1.15,0.85,1.0) | move(q[0]+0.0045*(1-2*(i%2)),q[1],q[2]) for i,q in zip(range(len(path)),path)])
+def plait(path, r) = few(_pl0(path,r), tube([path[i] for i in range(0,len(path),2)],[r*(1.15-0.45*i/len(path)-(0.25 if i%4 else 0)) for i in range(0,len(path),2)],segs=6))
+def brow(h=0.004, r=1.0) = few(_br0(h,r), both(tube([(0.018,-0.1045,1.768),(0.040,-0.1005,1.774+h),(0.065,-0.0815,1.7635)],[0.003,0.0045,0.002],segs=4)))
+def _br0(h, r) = both(tube(spline([(0.018,-0.1035,1.7675),(0.032,-0.1015,1.771+h),(0.048,-0.0940,1.772+h),(0.065,-0.0800,1.7635)],2),[0.0020*r,0.0032*r,0.0036*r,0.0035*r,0.0032*r,0.0024*r,0.0010*r],segs=8))
+def lash(o=0, r=1.0) = both(tube([(0.0150,-0.1030,1.7365),(0.026,-0.1060,1.7425),(0.040,-0.1050,1.7435),(0.053,-0.0965,1.7400),(0.064+o,-0.0850-o*0.4,1.7355+o*0.2)],[0.0014*r,0.0030*r,0.0034*r,0.0030*r,0.0012*r],segs=few(7,3)))
+def mouth(k=1.0) = few(join(arc_tube((0,-0.0985,1.6755),0.0225,0.0100,start=192,end=348,r=0.0045*k), tube([(-0.0235,-0.0945,1.6790),(-0.0070,-0.1032,1.6770),(0,-0.1036,1.6752),(0.0070,-0.1032,1.6770),(0.0235,-0.0945,1.6790)],[0.0016*k,0.0040*k,0.0034*k,0.0040*k,0.0016*k],segs=8)), sphere(1,segs=8,rings=4) | scale(0.023,0.006,0.008*k) | move(0,-0.0995,1.6725)) | hd() | mat("lips", color=lip_c, roughness=0.4)
+def shoes(c, up=0.10, o=0.006) = _sh0(up,o) | bind(p, ["shin_l","foot_l","toes_l","shin_r","foot_r","toes_r"]) | mat("shoe", color=c, roughness=0.8)
+def _sh0(up, o) = both(tube([(0.10,0.050,0.052),(0.10,0,0.058),(0.103,-0.09,0.040),(0.105,-0.176,0.030)],[0.038+o,0.044+o,0.039+o,0.026+o],segs=few(14,8)) | add(tube([(0.10,0.011,0.05),(0.099,0.005,up)],[0.040+o,0.045+o],segs=few(14,8))) | cut(box(0.6,0.6,0.1,at=(0,0,-0.047))))
+def sandals(c) = both(join(tube([(0.10,0.055,0.012),(0.10,0,0.012),(0.103,-0.09,0.012),(0.105,-0.185,0.012)],[0.036,0.046,0.043,0.026],segs=few(14,7)) | scale(1,1,0.36) | move(0,0,0.004), tube([(0.060,-0.055,0.02),(0.080,-0.085,0.078),(0.125,-0.082,0.076),(0.146,-0.050,0.02)],0.006,segs=few(6,3)), tube([(0.103,-0.150,0.045),(0.103,-0.115,0.070),(0.100,-0.050,0.100)],0.005,segs=few(6,3)), torus(0.049,0.006,segs=few(18,8),rings=few(6,3),at=(0.100,0.004,0.112)))) | bind(p, ["shin_l","foot_l","toes_l","shin_r","foot_r","toes_r"]) | mat("leather", color=c, roughness=0.8)
+brows = hairy(brow())
+lids = lash() | hd() | mat("lash", color="#1a1210", roughness=0.5)
+lips = mouth()

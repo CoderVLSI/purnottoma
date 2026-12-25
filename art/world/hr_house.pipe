@@ -1,0 +1,25 @@
+# A longhouse of Hrafnvik, 6.4 m wide: staves on a stone foot, a thick roof of living turf with snow on it, a gabled door to the street (-y)
+#include hr
+rock_ = rockh(join([bx(-2.95,2.95,-1.95,2.2,0,0.45), bx(-0.95,0.95,-2.75,-1.9,0,0.30), bx(-0.75,0.75,-2.95,-2.7,0,0.15)]+[sphere(1,segs=7,rings=5) | scale(0.30+0.08*rand(i),0.2,0.24) | move(-2.75+0.55*i,-1.97,0.18) for i in range(11) if abs(-2.75+0.55*i)>1.0]))
+stave_ = stave(join([bx(-2.7,2.7,-1.7,1.95,0.4,2.5)]+[cyl(0.13,1.95,segs=5,z0=0.45) | move(-2.7+5.4*i/12,y,0) for i in range(13) for y in (-1.71,1.96) if abs(-2.7+5.4*i/12)>0.9 or y>0]+[cyl(0.13,1.95,segs=5,z0=0.45) | move(s*2.71,-1.7+3.65*i/8,0) for s in (-1,1) for i in range(1,8)]
+ +[bx(-0.95,0.95,-2.35,-1.6,0.3,2.45)]))
+gab_ = ochred(join([extrude2d([(-1.85,0),(1.85,0),(0.85,1.05),(0,2.3),(-0.85,1.05)],0.14) | rot(90,0,s*90) | move(s*2.68,0.12,2.3) for s in (-1,1)]+[extrude2d([(-0.95,0),(0.95,0),(0,1.55)],0.12) | rot(90,0,0) | move(0,-2.28,2.4)]
+ +[bx(x-0.42,x+0.42,-1.88,-1.72,z,z+0.09) for x in (-1.8,1.8) for z in (1.05,1.92)]+[bx(x+q*0.38-0.05,x+q*0.38+0.05,-1.88,-1.72,1.05,2.0) for x in (-1.8,1.8) for q in (-1,1)]))
+glow_ = warm(join([pane(0.95,1.85,0.06) | move(0,-2.36,0.32)]+[bx(x-0.36,x+0.36,-1.80,-1.74,1.1,1.95) for x in (-1.8,1.8)]+[bx(x-0.36,x+0.36,1.99,2.06,1.1,1.8) for x in (-1.4,0.4,1.8)]+[win(0.6,0.85,0.12) | rot(0,0,s*90) | move(s*2.72,0.12,1.15) for s in (-1,1)]+[bx(-0.32,0.32,-0.12,0.36,4.75,5.0)]))
+# the turf: thick sods in two layers, ragged at the eaves
+def T(s,u,v,k) = rp(5.65,4.8,2.7,s,u,v,k)
+def sod(s,u0,u1,k,o,t) = sheet(rows=[[T(s,u+q*(0.04*sin(j*2.7+s+o)+0.035*(j%2)),-1+2*j/16,k+q*0.5*sin(j*1.7+o)) for j in range(17)] for (u,q) in ((u0,0),((u0+u1)/2,0.6),(u1,1))],t=t)
+turf_ = turf(rx(join([sod(s,a,b,k,o,0.17) for s in (-1,1) for (a,b,k,o) in ((0.45,1.02,1.0,0),(0,0.62,3.2,3))])) | move(0,0.12,2.35))
+tuft_ = leafy(join([cone(0.07,0.005,0.30,segs=3) | rot(18*sin(i*3),18*cos(i*5),40*i) | move(p[1]*(-1),p[0]+0.12,p[2]+2.62) for i in range(46) for p in [T(1 if i%2 else -1,0.12+0.80*rand(i),-0.95+1.9*rand(i+50),1.6)]]),(0.50,0.58,0.22))
+snow_ = snow(join([rx(join([sheet(rows=[[T(s,u*(1+0.5*sin(j*2.3+s)*(u>0.1)),-0.98+1.96*j/12,6.4) for j in range(13)] for u in (0,0.14,0.30)],t=0.09) for s in (-1,1)])) | move(0,0.12,2.35)]
+ +[rx(sheet(rows=[[T(s,u,v0+w*(j/5-0.5)*(1 if u==0.75 else 0.6),4.4) for j in range(6)] for u in (0.62,0.75,0.9)],t=0.07)) | move(0,0.12,2.35) for (s,v0,w) in ((1,-0.6,0.5),(-1,0.62,0.45),(-1,-0.72,0.35),(1,0.4,0.6))]
+ +[drift(x,y,a,b,h) for (x,y,a,b,h) in ((-2.2,-2.15,0.9,0.5,0.34),(2.1,-2.2,1.0,0.55,0.42),(1.2,-2.3,0.45,0.4,0.25),(-2.9,0.8,0.3,1.2,0.4),(0.5,2.3,2.2,0.4,0.4))]
+ +[join([crs(1.5,2.5,1.55,s,0,3) for s in (-1,1)]) | move(0,-2.02,2.55)]))
+plank_ = pine(join([rx(gable(5.80,4.9,2.72,0.085)) | move(0,0.12,2.42), gable(1.56,2.5,1.55,0.065) | move(0,-2.02,2.48)]+[prow(0.50,0.10) | rot(0,0,a) | move(s*2.64,0.12,5.36) for (s,a) in ((1,0),(-1,180))]+[prow(0.42,0.075,5) | rot(0,0,-90) | move(0,-2.50,4.15)]
+ +[cyl(0.075,2.2,segs=6,z0=0.3) | move(s*0.85,-2.58,0) for s in (-1,1)]+[bx(-1.0,1.0,-2.66,-2.5,2.42,2.56)]+[cyl(0.09,0.62,segs=7,axis=y) | move(2.05+0.19*(i%5)-0.09*int(i/5),2.45,0.12+0.165*int(i/5)) for i in range(13)]
+ +[cyl(0.045,0.6,segs=5,z0=4.6) | move(x,y,0) for x in (-0.36,0.36) for y in (-0.16,0.40)]))
+shing_ = shingle(join([roofh(1.5,2.5,1.55,3) | move(0,-2.02,2.45), rx(roofh(1.2,1.2,0.45,1)) | move(0,0.12,5.10)]))
+gilt_ = gilt(join([rim(1.0,1.9,0.055) | move(0,-2.40,0.32), knot(0.42,0.62,0.035) | move(0,-2.40,3.02)]+[knot(0.55,1.0,0.04) | rot(0,0,s*90) | move(s*2.83,0.12,3.3) for s in (-1,1)]))
+# a barrel and a sledge of birch by the wall
+barrel_ = pine(join([revolve([(0,0),(0.24,0),(0.30,0.22),(0.30,0.42),(0.24,0.64),(0,0.64)],segs=10) | move(-1.35,-2.15,0)]))
+hoop_ = iron(join([torus(0.295,0.02,segs=10,rings=3) | move(-1.35,-2.15,z) for z in (0.18,0.46)]))

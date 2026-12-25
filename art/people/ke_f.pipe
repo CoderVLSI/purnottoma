@@ -1,0 +1,36 @@
+# A singer of Kemaru, the Black Earth: a long pleated linen gown, a turquoise shawl-knot, plaited hair with gold ends and a lotus at the brow.
+skin_c = "#955f3c"
+cloth_c = "#f7f1e3"
+sash_c = "#2f97a0"
+gold_c = "#dba941"
+hair_c = "#17100f"
+lip_c = "#a04a3e"
+eye_c = "#3d2715"
+crown_n = 0
+hair_len = 0
+_w = 2
+bulk = 0.88
+#--- parts
+#include folk
+brows = hairy(brow(0.005,0.85))
+lids = lash(0.014,1.35) | hd() | mat("lash", color="#120d0d", roughness=0.4)
+_bk = [[((0.100+0.030*v+0.0035*cos(20*a))*sin(a),0.012+(0.108+0.030*v+0.0035*cos(20*a))*cos(a),1.790-0.40*v) for a in [radians(d) for d in range(-84,85,7)]] for v in [i/8 for i in range(9)]]
+_fr = [sheet(rows=[[(0.094+0.018*sin(pi*v*0.5)+0.020*u*(1-0.3*v),0.000-0.142*clamp(v*1.5,0,1)**1.4-0.010*(1-u*u)-0.0032*cos(3*pi*u),1.780-0.42*v) for u in [k/6 for k in range(-6,7)]] for v in [i/9 for i in range(10)]], t=0.020)]
+hair = join(cap(0.114), sheet(rows=_bk, t=0.024), both(_fr[0]), sheet(rows=[[(0.092*sin(a),-0.004-0.106*cos(a),1.808-0.024*v) for a in [radians(d) for d in range(-62,63,12)]] for v in (0,0.5,1)], t=0.012)) | bind(p, ["head","neck","chest"]) | mat("hair", color=hair_c, roughness=0.5)
+ends = join(both(sheet(rows=[[(0.111+0.0155*u,-0.142-0.013*(1-u*u),1.392-0.030*v) for u in (-1,-0.5,0,0.5,1)] for v in (0,1)], t=0.027)), sheet(rows=[[((0.128+0.002*v)*sin(a),0.012+(0.136+0.002*v)*cos(a),1.430-0.032*v) for a in [radians(d) for d in range(-84,85,12)]] for v in (0,1)], t=0.034)) | bind(p, ["head","neck","chest"]) | mat("gilt", color=gold_c, metallic=0.6, roughness=0.35)
+fillet = torus(0.106,0.008,segs=34,rings=7) | scale(0.96,1.05,1.5) | move(0,0.006,1.812) | hd() | mat("gilt", color=gold_c, metallic=0.6, roughness=0.35)
+lotus = few(join([sphere(1,segs=8,rings=7) | scale(0.0085,0.006,0.027) | move(0,0,0.024) | rot(12*(k%2),26*k,0) | move(0,-0.112-0.003*(k%2),1.808) for k in (-2,-1,0,1,2)]), nil()) | hd() | mat("petal", color="#f0c2d2", roughness=0.7)
+_G = [(0.13,0.226,0.192,0),(0.185,0.2215,0.1868,0),(0.3,0.212,0.176,0),(0.55,0.202,0.156,0),(0.8,0.204,0.142,0),(0.93,0.188,0.124,0),(1.05,0.146,0.106,0),(1.16,0.134,0.1,0),(1.3,0.166,0.124,-0.008),(1.4,0.17,0.122,-0.002),(1.475,0.12,0.094,0.006)]
+gown_ = join(loft([hoop(_G,q[0],0,64,0.0065*clamp((1.10-q[0])*4,0,1),16) for q in _G])) | bind(p, _all) | linen("#f9f4e7")
+sleeve = wide([0.026,0.068,0.074,0.080,0.098]) | linen("#f9f4e7")
+garment = both(tube([(0.085,0,0.90),(0.100,0,0.55),(0.100,0.004,0.24)],[0.095,0.085,0.070],segs=10)) | bind(p, _low) | linen("#efe6d2")
+hem = band(_G,0.135,0.185,0.017,64) | bind(p, _low) | mat("lapis", color="#2b5aa6", roughness=0.6)
+girdle = band(_G,1.035,1.10,0.010) | bind(p, ["hips","spine"]) | cloth(sash_c)
+sash = join([strip([(0.012*s+s*0.050*v,-0.122-0.052*v-0.010*sin(pi*v),1.07-(0.56+0.08*s)*v) for v in [i/9 for i in range(10)]],0.026,(1,0,0),0.011) for s in (-1,1)]) | bind(p, _low) | cloth(sash_c)
+knot = join(sphere(0.026,segs=12,rings=8) | scale(1.2,0.7,1) | move(0,-0.124,1.068), both(torus(0.024,0.010,segs=14,rings=6) | scale(1.3,1,1) | rot(80,-20,0) | move(0.040,-0.126,1.078))) | bind(p, ["hips","spine"]) | cloth(sash_c)
+collar_a = join(usek(0,0.5), usek(2.35,2.9)) | bind(p, "chest") | mat("gilt", color=gold_c, metallic=0.6, roughness=0.35)
+collar_b = usekh(0.5,1.15,0.012) | mat("faience", color="#23a0a4", roughness=0.35)
+collar_c = usekh(1.15,1.75,0.012) | mat("carnelian", color="#c04e30", roughness=0.4)
+collar_d = usekh(1.75,2.35,0.012) | mat("faience2", color="#7fc4b4", roughness=0.4)
+bracelets = join(cuffs((0.525,-0.010,1.106),-37,0.037,0.036), cuffs((0.500,-0.007,1.139),-37,0.039,0.010)) | bind(p, ["forearm_l","forearm_r"]) | mat("gilt", color=gold_c, metallic=0.6, roughness=0.35)
+sandal = sandals("#c79a55")

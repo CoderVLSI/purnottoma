@@ -1,0 +1,10 @@
+# A lotus-column lamp of Kemaru, unlit; the flame is added by the game at 2.55 m
+#include ke
+foot_ = lime(join([box(0.62,0.62,0.16,z0=0), cyl(0.25,0.12,segs=10,z0=0.16)]))
+shaft_ = white(revolve([(0,0.26),(0.12,0.26),(0.15,0.42),(0.11,1.55),(0.10,1.85),(0,1.85)],segs=10))
+bell_ = green(revolve([(0.10,1.82),(0.12,1.95),(0.17,2.12),(0.27,2.30),(0,2.29)],segs=10))
+def pet(a,w,z1,r1) = sheet(rows=[[(r*sin(a+w*k*q),-r*cos(a+w*k*q),z) for k in (-1,0,1)] for (z,r,q) in ((1.90,0.125,0.8),(2.12,0.185,1),(2.28,0.275,0.7),(z1,r1,0.03))],t=0.014)
+petA_ = azure(join([pet(2*pi*(i+0.5)/8,0.33,2.44,0.37) for i in range(8)]+[cyl(0.128,0.08,segs=10,z0=1.52),cyl(0.152,0.08,segs=10,z0=0.50)])) | smooth(100)
+petB_ = white(join([pet(2*pi*i/8,0.22,2.38,0.34) for i in range(8)])) | smooth(100)
+ring_ = ochre(join([cyl(0.124,0.06,segs=10,z0=1.68),cyl(0.120,0.05,segs=10,z0=1.80),cyl(0.158,0.08,segs=10,z0=0.36)]))
+bowl_ = brass(revolve([(0,2.26),(0.10,2.27),(0.20,2.36),(0.23,2.43),(0.20,2.43),(0,2.36)],segs=12))

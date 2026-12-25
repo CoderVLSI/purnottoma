@@ -317,18 +317,141 @@ class Voices:
             y = y + osc_saw(f0 * c, len(f0), self.rng.uniform())
         return (y * amp / voices ** 0.5).astype(F)
 
+    # --- the instruments of the six shores
+    def zither(self, f, dur=3.4, rise=0, vib=0):
+        """Long silk string. rise: pressed up from so many cents below; vib: the left hand rocks it (cents)."""
+        def make():
+            t = tt(dur)
+            c = -rise * (1 - smooth((t - .07) / .17)) + vib * np.sin(TAU * 4.9 * t) * smooth((t - .28) / .4) * np.exp(-t / 1.4)
+            ph = TAU * np.cumsum(f * 2 ** (c / 1200)) / SR
+            y = np.zeros(len(t))
+            for k in range(1, 19):
+                if k * f > 13000: break
+                a = k ** -1.05 * abs(np.sin(k * np.pi * .115)) * 2.2 / (1 + (k * f / 3800) ** 2)
+                y += a * np.exp(-t * (1 + .17 * k) / 1.5) * np.sin(k * np.sqrt(1 + 4e-5 * k * k) * ph + self.rng.uniform(0, TAU))
+            n = int(.010 * SR)
+            y[:n] += .07 * white(self.rng, n, bp(900, 4500)) * np.linspace(1, 0, n) ** 2
+            return edges(y, .002, .4)
+        return self._c(("zit", round(f, 2), dur, round(rise), vib), make)
+
+    def lyre(self, f, dur=2.4):
+        """Gut strings on a wooden bowl: round and rather short."""
+        def make():
+            k = np.arange(1, 13)
+            amp = k ** -1.35 * np.abs(np.sin(k * np.pi * .21)) * 1.6 / (1 + (k * f / 4600) ** 2)
+            return self.partials(f, dur, amp, 1.05 / (1 + .38 * k) * (300 / f) ** .3, k * np.sqrt(1 + 6e-5 * k * k), attack=.003)
+        return self._c(("lyr", round(f, 2)), make)
+
+    def kora(self, f, dur=2.2):
+        """One string of the 21: thumb on nylon-like line, a calabash that answers at once."""
+        def make():
+            k = np.arange(1, 17)
+            amp = k ** -1.05 * np.abs(np.sin(k * np.pi * .16)) * 1.9 / (1 + (k * f / 3600) ** 2)
+            y = self.partials(f, dur, amp, 1.0 / (1 + .24 * k) * (300 / f) ** .35, k * 1.0, attack=.0015)
+            n = int(.03 * SR)
+            y[:n] += .16 * white(self.rng, n, bp(180, 900)) * np.exp(-np.arange(n) / SR / .008)
+            return y
+        return self._c(("kor", round(f, 2)), make)
+
+    def balafon(self, f):
+        """Wooden bar over a gourd whose thin skin buzzes for a moment."""
+        def make():
+            r = np.array([1, 1.004, 2.01, 2.98, 4.02, 5.4, 6.03])
+            a = np.array([.85, .25, .26, .24, .13, .08, .06]) / (1 + (r * f / 4200) ** 2)
+            d = np.array([.34, .30, .13, .09, .08, .04, .06]) * (300 / f) ** .4
+            y = self.partials(f, 1.3, a, d, r, attack=.0012)
+            n = int(.014 * SR)
+            y[:n] += .16 * white(self.rng, n, bp(500, 2600)) * np.linspace(1, 0, n) ** 2
+            return y
+        return self._c(("bal", round(f, 2)), make)
+
+    def wood(self, f):
+        """Rosewood bar, soft stick."""
+        def make():
+            d = np.array([.55, .14, .05]) * (240 / f) ** .5
+            return self.partials(f, 1.8, np.array([1, .34, .09]), d, np.array([1, 3.93, 9.2]), attack=.002)
+        return self._c(("woo", round(f, 2)), make)
+
+    def log(self, f):
+        """Hollow log with two tongues."""
+        def make():
+            t = tt(.6)
+            y = np.sin(TAU * f * t) * np.exp(-t / .13) + .30 * np.sin(TAU * 2.71 * f * t + 1) * np.exp(-t / .045)
+            return edges(y + .30 * white(self.rng, len(t), bp(280, 1500)) * np.exp(-t / .010), .0012, .1)
+        return self._c(("log", round(f, 2)), make)
+
+    def frame(self, stroke):
+        """Wide frame drum: dum in the middle of the skin, tek at the rim."""
+        def make():
+            if stroke == "dum":
+                t = tt(1.2)
+                ph = TAU * np.cumsum(70 * (1 + .22 * np.exp(-t / .05))) / SR
+                y = np.sin(ph) * np.exp(-t / .30) + .32 * np.sin(1.59 * ph + 1) * np.exp(-t / .12) + .16 * np.sin(2.3 * ph) * np.exp(-t / .07)
+                return edges(y + .16 * white(self.rng, len(t), bp(120, 900)) * np.exp(-t / .02), .003, .25)
+            t = tt(.3)
+            y = .5 * np.sin(TAU * 236 * t) * np.exp(-t / .06) + .3 * np.sin(TAU * 402 * t + 1) * np.exp(-t / .04)
+            return edges(y + .22 * white(self.rng, len(t), bp(700, 3200)) * np.exp(-t / .016), .0012, .08)
+        return self._c(("fra", stroke), make)
+
+    def shells(self):
+        """A string of dry shells, shaken once."""
+        def make():
+            y = np.zeros(int(.26 * SR))
+            for _ in range(11):
+                i = int(min(.17, abs(self.rng.normal(0, .055))) * SR)
+                t = tt(.05)
+                f = self.rng.uniform(1700, 4300)
+                y[i:i + len(t)] += self.rng.uniform(.3, 1) * np.sin(TAU * f * t) * np.exp(-t / self.rng.uniform(.004, .011))
+            return edges(y * .22, .001, .02)
+        return self._c(("she",), make)
+
+    def oar(self, dur=1.5):
+        """The blade goes in and the water runs along it."""
+        def make():
+            t = tt(dur)
+            e = smooth(t / .22) * np.exp(-np.maximum(t - .22, 0) / .38)
+            return edges(noise_band(self.rng, len(t), 420 + 520 * smooth(t / .5), 520) * e * .5
+                         + white(self.rng, len(t), bp(1300, 4200, 1)) * e ** 2 * .07, .02, .3)
+        return self._c(("oar",), make)
+
+    def reed(self, f0, amp):
+        """Cane pipe with a single reed: hollow, odd harmonics first, a nose at 850 Hz."""
+        ph = TAU * np.cumsum(f0) / SR + .02 * np.cumsum(white(self.rng, len(f0), lp(9, 1))) * TAU / SR * 30
+        y = 0
+        for k in range(1, 13):
+            fk = f0 * k
+            a = k ** -.8 * (1 if k % 2 else .42) * (.35 + 1 / (1 + ((fk - 850) / 420) ** 2)) / (1 + (fk / 3300) ** 4)
+            y = y + a * amp ** (1 + .10 * k) * np.sin(k * ph + k * k * .7)
+        air = white(self.rng, len(f0), bp(1200, 4200, 1))
+        return ((.85 * y + .010 * air * amp)).astype(F)
+
+    def clay(self, f0, amp):
+        """Clay flute: almost a pure tone, and much breath round it."""
+        ph = TAU * np.cumsum(f0) / SR
+        t = np.arange(len(f0)) / SR
+        w = white(self.rng, len(f0), lp(140, 1))
+        y = np.sin(ph) + .20 * amp * np.sin(2 * ph + .5) + .11 * amp ** 2 * np.sin(3 * ph)
+        br = .10 * w * np.cos(ph) + .016 * white(self.rng, len(f0), bp(700, 3600, 1))
+        return ((y + br * (1 + 2.5 * np.exp(-t / .06))) * amp).astype(F)
+
+    def hair(self, f0, amp):
+        """Bowed lyre with horsehair strings: one voice, a grain of rosin."""
+        g = 1 + .10 * white(self.rng, len(f0), lp(28, 1))
+        return (self.bowed(f0, amp, 2) * g).astype(F)
+
 # ------------------------------------------------------------------ mixing
 STRINGS = mul(lp(2300, 1), lp(5200, 2), hp(90, 1), peaks([(290, 160, .5), (520, 260, .4), (1150, 700, .45)], .75))
 AAH = mul(peaks([(680, 170, 1), (1120, 220, .62), (2750, 420, .22), (3500, 600, .1)], .03), lp(4800, 2), hp(110, 1))
 OOH = mul(peaks([(340, 140, 1), (820, 200, .4), (2500, 420, .06)], .02), lp(3800, 2), hp(90, 1))
 LOW = mul(lp(700, 1), lp(2600, 2), peaks([(260, 200, .7), (560, 300, .5)], .5))
+HAIR = mul(lp(2700, 1), lp(4800, 2), hp(90, 1), peaks([(400, 200, .7), (820, 300, .55), (1650, 500, .35)], .55))
 FLAT = None
 
 class Mix:
     """Buses in one buffer that is circular for loops. bus -> (filter, gain, reverb send, is lead)."""
     BUS = {"tan": (hp(110, 1), 1, .25), "flute": (FLAT, 1, .42), "lead": (STRINGS, 1, .35), "strings": (STRINGS, 1, .4),
            "aah": (AAH, 1, .6), "ooh": (OOH, 1, .6), "low": (LOW, 1, .35), "pluck": (FLAT, 1, .38),
-           "bell": (FLAT, 1, .55), "drum": (FLAT, 1, .16), "tabla": (FLAT, 1, .2), "big": (FLAT, 1, .3)}
+           "bell": (FLAT, 1, .55), "hair": (HAIR, 1, .4), "drum": (FLAT, 1, .16), "tabla": (FLAT, 1, .2), "big": (FLAT, 1, .3)}
 
     def __init__(self, dur, loop, rng, rt=3.0):
         self.N, self.loop, self.rng, self.rt = int(round(dur * SR)), loop, rng, rt
@@ -431,7 +554,8 @@ def master(x, target, loop, ceil=0.72):
 # ------------------------------------------------------------------ arranging helpers
 CH = {"I": "S G P", "II": "R M D", "iii": "G P N", "IV": "m D S'", "V": "P N R'", "vi": "D, S G",
       "i": "S g P", "iv": "m d S'", "bIII": "g P n", "v": "P n R'", "bVI": "d, S g", "bVII": "n, R m",
-      "S5": "S P S'", "bII": "r m d", "IVm": "m d S'", "Vs": "P S' R'"}
+      "S5": "S P S'", "bII": "r m d", "IVm": "m d S'", "Vs": "P S' R'",
+      "V5": "P, R P", "II4": "R P D"}
 
 class Song:
     def __init__(self, name, sa, bpm, bars, per, loop=True, scale="SRGMPDN", tail=0, rt=3.0):
@@ -525,6 +649,48 @@ class Song:
 
     def bell(self, bar, beat, note, gain=.1, oct=1, pan=0.0, dur=6.0):
         self.m.add("bell", self.v.bell(pitch(note) * self.sa * 2.0 ** oct, dur), self.at(bar, beat), gain, pan)
+
+    def play(self, bar, notes, inst, bus="flute", oct=1, gain=.25, pan=0.0, **k):
+        """A tune on any blown or bowed voice of the library."""
+        f = self.sa * 2.0 ** oct
+        for t0, f0, a in self.v.line(parse(notes), f, self.beat, [x + np.log2(f) for x in self.scale], **k):
+            self.m.add(bus, getattr(self.v, inst)(f0, a), self.at(bar) + t0, gain, pan)
+
+    def pick(self, bar, notes, inst, oct=1, gain=.15, pan=0.0, bend=False):
+        """A tune on struck or plucked strings or bars. ^ is a touch of the note above, or a bend from the note below."""
+        p = 0.0
+        for r, b, g in parse(notes):
+            if r is not None:
+                f, t, x = r * self.sa * 2.0 ** oct, self.at(bar, p) + self.hum(), np.log2(r)
+                a = gain * self.rng.uniform(.88, 1.08)
+                if bend:
+                    rise = 1200 * (x - max(v for v in self.scale if v < x - .01)) if g else 0
+                    y = self.v.zither(f, 3.4, rise, 13 if b >= 1.5 else 0)
+                else:
+                    y = getattr(self.v, inst)(f)
+                    if g:
+                        up = 2.0 ** min(v for v in self.scale if v > x + .01) * self.sa * 2.0 ** oct
+                        self.m.add("pluck", getattr(self.v, inst)(up), t - .07, a * .45, pan)
+                self.m.add("pluck", y, t, a, pan)
+            p += b
+
+    def knock(self, bar, n, pat, lib, step=.5, gain=.2, bus="drum"):
+        """Pattern of named sounds: lib maps a word to (array maker, gain, pan). The pattern runs on over the bars."""
+        w, k = pat.replace("|", " ").split(), int(round(self.per / step))
+        for j in range(n * k):
+            for q in w[j % len(w)].split("+"):
+                if q != ".":
+                    make, g, pan = lib[q.rstrip("!")]
+                    self.m.add(bus, np.asarray(make(), F), self.at(bar, j * step) + self.hum(.005),
+                               gain * g * self.rng.uniform(.8, 1.06) * (1.35 if q[-1] == "!" else 1), pan)
+
+    def bass(self, bar, names, inst="harp", beats=(0,), gain=.12, top=.8):
+        """Roots on a low string."""
+        for i, c in enumerate(names.split()):
+            r = pitch(CH[c].split()[0]) * self.sa
+            while r > self.sa * top: r /= 2
+            for j, q in enumerate(beats):
+                self.m.add("pluck", getattr(self.v, inst)(r * (1.5 if j % 2 else 1)), self.at(bar + i, q) + self.hum(), gain * (.7 if j % 2 else 1), -.1)
 
     def gliss(self, bar, beat, notes, dur, inst="santoor", gain=.1, oct=1):
         ns = notes.split()
@@ -819,6 +985,233 @@ def table():            # the Long Table at night: raga Desh in seven slow beats
         s.bell(b, q, n, .045, 1, (-.6, .5, .1)[(b + q) % 3], 6)
     return s.done()
 
+# --- the six shores and the way to them
+def shore_ke():         # Kemaru, the Black Earth: harp, cane pipe and a slow frame drum; major third, soft sixth and seventh
+    s = Song("shore_ke", 146.83, 66, 16, 4, scale="SRGmPdn", rt=3.2)
+    A = "G:1.5 m:.5 P:2 | ^d:1 P:.5 m:.5 G:1 R:1 | G:.5 m:.5 P:1 n:1 d:1 | ^P:3 -:1"
+    A2 = "G:1.5 m:.5 P:2 | ^n:1 S':1 d:1 P:1 | m:.5 P:.5 m:.5 G:.5 R:1 n,:1 | S:3 -:1"
+    B = "^S':1.5 n:.5 d:1 n:1 | P:3 m:.5 G:.5 | m:1 ^d:1.5 P:.5 m:1 | ^R:3 -:1"
+    al = "I IVm I IVm v I I IVm bVII I IVm I IVm v bVII I"
+    s.chords(0, al, "strings", .017, att=.8, rel=1.1, bass=.035)
+    s.chords(6, "I IVm bVII I IVm I IVm v", "ooh", .030, att=.8, rel=1.1)
+    s.arp(0, al, (0, 2, 3, 4, 5, 4, 3, 2), inst="harp", gain=.15, oct=0)
+    s.arp(6, "I IVm bVII I IVm I IVm v", (None, 4, None, 5, None, 3, None, 4), inst="lyre", gain=.12, oct=1)
+    s.bass(0, al, "harp", (0, 2.5), .17)
+    k = dict(glide=.11, attack=.06, vib=15, dip=.25)
+    s.pick(0, "S':1 n:.5 d:.5 P:2 | m:.5 P:.5 d:1 m:2", "harp", 1, .17, .2)
+    s.play(2, A, "reed", gain=.30, **k)
+    s.play(6, A2, "reed", gain=.30, **k)
+    s.pick(6, A2, "harp", 2, .10, .3)
+    s.play(10, B, "reed", gain=.29, **k)
+    s.play(10, "d:2 S':2 | G:3 -:1 | S:1 m:1 G:1 S:1 | n,:3 -:1", "flute", oct=1, gain=.12, pan=-.3, **k)
+    s.pick(14, "m:.5 G:.5 R:1 n,:1 R:1 | G:1 R:.5 n,:.5 S:2", "harp", 1, .20, .2)
+    lib = {"D": (lambda: s.v.frame("dum"), 1.5, 0), "t": (lambda: s.v.frame("tek"), .7, .35), "s": (s.v.shaker, .5, -.5)}
+    s.knock(0, 16, "D . . t . . D . . t . . t . s .", lib, .5, .20)
+    s.knock(6, 8, ". . s . . . s . . . s . . t s .", lib, .5, .14)
+    s.gliss(1, 3, "P, n, R m P n R' m'", 1.0, "harp", .08)
+    s.gliss(13, 3, "n' P' m' R' n P m R", 1.1, "harp", .07)
+    for b, n in ((0, "S"), (6, "S'"), (10, "m"), (14, "n")):
+        s.bell(b, 0, n, .035, 1, .4)
+    return s.done()
+
+def shore_yu():         # Yunshui, the Cloud Water Town: zither with bent notes, bamboo flute, five notes and much air
+    s = Song("shore_yu", 174.61, 68, 18, 4, scale="SRGPD", rt=3.8)
+    A = "G:1.5 R:.5 D,:2 | S:1 R:.5 P:.5 ^G:2 | D:1.5 P:.5 G:1 R:1 | ^P:3 -:1"
+    A2 = "G:1.5 R:.5 D,:2 | S:1 R:.5 P:.5 ^D:2 | ^S':1 D:.5 P:.5 G:1 R:1 | S:3 -:1"
+    B = "S':1.5 R':.5 ^G':2 | R':.5 S':.5 D:1 ^P:2 | D:.5 S':.5 R':1 D:1 P:1 | ^R:3 -:1"
+    ca, ca2, cb = "vi I II4 V5", "vi I II4 I", "I vi II4 V5"
+    al = "I II4 " + " ".join([ca, ca2, cb, ca2])
+    s.chords(0, al, "ooh", .020, att=1.2, rel=1.7, bass=.026)
+    s.chords(6, " ".join([ca2, cb, ca2]), "strings", .015, att=1.1, rel=1.6)
+    s.bass(0, al, "zither", (0,), .17)
+    s.arp(0, "I II4", (0, 2, 3, 4, 5, 4, 3, None), inst="zither", gain=.10)
+    s.arp(2, ca, (None, None, 1, 2, 3, None, 2, None), inst="zither", gain=.075, oct=0)
+    s.arp(6, ca2 + " " + cb, (None, 2, 3, 4, None, 5, 4, 3), inst="zither", gain=.085)
+    s.arp(14, ca2, (0, 2, 3, None, 4, None, 5, None), inst="harp", gain=.08)
+    k = dict(glide=.13, attack=.08, vib=20)
+    s.pick(2, A, "zither", 1, .24, -.15, bend=True)
+    s.play(6, A2, "flute", gain=.27, **k)
+    s.play(10, B, "flute", gain=.25, **k)
+    s.pick(10, "G:2 S':2 | D:2 P:2 | R:1 P:1 D:1 P:1 | P,:4", "zither", 1, .14, -.3, bend=True)
+    s.play(14, A2, "flute", gain=.25, pan=.15, **k)
+    s.pick(14, A2, "zither", 1, .15, -.25, bend=True)
+    s.gliss(1, 2.6, "S R G P D S' R' G' P' D'", .95, "zither", .06)
+    s.gliss(5, 2.5, "S'' D' P' G' R' S' D P G R", 1.15, "zither", .06)
+    s.gliss(13, 2.6, "P, D, S R G P D S' R'", .95, "zither", .07)
+    lib = {"w": (lambda: s.v.wood(s.sa * 4), .5, .5), "v": (lambda: s.v.wood(s.sa * 3), .5, -.5), "d": (lambda: s.v.frame("dum"), .9, 0)}
+    s.knock(2, 16, "d . . . . . w . . . v . . . . . | d . . . v . . . . . . . w . w .", lib, .5, .11)
+    for b, q, n in ((0, 0, "S'"), (4, 2, "D"), (6, 0, "P"), (10, 0, "G'"), (12, 2, "R'"), (14, 0, "S'"), (17, 2, "P")):
+        s.bell(b, q, n, .035, 1, (-.5, .5, .1)[b % 3])
+    return s.done()
+
+def shore_le():         # Leukanthe, the White Isle: lyre in fives (three and two), double pipe, dorian
+    s = Song("shore_le", 164.81, 100, 20, 5, scale="SRgmPDn", rt=2.8)
+    A = "S:2 R:1 g:2 | m:2 g:1 R:2 | P:2 m:1 g:1 m:1 | ^R:4 -:1"
+    A2 = "S:2 R:1 g:2 | ^P:2 D:1 P:2 | m:1 g:1 R:1 g:1 R:1 | S:4 -:1"
+    B = "^S':3 n:1 D:1 | P:2 D:1 m:2 | g:1 m:1 P:1 ^D:2 | P:4 -:1"
+    B2 = "^n:3 D:1 P:1 | m:2 P:1 g:2 | R:1 g:1 m:1 R:1 n,:1 | S:4 -:1"
+    ca, ca2, cb, cb2 = "i bVII bIII v", "i i bVII i", "IV i IV v", "bIII bIII bVII i"
+    al = "i IV " + " ".join([ca, ca2, cb, cb2]) + " IV i"
+    s.chords(0, al, "strings", .016, att=.6, rel=.9, bass=.033)
+    s.chords(10, cb + " " + cb2, "aah", .026, att=.6, rel=1.0)
+    s.arp(0, al, (0, 2, 3, 4, 2, 5, 4, 3, 2, 1), inst="lyre", gain=.15, oct=0)
+    s.arp(10, cb + " " + cb2, (3, None, None, 4, None, None, 5, None, 4, None), inst="lyre", gain=.10)
+    s.bass(0, al, "lyre", (0, 3), .20)
+    k = dict(glide=.07, attack=.045, vib=12, dip=.3)
+    s.pick(0, "S':2 n:1 P:2 | D:2 n:1 D:1 m:1", "lyre", 1, .17, .2)
+    s.play(2, A, "reed", gain=.29, pan=.12, **k)                       # the right pipe has the tune,
+    s.play(2, "S:5 | n,:5 | g:3 S:2 | P,:4 -:1", "reed", gain=.12, pan=-.3, **k)       # the left one holds it up
+    s.play(6, A2, "reed", gain=.29, pan=.12, **k)
+    s.play(6, "S:3 S:2 | g:3 g:2 | R:3 n,:2 | S:4 -:1", "reed", gain=.12, pan=-.3, **k)
+    s.pick(6, A2, "lyre", 1, .13, .35)
+    s.play(10, B, "flute", gain=.28, **k)
+    s.play(10, "D:3 P:2 | g:3 S:2 | S:2 g:1 m:2 | n,:4 -:1", "reed", gain=.11, pan=-.3, **k)
+    s.play(14, B2, "reed", gain=.29, pan=.12, **k)
+    s.play(14, "g:3 m:2 | g:3 S:2 | n,:3 P,:2 | S:4 -:1", "reed", gain=.12, pan=-.3, **k)
+    s.sing(14, B2, "ooh", 4, 1, .15)
+    s.pick(18, "D:1 S':1 D:1 P:1 m:1 | g:1 m:1 R:1 S:2", "lyre", 1, .17, .2)
+    lib = {"D": (lambda: s.v.frame("dum"), 1.3, 0), "t": (lambda: s.v.frame("tek"), .55, .35), "c": (s.v.manjira, .22, .5), "s": (s.v.shaker, .6, -.4)}
+    s.knock(2, 16, "D . . . t . D . t .", lib, .5, .15)
+    s.knock(6, 12, "c . s . s . c . s .", lib, .5, .13)
+    s.gliss(9, 3, "S R g m P D n S'", .9, "lyre", .08)
+    s.gliss(17, 3, "S' n D P m g R S", .9, "lyre", .07)
+    for b, n in ((0, "S'"), (10, "S'"), (14, "n")):
+        s.bell(b, 0, n, .03, 1, -.4)
+    return s.done()
+
+def shore_dj():         # Djolimara, the City of Clay: twelve quick steps; kora thumbs and fingers, two balafons between them
+    s = Song("shore_dj", 174.61, 320, 26, 12, scale="SRGmPDN", rt=1.9)
+    A = "P:3 D:1 P:2 ^G:4 R:2 | G:3 P:3 ^R:5 -:1 | D:3 S':1 D:2 P:4 G:2 | R:3 G:3 S:5 -:1"
+    B = "^S':3 R':1 S':2 D:4 P:2 | D:3 S':3 ^P:5 -:1 | m:3 G:1 m:2 D:4 P:2 | G:3 R:3 S:5 -:1"
+    ca, cb = "I V IV I", "vi I IV I"
+    al = " ".join(["I IV", "I IV", ca, ca, cb, ca, cb, "IV I"])
+    s.chords(0, al, "strings", .012, att=.4, rel=.7, bass=.028)
+    for b, c in enumerate(al.split()):
+        ns = [pitch(n) * s.sa for n in CH[c].split()]
+        r = ns[0] if ns[0] <= s.sa * 1.01 else ns[0] / 2
+        hand = lambda pat, inst, gain, pan: [s.m.add("pluck", getattr(s.v, inst)(f), s.at(b, q) + s.hum(.004), gain * a * s.rng.uniform(.85, 1.08), pan)
+                                             for q, f, a in pat]
+        hand([(0, r / 2, 1.2), (5, r, .8), (6, r * .75, 1), (9, r, .8)], "kora", .19, -.2)                                      # left thumb
+        hand([(2, ns[1], .9), (4, ns[2], .8), (8, ns[1], .9), (11, ns[2], .8)] if b % 2 == 0 else
+             [(1, ns[2], .8), (3, ns[1], .9), (7, ns[2], .8), (10, ns[1], .9)], "kora", .17, .1)                                # right thumb
+        hand([(3, ns[0] * 2, .8), (7, ns[2], .6), (10, ns[1] * 2, .7)], "kora", .13, .35)                                       # finger
+        if b >= 2:
+            hand([(0, ns[0], 1), (2, ns[2], .7), (3, ns[1], .9), (6, ns[0], 1), (8, ns[2], .7), (9, ns[1], .9)], "balafon", .085, -.55)
+        if b >= 4:
+            hand([(1, ns[1] * 2, .8), (4, ns[0] * 2, .9), (7, ns[1] * 2, .8), (10, ns[2], .9), (11, ns[0] * 2, .6)], "balafon", .060, .6)
+    s.pick(4, A, "kora", 1, .23)
+    s.pick(8, A, "balafon", 1, .20, .15)
+    s.play(8, A, "flute", gain=.24, glide=.08, attack=.05)
+    s.pick(12, B, "kora", 1, .23)
+    s.sing(12, B, "aah", 4, 1, .28)
+    run = "S'':1 N':1 D':1 P':1 D':1 P':1 G':1 R':1 G':1 R':1 S':1 D:1 | P:2 D:1 S':3 R':5 -:1"        # the kora player lets his fingers run
+    s.pick(16, run, "kora", 1, .23, .1)
+    s.pick(18, "P':1 m':1 G':1 R':1 S':1 D:1 S':1 D:1 P:1 m:1 P:1 G:1 | R:1 G:1 P:1 G:3 S:5 -:1", "kora", 1, .23, .1)
+    s.sing(17, "-:6 G:3 R:3", "ooh", 3, 1, .18)
+    s.sing(19, "R:3 G:3 S:5 -:1", "ooh", 3, 1, .18)
+    s.sing(20, B, "aah", 6, 1, .30)
+    s.sing(20, "G:6 S:4 S:2 | m:3 D:3 G:5 -:1 | D,:6 m:4 S:2 | S:3 N,:3 S:5 -:1", "ooh", 4, 1, .20)
+    s.play(20, B, "flute", gain=.18, pan=.2, glide=.08, attack=.05)
+    s.pick(20, B, "balafon", 1, .13, .15)
+    s.pick(24, "D:2 P:1 m:3 G:2 R:1 D,:3 | S:6 -:6", "kora", 1, .19)
+    cal = {"D": (lambda: s.v.frame("dum"), 1.4, 0), "k": (s.v.rim, .5, .4), "s": (s.v.shells, .8, -.5)}
+    s.knock(2, 24, "D . . k . . D . k . . .", cal, 1, .13)
+    s.knock(8, 16, "s . s s . s s . s s . s", cal, 1, .10)
+    return s.done()
+
+def shore_at():         # Atlanco, the Lake of Gardens: clay flutes in pairs, log drum, shells, wooden bars; three against two
+    s = Song("shore_at", 146.83, 190, 32, 6, scale="SgmPn", rt=3.0)
+    A = "S:2 g:1 m:3 | P:2 m:1 ^g:3 | m:1 P:1 n:1 P:3 | m:5 -:1 | S:2 g:1 m:3 | P:2 n:1 ^S':3 | n:1 P:1 m:1 g:2 n,:1 | S:5 -:1"
+    Al = "S:3 S:3 | g:3 S:3 | g:2 m:1 g:3 | n,:5 -:1 | S:3 S:3 | g:2 P:1 g:3 | m:1 g:1 n,:1 S:2 P,:1 | S:5 -:1"
+    B = "^S':3 n:1 P:2 | n:3 P:3 | m:1 P:1 n:1 S':2 n:1 | ^P:5 -:1 | g':2 S':1 n:3 | S':2 n:1 P:3 | m:1 g:1 m:1 P:2 g:1 | S:5 -:1"
+    ca, cb = "i bIII bIII bVII i bIII bVII i", "i bIII bVII v bIII i bVII i"
+    al = "i i bIII bVII " + " ".join([ca, cb, ca]) + " bIII bVII i i"
+    s.chords(0, al, "strings", .015, att=.7, rel=1.0, bass=.033)
+    s.chords(12, cb, "ooh", .028, att=.6, rel=1.0)
+    s.arp(0, al, (0, 2, 3, 4, 3, 2), step=1, inst="wood", gain=.20, oct=0)               # one player in twos,
+    s.arp(2, "bIII bVII " + " ".join([ca, cb, ca]) + " bIII bVII i", (3, None, 5, None, 4, None), step=1, inst="wood", gain=.11, oct=2)      # one in threes
+    s.bass(0, al, "wood", (0, 3), .20, .85)
+    k = dict(glide=.08, attack=.05, vib=11, dip=.35)
+    s.play(4, A, "clay", gain=.30, **k)
+    s.play(12, B, "clay", gain=.28, **k)
+    s.pick(12, B, "wood", 1, .11, -.35)
+    s.play(20, A, "clay", gain=.25, pan=.3, **k)
+    s.play(20, Al, "clay", gain=.16, pan=-.35, **k)
+    s.sing(20, Al, "ooh", 5, 1, .12)
+    s.play(28, "P:3 m:3 | n,:2 g:1 m:3 | g:2 n,:1 S:3 | -:6", "clay", gain=.22, pan=.2, **k)
+    lib = {"L": (lambda: s.v.log(s.sa * .75), 1.2, -.15), "H": (lambda: s.v.log(s.sa), .9, .2), "D": (lambda: s.v.frame("dum"), 1.3, 0),
+           "s": (s.v.shells, 1, .5), "z": (s.v.shells, .7, -.5)}
+    s.knock(0, 32, "L . H L H . | L . H . H .", lib, 1, .19)
+    s.knock(4, 24, "D . . . . . | D . . D . .", lib, 1, .14)
+    s.knock(2, 28, "s . z . s . | s . . z . z", lib, 1, .15)
+    s.gliss(11, 3, "S g m P n S' g'", .8, "wood", .08)
+    s.gliss(19, 3, "g' S' n P m g S", .8, "wood", .08)
+    for b, n in ((0, "S'"), (12, "S'"), (20, "g'"), (28, "g")):
+        s.bell(b, 0, n, .028, 1, .4)
+    return s.done()
+
+def shore_hr():         # Hrafnvik, the Winter Fjord: bowed lyre over its own open strings, low voices, a wooden flute; frost outside, fire within
+    s = Song("shore_hr", 110.0, 72, 24, 3, scale="SRgmPdn", rt=3.6)
+    A = "S:1 R:.5 g:.5 R:1 | ^P:2 m:1 | g:1 R:.5 g:.5 S:1 | n,:2 -:1 | S:1 R:.5 g:.5 m:1 | ^P:2 n:1 | m:1 g:.5 R:.5 n,:1 | S:2.5 -:.5"
+    B = "^S':2 n:1 | d:1 P:2 | m:1 P:.5 d:.5 P:1 | ^g:2 -:1 | g:1 m:.5 P:.5 d:1 | P:2 m:1 | g:1 R:1 n,:1 | S:2.5 -:.5"
+    low = "S:2 S:1 | g:2 S:1 | g:1 S:2 | P,:2 -:1 | S:2 S:1 | g:2 g:1 | n,:2 P,:1 | S:2.5 -:.5"
+    ca, cb = "i bIII i bVII i bIII bVII i", "i v iv bIII bVI v bVII i"
+    al = ca + " " + cb + " " + ca
+    s.chords(0, al, "strings", .014, att=1.0, rel=1.4, bass=.036, oct=1)
+    for b in range(0, 24):                              # open strings: the bow turns with every bar
+        for f, g, p in ((1, .050, -.3), (1.5, .034, .3)):
+            s.m.pads("hair", f * s.sa, s.at(b) - .10, 3 * s.beat, g, att=.35, rel=.45, voices=2, det=3, vib=.0015)
+    s.arp(0, al, (0, 2, 3, 4, 3, 2), inst="lyre", gain=.18, oct=1)          # the fire
+    s.bass(0, al, "lyre", (0,), .20, 1.05)
+    k = dict(glide=.09, attack=.10, vib=9, dip=.3)
+    s.play(0, A, "hair", "hair", 1, .19, .1, **k)
+    s.play(8, B, "flute", gain=.27, **k)
+    s.sing(8, "S:3 | d,:1 P,:2 | m,:2 P,:1 | g:2 -:1 | g:2 d,:1 | P,:3 | n,:2 n,:1 | S:2.5 -:.5", "low", 4, 1, .20, .03, **k)
+    s.sing(8, "S:3 | d,:1 P,:2 | m,:2 P,:1 | g:2 -:1 | g:2 d,:1 | P,:3 | n,:2 n,:1 | S:2.5 -:.5", "ooh", 4, 1, .18, .03, **k)
+    s.sing(16, A, "low", 5, 1, .15, .03, **k)
+    s.sing(16, A, "ooh", 5, 1, .18, .03, **k)
+    s.sing(16, low, "low", 3, 0, .17, .03, **k)
+    s.play(16, A, "hair", "hair", 1, .075, .3, **k)
+    s.play(16, A, "flute", oct=2, gain=.16, pan=-.2, **k)
+    lib = {"D": (lambda: s.v.frame("dum"), 1.4, 0), "t": (lambda: s.v.frame("tek"), .5, .3)}
+    s.knock(4, 20, "D . . . t . | D . . . . .", lib, .5, .14)
+    for b, q, n in ((0, 0, "S'"), (3, 1, "R'"), (7, 1, "P"), (8, 0, "S'"), (11, 1, "g'"), (15, 1, "P"), (16, 0, "S'"), (19, 1, "R'"), (23, 1, "g'")):
+        s.bell(b, q, n, .030, 2, (-.6, .5, .1)[b % 3], 5)
+    return s.done()
+
+def voyage():           # the open sea: the river's three beats and its first four notes, now with an oar stroke to the bar and a wider sky
+    s = Song("voyage", 185.0, 84, 28, 3, scale="SRGmPDn", rt=3.4)
+    A = "G:1 P:1.5 D:.5 | ^S':3 | R':1 S':1 D:1 | ^P:3 | G:1 P:1.5 D:.5 | ^S':2 R':1 | G':1 R':.5 S':.5 D:1 | S':2.5 -:.5"
+    B = "m:1 D:1 S':1 | ^R':2 S':1 | D:1 S':.5 D:.5 P:1 | ^G:3 | m:1 D:1 S':1 | ^G':2 R':1 | S':1 D:1 P:1 | R':2.5 -:.5"
+    lowA = "S:1 G:2 | m:3 | D:2 m:1 | R:3 | S:1 G:2 | G:2 D:1 | S':1 m:2 | G:2.5 -:.5"
+    ca, cb = "I IV vi V I vi IV I", "IV V vi I IV vi IV V"
+    al = "I I IV V " + " ".join([ca, cb, ca])
+    s.drone("P, S S S,", 1.5, .055)
+    s.chords(0, al, "strings", .020, att=.6, rel=.9, bass=.048)
+    s.chords(12, cb, "ooh", .032, att=.7, rel=1.0)
+    s.chords(20, ca, "aah", .030, att=.5, rel=.9)
+    s.arp(0, al, (0, 2, 3, 4, 5, 4), gain=.09, oct=0)
+    s.arp(12, cb + " " + ca, (5, 4, 3, 2, 3, 4), gain=.06, inst="harp")
+    k = dict(glide=.12, attack=.07)
+    s.melody(4, A, "flute", 1, .26, **k)
+    s.melody(12, B, "lead", 1, .12)
+    s.melody(12, B, "flute", 1, .21, .2, **k)
+    s.sing(20, A, "aah", 6, 1, .19, .025)
+    s.sing(20, lowA, "ooh", 4, 1, .13, .025)
+    s.melody(20, A, "lead", 1, .11)
+    s.melody(20, A, "flute", 1, .18, .2, **k)
+    lib = {"O": (s.v.oar, .9, -.35), "o": (s.v.oar, .8, .35), "L": (lambda: s.v.log(s.sa * .5), .55, .3), "D": (lambda: s.v.dhol(62, 1.3, .3), 1.2, 0),
+           "t": (lambda: s.v.frame("tek"), .4, -.3), "s": (s.v.shaker, .6, .5)}
+    s.knock(0, 28, "D . . . L . | D . . . L t", lib, .5, .15)         # pull ... and lift
+    s.knock(0, 28, "O . . . . . | o . . . . .", lib, .5, .11)
+    s.knock(12, 16, "s . . s . s", lib, .5, .11)
+    s.gliss(3, 1, "P, D, R G P D R'", 1.1, "santoor", .06)
+    s.gliss(19, 1, "R G P D R' G' P'", 1.1, "santoor", .06)
+    s.swell(20, 3.0, .05)
+    for b, n in ((0, "S"), (4, "S'"), (12, "m"), (20, "S'")):
+        s.bell(b, 0, n, .045, 1, .4)
+    return s.done()
+
 def svarga():
     s = Song("svarga", 164.81, 96, 28, 4, scale="SRGPN", rt=3.6)
     A = "S:1 R:.5 G:.5 ^P:2 | N:1 P:1 G:2 | R:.5 G:.5 P:1 N:1 S':1 | ^R':3 -:1 | R':.5 S':.5 N:1 P:2 | G:1 P:1 R:2 | G:.5 R:.5 N,:1 R:1 G:1 | S:3 -:1"
@@ -974,7 +1367,8 @@ def ending():
     s.m.add("big", s.v.dhol(50, 2.0), s.at(17), .25)
     return s.done(-17.5)
 
-MUSIC = dict(title=title, vaikuntha=vaikuntha, earth=earth, svarga=svarga, kingdom=kingdom, festival=festival, river=river, boats=boats, fields=fields, table=table, battle=battle, boss=boss,
+MUSIC = dict(title=title, vaikuntha=vaikuntha, earth=earth, svarga=svarga, kingdom=kingdom, festival=festival, river=river, boats=boats, fields=fields, table=table,
+             shore_ke=shore_ke, shore_yu=shore_yu, shore_le=shore_le, shore_dj=shore_dj, shore_at=shore_at, shore_hr=shore_hr, voyage=voyage, battle=battle, boss=boss,
              awakening=awakening, ending=ending)
 ONCE = {"awakening", "ending"}
 

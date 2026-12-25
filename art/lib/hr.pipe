@@ -1,0 +1,30 @@
+# Shared pieces of Hrafnvik, the Winter Fjord: tarred staves, steep shingles, ropework carving, copper, lamplight and snow.
+#include dh
+def stave(m) = m | smooth(80) | mat("hr_stave",color=(0.40,0.20,0.11),roughness=0.85)
+def pine(m) = m | smooth(40) | mat("hr_pine",color=(0.66,0.42,0.22),roughness=0.85)
+def ochred(m) = m | smooth(35) | mat("hr_red",color=(0.62,0.17,0.10),roughness=0.9)
+def shingle(m) = m | smooth(30) | mat("hr_shingle",color=(0.20,0.26,0.31),roughness=0.85)
+def snow(m) = m | smooth(60) | mat("hr_snow",color=(0.94,0.96,1.0),roughness=0.8)
+def rockh(m) = m | smooth(40) | mat("hr_rock",color=(0.47,0.49,0.52),roughness=0.95)
+def iron(m) = m | smooth(45) | mat("hr_iron",color=(0.16,0.16,0.18),metallic=0.5,roughness=0.55)
+def gilt(m) = m | smooth(45) | mat("hr_gilt",color=(0.95,0.66,0.24),metallic=0.4,roughness=0.4)
+def turf(m) = m | smooth(50) | mat("hr_turf",color=(0.37,0.46,0.18),roughness=1)
+def woad(m) = m | smooth(50) | mat("hr_woad",color=(0.13,0.30,0.50),roughness=0.9)
+def wool(m) = m | smooth(60) | mat("hr_wool",color=(0.90,0.85,0.74),roughness=1)
+def bx(x0,x1,y0,y1,z0,z1) = box(x1-x0,y1-y0,z1-z0) | move((x0+x1)/2,(y0+y1)/2,(z0+z1)/2)
+def rx(m) = m | rot(0,0,90)
+# a prow: a beam that sweeps up and out from the end of a ridge and curls into itself; drawn in the plane y = 0, toward +x
+def prow(k=1,r=0.16,s=6) = tube([(-0.5*k,0,-0.28*k),(0.25*k,0,0.05*k),(0.85*k,0,0.65*k),(1.0*k,0,1.35*k),(0.78*k,0,1.85*k),(0.38*k,0,1.92*k),(0.22*k,0,1.62*k),(0.42*k,0,1.42*k),(0.58*k,0,1.55*k)],[r*1.2,r*1.15,r,r*0.88,r*0.74,r*0.6,r*0.48,r*0.4,r*0.3],segs=s)
+# a knot of rope, two crossing loops, on the plane y = 0 looking toward -y
+def knot(w,h,r=0.05,n=16) = tube([(w/2*sin(4*pi*i/n),-0.03-0.03*cos(6*pi*i/n),h/2*sin(2*pi*i/n)) for i in range(n+1)],r,segs=3)
+# a braid along x
+def braid(x0,x1,h,n,r=0.04) = join([tube([(x0+(x1-x0)*i/(2*n),-0.03-0.03*cos(pi*i),s*h/2*sin(pi*i/2)) for i in range(2*n+1)],r,segs=4) for s in (-1,1)])
+# snow that lies along a ridge and hangs down both slopes in tongues; ridge along y, made with the curve of the roof
+def snowcap(L,W,H,u1=0.30,n=14,t=0.07) = join([sheet(rows=[[rp(L,W,H,s,u*(1+0.45*sin(j*2.3+s)*(u>0.1)),-0.97+1.94*j/n,2.7) for j in range(n+1)] for u in (0,u1*0.5,u1)],t=t) for s in (-1,1)])
+# snow along the eave
+def snoweave(L,W,H,n=14,t=0.06) = join([sheet(rows=[[rp(L,W,H,s,u+0.05*sin(j*1.9+s)*(u<0.9),-0.97+1.94*j/n,2.7) for j in range(n+1)] for u in (0.84,1.02)],t=t) for s in (-1,1)])
+def drift(x,y,a,b,h) = revolve([(1,-0.05),(0.93,0.35),(0.62,0.8),(0,1)],segs=11) | scale(a,b,h) | move(x,y,0)
+# a lighter roof than that of the lib: courses of split shingles; and a small pointed window
+def crs(L,W,H,s,k,n) = sheet(rows=[[rp(L,W,H,s,u,v/3,c) for v in range(-3,4)] for (u,c) in ((k/n,0.2),((k+1.18)/n,1.6))],t=0.07)
+def roofh(L,W,H,n=5) = join([crs(L,W,H,s,k,n) for s in (-1,1) for k in range(n)])
+def win(w,h,t) = flat([(-w/2,0),(w/2,0),(w/2,h*0.68),(0,h),(-w/2,h*0.68)],t)

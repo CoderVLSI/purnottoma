@@ -1,0 +1,10 @@
+# A date palm of Kemaru, 6.6 m, with hanging dates
+#include ke
+def tx(u) = 0.30*sin(pi*u*0.9)
+trunk_ = join([tube([(tx(u),0,5.7*u),(tx(u+1/7),0,5.7*(u+1/7))],[0.16-0.03*u,0.235-0.04*u],segs=6) for u in [i/7 for i in range(7)]]+[tube([(0,0,-0.05),(0.02,0,0.35)],[0.36,0.20],segs=6), sphere(1,segs=6,rings=3) | scale(0.27,0.27,0.45) | move(tx(1),0,5.72)]) | smooth(40) | mat("ke_bark",color=(0.52,0.37,0.24),roughness=1)
+# a frond: a thin rib, rising and falling over, with long pointed leaflets on both sides
+def rib(u,k) = (2.5*u*(1-0.08*u),0,(1.25*k)*u-(1.35+0.5*k)*u*u)
+def leaf(u,s,k) = loft([[(rib(u-0.045,k)[0],0,rib(u-0.045,k)[2]),(rib(u+0.05,k)[0],0,rib(u+0.05,k)[2]),(rib(u,k)[0]+0.03,s*0.05,rib(u,k)[2]+0.05)],[(rib(u,k)[0]+0.42*(0.5+u),s*(0.20+0.62*sin(pi*(0.10+0.80*u))),rib(u,k)[2]-0.16-0.32*sin(pi*u))]])
+def frond(k) = join([tube([rib(u,k) for u in (0,0.35,0.7,1)],[0.045,0.035,0.022,0.005],segs=3)]+[leaf(0.17+0.108*i,s,k) for i in range(8) for s in (-1,1)])
+fr_ = join([frond(1.9-0.17*i) | rot(0,0,137.5*i) | move(tx(1),0,5.95-0.02*i) for i in range(11)]) | smooth(180) | mat("ke_palm",color=(0.33,0.53,0.22),roughness=0.8)
+dates_ = bloom(join([cone(0.05,0.16,0.62,segs=4) | rot(14*cos(a),14*sin(a),0) | move(tx(1)+0.36*cos(a),0.36*sin(a),5.22) for a in (0.4,1.7,3.0,4.2,5.4)]),(0.80,0.36,0.12))

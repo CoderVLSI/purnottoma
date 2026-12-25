@@ -1,0 +1,7 @@
+# A lamp of Leukanthe on a fluted post, unlit; the flame is added by the game at 2.55 m
+#include le
+stone_ = marble(join([cyl(0.36,0.12,segs=14,z0=0), cyl(0.27,0.12,segs=14,z0=0.12)]))
+def fl(r,k) = [(r*(1-k*(i%2))*cos(2*pi*i/20),r*(1-k*(i%2))*sin(2*pi*i/20)) for i in range(20)]
+post_ = join([loft([(0.22,fl(0.155,0.14)),(1.92,fl(0.115,0.14))]), revolve([(0,1.90),(0.12,1.90),(0.19,2.00),(0.19,2.05),(0,2.05)],segs=14)]) | smooth(20) | mat("le_white",color=(0.97,0.94,0.88),roughness=0.95)
+band_ = sea(join([torus(0.165,0.030,segs=14,rings=5,at=(0,0,0.28)), torus(0.130,0.026,segs=14,rings=5,at=(0,0,1.88))]))
+bowl_ = bronze(join([revolve([(0,2.04),(0.13,2.04),(0.05,2.12),(0.05,2.22),(0.17,2.30),(0.30,2.44),(0.32,2.55),(0.285,2.55),(0.25,2.45),(0,2.42)],segs=18)]+[join([torus(0.075,0.018,segs=10,rings=4) | rot(90,0,0) | move(0.375,0,2.46), sphere(1,segs=6,rings=4) | scale(0.035,0.035,0.05) | move(0.31,0,2.36)]) | rot(0,0,a) for a in (0,180)]))

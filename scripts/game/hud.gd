@@ -182,7 +182,15 @@ func watch(w: World) -> void:
 	w.message.connect(say)
 	w.whisper.connect(whisper)
 	(_who.get_parent() as Control).modulate.a = 0.0
-	w.prompt.connect(func(t: String) -> void: _prompt.text = t)
+	w.prompt.connect(func(t: String) -> void:
+		if t == _prompt.text:
+			return
+		_prompt.text = t
+		_prompt.offset_bottom = 0.0
+		_prompt.offset_top = 0.0
+		var over := _prompt.get_global_rect().position.y + _prompt.get_minimum_size().y + 16.0 - get_viewport().get_visible_rect().size.y
+		_prompt.offset_top = -maxf(over, 0.0)       # long words begin higher, so that the last line stays in the picture
+		_prompt.offset_bottom = -maxf(over, 0.0))
 	var low := 0.84 if w is Kingdom else 0.68       # in the kingdom people talk: below him, not across him
 	_prompt.anchor_top = low
 	_prompt.anchor_bottom = low
