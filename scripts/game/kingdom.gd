@@ -535,11 +535,11 @@ func _count() -> void:
 
 func _talk() -> void:
 	for s: Dictionary in K.speakers:
-		_speaker(s, s.at, s.id)
+		_speaker(s, s.at, s.get("model", s.id))
 	for i in 3:
 		if level > i:                       # the one who called has a wish, and later a word of thanks
 			var s: Dictionary = K.saved[i]
-			_speaker(s, K.troubles[i], s.id, K.deeds[i].id)
+			_speaker(s, K.troubles[i], s.get("model", s.id), K.deeds[i].id)
 
 func _speaker(s: Dictionary, spot: Array, model_id: String, deed_id := "") -> void:
 	var at := v3(spot)

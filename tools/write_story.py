@@ -388,6 +388,16 @@ tales["darshan_nadipura"] = {"shots": life("dn", [
     ("moon_lake", "leave", "ritambhara:bless", None, [("narrator", "In the morning she was on her step again. She told no one, and no one asked. She was only an old woman looking at a river, and she was seeing it for the first time.")], {}),
 ])}
 
+tales["darshan_dhanyapura"] = {"shots": life("dd", [
+    ("field_dusk", "wide", "unmesha", W2, [("narrator", "The Long Table was cleared. But someone was still down in the stubble, on his knees, in the dark."), ("unmesha", "Sixty years I have lived on what the reapers drop. One grain, and then the next. It keeps the hands honest.")], {"shot": {**card("What the Blind Man Saw", "in Dhanyapura, the City of One Table")}}),
+    ("field_dusk", "right", "unmesha", W2, [(W2, "And how do you find them, without a light?")], {}),
+    ("field_dusk", "left", "unmesha", W2, [("unmesha", "I was born without one. I do not look for them. I wait until I know where they are. And you, traveller: you step upon the straw, and the straw does not break. For days I have wondered how to mention it politely.")], {}),
+    ("field_dusk", "right", "unmesha", W2, [(W2, "Put down the bag for a moment, grandfather. And look.")], turning),
+    ("field_dusk", "wide", None, None, [("narrator", "He had never seen a face, or a field, or the sun. He had nothing to compare it with. And so he saw it as it is.")], {**shown([{"model": "unmesha", "at": [-1.5, 0, 0.9], "yaw": 130, "clip": "bless", "snap": True, "rim": 0.5}]), **reveal(cam([-3.4, 1.7, 7.0], [-2.4, 1.75, 5.9], [-0.1, 1.15, 0], [0.0, 1.25, 0], (46, 42)), "Darshan", "the beholding")}),
+    ("field_dusk", "two", "unmesha:bless", W2, [("unmesha", "So that is what they mean, when they say: morning."), (W2, "Shall I leave you your eyes?"), ("unmesha", "What would I look at, after that? Leave me the grains. I know now whose hand they fall from.")], {}),
+    ("field_dusk", "leave", "unmesha:bless", None, [("narrator", "In the morning he was blind again, and gleaning, and in excellent spirits. He told no one. They only noticed that he had begun to wish each grain good day.")], {}),
+])}
+
 for sh in grace["shots"][:2]:        # further up the beach, away from the Earth-Heart
     sh["cam"] = slope(sh["cam"])
     for v in [sh["cam"][k] for k in ("from", "to", "look_from", "look_to")] + [a["at"] for a in sh["actors"]]: v[0] += 3.4; v[2] += 4.5
@@ -501,14 +511,14 @@ json.dump({"arms": ARMS, "mortals": MORTALS}, open(f"{R}/arms.json", "w"), inden
 cast_file = os.path.join(R, "..", "tools", "voice_cast.json"); V0 = json.load(open(cast_file)); cast = V0["cast"]
 like = lambda a, b: cast.setdefault(a, {**cast[b]})
 for f in forms: like(f, P)
-like("vishvarupa", P); like(W2, P); like("ritambhara", "amma"); like("vriddha", "devan"); like("teacher", "devan"); like("city_king", "raja")
+like("vishvarupa", P); like(W2, P); like("ritambhara", "amma"); like("vriddha", "devan"); like("unmesha", "devan"); cast.setdefault("narrator_b", {**cast["meera"], "tag": "[warm]", "pitch": 1}); like("teacher", "devan"); like("city_king", "raja")
 for i, q in who.items():
     like(i, q["model"] if q["model"] != "deva" else ("gardener" if i in ("vanika", "madhu", "usha", "rani", "megha") else "gatekeeper"))
-old = V0["lines"]; new = {k: v for k, v in old.items() if not k.startswith(("li_", "su_", "dv_", "dn_", "need_", "after_", "grief_", "thanks_", "vi_"))}
+old = V0["lines"]; new = {k: v for k, v in old.items() if not k.startswith(("li_", "su_", "dv_", "dn_", "dd_", "need_", "after_", "grief_", "thanks_", "vi_"))}
 for c, v in story["cutscenes"].items():
-    if c.startswith(("life_", "need_", "after_")) or c in ("vishvarupa", "sudurlabha", "darshan_vanapura", "darshan_nadipura"):
+    if c.startswith(("life_", "need_", "after_")) or c in ("vishvarupa", "sudurlabha", "darshan_vanapura", "darshan_nadipura", "darshan_dhanyapura"):
         for sh in v["shots"]:
             for l in sh.get("lines", []):
-                if l["speaker"] != "sumati": new[l["id"]] = {"speaker": l["speaker"], "text": l["text"]}      # Sumati speaks with her hands
+                if l["speaker"] != "sumati": new[l["id"]] = {"speaker": "narrator_b" if l["speaker"] == "narrator" else l["speaker"], "text": l["text"]}      # Sumati speaks with her hands; these scenes have a second narrator
 V0["lines"] = new; json.dump(V0, open(cast_file, "w"), indent=1, ensure_ascii=False)
 print(len(new), "spoken lines;", sum(not os.path.exists(os.path.join(R, "..", "assets/audio/voice", k + ".ogg")) for k in new), "not recorded")
