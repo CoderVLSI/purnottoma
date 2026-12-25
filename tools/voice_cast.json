@@ -429,6 +429,12 @@
    "voice": "Kabir",
    "tag": "[warmly]",
    "pitch": 1
+  },
+  "nimila": {
+   "voice_id": "AfGQOwNTk8JotVVaad3o",
+   "voice": "Sudha-Devarakonda",
+   "tag": "[elderly voice]",
+   "pitch": 0.92
   }
  },
  "lines": {
@@ -891,6 +897,30 @@
   "te8_a3": {
    "speaker": "purushottama",
    "text": "Then pray as the first people prayed. From the unreal, lead me to the real. From darkness, lead me to light. From death, lead me to what does not die."
+  },
+  "sh_ke": {
+   "speaker": "shore_f",
+   "text": "A good word is hidden deeper than the green stone, and yet you may find it with the girl who grinds the corn. So we ask everyone."
+  },
+  "sh_yu": {
+   "speaker": "shore_m",
+   "text": "The best of all is like water. It feeds everything, and it quarrels with nothing, and it goes gladly to the low places that everyone else walks round."
+  },
+  "sh_le": {
+   "speaker": "shore_f",
+   "text": "You step into the same river, and other water is already running over your feet. Do not be sad about it. That is how it stays a river."
+  },
+  "sh_dj": {
+   "speaker": "shore_m",
+   "text": "Every life is a life. One may be born before another, but no life is older, and no life is worth more. Sing it until the children are tired of it."
+  },
+  "sh_at": {
+   "speaker": "shore_f",
+   "text": "Not for ever on this earth. Only a little while. Even jade will break, even gold, even the long green feathers. So plant today, and sing while you plant."
+  },
+  "sh_hr": {
+   "speaker": "shore_m",
+   "text": "I was young once, and I walked alone, and I lost my way. Then I met another on the road, and I thought that I was rich. People are the joy of people."
   },
   "li_di1_01": {
    "speaker": "narrator_b",
@@ -1519,6 +1549,46 @@
   "dd_10": {
    "speaker": "narrator_b",
    "text": "In the morning he was blind again, and gleaning, and in excellent spirits. He told no one. They only noticed that he had begun to wish each grain good day."
+  },
+  "da_01": {
+   "speaker": "narrator_b",
+   "text": "All the lamps of heaven were burning again, and ten thousand eyes were open, looking out for him. He walked past them with a bag on his shoulder."
+  },
+  "da_02": {
+   "speaker": "nimila",
+   "text": "You have come by the swan. I heard it set you down as if you weighed nothing at all. Or as if you weighed everything."
+  },
+  "da_03": {
+   "speaker": "pathika",
+   "text": "They tell me that you are the only one here who sleeps, grandmother."
+  },
+  "da_04": {
+   "speaker": "nimila",
+   "text": "Sleeps! I closed my eyes nine ages ago. Everybody was staring so hard. I thought that he might be shy."
+  },
+  "da_05": {
+   "speaker": "pathika",
+   "text": "And has he come?"
+  },
+  "da_06": {
+   "speaker": "nimila",
+   "text": "He has been sitting beside me for some time, I think."
+  },
+  "da_07": {
+   "speaker": "narrator_b",
+   "text": "The devas long for this form, and never close their eyes, so as not to miss it. And she saw it without opening hers."
+  },
+  "da_08": {
+   "speaker": "nimila",
+   "text": "There you are. No, do not say anything. I only wished to know whether you were tired too."
+  },
+  "da_09": {
+   "speaker": "purushottama",
+   "text": "A little."
+  },
+  "da_10": {
+   "speaker": "narrator_b",
+   "text": "In the morning the watch asked her if anyone had gone by. Only a traveller, she said. And she moved over a little on her stone, as one does for someone."
   },
   "an_01": {
    "speaker": "anapaya",
@@ -2259,30 +2329,6 @@
   "vi_08": {
    "speaker": "vishvarupa",
    "text": "Do not be afraid. I am the end of the night, and I have come for you as well."
-  },
-  "sh_ke": {
-   "speaker": "shore_f",
-   "text": "A good word is hidden deeper than the green stone, and yet you may find it with the girl who grinds the corn. So we ask everyone."
-  },
-  "sh_yu": {
-   "speaker": "shore_m",
-   "text": "The best of all is like water. It feeds everything, and it quarrels with nothing, and it goes gladly to the low places that everyone else walks round."
-  },
-  "sh_le": {
-   "speaker": "shore_f",
-   "text": "You step into the same river, and other water is already running over your feet. Do not be sad about it. That is how it stays a river."
-  },
-  "sh_dj": {
-   "speaker": "shore_m",
-   "text": "Every life is a life. One may be born before another, but no life is older, and no life is worth more. Sing it until the children are tired of it."
-  },
-  "sh_at": {
-   "speaker": "shore_f",
-   "text": "Not for ever on this earth. Only a little while. Even jade will break, even gold, even the long green feathers. So plant today, and sing while you plant."
-  },
-  "sh_hr": {
-   "speaker": "shore_m",
-   "text": "I was young once, and I walked alone, and I lost my way. Then I met another on the road, and I thought that I was rich. People are the joy of people."
   },
   "an_hold": {
    "speaker": "anapaya",

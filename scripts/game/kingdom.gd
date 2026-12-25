@@ -234,6 +234,19 @@ func _wedges(id: String, places: Array[Transform3D], shadow := true) -> void:
 	for k: int in part:
 		Scenery.scatter(self, id, part[k], shadow)
 
+func _many(mesh: Mesh, mat: Material, at: Array[Vector3]) -> void:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = at.size()
+	for i in at.size():
+		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, at[i]))
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+
 func _flame(at: Vector3) -> void:
 	var sm := SphereMesh.new()
 	sm.radius = 0.13
@@ -358,7 +371,7 @@ func _animals() -> void:
 
 func _troubles() -> void:
 	for i in 3:
-		var b := Game.town * 3 + i + 1
+		var b := (Game.place_of() - 1) * 3 + i + 1
 		var at := v3(K.troubles[i])
 		var l: Dictionary = Game.legends[b - 1]
 		var who := Game.caller(b)
@@ -420,19 +433,22 @@ func done(id: String) -> bool:
 
 func _deeds() -> void:
 	for d: Dictionary in K.deeds:
-		var list: Array = K[d.places]
-		for i in list.size():
-			var at := v3(list[i])
-			if (Game.kingdom[d.id] as Array).has(i):
-				_finished(d.id, i, at, true)
-			elif level >= int(d.battle):
-				var c := Color(Game.form(d.form).sash as String).lerp(Color.WHITE, 0.3)
-				_deed_nodes[[d.id, i]] = [_beam(at, c)] + _sign(d.id, i, at)
-				var spot := {"at": at, "r": 2.6, "form": d.form}
-				spot.text = func() -> String:
-					return ("%s\n%s" if d.has("wait") else "%s\n[F]  %s") % [d.title, d.prompt] if player.form.id == d.form else "%s\nThis is for %s, %s\n[F]  Become %s" % [d.title, Game.form(d.form).name, Game.form(d.form).meaning, Game.form(d.form).name]
-				spot.act = func() -> void: _do(d, i, at, spot)
-				_spots.append(spot)
+		_deed(d)
+
+func _deed(d: Dictionary) -> void:
+	var list: Array = K[d.places]
+	for i in list.size():
+		var at := v3(list[i])
+		if (Game.kingdom[d.id] as Array).has(i):
+			_finished(d.id, i, at, true)
+		elif level >= int(d.battle):
+			var c := Color(Game.form(d.form).sash as String).lerp(Color.WHITE, 0.3)
+			_deed_nodes[[d.id, i]] = [_beam(at, c)] + _sign(d.id, i, at)
+			var spot := {"at": at, "r": 2.6, "form": d.form}
+			spot.text = func() -> String:
+				return ("%s\n%s" if d.has("wait") else "%s\n[F]  %s") % [d.title, d.prompt] if player.form.id == d.form else "%s\nThis is for %s, %s\n[F]  Become %s" % [d.title, Game.form(d.form).name, Game.form(d.form).meaning, Game.form(d.form).name]
+			spot.act = func() -> void: _do(d, i, at, spot)
+			_spots.append(spot)
 
 ## What waits at the place of a task.
 func _sign(id: String, i: int, at: Vector3) -> Array:
@@ -576,7 +592,7 @@ func _speaker(s: Dictionary, spot: Array, model_id: String, deed_id := "") -> vo
 			if s.id == K.ruler and Game.kingdom_done():
 				return out + ("\n[F]  Let the %s begin" % (K.festival_name as String).trim_prefix("The ") if not night else "\n[F]  Let the morning come")
 			if ready.call():
-				return out + ("\n[F]  Sit down beside her" if K.sage == "ritambhara" else "\n[F]  Sit down beside him")
+				return out + ("\n[F]  Sit down beside " + ("her" if K.sage == "ritambhara" else K.get("sage_is", "him") as String))
 			return out + ("\n[F]  Go on listening" if l.size() > 1 else ""),
 		"act": func() -> void:
 			if s.id == K.ruler and Game.kingdom_done():
@@ -600,6 +616,14 @@ func _distant() -> void:
 			for m in Game.meshes(n):
 				m.visibility_range_end = 38.0 if Game.touch else 100.0
 
+func _thin() -> void:
+	for i in range(_beams.size() - 1, -1, -1):     # a sign for the distance: thin from near, thick from afar
+		if not is_instance_valid(_beams[i]):
+			_beams.remove_at(i)
+			continue
+		var w := clampf(_beams[i].global_position.distance_to(player._cam.global_position) / 26.0 - 0.4, 0.06, 2.4)
+		_beams[i].scale = Vector3(w, 1, w)
+
 func _process(dt: float) -> void:
 	if not _far_set:
 		_distant()
@@ -607,12 +631,7 @@ func _process(dt: float) -> void:
 		prompt.emit("")
 		return
 	_follow(dt)
-	for i in range(_beams.size() - 1, -1, -1):     # a sign for the distance: thin from near, thick from afar
-		if not is_instance_valid(_beams[i]):
-			_beams.remove_at(i)
-			continue
-		var w := clampf(_beams[i].global_position.distance_to(player._cam.global_position) / 26.0 - 0.4, 0.06, 2.4)
-		_beams[i].scale = Vector3(w, 1, w)
+	_thin()
 	_near = {}
 	var bd := INF
 	for s: Dictionary in _spots:
@@ -664,6 +683,10 @@ func _way(which: String) -> Array:
 	return {"arrival": [[Vector3(26, 25, 92), Vector3(0, 6, 10)], [Vector3(14, 15, 60), Vector3(-2, 5, 0)], [Vector3(0.6, 2.6, 74.0), Vector3(0, 2.0, 55)]],
 		"festival": [[Vector3(0, 5, 24), Vector3(0, 3, 8)], [Vector3(-19, 5.0, 14), Vector3(0, 4, 0)], [Vector3(-26, 17, 34), Vector3(6, 7, -4)], [Vector3(30, 28, 66), Vector3(0, 7, -4)]]}[which]
 
+## A line of a film begins.
+func _line(_which: String, _n: int) -> void:
+	pass
+
 func film(which: String) -> void:
 	filming = true
 	player.control = false
@@ -696,6 +719,7 @@ func film(which: String) -> void:
 			line += 1
 		if line != said:
 			said = line
+			_line(which, line)
 			whisper.emit(lines[line][0] if lines[line].size() > 2 else "", lines[line][-2])
 		await get_tree().process_frame
 		if not is_inside_tree():

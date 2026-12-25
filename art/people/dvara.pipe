@@ -1,0 +1,61 @@
+# Dvara, keeper of the Gates of the Devas: broad and gentle, bronze skin, a great key at the belt, green and gold.
+skin_c = "#9a5f36"
+cloth_c = "#f0e4c4"
+sash_c = "#d8a23c"
+gold_c = "#efb840"
+hair_c = "#241712"
+lip_c = "#8a4a38"
+eye_c = "#4a3216"
+crown_n = 0
+hair_len = 0
+_w = 2
+bulk = 1.26
+#--- parts
+#include folk
+skin_body = _torso | scale(0.95,0.93,1) | cut(box(1.2,1.2,1.0,at=(0,0,0.93))) | remesh(0.022) | bind(p) | mat("skin", color=skin_c, roughness=0.5, subsurface=0.3)      # only the neck is seen
+skin_arms = wrists()
+face = join(_face, both(sphere(0.034,segs=16,rings=12) | scale(1,0.8,0.95) | move(0.041,-0.056,1.692)), sphere(0.050,segs=18,rings=12) | scale(1.15,0.95,0.80) | move(0,-0.034,1.634), sphere(0.0150,segs=12,rings=10) | scale(1.25,0.8,0.85) | move(0,-0.1085,1.7010)) | remesh(0.0085) | hd() | mat("skin", color=skin_c, roughness=0.5, subsurface=0.3)
+brows = both(tube(spline([(0.016,-0.1045,1.7740),(0.034,-0.1025,1.7800),(0.052,-0.0925,1.7760),(0.068,-0.0790,1.7620)],2),[0.0030,0.0050,0.0056,0.0054,0.0048,0.0036,0.0014],segs=8)) | hairy()
+lids = lash(0,0.8) | hd() | mat("lash", color="#1a1210", roughness=0.5)
+creases = both(join([tube([(0.0680,-0.0800,1.7320+0.002*k),(0.0770,-0.0680,1.7330+0.008*k)],[0.0012,0.0005],segs=5) for k in (-1,0,1)])) | hd() | mat("skin_fold", color="#7c4a2a", roughness=0.7)
+lips = join(arc_tube((0,-0.0995,1.6775),0.0250,0.0125,start=196,end=344,r=0.0050), tube([(-0.0270,-0.0945,1.6800),(0,-0.1040,1.6752),(0.0270,-0.0945,1.6800)],[0.0014,0.0040,0.0014],segs=8)) | hd() | mat("lips", color=lip_c, roughness=0.4)
+# short curls and a round curled beard
+def _cu(n, q, r) = [icosphere(r*(0.88+0.3*rand(i,4)),1) | move(q[i]) for i in range(n)]
+_hq = [((0.101*cos(asin(0.985-0.0118*i))+0.004)*sin(2.39996*i), 0.016+0.108*cos(asin(0.985-0.0118*i))*cos(2.39996*i), 1.752+0.112*(0.985-0.0118*i)) for i in range(92)]
+_hs = [q for q in _hq if q[2]>1.812 or q[1]>-0.012]
+hair = join([cap(0.111)]+_cu(len(_hs),_hs,0.0205)) | hairy()
+_bq = [((0.076+0.010*sin(2*j))*sin(radians(a)), -0.012-(0.092+0.004*j)*cos(radians(a)), 1.662-0.026*j-0.018*cos(radians(a))+0.040*(1-cos(radians(a)))) for j in range(3) for a in range(-84,85,14)]
+beard = join([bearded(0.066,0.92,0.002)]+_cu(len(_bq),_bq,0.0165)+[both(tube(spline([(0.002,-0.1150,1.6955),(0.028,-0.1110,1.6920),(0.052,-0.0930,1.6720),(0.062,-0.0820,1.6500)],3),[0.007,0.0095,0.0105,0.011,0.011,0.0105,0.010,0.009,0.007,0.004],segs=8))]) | hairy()
+# a fillet with a little open ring over a gate
+sash = nil() | hd()
+fillet = join(torus(0.111,0.0085,segs=36,rings=8) | scale(0.93,1.03,1.5) | rot(-7,0,0) | move(0,0.012,1.822), torus(0.017,0.0050,segs=20,rings=7) | rot(90,0,0) | move(0,-0.113,1.884), both(tube([(0.028,-0.100,1.842),(0.027,-0.110,1.866),(0.016,-0.113,1.879)],[0.005,0.005,0.003],segs=7))) | hd() | gold()
+studs = both(torus(0.012,0.0045,segs=14,rings=6) | rot(90,0,70) | move(0.096,-0.004,1.672)) | hd() | gold()
+# a long green coat with gold borders over cream trousers
+_T = [(0.44,0.278,0.216,-0.004),(0.485,0.274,0.212,-0.005),(0.53,0.270,0.208,-0.006),(0.58,0.267,0.205,-0.006),(0.62,0.265,0.202,-0.007),(0.66,0.262,0.199,-0.007),(0.70,0.260,0.196,-0.008),(0.76,0.256,0.192,-0.009),(0.82,0.251,0.187,-0.011),(0.88,0.246,0.182,-0.012),(0.94,0.237,0.178,-0.014),(1.00,0.226,0.174,-0.016),(1.08,0.216,0.170,-0.017),(1.20,0.218,0.168,-0.013),(1.32,0.232,0.166,-0.008),(1.42,0.222,0.152,0.000),(1.485,0.150,0.116,0.008),(1.525,0.090,0.084,0.010)]
+coat = join(pleated(_T,0.0070,14,64,2.0), sleeves([0.032,0.090,0.098,0.086,0.072,0.066,0.064])) | bind(p, _all+["arm_l","arm_r","forearm_l","forearm_r"]) | linen("#1f6b4c")
+hem = band(_T,0.445,0.530,0.019,64) | bind(p, _low) | gold()
+weave = diamonds(_T,0.486,0.028,0.030,64) | bind(p, _low) | linen("#164a38")
+# the panel down the front, with a row of small gates
+def _fr(z, o=0) = _at(_T,z,3)-_at(_T,z,2)-o
+_zs = [0.54,0.58,0.62,0.66,0.70,0.76,0.82,0.88,0.94,1.00,1.08,1.16,1.24,1.32,1.40]
+def _pn(q) = sheet(rows=[[(x*0.062,_fr(z,0.013)+0.010*x*x,z) for x in (-1,-0.5,0,0.5,1)] for z in q], t=0.012)
+_thighs = ["thigh_l","thigh_r"]
+panel = _pn([z for z in _zs if z>1.05]) | bind(p, _top) | linen("#e7c25a")
+panel_b = _pn([z for z in _zs if z<1.02]) | bind(p, _thighs) | linen("#e7c25a")
+panel_e = both(tube([(0.063,_fr(z,0.012),z) for z in _zs if z>1.05],0.0070,segs=6)) | bind(p, _top) | gold()
+panel_f = both(tube([(0.063,_fr(z,0.012),z) for z in _zs if z<1.02],0.0070,segs=6)) | bind(p, _thighs) | gold()
+_gz = (0.585,0.695,0.805,0.915,1.215,1.325)
+gates = join([join(tube([(-0.024,0,-0.030),(-0.024,0,0.008)]+[(0.024*cos(radians(a)),0,0.008+0.026*sin(radians(a))) for a in (150,120,90,60,30)]+[(0.024,0,0.008),(0.024,0,-0.030)],0.0050,segs=6), sphere(0.0085,segs=8,rings=6) | scale(1,0.6,1.3) | move(0,0,-0.006)) | move(0,_fr(z,0.022),z) for z in _gz if z>1.05]) | bind(p, _top) | linen("#1f6b4c")
+gates_b = join([join(tube([(-0.024,0,-0.030),(-0.024,0,0.008)]+[(0.024*cos(radians(a)),0,0.008+0.026*sin(radians(a))) for a in (150,120,90,60,30)]+[(0.024,0,0.008),(0.024,0,-0.030)],0.0050,segs=6), sphere(0.0085,segs=8,rings=6) | scale(1,0.6,1.3) | move(0,0,-0.006)) | move(0,_fr(z,0.022),z) for z in _gz if z<1.02]) | bind(p, _thighs) | linen("#1f6b4c")
+mantle = usek(0.35,2.55,0.016) | scale(1.24,1.32,1) | move(0,0,0.026) | bind(p, "chest") | linen("#174f3b")
+mantle_g = join([tube([(1.24*_cp(u,2*pi*i/36)[0],1.32*_cp(u,2*pi*i/36)[1],_cp(u,2*pi*i/36)[2]+0.026) for i in range(37)],r,segs=7) for u,r in ((0.35,0.010),(2.55,0.010))]) | bind(p, "chest") | gold()
+cuff_ = both(tube([(0.490,-0.005,1.153),(0.545,-0.013,1.079)],[0.0705,0.0715],segs=16)) | bind(p, ["forearm_l","forearm_r"]) | gold()
+cuff_b = both(join([torus(0.0715,0.0045,segs=18,rings=6) | rot(0,-37,0) | move(0.505+0.025*k,-0.007-0.003*k,1.133-0.033*k) for k in range(2)])) | bind(p, ["forearm_l","forearm_r"]) | linen("#164a38")
+garment = join(both(tube([(0.095,0,0.95),(0.116,-0.004,0.74),(0.116,-0.006,0.50),(0.110,0.002,0.30),(0.104,0.008,0.15)],[0.118,0.112,0.096,0.086,0.066],segs=18)), loft([ring(0.80,0.180,0.122), ring(0.95,0.180,0.124), ring(1.035,0.160,0.116)])) | bind(p, _low) | linen(cloth_c)
+# belt, and the great key
+_B = [(0.95,0.232,0.176,-0.0145),(1.02,0.224,0.173,-0.0163),(1.12,0.219,0.170,-0.0155)]
+belt = band(_B,1.000,1.080,0.016) | bind(p, ["hips","spine"]) | mat("leather", color="#5c3a22", roughness=0.7)
+buckle = join(torus(0.036,0.009,segs=24,rings=8) | rot(90,0,0) | move(0,-0.216,1.040), sphere(0.014,segs=12,rings=8) | move(0,-0.214,1.040), torus(0.026,0.0060,segs=20,rings=7) | rot(0,90,28) | move(0.158,-0.166,1.010)) | bind(p, ["hips"]) | gold()
+_key = join(torus(0.046,0.0115,segs=28,rings=9) | rot(90,0,0) | move(0,0,-0.046), [torus(0.0175,0.0070,segs=16,rings=7) | rot(90,0,0) | move(0.024*sin(radians(120*k)),0,-0.046+0.024*cos(radians(120*k))) for k in range(3)], cyl(0.0190,0.018,segs=14) | move(0,0,-0.104), cyl(0.0120,0.250,segs=12) | move(0,0,-0.225), torus(0.0145,0.0060,segs=14,rings=7) | move(0,0,-0.135), torus(0.0145,0.0060,segs=14,rings=7) | move(0,0,-0.268), box(0.062,0.013,0.022) | move(0.034,0,-0.288), box(0.050,0.013,0.018) | move(0.030,0,-0.332), box(0.016,0.013,0.066) | move(0.058,0,-0.308), sphere(0.0150,segs=10,rings=8) | move(0,0,-0.352))
+key = _key | rot(0,-6,28) | move(0.176,-0.196,0.992) | bind(p, "thigh_l") | gold()
+skin_feet = shoes("#6b4326",0.14,0.010)

@@ -1,0 +1,93 @@
+# The people of heaven: softer faces, wide-awake eyes with a light in them, lotus petals, feathers and floating cloth.
+# In the head of a form: _w = 2, _fem 1 or 0, _round = how full the cheeks are.
+#include folk
+# _eye: how large the eyes are, 1 for grown people
+def _ez(m) = both(m | move(-0.037,0.093,-1.7325) | scale(_eye) | move(0.037,-0.093,1.7325))
+def _curve(L, n=3) = few(spline(L,n), L)
+def shape(L, n) = few(L, [L[i] for i in range(0,len(L),n)])
+def _ty(v) = v if _fem else v*1.0
+_fc = [sphere(0.108,segs=36,rings=24) | scale(0.84,0.95,1.08) | move(0,0,1.735),
+  sphere(0.074,segs=28,rings=18) | scale(0.92 if _fem else 1.0,0.96,0.98) | move(0,-0.024,1.673),
+  sphere(0.024,segs=16,rings=10) | scale(1.0 if _fem else 1.45,0.85,0.80) | move(0,-0.0700,1.616 if _fem else 1.614),
+  both(sphere(0.036*_round,segs=16,rings=10) | scale(1.05,0.72,0.95) | move(0.041,-0.0560,1.698)),
+  tube([(0,-0.0990,1.752),(0,-0.1080,1.728),(0,-0.1155,1.7100),(0,-0.1110,1.7020)],[0.0070,0.0076,0.0102 if _fem else 0.0125,0.0085],segs=12),
+  both(sphere(0.0080 if _fem else 0.0095,segs=10,rings=8,at=(0.0098,-0.1050,1.7025))),
+  both(sphere(0.026,segs=14,rings=10) | scale(0.36,0.75,1.25) | move(0.090,0.006,1.714))]
+def _glow(m) = mat(m, "skin", color=skin_c, roughness=0.45, subsurface=0.3)
+face = few(join(_fc) | remesh(0.0140) | subsurf(1), join(_fc) | remesh(0.0225)) | hd() | _glow()
+eyes = _ez(sphere(few(0.0180,0.0190),segs=few(20,8),rings=few(14,4)) | scale(1.26,few(0.45,0.58),few(0.70,0.80)) | rot(0,-9,0) | move(0.037,-0.0930,1.7325)) | hd() | mat("eye_white", color="#fdfaf2", roughness=0.15)
+iris = _ez(sphere(few(0.0124,0.0130),segs=few(18,6),rings=few(12,3)) | scale(1,few(0.5,0.85),1) | move(0.0362,-0.1002,1.7325)) | hd() | mat("iris", color=eye_c, emissive=eye_c, emission=0.45, roughness=0.15)
+pupils = few(_ez(sphere(0.0062,segs=12,rings=8) | scale(1,0.5,1) | move(0.0362,-0.1040,1.7325)), nil()) | hd() | mat("pupil", color="#0d0a18", roughness=0.1)
+glint = few(_ez(sphere(0.0022,segs=8,rings=6,at=(0.0390,-0.1068,1.7368))), nil()) | hd() | mat("glint", color="#ffffff", emissive="#ffffff", emission=1.0, roughness=0.1)
+def _lash(r, o) = _ez(tube(_curve([(0.0135,-0.1010,1.7330),(0.0240,-0.1050,1.7425),(0.0370,-0.1052,1.7462),(0.0500,-0.0985,1.7435),(0.0610+o*0.5,-0.0880,1.7370),(0.0670+o,-0.0805,1.7375+o*0.35)],2),shape([0.0010*r,0.0020*r,0.0028*r,0.0032*r,0.0034*r,0.0034*r,0.0032*r,0.0030*r,0.0026*r,0.0018*r,0.0006*r],2),segs=few(8,3)))
+lids = few(join(_lash(1.0,0.006 if _fem else 0.0), _ez(tube(spline([(0.0160,-0.1010,1.7265),(0.0370,-0.1025,1.7208),(0.0600,-0.0870,1.7300)],4),0.0009,segs=6))), _lash(1.0,0)) | hd() | mat("lash", color="#140f16", roughness=0.5)
+folds = few(_ez(tube(spline([(0.0150,-0.0995,1.7440),(0.0370,-0.1025,1.7520),(0.0640,-0.0825,1.7420)],4),[0.0010,0.0018,0.0024,0.0028,0.0030,0.0028,0.0024,0.0018,0.0010],segs=8)), nil()) | hd() | _glow()
+def _brw(h, r, i) = few(both(tube(spline([(0.0165,-0.1030,1.7690+i),(0.0300,-0.1010,1.7735+h),(0.0460,-0.0940,1.7750+h),(0.0660,-0.0785,1.7655)],3),[0.0016*r,0.0026*r,0.0032*r,0.0035*r,0.0035*r,0.0033*r,0.0029*r,0.0023*r,0.0016*r,0.0007*r],segs=8)), brow(h,r))
+brows = hairy(_brw(0.0035,0.82,0.001) if _fem else _brw(0.000,1.18,0))
+_uy = 0.0010 if _fem else 0
+def _lipu(k) = tube(spline([(-0.0235,-0.0925,1.6805),(-0.0150,-0.0985,1.6793),(-0.0060,-0.1022,1.6803),(0,-0.1020,1.6786),(0.0060,-0.1022,1.6803),(0.0150,-0.0985,1.6793),(0.0235,-0.0925,1.6805)],2),[0.0008,0.0016*k,0.0024*k,0.0031*k,0.0036*k,0.0033*k,0.0030*k,0.0033*k,0.0036*k,0.0031*k,0.0024*k,0.0016*k,0.0008],segs=9)
+def _lipl(k) = tube(spline([(-0.0215,-0.0930,1.6793),(-0.0120,-0.0995,1.6742),(0,-0.1018,1.6722),(0.0120,-0.0995,1.6742),(0.0215,-0.0930,1.6793)],2),[0.0006,0.0022*k,0.0036*k,0.0044*k,0.0047*k,0.0044*k,0.0036*k,0.0022*k,0.0006],segs=9)
+lips = few(join(_lipu(1.0 if _fem else 0.8),_lipl(1.0 if _fem else 0.85)), sphere(1,segs=8,rings=4) | scale(0.022,0.006,0.008) | move(0,-0.0990,1.6765)) | hd() | mat("lips", color=lip_c, roughness=0.35)
+# the mark of the devas: a drop of light on the brow
+def drop_(c) = join(sphere(1,segs=few(12,6),rings=few(8,4)) | scale(0.0048,0.0028,0.0085) | move(0,-0.1020,1.7850)) | hd() | mat("light", color=c, emissive=c, emission=1.4, roughness=0.2)
+# the skin that shows: the whole body, or in a crowd the neck and the arms below the shoulder
+_sk0 = join(tube([(0,0.012,1.44),(0,0.012,1.53),(0,0.004,1.64)],[0.080*b,0.052*b,0.048*b],segs=few(12,9)), both(tube([(0.200,0,1.435),(0.30,0.003,1.378),(0.416,0.007,1.251),(0.47,-0.002,1.18),(0.575,-0.018,1.04)],[0.052*b,0.047*b,0.039*b,0.041*b,0.026*b],segs=few(12,8))))
+_sk1 = join(loft([ring(q[0], q[1]*b*0.97, q[2]*b*0.96, 0.012*max(0,(q[0]-1.35)/0.2)) for q in spline([(1.36,0.172,0.108),(1.43,0.165,0.096),(1.50,0.085,0.066),(1.56,0.055,0.054),(1.64,0.050,0.050)],4)]),
+  both(tube(spline([(0.150,0,1.440),(0.30,0.003,1.378),(0.416,0.007,1.251),(0.47,-0.002,1.18),(0.575,-0.018,1.04)],5),[_at([(0,0.056),(5,0.051),(10,0.040),(15,0.043),(20,0.0265)],i,1)*b for i in range(21)],segs=16)))
+def body_() = few(_sk1, _sk0) | bind(p) | _glow()
+def swept(k=5) = few(combed(k) | move(0,0.003,0.006), nil() | move(0,0.02,0.55))
+skin_feet = few(skin_feet, both(join(tube([(0.10,0.050,0.035),(0.10,0,0.052),(0.104,-0.10,0.034),(0.105,-0.178,0.024)],[0.030,0.044,0.040,0.022],segs=6), tube([(0.10,0.008,0.05),(0.100,0.007,0.24)],[0.038,0.046],segs=6))) | bind(p, ["shin_l","foot_l","toes_l","shin_r","foot_r","toes_r"]) | mat("skin", color=skin_c, roughness=0.5))
+def gilt(m) = mat(m, "gilt", color=gold_c, metallic=0.65, roughness=0.3)
+# a point on a garment, and petals lying on it from z0 to z1 (upwards or downwards)
+# (a wide, full petal for skirts)
+def _full(v) = max(0.03,1-v**3.2)**0.75*(0.80+0.25*sin(pi*min(1,v*1.2)))
+def on(P, z, a, o=0) = ((_at(P,z,1)+o)*sin(a), _at(P,z,3)-(_at(P,z,2)+o)*cos(a), z)
+def _tip(v) = max(0.04,(1-v**2.4))**0.62*(0.72+0.42*sin(pi*min(1,v*1.15)))
+_vv = few([0,0.25,0.5,0.7,0.86,0.96,1],[0,0.6,1])
+_xx = few([-1,-0.5,0,0.5,1],[-1,0,1])
+def leaves(P, n, z0, z1, o=0.006, k=1.0, a0=0, t=0.006, lift=0, w=0) = join([sheet(rows=[[on(P,lerp(z0,z1,v),a0+2*pi*i/n+x*k*pi/n*(_full(v) if w else _tip(v)),o+0.004*(1-x*x)+lift*v) for x in _xx] for v in _vv], t=t) for i in range(n)])
+# petals standing on a hem, woven into one slab so that they bend with the garment (n/4 petals)
+def _rw(P, z, row, n, o, d, j) = [((_at(P,z,1)+(o if row[(i+j)%4] else -d))*cos(2*pi*i/n),_at(P,z,3)+(_at(P,z,2)+(o if row[(i+j)%4] else -d))*sin(2*pi*i/n),z) for i in range(n)]
+def rise(P, z0, z1, o=0.016, n=few(64,24), j=0) = loft([_rw(P,z,r,n,o,d,j) for z,r,d in ((z1,[0,1,0,0],0.075),(lerp(z0,z1,0.52),[1,1,1,0],0.010),(lerp(z0,z1,0.25),[1,1,1,0],0.008),(z0,[1,1,1,0],0.006))]+[[(0,0,z0+0.035)]])
+# mail: small scales standing out row by row, one slab
+def mail(P, z0, z1, k, o=0.011, n=few(64,24)) = loft([[(0,0,z0+0.03)]]+[[((_at(P,z,1)+(o if (i+j)%2 else 0.004))*cos(2*pi*i/n),_at(P,z,3)+(_at(P,z,2)+(o if (i+j)%2 else 0.004))*sin(2*pi*i/n),z) for i in range(n)] for j,z in [(j,lerp(z0,z1,j/k)) for j in range(k+1)]])
+# plates of a skirt of armour: straight, with a soft point
+def _plate(v) = max(0.03,1-v**9)**0.6
+def plates(P, n, z0, z1, o, k=0.93, a0=0, t=0.008, lift=0.015) = join([sheet(rows=[[on(P,lerp(z0,z1-0.02*(1-x*x)*v,v),a0+2*pi*i/n+x*k*pi/n*_plate(v),o+0.005*(1-x*x)+lift*v) for x in few([-1,-0.5,0,0.5,1],[-1,0,1])] for v in few([0,0.35,0.7,0.88,0.96,1],[0,0.8,1])], t=t) for i in range(n)])
+# shoulder guards: three rings that lap over one another down the arm
+_sg0 = [((0.118,0,1.452),(0.200,0.001,1.436)),((0.180,0,1.444),(0.246,0.002,1.408)),((0.232,0.001,1.418),(0.288,0.003,1.376))]
+def guards(r, o) = both(join([tube([q[0],(lerp(q[0][0],q[1][0],0.5),0,lerp(q[0][2],q[1][2],0.5)),q[1]],[r*0.80,r*0.98,r*1.05+o],segs=few(20,7)) for q in _sg0]))
+def rims(r, o) = both(join([tube([(lerp(q[0][0],q[1][0],0.90),0.001,lerp(q[0][2],q[1][2],0.90)),(lerp(q[0][0],q[1][0],1.03),0.001,lerp(q[0][2],q[1][2],1.03))],[r*1.05+o,r*1.07+o],segs=few(20,7)) for q in _sg0]))
+# a cloak from the shoulders; _ck in the head of a form: how much room it leaves for what is under it: v 0 at the neck, 1 at the hem
+def _kp(v, d, o=0) = ((0.166+_ck*min(1,v*8)+0.102*v+0.013*cos(9*radians(d))*v**0.7+o)*sin(radians(d))*(1+0.10*v),0.012+(0.112+(0.048+_ck)*min(1,v*8)+0.103*v+0.013*cos(9*radians(d))*v**0.7+o)*cos(radians(d)),1.506-0.020*sin(radians(d))**2-1.215*v)
+def cloak(vs, reach=78, o=0, t=0.011) = sheet(rows=[[_kp(v,-reach+2*reach*i/few(30,9),o) for i in range(few(31,10))] for v in vs], t=t)
+def cloak_leaves(n, v0, v1, reach=74, o=0.013) = join([sheet(rows=[[_kp(lerp(v0,v1,v),-reach+2*reach*(i+0.5)/n+x*0.94*reach/n*_full(v),o+0.004*(1-x*x)) for x in _xx] for v in _vv], t=0.007) for i in range(n)])
+def pearl(m, c="#cdd8ec") = mat(m, "pearl_mail", color=c, metallic=0.45, roughness=0.30)
+# a swan's wing on a helmet: feathers from the longest, swept back
+def _wf(l, w) = sheet(rows=[[(0.006*x*x,x*w*_full(v)+0.30*l*v*v,l*v) for x in _xx] for v in _vv], t=0.005)
+def wing(L, w, a0, da) = join([_wf(l,w) | rot(-(a0+da*i),6,0) | rot(0,0,-32) | move(0.100+0.004*i,-0.018+0.010*i,1.800-0.007*i) for i,l in zip(range(len(L)),L)]) | smooth(180)
+def helm(r=0.123, up=0.95) = sphere(r,segs=few(32,16),rings=few(20,9)) | scale(0.90,0.99,up) | move(0,0.012,1.775) | cut(box(0.5,0.5,0.4,at=(0,0,1.605)))
+# petals and feathers lying round the neck, by the rings of the wide collar
+def mantle(n, u0, u1, k=1.0, a0=0, t=0.006, o=0, r0=0, r1=360) = join([sheet(rows=[[(q[0]*(1+o),q[1]*(1+o),q[2]+o*0.05) for q in [_cp(lerp(u0,u1,v),radians(r0+(r1-r0)*(i+a0)/n)+x*k*radians(r1-r0)/2/n*_tip(v)) for x in _xx]] for v in _vv], t=t) for i in range(n)])
+# a lotus of rings of petals, open toward +z
+def _pt(l, w, c) = sheet(rows=[[(x*w*_tip(v),-c*l*v*v*0.9+0.35*w*x*x,l*v) for x in _xx] for v in few([0,0.3,0.6,0.85,1],[0,0.5,1])], t=0.0025)
+def flower(r, n=8) = join([_pt(r,r*0.42,0.35) | rot(68,0,0) | rot(0,0,360*i/n) for i in range(n)]+few([_pt(r*0.85,r*0.36,0.25) | rot(38,0,0) | rot(0,0,360*(i+0.5)/n) for i in range(n)],[])) | smooth(180)
+# flowers in the hair: (x,y,z, turn to the side, size), looking outward
+def worn(m, q) = m | rot(62,0,0) | rot(0,0,q[3]) | move(q[0],q[1],q[2])
+def heart(r) = sphere(r*0.24,segs=few(10,6),rings=few(7,4)) | scale(1,1,1.1) | move(0,0,r*0.18)
+# a band round the brow with slender petals; h heights from the middle outward
+def fillet_(r=0.0050, z=1.808, tilt=-7) = torus(1,r/0.1,segs=few(36,14),rings=few(6,3)) | scale(0.0935,0.1025,0.15) | rot(tilt,0,0) | move(0,0.0125,z)
+def _dp(h, w) = sheet(rows=[[(x*w*_tip(v),0.004-0.016*v*v+0.010*x*x*w/0.0125*0.3,h*v) for x in _xx] for v in _vv], t=0.004)
+def points(H, w, step, z=1.808, tilt=-7) = join([_dp(h,w*(0.72+0.28*h/H[0])) | rot(0,0,s*step*i) | move(0.0950*sin(radians(s*step*i)),-0.1040*cos(radians(s*step*i)),0) for i,h in zip(range(len(H)),H) for s in ((1,) if i==0 else (-1,1))]) | rot(tilt,0,0) | move(0,0.0125,z) | smooth(180)
+# hair falling down the back: rows of (height, half width, depth, middle, reach in degrees), with k waves
+def fall(R, k=9, w=0.004, t=0.024, n=26) = sheet(rows=[[((q[1]+w*cos(k*a))*sin(a),q[3]+(q[2]+w*cos(k*a))*cos(a),q[0]-q[5]*cos(a)) for a in [radians(q[4]*(2*i/few(n,8)-1)) for i in range(few(n,8)+1)]] for q in R], t=t)
+# keep a point outside a garment: in front it stands before it, behind it behind
+def _yo(P, q, o) = (_at(P,q[2],2)+o)*sqrt(max(0,1-(q[0]/(_at(P,q[2],1)+o))**2))
+def out(P, q, o) = q if (q[2]>1.455 or q[2]<P[0][0]) else ((q[0],min(q[1],_at(P,q[2],3)-_yo(P,q,o)),q[2]) if q[1]<0.03 else (q[0],max(q[1],_at(P,q[2],3)+_yo(P,q,o)),q[2]))
+def clothed(P, path, w, o=0.016, d=(0.72,0.05,-0.70), t=0.009, f=0.005, m=few(8,2)) = sheet(rows=[[out(P,(q[0]+v*r*d[0],q[1]+v*r*d[1],q[2]+v*r*d[2]),o+f*(1-cos(4*pi*v))) for v in [2*i/m-1 for i in range(m+1)]] for q,r in zip(path,w)], t=t)
+def hemmed(P, path, w, o=0.019, d=(0.72,0.05,-0.70), r=0.012, t=0.014, sides=(-1,1)) = join([sheet(rows=[[out(P,(q[0]+(s*u+v*r)*d[0],q[1]+(s*u+v*r)*d[1],q[2]+(s*u+v*r)*d[2]),o) for v in (-1,1)] for q,u in zip(path,w)], t=t) for s in sides])
+# a floating scarf of heaven: a wall of cloth along a path, its width turned by d
+def scarf(path, w, t=0.007) = sheet(rows=[[(q[0]+x*w*d[0],q[1]+x*w*d[1],q[2]+x*w*d[2]) for x in _xx] for q,d in path], t=t)
+def sleeve_(r) = both(tube([_as[i] for i in range(len(r))], r, segs=few(16,9)))
+_as = [(0.045,0.003,1.467),(0.10,0,1.442),(0.155,0,1.441),(0.205,0.001,1.430),(0.255,0.002,1.400),(0.305,0.003,1.362),(0.360,0.005,1.312),(0.416,0.007,1.251),(0.470,-0.002,1.180),(0.530,-0.011,1.100)]
+def anklet() = both(torus(0.055,0.009,segs=few(20,8),rings=few(6,4),at=(0.100,0.007,0.145))) | bind(p, ["shin_l","shin_r"]) | gilt()

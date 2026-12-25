@@ -7,6 +7,9 @@ uniform float tiles = 0.0;
 uniform sampler2D streets : filter_linear_mipmap, repeat_disable, hint_default_black;	// red: trodden earth, green: paving, blue: lamplight
 uniform float street_size = 0.0;
 uniform vec4 street_at = vec4(0.0, 0.0, 1.0, 0.0);	// middle of the picture, and the cosine and sine of its turn
+uniform vec3 street_col = vec3(0.42, 0.27, 0.14);
+uniform vec3 slab_col = vec3(0.40, 0.36, 0.29);
+uniform float laid = 0.0;		// the streets are great slabs too, with gold in the seams
 uniform float lamplight = 0.0;
 uniform sampler2D waters : filter_linear, repeat_disable, hint_default_black;	// how deep in the water: the ground is open above 0.5
 uniform float water_size = 0.0;
@@ -26,11 +29,21 @@ void fragment() {
 		vec2 uv = vec2(from.x * street_at.z - from.y * street_at.w, from.x * street_at.w + from.y * street_at.z) / street_size + 0.5;
 		if (uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0) {
 			vec3 s = texture(streets, uv).rgb;
-			c = mix(c, vec3(0.42, 0.27, 0.14) * (0.8 + 0.35 * n(p * 22.0)) * (0.9 + 0.2 * f), s.r);
+			vec3 way = street_col * (0.8 + 0.35 * n(p * 22.0)) * (0.9 + 0.2 * f);
+			if (laid > 0.0) {
+				vec2 q = wp.xz * 0.52;
+				q = vec2(q.x + 0.5 * mod(floor(q.y), 2.0), q.y);
+				vec2 seam = min(fract(q), 1.0 - fract(q));
+				float w = max(0.02, fwidth(wp.x) * 0.8);
+				way = street_col * (0.88 + 0.2 * h(floor(q))) * (0.95 + 0.1 * n(p * 6.0));
+				way = mix(way, vec3(0.62, 0.44, 0.16) * laid, (1.0 - smoothstep(w, w * 2.0, min(seam.x, seam.y))) * clamp(0.03 / w, 0.0, 1.0) * 0.8);
+				s.r = smoothstep(0.35, 0.55, s.r);
+			}
+			c = mix(c, way, s.r);
 			vec2 g = wp.xz * 0.9 + vec2(0.0, n(floor(wp.xz * 0.9)) * 0.0);
 			vec2 cell = vec2(g.x + 0.5 * mod(floor(g.y), 2.0), g.y);
 			vec2 e = min(fract(cell), 1.0 - fract(cell));
-			vec3 slab = vec3(0.40, 0.36, 0.29) * (0.8 + 0.35 * h(floor(cell)));
+			vec3 slab = slab_col * (0.8 + 0.35 * h(floor(cell)));
 			slab *= mix(0.55, 1.0, smoothstep(0.02, 0.02 + max(0.05, fwidth(g.x) * 1.5), min(e.x, e.y)));
 			c = mix(c, slab, s.g);
 			EMISSION = c * vec3(1.0, 0.55, 0.2) * s.b * lamplight * 1.6;

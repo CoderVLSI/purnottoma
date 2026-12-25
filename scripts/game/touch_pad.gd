@@ -29,6 +29,8 @@ func buttons() -> Dictionary:
 		out["power"] = [Vector2(s.x - 276, s.y - 98), 56.0, "Power"]
 	elif hud._prompt.text.contains("["):
 		out["interact"] = [Vector2(s.x - 112, s.y - 136), 78.0, "Touch"]
+	elif hud.world.archery:
+		out["attack"] = [Vector2(s.x - 112, s.y - 136), 78.0, "Draw"]
 	else:
 		out["forms_menu"] = [Vector2(s.x - 138, 128), 32.0, "Forms"]
 	if Game.unlocked.size() > 0 and not hud.world.combat:

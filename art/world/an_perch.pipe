@@ -1,0 +1,15 @@
+# The landing place of the swans: a round nest of marble and cloud, 3.6 m radius, 0.25 m high, open toward -y, two standards with ribbons
+#include an
+def arc(r,a0,a1,z,n=24) = [(r*sin(radians(a0+(a1-a0)*i/n)),-r*cos(radians(a0+(a1-a0)*i/n)),z) for i in range(n+1)]
+white_ = moon(join([lathe([(0,0),(3.6,0),(3.6,0.08),(3.48,0.13),(3.40,0.13),(3.30,0.25),(0,0.25)],40)]
+ +[join([lathe([(0,0),(0.24,0),(0.24,0.12),(0.15,0.18),(0,0.18)],8),shaftl(0.075,3.0,7) | move(0,0,0.14)]) | move(s*2.35,-1.95,0.24) for s in (-1,1)]))
+# the nest: three woven strands, open to the front
+def strand(r,z,k,ph,m=44) = tube([((r+0.10*sin(k*q+ph))*sin(q),-(r+0.10*sin(k*q+ph))*cos(q),z+0.07*cos(k*q+ph)) for q in [radians(48+264*i/m) for i in range(m+1)]],[0.10*(0.35+0.65*min(1,8*min(i/m,1-i/m))) for i in range(m+1)],segs=6)
+nest_ = mist(join([strand(3.06,0.32,14,0),strand(3.06,0.32,14,2.09)]))
+nest2_ = cloud(strand(3.06,0.32,14,4.19))
+gold_ = gilt(join([wire(arc(2.66,0,360,0.252,40),0.028),wire(arc(3.42,0,360,0.145,40),0.03)]
+ +[petal(0.55,1.0,0,0.012,2,0.02) | rot(90,0,0) | move(0,-0.55,0.252) | rot(0,0,45*i) for i in range(8)]
+ +[join([band(0.085,0.32,0.06,0.03,7),band(0.065,2.55,0.05,0.03,7),swan(0.50,6) | move(0,0,3.12),wire([(-0.42,0,2.92),(0,0,3.02),(0.42,0,2.92)],0.022)]+[sphere(0.045,segs=6,rings=4) | move(q*0.42,0,2.92) for q in (-1,1)]) | move(s*2.35,-1.95,0.24) for s in (-1,1)]))
+def pennon(s,b) = sheet(rows=[[(x+0.06*sin(4.2*u+b),0.10*sin(5*u+b),2.90-1.6*b*u) for x in (s*0.42-0.075,s*0.42+0.075)] for u in [i/8 for i in range(9)]],t=0.015)
+rose_ = rose(join([pennon(q,1.0) | move(s*2.35,-1.95,0.24) for (s,q) in ((-1,-1),(1,1))]))
+blue_ = sky_(join([pennon(q,0.72) | move(s*2.35,-1.95,0.24) for (s,q) in ((-1,1),(1,-1))]+[pring(6,0.05,0.13,0.2,0.09,0,0.02,2) | move(s*2.35,-1.95,3.12) for s in (-1,1)]))

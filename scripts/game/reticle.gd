@@ -12,7 +12,7 @@ func _ready() -> void:
 
 func aim(p: Player) -> void:
 	var to := p.arms.aim_at(p.chest())
-	_on = p.arms.target != null
+	_on = p.arms.target != null or p.arms.marked
 	_charge = p.arms.charge
 	visible = not p._cam.is_position_behind(to)
 	_at = _at.lerp(p._cam.unproject_position(to), 0.4) if _at != Vector2.ZERO else p._cam.unproject_position(to)

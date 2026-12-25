@@ -65,7 +65,12 @@ func _process(dt: float) -> void:
 		var e := world.nearest(position, 13.0, _seen())
 		if e:
 			velocity = velocity.lerp((e.middle() - position).normalized() * _speed, clampf(dt * float(arm.home), 0, 1))
+	var was := position
 	position += step
+	for m: Dictionary in world.marks:
+		if Geometry3D.get_closest_point_to_segment(m.at, was, position).distance_to(m.at) < float(m.r) and world.struck(m, self):
+			queue_free()
+			return
 	if arm.has("grow"):
 		_grown += float(arm.grow) * dt
 	_turn()

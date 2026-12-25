@@ -1,0 +1,55 @@
+# A woman of the watch at the Gates of the Devas, her skin a faint blue like the hour before dawn: mail over a long white robe, a diadem with great swan wings, a long plait, open hands.
+skin_c = "#9db3d8"
+cloth_c = "#fbf7f0"
+sash_c = "#e58f9e"
+gold_c = "#ecc063"
+hair_c = "#232750"
+lip_c = "#7c5f9c"
+eye_c = "#2f55b8"
+crown_n = 0
+hair_len = 0
+_w = 2
+_fem = 1
+_ck = 0.004
+_eye = 1.04
+_round = 0.96
+bulk = 0.90
+#--- parts
+#include dv
+skin_body = body_()
+_G = [(0.085,0.246,0.218,0.008),(0.20,0.232,0.200,0.006),(0.30,0.222,0.186,0.004),(0.55,0.210,0.162,0),(0.80,0.202,0.142,0),(0.93,0.184,0.126,0),(1.05,0.146,0.108,0),(1.16,0.142,0.108,-0.002),(1.30,0.166,0.128,-0.010),(1.40,0.172,0.124,-0.002),(1.470,0.126,0.097,0.006),(1.515,0.078,0.074,0.010)]
+gown_ = pleated(_G,0.0060,16,64,2.4) | bind(p, _all) | linen("#fbf7f0")
+garment = both(tube([(0.085,0,0.90),(0.100,0,0.55),(0.100,0.004,0.20)],[0.095,0.085,0.070],segs=few(12,7))) | bind(p, _low) | linen("#eef0f6")
+sleeve = sleeve_([0.028,0.061,0.072,0.072,0.069,0.066,0.062]) | bind(p, ["chest","arm_l","arm_r"]) | linen("#fbf7f0")
+hem = band(_G,0.085,0.120,0.012,64) | bind(p, _low) | gilt()
+hem_b = rise(_G,0.115,0.240,0.016) | bind(p, _low) | linen("#2a57a8")
+mail_ = mail(_G,1.02,1.30,few(12,3)) | bind(p, _top) | pearl("#cfd6e4")
+plate = band(_G,1.175,1.425,0.017,few(40,20)) | bind(p, ["spine","chest"]) | pearl()
+plate_b = join(band(_G,1.165,1.190,0.024,few(40,20)), band(_G,1.405,1.428,0.024,few(40,20))) | bind(p, ["spine","chest"]) | gilt()
+badge = join([_pt(l,l*0.36,0.10) | rot(5,0,0) | rot(0,s*i*34,0) | move(0,-0.1600-0.002*i,1.268) for i,l in ((0,0.092),(1,0.080),(2,0.060)) for s in ((1,) if i==0 else (-1,1))]) | bind(p, ["spine","chest"]) | gilt()
+badge_b = join([sphere(1,segs=few(12,6),rings=few(8,4)) | scale(0.013,0.010,0.020) | move(0,-0.167,1.258)]) | bind(p, ["spine","chest"]) | mat("rose_gem", color="#f08aa0", emissive="#f08aa0", emission=0.7, roughness=0.1)
+plates_a = plates(_G,few(14,8),1.03,0.480,0.012,0.93,pi/few(14,8)) | bind(p, _low) | smooth(180) | linen("#2a57a8")
+plates_b = plates(_G,few(14,8),1.03,0.640,0.026,0.88,0) | bind(p, _low) | smooth(180) | pearl()
+plates_c = few(join([sphere(0.0075,segs=8,rings=6) | move(on(_G,0.680,2*pi*i/14,0.047)[0],on(_G,0.680,2*pi*i/14,0.047)[1],0.680) for i in range(14)]), nil()) | bind(p, _low) | gilt()
+girdle = band(_G,1.005,1.070,0.027,few(40,20)) | bind(p, ["hips","spine"]) | gilt()
+sash = join([sheet(rows=[[on(_G,lerp(1.02,z1,v),a0+x*(0.13+0.03*v)+0.08*v*s,few(0.050,0.070)+0.004*cos(3*pi*x)) for x in few([-1,-0.66,-0.33,0,0.33,0.66,1],[-1,1])] for v in few([i/9 for i in range(10)],[0,0.4,1])], t=0.010) for a0,s,z1 in ((0.13,1,0.34),(-0.15,-1,0.44))]) | bind(p, _low) | linen("#ef9fa8")
+sash_b = few(join([sheet(rows=[[on(_G,lerp(1.02,z1,v),a0+x*(0.13+0.03*v)+0.08*v*s,0.056) for x in (-1,-0.5,0,0.5,1)] for v in (0.95,1.005)], t=0.016) for a0,s,z1 in ((0.13,1,0.34),(-0.15,-1,0.44))]), nil()) | bind(p, _low) | gilt()
+shoulders = guards(0.077,0.003) | bind(p, ["chest","arm_l","arm_r"]) | pearl()
+shoulders_b = rims(0.077,0.004) | bind(p, ["chest","arm_l","arm_r"]) | gilt()
+bracers = both(tube([(0.470,-0.002,1.180),(0.500,-0.006,1.140),(0.548,-0.014,1.074)],[0.046,0.041,0.035],segs=few(16,8))) | bind(p, ["forearm_l","forearm_r"]) | pearl()
+bracers_b = both(join(tube([(0.466,-0.001,1.186),(0.476,-0.003,1.172)],[0.049,0.049],segs=few(16,8)), tube([(0.540,-0.012,1.086),(0.552,-0.014,1.068)],[0.039,0.038],segs=few(16,8)))) | bind(p, ["forearm_l","forearm_r"]) | gilt()
+skin_feet = few(shoes("#dfe4ee",0.130,0.006), skin_feet) | linen("#dfe4ee")
+cloak_ = cloak(few([0,0.03,0.07,0.14,0.28,0.44,0.6,0.76,0.9,1],[0,0.12,0.45,0.75,1]),74) | bind(p, _all) | linen("#2a57a8")
+cloak_b = cloak([0.955,0.992],74,0.004,0.016) | bind(p, _all) | gilt()
+cloak_c = few(cloak_leaves(9,0.95,0.84), nil()) | bind(p, _all) | smooth(180) | linen("#8fcbee")
+cloak_d = few(cloak_leaves(9,0.95,0.895,74,0.019), nil()) | bind(p, _all) | smooth(180) | gilt()
+clasps = both(sphere(1,segs=few(12,7),rings=few(8,4)) | scale(0.022,0.013,0.022) | move(0.092,-0.106,1.466)) | bind(p, "chest") | gilt()
+_pl = spline([(-0.030,0.112,1.700),(-0.080,0.092,1.620),(-0.112,0.020,1.545),(-0.112,-0.090,1.500),(-0.098,-0.158,1.410),(-0.094,-0.182,1.290),(-0.096,-0.180,1.160)],few(4,2))
+hair = join([cap(0.115), swept(), sphere(0.054,segs=few(18,9),rings=few(12,6)) | scale(1.15,0.85,0.95) | move(-0.010,0.090,1.725), plait(_pl,0.0280)]+few([both(tube(spline([(0.070,-0.060,1.800),(0.093,-0.052,1.745),(0.092,-0.058,1.690),(0.099,-0.050,1.650)],4),[0.004,0.0065,0.007,0.007,0.007,0.0065,0.006,0.0055,0.005,0.0045,0.004,0.003,0.001],segs=7))],[])) | bind(p, ["head","neck","chest"]) | mat("hair", color=hair_c, roughness=0.45)
+ties = few(join([torus(0.024-0.002*k,0.008,segs=few(14,7),rings=few(6,3)) | move(_pl[i][0],_pl[i][1],_pl[i][2]) for k,i in zip(range(2),few((17,23),(8,11)))]), nil()) | bind(p, ["chest","spine"]) | gilt()
+helmet_b = join([fillet_(0.0080,1.808,-7), points([0.064,0.046,0.032],0.0140,17)]) | hd() | gilt()
+helmet = join([_dp(0.050,0.0085) | move(0,-0.1095,0) | rot(-7,0,0) | move(0,0.0125,1.808)]) | hd() | pearl()
+wings = both(wing(few([0.215,0.190,0.160,0.125,0.090],[0.215,0.155]),0.024,20,few(17,30))) | hd() | linen("#ffffff")
+wings_b = both(sphere(1,segs=few(12,7),rings=few(8,4)) | scale(0.010,0.021,0.021) | move(0.104,-0.018,1.808)) | hd() | gilt()
+jewels = few(both(sphere(1,segs=9,rings=7) | scale(0.0060,0.0060,0.0105) | move(0.0960,-0.008,1.674)), nil()) | hd() | mat("rose_gem", color="#f08aa0", emissive="#f08aa0", emission=0.7, roughness=0.1)
+mark_ = drop_("#fff0c8")

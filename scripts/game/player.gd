@@ -170,7 +170,7 @@ func _process(dt: float) -> void:
 			invulnerable = maxf(invulnerable, 0.35)
 			Game.sfx("dodge", -4.0)
 		if arms.arm.get("act", "") == "bow" and not autopilot:
-			if world.combat and (arms.charge >= 0.0 or _attack_t <= 0.0):
+			if (world.combat or world.archery) and (arms.charge >= 0.0 or _attack_t <= 0.0):
 				arms.draw_bow(Input.is_action_pressed("attack") and _dodge_t <= 0.25, dt)
 		elif Input.is_action_pressed("attack") and world.combat:
 			attack()

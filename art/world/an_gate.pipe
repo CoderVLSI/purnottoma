@@ -1,0 +1,53 @@
+# The Gates of the Devas: two slender towers, a high lancet with a night of gold stars beside it, and over it the open eye of heaven, a round window full of sky. 24 m wide, 20 m high, the way 9 m wide and 11 m high
+#include an
+_T = (-7.35,7.35)
+def oct(r0,r1,z0,z1) = loft([(z,[(r*cos(radians(22.5+45*i)),r*sin(radians(22.5+45*i))) for i in range(8)]) for (z,r) in ((z0,r0),(z1,r1))])
+def corn(r,z,h,o) = loft([(z+h*u,[((r+o*q)*cos(radians(22.5+45*i)),(r+o*q)*sin(radians(22.5+45*i))) for i in range(8)]) for (u,q) in ((0,0),(0.35,0.35),(0.6,0.9),(1,1))])
+def both(m) = join([m,m | rot(0,0,180)])
+def twin(m) = join([m | move(x,0,0) for x in _T])
+_way = extrude2d(og(9,11.2,0.60,8),6) | rot(90,0,0) | move(0,3,0)
+_way2 = extrude2d(og(10.3,12.1,0.60,8),6) | rot(90,0,0) | move(0,3,0)
+_zc = 15.25
+def lid(s,a,b,y=0,n=12) = [(a*(-1+2*i/n),y,_zc+s*b*(1-abs(-1+2*i/n)**1.8)) for i in range(n+1)]
+def fat(q,n=20) = [q*(0.35+0.65*(1-abs(-1+2*i/n)**2)) for i in range(n+1)]
+def niche(m,r,z) = m | move(0,-r,z)
+white_ = moon(join([twin(join([oct(2.7,2.7,0,0.55),oct(2.45,2.38,0.55,1.1),oct(2.05,1.62,1.1,10.9),corn(1.62,10.9,0.7,0.62),oct(1.1,1.1,11.6,14.4),corn(1.45,14.3,0.6,0.42),around(shaftl(0.13,2.75,6) | move(0,0,11.6),8,1.72,0.5)])),
+ # the arch in two orders
+ (extrude2d(og(11.0,12.7,0.60,8),2.5) | rot(90,0,0) | move(0,1.25,0)) - _way,
+ join([box(1.2,3.1,0.55,z0=0) | move(s*5.1,0,0) for s in (-1,1)]),
+ box(11.4,1.9,0.42,z0=12.0),
+ # the round window
+ revolve([(2.18,-0.42),(2.62,-0.42),(2.62,0.42),(2.18,0.42),(2.18,-0.42)],segs=30) | rot(90,0,0) | move(0,0,_zc),
+ tube(lid(1,5.9,2.95,0,12),fat(0.30,12),segs=8),tube(lid(-1,5.9,2.95,0,12),fat(0.30,12),segs=8)]
+ # the low wings
+ +[join([box(2.4,1.7,4.6,z0=0) | move(s*9.9,0,0),box(2.5,2.0,0.5,z0=0) | move(s*9.9,0,0),box(2.5,2.0,0.3,z0=4.6) | move(s*9.9,0,0),
+  oct(0.98,0.98,0,0.6) | move(s*11.05,0,0),oct(0.8,0.66,0.6,6.2) | move(s*11.05,0,0),corn(0.66,6.2,0.35,0.24) | move(s*11.05,0,0)]) for s in (-1,1)]))
+night_ = lapis(join([(extrude2d([(-5.8,5),(5.8,5),(5.8,12.05),(-5.8,12.05)],1.3) | rot(90,0,0) | move(0,0.65,0)) - _way2,
+ twin(join([around(win(0.72,6.4,0.12,0.95,3) | rot(-2.35,0,0),8,1.90,0) | move(0,0,2.5),bud(1.42,3.3,8,0.07,3) | move(0,0,14.9)])),
+ both(join([win(1.15,3.0,0.2) | move(s*9.75,-0.92,0.9) for s in (-1,1)]))]))
+rose_ = rose(join([bud(0.72,1.9,8,0.07,2) | move(s*11.05,0,6.55) for s in (-1,1)]+[pring(12,1.42,0.66,0.95,0.5,0.5,0.03,2.5) | move(x,0,14.75) for x in _T]))
+_glo = [(-0.22,9.6)]
+light_ = glow(join([twin(join([around(win(0.5,2.1,0.1,0.95,2) | move(0,0,11.95),8,1.06,0),around(win(0.3,2.6,0.1,0.95,2) | rot(-2.35,0,0),8,1.80,0) | move(0,0,5.0)]))]
+ +[both(join([win(0.62,1.9,0.12,0.95,3) | move(s*9.75,-0.98,1.05) for s in (-1,1)]))]))
+def starry(q) = both(join([star(r*1.1,8,0.09,0.4) | move(s*x,-0.67,z) for (x,z,r) in q for s in (-1,1)]))
+gold_ = gilt(join([twin(join([
+  around(winr(0.78,6.5,0.06,0.95,3,3) | rot(-2.35,0,0),8,1.89,0) | move(0,0,2.45),
+  around(star(0.28,8,0.08,0.42) | rot(-2.35,0,0),8,1.60,0) | move(0,0,9.95),around(star(0.18,4,0.06,0.35),8,1.90,0) | move(0,0,3.4),
+  
+  around(crest(-0.8,0.8,0.26,4,0.05),8,2.08,0) | move(0,0,11.58),around(crest(-0.66,0.66,0.22,3,0.05),8,1.74,0) | move(0,0,14.88),
+  around(head(0.13,2.75,6) | move(0,0,11.6),8,1.72,0.5),
+  budrib(1.42,3.3,8,0.034,0.07) | move(0,0,14.9),spire(0.24,1.98,5) | move(0,0,18.02)]
+  +[band(r,z,h,0.05,8) | rot(0,0,22.5) for (r,z,h) in ((2.46,1.02,0.12),(1.70,10.75,0.14))]
+  +[winr(0.56,2.2,0.045,0.95,2,3) | move(0,-1.08,11.92) | rot(0,0,45*i) for i in range(8)])),
+ both(join([wire([(p[0],-1.27,p[1]) for p in og(9.1,11.25,0.60,8)],0.075),wire([(p[0],-1.27,p[1]) for p in og(10.9,12.62,0.60,8)],0.06),
+   crest(-5.4,5.4,0.40,18,0.05) | move(0,-0.92,12.42),box(11.3,0.08,0.09) | move(0,-0.96,12.06)]
+   +[star(0.2,8,0.06,0.45) | rot(0,q,0) | move(x,-1.26,z) for (x,z,q) in [(s*4.95,1.7+1.35*i,0) for i in range(3) for s in (-1,1)]]
+   +[wire(lid(s,5.75,2.95,-0.29,12),0.05) for s in (-1,1)]
+   +[hoop(r,0.055,20,3) | move(0,-0.42,_zc) for r in (2.18,2.62)]
+   +[star(0.13,4,0.05,0.5) | move(2.4*sin(2*pi*i/12),-0.43,_zc+2.4*cos(2*pi*i/12)) for i in range(12)]
+   +[winr(1.2,3.05,0.045,0.95,4,4) | move(s*9.75,-0.93,0.9) for s in (-1,1)]+[crest(s*9.95-1.15,s*9.95+1.15,0.26,5,0.05) | move(0,-0.95,4.88) for s in (-1,1)]))]
+ +[starry([(5.0,11.45,0.32),(4.15,11.6,0.17),(5.2,10.5,0.17),(4.45,10.85,0.24),(5.2,9.45,0.24),(5.35,8.6,0.13)])]
+ # rays of the open eye
+ +[petal(0.62,(0.55+0.75*(1-abs(q))**1.2),0.0,0.04,2,0.12) | rot(0,q*48,0) | move(q*4.5,0,_zc+2.95*(1-abs(q*4.5/5.9)**1.8)+0.22) for q in [k/6.6 for k in range(-6,7)]]
+ +[petal(0.42,0.5,0.0,0.04,2,0.12) | rot(0,a,0) | move(2.6*sin(radians(a)),0,_zc+2.6*cos(radians(a))) for q in (90,270) for a in (q-28,q-14,q,q+14,q+28)]
+ +[join([budrib(0.72,1.9,8,0.022,0.07,3) | move(s*11.05,0,6.55),spire(0.13,0.95,5) | move(s*11.05,0,8.4),around(crest(-0.33,0.33,0.2,1,0.04),8,0.84,0) | move(s*11.05,0,6.54),band(0.72,6.02,0.1,0.05,8) | rot(0,0,22.5) | move(s*11.05,0,0)]) for s in (-1,1)]))

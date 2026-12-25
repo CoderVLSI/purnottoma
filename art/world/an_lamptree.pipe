@@ -1,0 +1,33 @@
+# The Tree of a Thousand Lamps: a twisted marble trunk on a lotus foot, golden boughs in five tiers, a bowl for a flame at the end of every twig. 17 m high
+# tiers (height of the middle of the bowl's rim, radius, bowls): the first bowl of each tier is toward -y
+#include an
+_tiers = ((5.6,4.6,20),(8.2,3.8,16),(10.6,2.95,14),(12.7,2.1,10),(14.4,1.25,6))
+_rb = (0.29,0.27,0.25,0.23,0.21)
+# the trunk's radius at height z
+def tr(z) = 0.86-0.043*z+0.35*max(0,1-(z-1.6)/1.6)**2
+def twisted(z,n=8,m=4) = [(tr(z)*(0.86+0.14*abs(sin(pi*i/m)))*cos(2*pi*i/(n*m)+0.16*z),tr(z)*(0.86+0.14*abs(sin(pi*i/m)))*sin(2*pi*i/(n*m)+0.16*z)) for i in range(n*m)]
+def P(r,a,z) = (r*sin(radians(a)),-r*cos(radians(a)),z)
+# one bough of a tier: out of the trunk, sinking a little, then swinging up, and forking to two bowls; a is the direction, w the half angle between them
+def bough(z,r,a,w,q) = join([tube([P(tr(z-2.1)*0.8,a,z-2.1),P(r*0.34,a,z-1.75),P(r*0.62,a,z-1.35),P(r*0.76,a,z-0.98)],[q*1.5,q*1.15,q*0.95,q*0.8],segs=5)]
+ +[tube([P(r*0.74,a,z-1.03),P(r*0.93,a+s*w*0.62,z-0.95),P(r*1.0,a+s*w,z-0.62),P(r,a+s*w,z-0.12)],[q*0.75,q*0.62,q*0.5,q*0.38],segs=4) for s in (-1,1)])
+# a golden leaf at a point of a bough, turned to the side by b degrees
+def frond(r,a,z,b,k) = petal(0.24*k,0.62*k,0.16*k,0.02,2) | rot(38,0,0) | rot(0,0,a+b) | move(P(r,a,z)[0],P(r,a,z)[1],z)
+def fronds(z,r,n,k) = join([frond(r*u,(2*i+0.5)*360/n,z-d,b,k*q) for i in range(n//2) for (u,d,b,q) in ((0.40,1.68,55,1.0),(0.47,1.58,-55,1.0),(0.60,1.38,42,0.8),(0.73,1.03,0,0.95))])
+def boughs(z,r,n,q) = join([bough(z,r,(2*i+0.5)*360/n,180/n,q) for i in range(n//2)])
+trunk_ = moon(join([loft([(z,twisted(z)) for z in [1.5+0.72*i for i in range(20)]]),
+  lathe([(0,0),(3.7,0),(3.7,0.22),(3.35,0.22),(3.35,0.44),(3.0,0.44),(2.9,0.62),(0,0.62)],32),
+  lathe([(0,0.6),(1.75,0.6),(1.85,0.85),(1.5,1.15),(1.2,1.6),(0,1.6)],24)]
+  +[lathe([(0,0),(0.16,0),(0.2,0.1),(0.09,0.2),(0.09,0.62),(0.22,0.78),(0,0.78)],8) | move(P(3.2,45*i+22.5,0)[0],P(3.2,45*i+22.5,0)[1],0.44) for i in range(8)]))
+foot_ = lapis(join([lathe([(2.86,0.60),(2.86,0.66),(1.6,0.66),(1.6,0.60),(2.86,0.60)],32)]+[band(tr(z)*0.98,z-0.17,0.34,0.05,16) for z in (4.55,7.1,9.5,11.7,13.6)]))
+petals_ = rose(join([pring(14,1.60,0.80,1.25,0.95,0,0.04,3) | move(0,0,0.70),pring(9,1.12,0.72,1.25,0.45,0.5,0.04,3) | move(0,0,1.25)]
+  +[pring(7,tr(z)*0.9,0.42,0.75,0.42,0,0.03,2.5) | move(0,0,z-0.1) for z in (6.5,9.0,11.3,13.3)]))
+gold_ = gilt(join([join([boughs(_tiers[i][0],_tiers[i][1],_tiers[i][2],0.10-0.009*i) for i in range(5)]),
+  join([join([cup(_rb[i],7) | move(q[0],q[1],q[2]) for q in spots(_tiers[i][2],_tiers[i][1],_tiers[i][0])]) for i in range(5)]),
+  join([fronds(_tiers[i][0],_tiers[i][1],_tiers[i][2],1.15-0.12*i) for i in range(5)]),
+  join([cup(0.27,8) | move(P(3.2,45*i+22.5,0)[0],P(3.2,45*i+22.5,0)[1],1.42) for i in range(8)]),
+  join([pring(_tiers[i][2]//2,tr(_tiers[i][0]-2.1)*1.0,0.34,0.7,0.35,0.25,0.02,2) | move(0,0,_tiers[i][0]-2.45) for i in range(5)])]
+  +[loop([(3.36,0.38),(3.40,0.41),(3.36,0.48),(3.30,0.44)],32),loop([(3.71,0.16),(3.75,0.20),(3.71,0.26),(3.64,0.22)],32),band(1.86,0.80,0.1,0.05,24),band(1.22,1.52,0.14,0.08,20)]
+  +[band(tr(z)*0.98,z+d,0.07,0.08,16) for z in (4.55,7.1,9.5,11.7,13.6) for d in (-0.24,0.17)]
+  +[around(star(0.17,8,0.07,0.42),8,tr(z)+0.02,0) | move(0,0,z) for z in (4.55,7.1)]
+  # the crown: an open bud with the last lamp
+  +[pring(9,0.17,0.40,1.15,0.62,0,0.02,2.5) | move(0,0,14.65),pring(7,0.11,0.34,1.05,0.20,0.5,0.02,2.5) | move(0,0,14.95),spire(0.2,1.55,8) | move(0,0,15.45)]))

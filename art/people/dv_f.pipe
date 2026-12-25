@@ -1,0 +1,49 @@
+# A woman of Animishapura, the City That Does Not Blink: a moon-white pleated gown under a skirt like a lotus turned to the earth, a sky drape over the shoulder, flowers in her long hair.
+skin_c = "#a56a45"
+cloth_c = "#5fa8dc"
+sash_c = "#f3a9a6"
+gold_c = "#ecc063"
+hair_c = "#1d1420"
+lip_c = "#b2484a"
+eye_c = "#4a7fb8"
+crown_n = 0
+hair_len = 0
+_w = 2
+_fem = 1
+_eye = 1.04
+_round = 1.0
+bulk = 0.86
+#--- parts
+#include dv
+skin_body = body_()
+_G = [(0.055,0.262,0.236,0.010),(0.12,0.250,0.222,0.008),(0.20,0.240,0.208,0.006),(0.30,0.230,0.192,0.004),(0.55,0.212,0.164,0),(0.80,0.202,0.142,0),(0.93,0.184,0.124,0),(1.05,0.142,0.104,0),(1.16,0.136,0.103,-0.002),(1.30,0.162,0.124,-0.010),(1.40,0.166,0.120,-0.002),(1.470,0.122,0.094,0.006)]
+_c = _curve([(-0.150,-0.030,1.055),(-0.095,-0.120,1.130),(0.000,-0.150,1.250),(0.080,-0.128,1.390),(0.112,-0.020,1.500),(0.115,0.110,1.430),(0.118,0.160,1.200),(0.128,0.185,0.900),(0.140,0.215,0.560),(0.150,0.240,0.300)],3)
+_cw = [0.060+0.030*clamp((i/(len(_c)-1)-0.45)*2.2,0,1) for i in range(len(_c))]
+drape_ = clothed(_G,_c,_cw) | bind(p, _all) | cloth(cloth_c)
+drape_b = hemmed(_G,_c,_cw) | bind(p, _all) | gilt()
+gown_ = pleated(_G,0.0065,16,64,2.4) | bind(p, _all) | linen("#fcf5f0")
+garment = both(tube([(0.085,0,0.90),(0.100,0,0.55),(0.100,0.004,0.20)],[0.095,0.085,0.070],segs=few(12,7))) | bind(p, _low) | linen("#fbeef0")
+sleeve = sleeve_([0.026,0.058,0.068,0.069,0.066,0.063,0.060]) | bind(p, ["chest","arm_l","arm_r"]) | linen("#f3a9a6")
+sleeve_b = both(tube([(0.340,0.0045,1.331),(0.364,0.0055,1.308)],[0.0635,0.0635],segs=few(16,9))) | bind(p, ["arm_l","arm_r"]) | gilt()
+petals_ = few(leaves(_G,9,1.03,0.50,0.024,1.25,0,0.008,0.020,1), leaves(_G,8,1.03,0.50,0.022,1.15,0,0.008,0.020,1)) | bind(p, _low) | smooth(180) | linen("#f3a9a6")
+petals_b = few(leaves(_G,9,1.03,0.39,0.012,1.25,pi/9,0.008,0.020,1), nil()) | bind(p, _low) | smooth(180) | linen("#e98f98")
+sash = few(leaves(_G,9,1.02,0.66,0.034,0.62,0,0.007,0.018,1), nil()) | bind(p, _low) | smooth(180) | linen("#fde3da")
+hem = band(_G,0.055,0.095,0.012,64) | bind(p, _low) | gilt()
+hem_b = rise(_G,0.09,0.235,0.017) | bind(p, _low) | linen("#6fb4e0")
+hem_c = few(rise(_G,0.09,0.165,0.022,64,2), nil()) | bind(p, _low) | gilt()
+girdle = band(_G,1.015,1.080,0.020,64) | bind(p, ["hips","spine"]) | gilt()
+buckle = join([_pt(0.050,0.019,0.10) | rot(6,0,0) | rot(0,s*i*38,0) for i in (0,1,2) for s in ((1,) if i==0 else (-1,1))]) | move(0,-0.128,1.040) | bind(p, ["hips","spine"]) | linen("#fdf6ee")
+_hr = [(1.822,0.070,0.074,0.014,86,0),(1.780,0.099,0.107,0.014,82,0),(1.700,0.106,0.120,0.016,76,0),(1.600,0.100,0.118,0.022,74,0),(1.480,0.122,0.126,0.034,70,0),(1.320,0.136,0.136,0.040,66,0.01),(1.140,0.132,0.140,0.044,60,0.02),(0.980,0.105,0.142,0.050,54,0.04),(0.880,0.060,0.144,0.056,50,0.05)]
+_lk = spline([(0.074,-0.030,1.806),(0.098,-0.040,1.710),(0.094,-0.046,1.620),(0.102,-0.082,1.550),(0.112,-0.122,1.470),(0.106,-0.146,1.390),(0.116,-0.146,1.310)],3)
+hair = join([cap(0.115), fall(shape(_hr,2),11,0.0045), sphere(0.050,segs=few(18,9),rings=few(12,6)) | scale(1.15,1.0,0.80) | move(0,0.050,1.868)]+few([torus(0.044,0.017,segs=24,rings=9) | scale(1.1,1.0,0.9) | move(0,0.050,1.848), both(tube(_lk,[0.010,0.0115,0.012,0.012,0.012,0.012,0.012,0.012,0.012,0.012,0.0118,0.0115,0.011,0.0105,0.0095,0.008,0.006,0.004,0.0015],segs=9))], [both(tube(shape(_lk,4),[0.012,0.014,0.016,0.016,0.012],segs=4))])) | bind(p, ["head","neck","chest"]) | mat("hair", color=hair_c, roughness=0.45)
+diadem = join(fillet_(), points([0.050,0.040,0.030,0.021],0.0120,15)) | hd() | gilt()
+jewels = few(join(sphere(1,segs=10,rings=8) | scale(0.0052,0.0040,0.0085) | move(0,-0.0975,1.836), both(join(sphere(0.0062,segs=9,rings=7,at=(0.0945,-0.008,1.683)), sphere(1,segs=9,rings=7) | scale(0.0078,0.0060,0.0125) | move(0.0960,-0.008,1.662)))), nil()) | hd() | mat("sapphire", color="#2f6fd0", emissive="#2f6fd0", emission=0.5, roughness=0.1)
+_fl = [(0.086,-0.040,1.842,48,0.036),(0.102,0.004,1.806,76,0.027),(0.060,-0.022,1.880,30,0.027)]
+flowers = join([worn(flower(q[4],few(8,5)),q) for q in few(_fl,[_fl[0]])]) | hd() | linen("#fbd3d6")
+hearts = few(join([worn(heart(q[4]),q) for q in _fl]), nil()) | hd() | gilt()
+mark_ = drop_("#bfe4ff")
+collar_a = mantle(few(22,10),0.8,2.0) | bind(p, "chest") | smooth(180) | linen("#2f5fae")
+collar_b = mantle(few(22,10),0.4,1.45,1.0,0.5,0.006,0.03) | bind(p, "chest") | smooth(180) | linen("#8fcbee")
+collar_c = usekh(0,0.62,0.014) | gilt()
+bracelets = few(both(join([torus(0.034,0.0052,segs=18,rings=7) | rot(0,-37,0) | move(0.535-0.013*k,-0.013,1.093+0.017*k) for k in range(3)])), cuffs((0.523,-0.010,1.108),-37,0.037,0.034)) | bind(p, ["forearm_l","forearm_r"]) | gilt()
+anklets = anklet()

@@ -1,0 +1,52 @@
+# Nimila, the sage of Animishapura who closed her eyes on purpose: very old and thin, barefoot, plain undyed cloth, lids always shut, a small smile.
+skin_c = "#a97a5a"
+cloth_c = "#d6c8a9"
+sash_c = "#c4b48f"
+hair_c = "#e4e1db"
+lip_c = "#955546"
+eye_c = "#a97a5a"
+crown_n = 0
+hair_len = 0
+_w = 2
+bulk = 0.72
+extra_pose = [("spine",4),("chest",5),("head",-6)]+([("forearm_l",13),("forearm_r",13),("arm_l",7),("arm_r",7)] if clip=="sit" else [])
+#--- parts
+#include folk
+def none() = cone(0.002,0,0.002,segs=3) | move(0,0,1.2)      # hidden in the breast of the light one
+_f2 = join(_face, both(sphere(0.026,segs=16,rings=12) | scale(1,0.72,0.82) | move(0.047,-0.068,1.700)), sphere(0.019,segs=14,rings=10) | scale(1.1,0.8,0.8) | move(0,-0.080,1.624))
+face = few(_f2 | remesh(0.0080), _f2 | cut(box(0.4,0.2,0.4,at=(0,0.120,1.80))) | remesh(0.0135) | decimate(0.42)) | hd() | mat("skin", color=skin_c, roughness=0.5, subsurface=0.3)
+# closed eyes: full round lids that meet in one falling, smiling line
+eyes = both(sphere(0.0186,segs=few(24,8),rings=few(16,5)) | scale(1.25,0.52,0.74) | rot(0,-4,0) | move(0.037,-0.0920,1.7325)) | hd() | mat("skin", color="#a37353", roughness=0.5, subsurface=0.3)
+_lr = [0.0008,0.0013,0.0018,0.0021,0.0022,0.0023,0.0023,0.0023,0.0022,0.0020,0.0017,0.0012,0.0007]
+iris = few(both(tube(spline([(0.0145,-0.0985,1.7310),(0.025,-0.1024,1.7252),(0.038,-0.1018,1.7235),(0.051,-0.0950,1.7258),(0.0630,-0.0840,1.7325)],3),_lr,segs=7)), both(tube([(0.0140,-0.1000,1.7320),(0.025,-0.1040,1.7250),(0.038,-0.1032,1.7230),(0.051,-0.0965,1.7255),(0.0640,-0.0845,1.7335)],[0.0015,0.0034,0.0038,0.0034,0.0012],segs=4))) | hd() | mat("lash", color="#412a1e", roughness=0.7)
+pupils = few(both(tube(spline([(0.0175,-0.0995,1.7435),(0.036,-0.0995,1.7488),(0.058,-0.0845,1.7420)],3),[0.0005,0.0010,0.0013,0.0014,0.0013,0.0010,0.0005],segs=6)), none()) | hd() | mat("skin_fold", color="#83583f", roughness=0.7)
+# laughter lines and a calm brow
+lines = few(join(both(join([tube([(0.0670,-0.0790,1.7330+0.002*k),(0.0750,-0.0690,1.7345+0.0075*k),(0.0800,-0.0590,1.7350+0.0110*k)],[0.0007,0.0012,0.0006],segs=5) for k in (-1,0,1)])), [tube([(x*(0.040-0.004*k),-0.0985-0.0045*(1-x*x)+0.0035*k,1.7880+0.0105*k) for x in (-1,-0.5,0,0.5,1)],[0.0005,0.0012,0.0013,0.0012,0.0005],segs=5) for k in range(2)], both(tube([(0.0215,-0.1035,1.7010),(0.0330,-0.1010,1.6900),(0.0385,-0.0950,1.6780)],[0.0007,0.0014,0.0006],segs=5))), none()) | hd() | mat("skin_fold", color="#83583f", roughness=0.7)
+brows = both(tube([(0.017,-0.1040,1.7690),(0.036,-0.1035,1.7785),(0.066,-0.0815,1.7625)],[0.0020,0.0040,0.0012],segs=few(8,3))) | hd() | mat("hair", color=hair_c, roughness=0.7)
+lids = brows
+lips = few(join(arc_tube((0,-0.0985,1.6775),0.0250,0.0120,start=196,end=344,r=0.0040), tube([(-0.0275,-0.0930,1.6795),(-0.0140,-0.1005,1.6742),(0,-0.1030,1.6728),(0.0140,-0.1005,1.6742),(0.0275,-0.0930,1.6795)],[0.0010,0.0032,0.0032,0.0032,0.0010],segs=8)), tube([(-0.0290,-0.0930,1.6810),(-0.0140,-0.1010,1.6735),(0.0140,-0.1010,1.6735),(0.0290,-0.0930,1.6810)],[0.0020,0.0055,0.0055,0.0020],segs=5)) | hd() | mat("lips", color=lip_c, roughness=0.5)
+hair = few(join(cap(0.111), _cb0(7,1.812,0.0095)), sphere(0.1185,segs=16,rings=9) | scale(0.89,0.97,1.05) | move(0,0.014,1.747) | cut(box(0.4,0.2,0.26,at=(0,-0.148,1.655)))) | hairy()
+# one plain long dress, sleeves to the elbow
+_G = [(0.27,0.212,0.168,0),(0.42,0.206,0.160,0),(0.62,0.196,0.146,0),(0.80,0.182,0.128,0),(0.93,0.162,0.110,0),(1.03,0.126,0.096,0),(1.16,0.128,0.098,-0.002),(1.30,0.148,0.110,-0.007),(1.40,0.150,0.106,-0.001),(1.475,0.108,0.084,0.006),(1.515,0.066,0.064,0.010)]
+skin_feet = both(few(_foot, join(tube([(0.10,0.045,0.050),(0.10,-0.005,0.055),(0.103,-0.09,0.036),(0.105,-0.165,0.024)],[0.030,0.041,0.036,0.022],segs=7), tube([(0.10,0.011,0.05),(0.099,0.005,0.24)],[0.036,0.038],segs=6)))) | bind(p, ["shin_l","foot_l","toes_l","shin_r","foot_r","toes_r"]) | mat("skin", color=skin_c, roughness=0.5)
+skin_body = few(_slim | remesh(0.022), join(tube([(0,0.010,1.485),(0,0.006,1.540),(0,0,1.650)],[0.062,0.043,0.040],segs=9), both(tube([(0.30,0.003,1.378),(0.416,0.007,1.251),(0.47,-0.002,1.18),(0.580,-0.018,1.034)],[0.036,0.031,0.032,0.019],segs=6)))) | bind(p) | mat("skin", color=skin_c, roughness=0.5, subsurface=0.3)
+_G2 = [(0.27,0.212,0.168,0),(0.36,0.200,0.158,0),(0.43,0.190,0.150,0),(0.49,0.186,0.146,0),(0.55,0.186,0.145,0),(0.62,0.188,0.142,0),(0.80,0.182,0.128,0),(0.93,0.162,0.110,0),(1.03,0.126,0.096,0),(1.30,0.148,0.110,-0.007),(1.40,0.150,0.106,-0.001),(1.475,0.108,0.084,0.006),(1.515,0.066,0.064,0.010)]
+skin_arms = few(both(tube([(0.490,-0.005,1.154),(0.540,-0.013,1.085),(0.578,-0.0185,1.036),(0.598,-0.024,1.006)],[0.0275,0.0235,0.0215,0.0200],segs=14)), none()) | bind(p, ["forearm_l","hand_l","forearm_r","hand_r"]) | mat("skin", color=skin_c, roughness=0.5)
+dress = pleated(_G2 if light else _G,few(0.0070,0),14,few(64,18)) | bind(p, _all) | linen(cloth_c)
+garment = both(few(tube([(0.085,0,0.90),(0.098,0,0.60),(0.100,0.004,0.36)],[0.080,0.070,0.058],segs=10), tube([(0.100,-0.002,0.42),(0.100,0.004,0.20)],[0.040,0.038],segs=6))) | bind(p, _low) | mat("skin" if light else "linen", color=skin_c if light else cloth_c, roughness=0.8)
+sleeve = wide([0.024,0.060,0.068,0.074,0.080]) | linen(cloth_c)
+_B = [(0.98,0.144,0.103,0),(1.06,0.126,0.096,0),(1.12,0.127,0.097,0)]
+girdle = few(join([band(_B,1.005+0.022*k,1.032+0.022*k,0.012-0.003*k) for k in range(2)]), band(_B,1.005,1.055,0.012,18)) | bind(p, ["hips","spine"]) | linen(sash_c)
+def _pt2(a, z, w, h) = sheet(rows=[[((_at(_G,z+h*v,1)+0.0085)*sin(radians(a+w*u+3*v)),-(_at(_G,z+h*v,2)+0.0085)*cos(radians(a+w*u+3*v)),z+h*v) for u in (-1,-0.5,0,0.5,1)] for v in (-1,0,1)], t=0.006)
+patches = few(join(_pt2(24,0.700,11,0.034), _pt2(-32,0.470,9,0.031)), none()) | bind(p, _low) | linen("#bda67c")
+# the shawl: over the white hair, round the shoulders, down to the elbows
+_h = [(1.888,0.010,0.012,0.030,184),(1.880,0.050,0.054,0.030,184),(1.858,0.082,0.088,0.030,184),(1.826,0.103,0.106,0.030,150),(1.785,0.113,0.117,0.026,122),(1.735,0.116,0.121,0.024,108),(1.680,0.115,0.120,0.022,104),(1.620,0.114,0.114,0.022,106),(1.565,0.124,0.112,0.020,120),(1.520,0.156,0.124,0.012,140),(1.470,0.194,0.140,0.006,152),(1.400,0.220,0.156,0.000,157),(1.310,0.236,0.170,-0.002,160),(1.200,0.248,0.184,-0.002,161)]
+_hh = [_h[i] for i in (0,2,3,4,6,8,9,10,13)] if light else _h
+_hn = few(34,12)
+def _hp2(q, a) = ((q[1]+few(0.006,0)*clamp((1.55-q[0])*5,0,1)*cos(11*a))*sin(a), q[3]+(q[2]+few(0.006,0)*clamp((1.55-q[0])*5,0,1)*cos(11*a))*cos(a), q[0]-0.030*clamp((1.45-q[0])*4,0,1)*cos(a))
+shawl = sheet(rows=[[_hp2(q,radians(q[4]*(2*i/_hn-1))) for i in range(_hn+1)] for q in _hh], t=0.009) | bind(p, ["head","neck","chest","spine"]) | linen("#ebe1ca")
+edge = few(tube([_hp2(_h[13],radians(161*(2*i/_hn-1))) for i in range(_hn+1)],0.0060,segs=5), none()) | bind(p, ["chest","spine"]) | linen("#c4b48f")
+_ei = [13,12,11,10,9,8,7,6,5,4,3]
+rim = few(tube([_hp2(_h[i],radians(-_h[i][4])) for i in _ei]+[_hp2(_h[2],pi)]+[_hp2(_h[13-i+0],radians(_h[13-i][4])) for i in range(10,-1,-1) if 13-i>2],0.0058,segs=6), none()) | bind(p, ["head","neck","chest","spine"]) | linen("#c4b48f")
+sash = none() | hd()
+beads = few(join([sphere(0.0085,segs=9,rings=7,at=(0.070*sin(radians(a)),-0.060-0.070*cos(radians(a)),1.470-0.095*max(0,cos(radians(a))))) for a in range(-80,81,10)]), none()) | bind(p, "chest") | mat("wood", color="#6a4630", roughness=0.7)

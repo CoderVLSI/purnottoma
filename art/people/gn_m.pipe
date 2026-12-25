@@ -1,0 +1,56 @@
+# A gandharva, player of heaven: dark as the evening, a mantle of feathers in teal, gold and dawn, crossed sashes, and on the back a lute with the neck of a swan.
+skin_c = "#5e3a29"
+cloth_c = "#ef7f5e"
+sash_c = "#1f9f9c"
+gold_c = "#edc266"
+hair_c = "#16100f"
+lip_c = "#7a3a34"
+eye_c = "#a8762c"
+crown_n = 0
+hair_len = 0
+_w = 2
+_fem = 0
+_eye = 1.0
+_round = 0.98
+bulk = 1.0
+#--- parts
+#include dv
+skin_body = body_()
+_G = [(0.400,0.238,0.184,0.002),(0.46,0.234,0.179,0.002),(0.60,0.226,0.168,0),(0.80,0.214,0.149,0),(0.95,0.196,0.134,0),(1.04,0.158,0.116,0),(1.14,0.160,0.117,0),(1.30,0.190,0.137,-0.004),(1.41,0.188,0.131,0),(1.475,0.131,0.100,0.007),(1.515,0.080,0.074,0.010)]
+tunic = pleated(_G,0.0055,14,56,2.4) | bind(p, _all) | linen("#fdf6ec")
+sleeve = sleeve_([0.028,0.064,0.076,0.077,0.074,0.071,0.068]) | bind(p, ["chest","arm_l","arm_r"]) | linen("#fdf6ec")
+sleeve_b = both(tube([(0.332,0.0045,1.338),(0.364,0.0055,1.308)],[0.0720,0.0710],segs=few(16,9))) | bind(p, ["arm_l","arm_r"]) | gilt()
+garment = both(tube([(0.088,0,0.86),(0.106,-0.004,0.70),(0.106,-0.006,0.50),(0.106,0.004,0.32),(0.102,0.008,0.22),(0.101,0.008,0.165)],[few(0.095,0.080),few(0.108,0.088),few(0.104,0.098),0.092,0.074,0.056],segs=few(18,9))) | bind(p, _low) | linen("#1d7f86")
+cuff_l = both(tube([(0.101,0.008,0.200),(0.101,0.008,0.160)],[0.066,0.060],segs=few(18,9))) | bind(p, ["shin_l","shin_r"]) | gilt()
+hem = band(_G,0.400,0.435,0.012,56) | bind(p, _low) | gilt()
+hem_b = rise(_G,0.43,0.560,0.016,few(56,24)) | bind(p, _low) | linen("#1f9f9c")
+# bright sashes: one crossed over the breast, one round the waist with long ends
+_c = _curve([(0.160,-0.070,1.060),(0.095,-0.140,1.140),(-0.010,-0.166,1.250),(-0.095,-0.140,1.385),(-0.135,-0.030,1.505),(-0.138,0.100,1.450),(-0.060,0.160,1.300),(0.060,0.160,1.160),(0.150,0.090,1.060)],3)
+drape_ = clothed(_G,_c,[0.046 for q in _c],0.016,(-0.72,0.05,-0.70)) | bind(p, _top) | cloth(cloth_c)
+drape_b = hemmed(_G,_c,[0.046 for q in _c],0.019,(-0.72,0.05,-0.70),0.007) | bind(p, _top) | gilt()
+girdle = band(_G,0.990,1.075,0.020,56) | bind(p, ["hips","spine"]) | cloth(sash_c)
+girdle_b = band(_G,1.020,1.044,0.027,56) | bind(p, ["hips","spine"]) | gilt()
+sash = join([sheet(rows=[[on(_G,z,a0+x*(0.13+0.05*v)+0.10*v*s,0.030+0.012*v+0.004*cos(3*pi*x)) for x in few([-1,-0.66,-0.33,0,0.33,0.66,1],[-1,1])] for v,z in [(i/few(9,3),lerp(1.03,z1,i/few(9,3))) for i in range(few(10,4))]], t=0.009) for a0,s,z1 in ((0.10,1,0.46),(-0.16,-1,0.58))]) | bind(p, _low) | cloth(cloth_c)
+sash_b = few(join([sheet(rows=[[on(_G,z,a0+x*(0.13+0.05*v)+0.10*v*s,0.036+0.012*v) for x in (-1,-0.5,0,0.5,1)] for v,z in [(0.93,lerp(1.03,z1,0.93)),(1.0,z1-0.004)]], t=0.014) for a0,s,z1 in ((0.10,1,0.46),(-0.16,-1,0.58))]+[sphere(0.030,segs=14,rings=10) | scale(1.2,0.75,1) | move(0.012,-0.150,1.035)]), nil()) | bind(p, _low) | gilt()
+# the mantle of feathers
+_nf = few(22,10)
+mantle_a = mantle(_nf,1.5,4.0) | bind(p, ["chest","arm_l","arm_r"]) | smooth(180) | linen("#1f9f9c")
+mantle_b = mantle(_nf,1.0,3.2,1.0,0.5,0.006,0.035) | bind(p, ["chest","arm_l","arm_r"]) | smooth(180) | linen("#f6c25a")
+mantle_c = mantle(_nf,0.5,2.2,1.0,0,0.006,0.065) | bind(p, "chest") | smooth(180) | linen("#ef7f5e")
+collar_c = usekh(0,0.70,0.020) | gilt()
+# the lute on the back: a pear of honey wood, a neck like a swan's
+def _lt(m) = m | rot(0,38,0) | move(0.015,0.205,1.150) | bind(p, "chest")
+lute = join(sphere(1,segs=few(24,10),rings=few(16,6)) | scale(0.105,0.050,0.135) | move(0,0.010,-0.020), tube([(0,0.004,0.06),(0,0.002,0.14)],[0.062,0.026],segs=few(14,7))) | _lt() | mat("honey_wood", color="#b86f35", roughness=0.45)
+lute_f = join(sphere(1,segs=few(24,10),rings=few(8,3)) | scale(0.094,0.010,0.122) | move(0,0.054,-0.020), box(0.034,0.020,0.34) | move(0,0.018,0.280)) | _lt() | mat("pale_wood", color="#ecc890", roughness=0.5)
+lute_n = join([tube(_curve([(0,0.018,0.440),(0,0.020,0.490),(0,-0.004,0.540),(0,-0.040,0.550),(0,-0.062,0.520)],3),shape([0.017,0.016,0.0155,0.015,0.015,0.015,0.015,0.015,0.0155,0.017,0.018,0.014,0.006],3),segs=few(10,5)), torus(0.030,0.004,segs=few(20,8),rings=few(6,3)) | rot(90,0,0) | move(0,0.064,0.010)]+few([box(0.060,0.012,0.012) | move(0,0.066,-0.075)]+[both(tube([(0.012,0.018,z),(0.044,0.018,z)],[0.004,0.007],segs=7)) for z in (0.400,0.425)],[])) | _lt() | gilt()
+strings = few(join([tube([(x,0.074,-0.075),(x*0.6,0.034,0.44)],0.0014,segs=4) for x in (-0.018,-0.006,0.006,0.018)]), nil()) | _lt() | mat("silk", color="#fffbe8", roughness=0.4)
+hair = join([cap(0.114), swept(), sphere(0.046,segs=few(18,9),rings=few(12,6)) | scale(1,1,1.1) | move(0,0.040,1.888)]+few([torus(0.030,0.016,segs=20,rings=8) | move(0,0.040,1.862), both(tube(spline([(0.090,-0.010,1.790),(0.095,-0.030,1.745),(0.094,-0.034,1.700)],3),[0.008,0.009,0.009,0.008,0.006,0.004,0.002],segs=7))],[])) | hd() | mat("hair", color=hair_c, roughness=0.45)
+diadem = join(fillet_(), points([0.032,0.025,0.019],0.0110,15), torus(0.034,0.007,segs=few(20,8),rings=few(7,3)) | move(0,0.040,1.866)) | hd() | gilt()
+def _fe(h, w) = sheet(rows=[[(x*w*_tip(v),0.030*v*v,h*v) for x in _xx] for v in _vv], t=0.004)
+def _fan(L, w, a0, da, q) = join([_fe(l,w) | rot(0,a0+da*i,0) | rot(0,0,q[3]) | move(q[0],q[1],q[2]) for i,l in zip(range(len(L)),L)])
+feathers = _fan(few([0.105,0.150,0.165,0.140],[0.140,0.160]),0.0165,few(4,10),few(18,28),(0.080,-0.044,1.815,48)) | hd() | linen("#1f9f9c")
+feathers_b = few(_fan([0.075,0.105,0.112,0.095],0.0120,10,18,(0.083,-0.052,1.815,48)), nil()) | hd() | linen("#ef7f5e")
+jewels = few(join(sphere(0.0125,segs=12,rings=8,at=(0.086,-0.056,1.818)), both(torus(0.013,0.0032,segs=18,rings=6) | rot(90,0,70) | move(0.0965,-0.008,1.677))), nil()) | hd() | gilt()
+mark_ = drop_("#ffd9a0")
+bracelets = cuffs((0.523,-0.010,1.108),-37,0.042,0.036) | bind(p, ["forearm_l","forearm_r"]) | gilt()
+bells = few(both(join([sphere(0.0125,segs=9,rings=7) | move(0.100+0.060*cos(a),0.007+0.060*sin(a),0.140) for a in [2*pi*i/9 for i in range(9)]])), nil()) | bind(p, ["shin_l","shin_r"]) | gilt()

@@ -6,6 +6,7 @@ var player: Player
 var arm: Dictionary = {}
 var charge := -1.0              ## a bow being drawn, 0 to 1; below 0 when it is not
 var target: Enemy
+var marked := false             ## a mark that is no foe draws the aim to itself
 
 var _combo := 0
 var _nocked: Node3D
@@ -30,6 +31,7 @@ func aim_at(from: Vector3) -> Vector3:
 	var p := player
 	var f := Basis(Vector3.UP, p.cam_yaw) * Vector3.FORWARD
 	target = null
+	marked = false
 	var best := 0.42 if Game.touch else 0.24
 	for e in p.world.enemies:
 		var d := (e.position - p.position) * Vector3(1, 0, 1)
@@ -41,7 +43,16 @@ func aim_at(from: Vector3) -> Vector3:
 			target = e
 	if target:
 		return target.middle()
-	return from + (f + Vector3.UP * tan(clampf(p.cam_pitch + 0.24, -0.5, 0.7))) * 24.0
+	var look := f + Vector3.UP * tan(clampf(p.cam_pitch + 0.24, -0.5, 0.7))
+	var close := 0.16 if Game.touch else 0.07
+	var there := from + look * 24.0
+	for m: Dictionary in p.world.marks:
+		var d := (m.at as Vector3) - from
+		if d.length() < 60.0 and look.angle_to(d) < close:
+			close = look.angle_to(d)
+			there = m.at
+			marked = true
+	return there
 
 func _face(at: Vector3) -> void:
 	player.yaw = atan2(at.x - player.position.x, at.z - player.position.z)

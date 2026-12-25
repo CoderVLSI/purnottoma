@@ -1,0 +1,44 @@
+# A man of Animishapura, the City That Does Not Blink: a long white coat with a skirt of pleats, a lapis shawl over the shoulder, a lotus collar and a single upright petal on the brow.
+skin_c = "#c58a5c"
+cloth_c = "#2f62b4"
+sash_c = "#f0b48a"
+gold_c = "#ecc063"
+hair_c = "#2a1a16"
+lip_c = "#a8604a"
+eye_c = "#5b8f6a"
+crown_n = 0
+hair_len = 0
+_w = 2
+_fem = 0
+_eye = 1.0
+_round = 0.92
+bulk = 1.0
+#--- parts
+#include dv
+skin_body = body_()
+_G = [(0.085,0.246,0.214,0.006),(0.20,0.232,0.196,0.004),(0.35,0.224,0.182,0.002),(0.60,0.218,0.164,0),(0.80,0.212,0.148,0),(0.95,0.196,0.134,0),(1.04,0.158,0.116,0),(1.14,0.160,0.117,0),(1.30,0.192,0.138,-0.004),(1.41,0.190,0.132,0),(1.475,0.132,0.100,0.007),(1.515,0.080,0.074,0.010)]
+_c = _curve([(-0.170,-0.050,1.060),(-0.110,-0.142,1.140),(0.000,-0.168,1.250),(0.090,-0.142,1.385),(0.135,-0.030,1.505),(0.138,0.100,1.450),(0.140,0.168,1.250),(0.146,0.190,0.950),(0.154,0.215,0.620),(0.160,0.232,0.380)],3)
+_cw = [0.066+0.030*clamp((i/(len(_c)-1)-0.45)*2.2,0,1) for i in range(len(_c))]
+drape_ = clothed(_G,_c,_cw) | bind(p, _all) | cloth(cloth_c)
+drape_b = hemmed(_G,_c,_cw) | bind(p, _all) | gilt()
+robe = pleated(_G,0.0060,14,56,2.4) | bind(p, _all) | linen("#fbf7f0")
+garment = both(tube([(0.085,0,0.90),(0.100,0,0.55),(0.100,0.004,0.20)],[0.095,0.085,0.070],segs=few(12,7))) | bind(p, _low) | linen("#f0e8de")
+sleeve = sleeve_([0.028,0.064,0.076,0.077,0.074,0.071,0.068]) | bind(p, ["chest","arm_l","arm_r"]) | linen("#fbf7f0")
+sleeve_b = both(tube([(0.332,0.0045,1.338),(0.364,0.0055,1.308)],[0.0720,0.0710],segs=few(16,9))) | bind(p, ["arm_l","arm_r"]) | gilt()
+# a long front panel of dawn silk with lotus petals climbing on it
+sash = sheet(rows=[[on(_G,lerp(1.03,0.16,v),x*(0.34+0.10*v),0.014) for x in (-1,-0.5,0,0.5,1)] for v in few([i/10 for i in range(11)],[0,0.33,0.66,1])], t=0.010) | bind(p, _low) | linen("#f0b48a")
+sash_b = few(join([sheet(rows=[[on(_G,lerp(1.03,0.16,v),s*(0.34+0.10*v)+x*0.045,0.017) for x in (-1,1)] for v in [i/10 for i in range(11)]], t=0.012) for s in (-1,1)]+[join([sheet(rows=[[on(_G,z+h*v,a+x*0.13*_tip(v),0.021) for x in _xx] for v in _vv], t=0.006) for a in (-0.22,0,0.22)]) for z,h in ((0.17,0.13),)]), nil()) | bind(p, _low) | gilt()
+hem = band(_G,0.085,0.125,0.012,56) | bind(p, _low) | gilt()
+hem_b = rise(_G,0.12,0.245,0.016,few(56,24)) | bind(p, _low) | linen("#2f62b4")
+girdle = band(_G,1.005,1.075,0.020,56) | bind(p, ["hips","spine"]) | cloth(sash_c)
+buckle = join([torus(1,0.05,segs=few(44,16),rings=few(7,4)) | scale(0.186,0.142,0.16) | move(0,0,1.040)]+[_pt(0.048,0.019,0.10) | rot(6,0,0) | rot(0,s*i*40,0) | move(0,-0.146,1.030) for i in (0,1,2) for s in ((1,) if i==0 else (-1,1))]) | bind(p, ["hips","spine"]) | gilt()
+_hr = [(1.822,0.070,0.074,0.014,90,0),(1.780,0.100,0.108,0.014,86,0),(1.700,0.108,0.118,0.018,82,0),(1.600,0.112,0.122,0.024,78,0),(1.510,0.126,0.128,0.030,74,0),(1.440,0.128,0.130,0.036,70,0.01),(1.390,0.110,0.124,0.040,66,0.015)]
+hair = join([cap(0.115), fall(shape(_hr,2),12,0.0055)]+few([join([both(tube(spline([(0.004,-0.070+0.018*i,1.846+0.006*i),(0.046,-0.064+0.020*i,1.838+0.006*i),(0.084,-0.030+0.018*i,1.800+0.006*i),(0.100,0.016+0.008*i,1.735)],3),0.0105,segs=7)) for i in range(5)])],[])) | bind(p, ["head","neck","chest"]) | mat("hair", color=hair_c, roughness=0.45)
+diadem = join(fillet_(0.0062), points([0.078,0.030,0.022],0.0150,16)) | hd() | gilt()
+jewels = few(join(sphere(1,segs=10,rings=8) | scale(0.0062,0.0045,0.0110) | move(0,-0.0980,1.846), both(sphere(1,segs=9,rings=7) | scale(0.0060,0.0060,0.0085) | move(0.0955,-0.008,1.682))), nil()) | hd() | mat("sapphire", color="#2f6fd0", emissive="#2f6fd0", emission=0.5, roughness=0.1)
+mark_ = drop_("#ffe9b0")
+collar_a = mantle(few(20,10),1.0,2.45) | bind(p, "chest") | smooth(180) | gilt()
+collar_b = mantle(few(20,10),0.5,1.85,1.0,0.5,0.006,0.03) | bind(p, "chest") | smooth(180) | linen("#8fcbee")
+collar_c = usekh(0,0.66,0.014) | linen("#2f62b4")
+bracelets = cuffs((0.523,-0.010,1.108),-37,0.042,0.050) | bind(p, ["forearm_l","forearm_r"]) | gilt()
+sandal = sandals("#d9b676")

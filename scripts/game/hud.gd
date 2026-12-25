@@ -253,7 +253,7 @@ func _process(_dt: float) -> void:
 	var b: Enemy = st.boss if st else null
 	_boss.visible = b != null
 	_boss_label.visible = b != null
-	_reticle.visible = st != null and p.control and p.arms.ranged() and not menu_open()
+	_reticle.visible = (st != null or world.archery) and p.control and p.arms.ranged() and not menu_open()
 	if _reticle.visible:
 		_reticle.aim(p)
 	if st:
@@ -391,10 +391,11 @@ func place_menu(n: int) -> void:
 		if won:
 			t.add_theme_stylebox_override("normal", panel(Color(Color(Game.form(l.form).sash as String).darkened(0.62), 0.9), Color(Game.form(l.form).sash as String).lightened(0.2)))
 		v.add_child(t)
-	if n <= Game.towns.size():
-		var k := _button("Walk in %s, %s" % [Game.towns[n - 1].name, Game.towns[n - 1].called], Game.TOWN_KEYS[n - 1], true, 19)
+	var w := range(Game.towns.size()).find_custom(func(i: int) -> bool: return Game.place_of(i) == n)
+	if w >= 0:
+		var k := _button("Walk in %s, %s" % [Game.towns[w].name, Game.towns[w].called], Game.TOWN_KEYS[w], true, 19)
 		k.custom_minimum_size = Vector2(560, 60)
-		k.add_theme_stylebox_override("normal", panel([Color(0.10, 0.27, 0.13, 0.94), Color(0.06, 0.24, 0.32, 0.94), Color(0.36, 0.20, 0.06, 0.94)][n - 1], GOLD, 2))
+		k.add_theme_stylebox_override("normal", panel([Color(0.10, 0.27, 0.13, 0.94), Color(0.06, 0.24, 0.32, 0.94), Color(0.36, 0.20, 0.06, 0.94), Color(0.16, 0.18, 0.44, 0.94)][w], GOLD, 2))
 		v.add_child(k)
 	v.add_child(_button("Back to the gate", "gate"))
 	_focus_first(v)

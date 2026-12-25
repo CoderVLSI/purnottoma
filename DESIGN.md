@@ -53,6 +53,14 @@ Dhanyapura (battles 7 to 9): `data/fields.json` (written by `tools/write_fields.
 saved as `fields`. The plough goes ahead of him and lays the furrow in slots along his way; a garden has twelve parts, each green when he has
 passed it; a breath with the sick takes five seconds and a miss costs nothing. Houses are drawn by quarters of the town, plants by eighths.
 
+## The city of the devas
+Animishapura (battles 16 to 18, place 6): `data/heaven.json` (written by `tools/write_heaven.py`), `heaven.gd` (`HeavenKingdom extends Kingdom`),
+`Game.town` 3, saved as `heaven`. A kingdom names its place on the map (`"place"`, else its number), and `Game.place_of()` gives it. It is in Svarga
+and adds no realm. The devas never blink (*animisha*), always looking out for him, and see only the Wayfarer; Nimila, who closed her eyes, sees him.
+The ground is round isles and bridge strips, and `settle()` holds him on them. A swan has her own steering (`_fly`, run after the player), keeps
+above the roofs by `_least()` and sets down at four landing places; one of them is the sage's isle, which no bridge reaches. Any world may set
+`archery` and `marks`: then the bow can be drawn where nobody fights. Only a full draw lights a lamp. No task can be lost.
+
 ## Anapaya
 His consort, original like him: she has one form and stays, he has many and goes. She is the breath before a call, the courage to believe
 that one will be heard. Two arms, an open hand and a lamp. In code: `hub.gd` (`HERS`, her words by places won), cutscene `anapaya`, `Game.met`,

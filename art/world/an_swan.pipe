@@ -1,0 +1,96 @@
+# A great white swan that carries people: 4 m long, wings 9 m, gold on brow and breast, a small gilded platform on the back.
+# The platform's floor is at 1.70, 1.4 m across, its rail open toward the tail (+y). Every feather has its own bone, so the wings really fold.
+clips(idle=5,fly=2)
+_S = (0.42,-0.65,1.25)
+_E = (1.30,-0.45,1.42)
+_W = (2.35,-0.72,1.46)
+_H = (2.95,-0.55,1.44)
+def mx(a,b,u) = (a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u)
+# the flight feathers of the left wing: root, angle in the plane, length, parent bone
+_fe = [(mx(_S,_E,0.30+0.28*k),98-3*k,1.16+0.05*k,"wing_l") for k in range(3)]+[(mx(_E,_W,0.02+0.145*k),90-3*k,1.32+0.01*k,"fore_l") for k in range(7)]+[(mx(_W,_H,0.03+0.135*k),68-8*k,1.40+0.055*k-0.012*max(0,k-4)**2,"hand_l") for k in range(8)]
+def tip(f,k=1) = (f[0][0]+k*f[2]*cos(radians(f[1])),f[0][1]+k*f[2]*sin(radians(f[1])),f[0][2])
+rig = skeleton([("body",(0,0.5,0.9),(0,-0.7,0.9),0),("n1",(0,-1.05,1.05),(0,-1.43,1.48),"body"),("n2",(0,-1.43,1.48),(0,-1.39,1.90),"n1"),("n3",(0,-1.39,1.90),(0,-1.22,2.34),"n2"),("n4",(0,-1.22,2.34),(0,-1.27,2.80),"n3"),("head",(0,-1.27,2.80),(0,-1.80,2.96),"n4"),("tail",(0,1.45,1.06),(0,2.1,1.12),"body"),
+ ("wing_l",_S,_E,"body"),("fore_l",_E,_W,"wing_l"),("hand_l",_W,_H,"fore_l")]+[("q"+str(i)+"_l",f[0],tip(f),f[3]) for (i,f) in zip(range(18),_fe)])
+_fold = [(57.9,1.9,79.3),(-20.4,8.8,-137.6),(-4.5,1.3,123.5),(-13.1,8.1,-85.5),(-13.2,9.9,-83.4),(-13.2,11.7,-81.2),(-9.4,-8.4,56.1),(-9.9,-6.7,58.2),(-10.3,-4.9,60.4),(-10.5,-3.0,62.5),(-10.5,-1.1,64.6),(-10.4,0.7,66.6),(-10.1,2.6,68.7),(-5.6,7.3,-51.3),(-4.1,9.4,-44.0),(-2.0,11.1,-36.6),(0.5,12.4,-29.1),(3.3,13.3,-21.5),(6.3,13.6,-13.9),(9.5,13.2,-6.3),(12.6,12.3,1.2)]
+# ---- the pose: idle, the wings folded on the back, or fly, slow strong beats
+_w = 2*pi*t/2
+_i = 2*pi*t/5
+_names = ["wing","fore","hand"]+["q"+str(i) for i in range(18)]
+def both_(k,r) = [(_names[k]+"_l",r),(_names[k]+"_r",(r[0],-r[1],-r[2]))]
+_neck = [("n1",(2*sin(_i),0,3*sin(_i))),("n2",(2*sin(_i),0,4*sin(_i))),("n3",(-2*sin(_i),0,4*sin(_i-0.4))),("n4",(0,0,5*sin(_i-0.6))),("head",(-2*sin(_i),0,8*sin(_i-0.8))),("tail",(0,0,5*sin(2*_i)))]
+_sit = [e for k in range(21) for e in both_(k,(_fold[k][0]+(1.2*sin(_i) if k==0 else 0),_fold[k][1],_fold[k][2]))]
+def beat(d) = sin(_w-d)
+_air = [("wing_l",(-7*cos(_w),-5-24*beat(0),3)),("wing_r",(-7*cos(_w),5+24*beat(0),-3)),("fore_l",(0,4-15*beat(0.75),-9*max(0,cos(_w-0.3)))),("fore_r",(0,-4+15*beat(0.75),9*max(0,cos(_w-0.3)))),("hand_l",(0,2-17*beat(1.35),-12*max(0,cos(_w-0.5)))),("hand_r",(0,-2+17*beat(1.35),12*max(0,cos(_w-0.5))))]
+ +[e for k in range(10,18) for e in both_(k+3,(0,-(k-8)*1.5*sin(_w-1.9),(k-10)*0.8*cos(_w-0.5)))]
+ +[("n1",(16+2*beat(2.6),0,0)),("n2",(14+2*beat(2.9),0,0)),("n3",(2,0,0)),("n4",(-10,0,0)),("head",(-24-3*beat(2.6),0,0)),("tail",(-4+4*beat(1),0,0))]
+p = pose(rig,_sit,move=(0,0,0.015*sin(_i))) if clip=="idle" else pose(rig,_air,move=(0,0,-0.05*sin(_w-0.5)))
+
+# ---- the body: one skin from the tail to the brow. Stations (y, z, half width, half height)
+_st = [(1.98,1.12,0.07,0.04),(1.70,1.05,0.26,0.16),(1.35,0.94,0.44,0.38),(0.90,0.80,0.59,0.62),(0.40,0.76,0.68,0.73),(-0.10,0.76,0.70,0.76),(-0.55,0.79,0.67,0.77),(-0.95,0.91,0.56,0.68),(-1.25,1.13,0.39,0.46),(-1.42,1.40,0.255,0.29),(-1.45,1.68,0.188,0.20),(-1.36,1.97,0.156,0.166),(-1.24,2.26,0.138,0.148),(-1.19,2.54,0.128,0.140),(-1.26,2.79,0.128,0.140),(-1.43,2.96,0.150,0.155),(-1.62,2.99,0.145,0.148),(-1.78,2.94,0.112,0.112),(-1.90,2.89,0.078,0.070)]
+_c = spline([(a,b,c) for (a,b,c,d) in _st],6)
+_d = spline([(a,b,d) for (a,b,c,d) in _st],6)
+_m = len(_c)
+def tang(i) = (_c[min(_m-1,i+1)][0]-_c[max(0,i-1)][0],_c[min(_m-1,i+1)][1]-_c[max(0,i-1)][1])
+def ln(v) = sqrt(v[0]**2+v[1]**2)
+def on(i,a,k=1,o=0) = ((_c[i][2]*k+o)*cos(radians(a)),_c[i][0]+tang(i)[1]/ln(tang(i))*(_d[i][2]*k+o)*sin(radians(a)),_c[i][1]-tang(i)[0]/ln(tang(i))*(_d[i][2]*k+o)*sin(radians(a)))
+def white(m) = m | smooth(85) | mat("an_swan",color=(0.95,0.95,0.95),roughness=0.75)
+def pearl(m) = m | smooth(85) | mat("an_pearl",color=(0.84,0.89,0.97),roughness=0.7)
+def moon(m) = m | smooth(85) | mat("an_moon",color=(0.72,0.81,0.95),roughness=0.7)
+def gold(m) = m | smooth(75) | mat("an_gold",color=(1.0,0.75,0.30),metallic=0.5,roughness=0.32)
+def lapis(m) = m | smooth(40) | mat("an_lapis",color=(0.13,0.24,0.60),roughness=0.45)
+def rose(m) = m | smooth(60) | mat("an_rose",color=(0.90,0.46,0.50),roughness=0.8)
+_spine = ["body","n1","n2","n3","n4","head","tail"]
+_arm = ["body","wing_l","fore_l","hand_l","wing_r","fore_r","hand_r"]
+_qs = ["q"+str(i)+s for i in range(18) for s in ("_l","_r")]
+# a feather along +x, its face up
+def plume(L,W,b=0.05) = loft([[(L*u,W/2*w,-b*L*u*u-0.10*W*w),(L*u,0,-b*L*u*u+0.018),(L*u,-W/2*w,-b*L*u*u-0.10*W*w),(L*u,0,-b*L*u*u-0.012)] for (u,w) in ((0,0.25),(0.2,0.75),(0.6,1),(0.88,0.74),(1,0.05))])
+def set_(m,f,z=0,back=0) = m | rot(0,0,f[1]) | move(f[0][0]-back*cos(radians(f[1])),f[0][1]-back*sin(radians(f[1])),f[0][2]+z)
+def fw(i) = 0.40 if i<11 else 0.36-0.012*(i-11)
+body = white(join([loft([[on(i,360*j/22) for j in range(22)] for i in [3*k for k in range(37)]])])) | bind(p,_spine)
+# the arm in three round-ended pieces, each on its own bone, so that a folded elbow stays full
+def ln3(a,b) = sqrt((a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2)
+def limb(a,b,r0,r1,o) = tube([mx(a,b,-0.9*r0/ln3(a,b)),mx(a,b,-0.6*r0/ln3(a,b)),a,mx(a,b,0.5),b,mx(a,b,1+0.6*r1/ln3(a,b)),mx(a,b,1+0.9*r1/ln3(a,b))],[r0*0.42,r0*0.8,r0,(r0+r1)*0.48,r1,r1*0.8,r1*0.42],segs=10) | move(0,0,-a[2]) | scale(1,1,0.85) | move(0,o,a[2])
+arm1 = white(limb((0.25,-0.70,1.17),_E,0.19,0.11,0) | mirror(x)) | bind(p,["wing_l","wing_r"])
+arm2 = white(limb(_E,_W,0.11,0.10,0.0) | mirror(x)) | bind(p,["fore_l","fore_r"])
+arm3 = white(limb(_W,(3.12,-0.50,1.43),0.10,0.04,0.0) | mirror(x)) | bind(p,["hand_l","hand_r"])
+long_ = moon(join([set_(plume(f[2],fw(i)),f,-0.004*i,0.05 if i<10 else 0.0) for (i,f) in zip(range(18),_fe)]) | mirror(x)) | bind(p,_qs)
+mid_ = pearl(join([set_(plume(f[2]*0.60,fw(i)*1.02),f,0.050-0.004*i,0.06 if i<10 else 0.0) for (i,f) in zip(range(18),_fe)]) | mirror(x)) | bind(p,_qs)
+# coverts: broad round scales that hide the arm
+def scale_(L,W,b=0.10) = loft([[(L*u,W/2*w,-b*L*(1.6*u-0.6)**2-0.16*W*w*w),(L*u,0,-b*L*(1.6*u-0.6)**2+0.02),(L*u,-W/2*w,-b*L*(1.6*u-0.6)**2-0.16*W*w*w),(L*u,0,-b*L*(1.6*u-0.6)**2-0.02)] for (u,w) in ((0,0.30),(0.12,0.80),(0.45,1),(0.8,0.80),(1,0.08))])
+short_ = white(join([set_(scale_(0.70-0.012*i,0.40-0.008*max(0,i-9)),f,0.115-0.002*i,0.20-0.006*i) for (i,f) in zip(range(18),_fe)]) | mirror(x)) | bind(p,_qs)
+# tail fan and the feathers that hide the roots of wings and tail
+def lay(L,W,x,y,z,az,el,ro=0) = plume(L,W) | rot(ro,0,0) | rot(0,-el,0) | rot(0,0,az) | move(x,y,z)
+tail1 = moon(join([lay(0.90-0.035*abs(k)**1.5,0.30,0.055*k,1.55-0.01*abs(k),1.10-0.012*abs(k),90-10*k,3) for k in range(-4,5)])) | bind(p,["tail"])
+tail2 = pearl(join([lay(0.72,0.32,0.085*k,1.30-0.03*abs(k),1.25-0.02*k*k,90-9*k,-8,14*k) for k in range(-2,3)])) | bind(p,["tail","body"])
+# ---- gold on brow and breast
+def ringat(i,r,o,a0=0,a1=360,n=24) = tube([on(i,a0+(a1-a0)*j/n,1,o) for j in range(n+1)],r,segs=6)
+def bead(i,a,r,o) = sphere(r,segs=6,rings=4) | move(on(i,a,1,o)[0],on(i,a,1,o)[1],on(i,a,1,o)[2])
+beak = mat(join([loft([[(w*cos(2*pi*j/10),y,z+h*sin(2*pi*j/10)) for j in range(10)] for (y,z,w,h) in ((-1.86,2.905,0.080,0.074),(-1.97,2.875,0.066,0.052),(-2.10,2.835,0.056,0.030),(-2.20,2.805,0.045,0.020),(-2.25,2.788,0.012,0.008))])]) | smooth(60),"an_beak",color=(0.98,0.60,0.28),roughness=0.45) | bind(p,"head")
+eyering = gold(join([torus(0.036,0.008,segs=12,rings=4) | rot(0,90,0) | move(0.139,-1.655,3.015)]) | mirror(x)) | bind(p,"head")
+eyes = mat(join([sphere(0.036,segs=10,rings=6) | scale(0.6,1.05,1) | move(0.137,-1.655,3.015)]) | mirror(x) | smooth(60),"an_eye",color=(0.05,0.05,0.10),roughness=0.1) | bind(p,"head")
+def patch(i0,i1,a0,w,q,o=0.018,t=0.016) = sheet(rows=[[on(int(i0+(i1-i0)*k/6),a0+w*q[k]*v,1,o) for v in (-1,-0.5,0,0.5,1)] for k in range(7)],t=t)
+_leaf = (0.55,0.90,1.0,0.90,0.66,0.34,0.03)
+_pl = [(-90,30,24)]+[(-90+s*(30*k),30-2.2*k,21-1.0*k) for k in (1,2,3) for s in (-1,1)]
+def sit_(m,b) = m | bind(p,b)
+_front = ["body","n1","n2"]
+gold1 = gold(join([ringat(51,0.030,0.012),ringat(56,0.018,0.012)]+[patch(51,51-l*0.42,a,w*0.60,_leaf) for (a,l,w) in _pl])) | bind(p,_front)
+gold2 = gold(join([tube([on(93,a,1,0.008) for a in range(-20,201,20)],0.016,segs=6)]+[patch(93,93-l,a,w,_leaf,0.012,0.014) for (a,l,w) in ((90,-9,34),(48,-6,22),(132,-6,22))]+[plume(0.24-0.03*abs(k),0.075,-0.35) | rot(0,-52,0) | rot(0,0,90-24*k) | move(0.03*k,-1.45,3.10) for k in (-2,-1,0,1,2)])) | bind(p,"head")
+gems = lapis(join([bead(int(51-l*0.17),a,0.052 if a==-90 else 0.036,0.028) for (a,l,w) in _pl]+[bead(53,a,0.020,0.022) for a in range(0,360,30)])) | bind(p,_front)
+gem2 = lapis(join([icosphere(0.034,1) | move(on(97,90,1,0.016)[0],on(97,90,1,0.016)[1],on(97,90,1,0.016)[2])])) | bind(p,"head")
+# ---- the saddle cloth and the platform, floor at 1.70 round (0, 0.15)
+def cloth(a0,a1,o,i0,i1) = sheet(rows=[[on(i0+(i1-i0)*k/6,a0+(a1-a0)*j/10,1,o) for j in range(11)] for k in range(7)],t=0.02)
+rug = rose(join([cloth(36,144,0.016,18,42)])) | bind(p,"body")
+_cy = 0.15
+def pt(a,r,z) = (r*sin(radians(a)),_cy-r*cos(radians(a)),z)
+_post = [-135+30*k for k in range(10)]
+_gap = [-135+30*k for k in range(9)]
+gold3 = gold(join([tube([on(i,a,1,0.03) for a in range(36,145,12)],0.020,segs=5) for i in (18,42)]+[tube([on(i,a,1,0.03) for i in range(18,43,4)],0.020,segs=5) for a in (36,144)]
+ +[revolve([(0,1.42),(0.40,1.42),(0.47,1.50),(0.58,1.575),(0.66,1.60),(0.72,1.62),(0.735,1.66),(0.72,1.70),(0.665,1.70),(0.665,1.68),(0,1.68)],segs=36) | move(0,_cy,0)]
+ +[loft([[pt(a+w*q*v,r+0.02*(1-abs(v)),z) for v in (-1,0,1)]+[pt(a+w*q*v,r-0.02,z) for v in (0.6,-0.6)] for (r,z,q) in ((0.70,1.63,1),(0.70,1.57,0.98),(0.65,1.50,0.72),(0.57,1.44,0.08))]) for (a,w) in [(18*k,8.4) for k in range(20)]]
+ +[tube([pt(a,0.68,1.68),pt(a,0.70,1.82),pt(a,0.67,1.94),pt(a,0.69,2.11)],[0.026,0.016,0.024,0.018],segs=6) for a in _post]
+ +[tube([pt(-135+15*k,0.69,2.12) for k in range(19)],0.028,segs=6),tube([pt(-135+15*k,0.675,1.93) for k in range(19)],0.013,segs=5)]
+ +[revolve([(0,0),(0.030,0),(0.036,0.03),(0.075,0.09),(0.060,0.16),(0.012,0.24),(0,0.25)],segs=8) | move(pt(a,0.69,2.11)[0],pt(a,0.69,2.11)[1],2.11) for a in (-135,135)])) | bind(p,"body")
+floor = white(join([cyl(0.67,0.04,segs=36,z0=1.66) | move(0,_cy,0)])) | bind(p,"body")
+inlay = lapis(join([tube([pt(a,0.665,1.95),pt(a+15,0.668,2.03),pt(a+30,0.665,1.95)],0.010,segs=4) for a in _gap]+[sphere(0.030,segs=6,rings=4) | move(pt(a+15,0.672,2.035)[0],pt(a+15,0.672,2.035)[1],2.035) for a in _gap])) | bind(p,"body")
+# ---- feet, folded back under the tail
+feet = mat(join([join([tube([(0.20,0.75,0.35),(0.20,1.12,0.30),(0.21,1.38,0.30)],[0.05,0.035,0.03],segs=7),sheet(rows=[[(0.21+x*k,1.34+0.34*k-0.05*k*abs(x)*6,0.30) for x in (-0.16,-0.08,0,0.08,0.16)] for k in (0.15,0.6,1)],t=0.02)])]) | mirror(x) | smooth(50),"an_beak",color=(0.98,0.60,0.28),roughness=0.45) | bind(p,"body")

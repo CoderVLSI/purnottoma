@@ -2,7 +2,7 @@ extends Node
 ## Autoload: data, save file, input map, audio and model loading.
 
 const SAVE := "user://purushottama.save"
-const LOOPING := ["idle", "run", "bless", "sorrow", "flap", "glide"]
+const LOOPING := ["idle", "run", "bless", "sorrow", "flap", "glide", "fly"]
 
 var forms: Array = []
 var weapons: Array = []
@@ -35,7 +35,7 @@ var kingdom: Dictionary:
 		return deeds[town]
 	set(v):
 		deeds[town] = v
-const TOWN_KEYS := ["kingdom", "river", "fields"]      ## their names in the save file and in the menus
+const TOWN_KEYS := ["kingdom", "river", "fields", "heaven"]      ## their names in the save file and in the menus
 var veil := false               ## it was told why people see only a traveller
 var met := false                ## he has sat with Anapaya, and she holds the light for him
 var beheld := false             ## the form of all forms was seen
@@ -64,8 +64,8 @@ func _ready() -> void:
 	teachings = _json("res://data/story.json").teachings
 	lives = _json("res://data/story.json").lives
 	legends = _json("res://data/legends.json")
-	towns = [_json("res://data/kingdom.json"), _json("res://data/river.json"), _json("res://data/fields.json")]
-	deeds = [_new_kingdom(0), _new_kingdom(1), _new_kingdom(2)]
+	towns = [_json("res://data/kingdom.json"), _json("res://data/river.json"), _json("res://data/fields.json"), _json("res://data/heaven.json")]
+	deeds = _all_new()
 	var a: Dictionary = _json("res://data/arms.json")
 	arms = a.arms
 	mortals = a.mortals
@@ -199,7 +199,7 @@ func save_game() -> void:
 		return
 	var f := FileAccess.open(SAVE, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"unlocked": unlocked, "freed": freed, "heard": heard, "battles": battles, "beheld": beheld, "veil": veil, "met": met, "kingdom": deeds[0], "river": deeds[1], "fields": deeds[2], "opening": seen_opening, "sens": sensitivity}))
+		f.store_string(JSON.stringify({"unlocked": unlocked, "freed": freed, "heard": heard, "battles": battles, "beheld": beheld, "veil": veil, "met": met, "kingdom": deeds[0], "river": deeds[1], "fields": deeds[2], "heaven": deeds[3], "opening": seen_opening, "sens": sensitivity}))
 
 func load_game() -> void:
 	if not FileAccess.file_exists(SAVE):
@@ -231,6 +231,9 @@ func restore(d: Dictionary) -> void:
 						(into[t.id] as Array).append(int(i))
 	sensitivity = clampf(float(d.get("sens", 1.0)), 0.3, 3.0)
 
+func _all_new() -> Array:
+	return range(towns.size()).map(func(w: int) -> Dictionary: return _new_kingdom(w))
+
 func _new_kingdom(w := town) -> Dictionary:
 	var k := {"seen": false, "night": false, "fest": false, "beheld": false}
 	for t: Dictionary in towns[w].deeds + towns[w].get("extras", []):
@@ -239,7 +242,11 @@ func _new_kingdom(w := town) -> Dictionary:
 
 ## How many of the three battles of a kingdom are won.
 func town_level(w := town) -> int:
-	return clampi(battles - 3 * w, 0, 3)
+	return clampi(battles - 3 * (place_of(w) - 1), 0, 3)
+
+## The place on the map that a kingdom lies around, 1 to 8.
+func place_of(w := town) -> int:
+	return int(towns[w].get("place", w + 1))
 
 ## All three tasks in the kingdom are finished.
 func kingdom_done() -> bool:
@@ -257,7 +264,7 @@ func reset() -> void:
 	veil = false
 	met = false
 	town = 0
-	deeds = [_new_kingdom(0), _new_kingdom(1), _new_kingdom(2)]
+	deeds = _all_new()
 	seen_opening = false
 	form_id = ""
 	weapon_index = 0

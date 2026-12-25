@@ -1,0 +1,58 @@
+# Viradeva, called Vira, the young guard of heaven who once ran away and came back: slender, short hair, silver mail over blue, a brow that still asks.
+skin_c = "#c08a62"
+cloth_c = "#24407e"
+sash_c = "#8fc0ea"
+gold_c = "#e8bf66"
+hair_c = "#33211a"
+lip_c = "#a65c50"
+eye_c = "#3f5f7a"
+crown_n = 0
+hair_len = 0
+_w = 2
+bulk = 0.90
+#--- parts
+#include folk
+def silver(m) = mat(m, "silver", color="#cdd6e2", metallic=0.65, roughness=0.32)
+skin_body = _torso | scale(0.95,0.93,1) | cut(box(1.2,1.2,1.0,at=(0,0,0.93))) | remesh(0.022) | bind(p) | mat("skin", color=skin_c, roughness=0.5, subsurface=0.3)      # only the neck is seen
+skin_arms = wrists()
+face = join(_face, both(sphere(0.020,segs=14,rings=10) | scale(1.1,0.7,0.75) | move(0.049,-0.066,1.704)), both(sphere(0.020,segs=14,rings=10) | scale(0.8,1,0.8) | move(0.048,-0.036,1.640)), sphere(0.019,segs=14,rings=10) | scale(1.25,0.8,0.8) | move(0,-0.080,1.622)) | remesh(0.0080) | hd() | mat("skin", color=skin_c, roughness=0.5, subsurface=0.3)
+eyes = both(sphere(0.0180,segs=20,rings=14) | scale(1.22,0.46,0.68) | rot(0,-4,0) | move(0.037,-0.0932,1.7328)) | hd() | mat("eye_white", color="#fbf7ec", roughness=0.2)
+iris = both(sphere(0.0106,segs=16,rings=10) | scale(1,0.5,1) | move(0.036,-0.1005,1.7330)) | hd() | mat("iris", color=eye_c, emissive=eye_c, emission=0.35, roughness=0.2)
+glint = join([sphere(0.0019,segs=8,rings=6,at=(s*0.036-0.0030,-0.1066,1.7368)) for s in (-1,1)]) | hd() | mat("glint", color="#ffffff", emissive="#ffffff", emission=0.8, roughness=0.2)
+lids = lash(0.001,0.9) | hd() | mat("lash", color="#241612", roughness=0.5)
+# the inner ends of the brows are raised: he remembers
+brows = both(tube(spline([(0.017,-0.1035,1.7765),(0.032,-0.1025,1.7775),(0.048,-0.0945,1.7740),(0.066,-0.0800,1.7635)],2),[0.0022,0.0036,0.0040,0.0038,0.0034,0.0025,0.0010],segs=8)) | hairy()
+lips = join(arc_tube((0,-0.0985,1.6762),0.0220,0.0090,start=194,end=346,r=0.0043), tube([(-0.0238,-0.0945,1.6782),(-0.0075,-0.1030,1.6763),(0,-0.1036,1.6750),(0.0075,-0.1030,1.6763),(0.0238,-0.0945,1.6782)],[0.0014,0.0038,0.0034,0.0038,0.0014],segs=8)) | hd() | mat("lips", color=lip_c, roughness=0.45)
+# short hair, wind-tossed: locks from the crown to the brow, sides and nape
+def _lk(h, l, r) = tube(spline([(0.040*sin(h),0.020+0.040*cos(h),1.866),(0.092*sin(h),0.018+0.096*cos(h),1.842),(0.111*sin(h+0.10),0.018+0.120*cos(h+0.10),1.842-0.42*l),(0.108*sin(h+0.24),0.018+0.120*cos(h+0.24),1.842-l)],3),[0.010,r*0.85,r,r,r*0.98,r*0.92,r*0.80,r*0.62,r*0.40,0.002],segs=7)
+def _ll(h, i) = 0.052+0.014*rand(i,2) if cos(h)<-0.55 else (0.085 if cos(h)<0.05 else 0.135+0.02*rand(i,5))
+hair = join([cap(0.1125)]+[_lk(2*pi*i/19,_ll(2*pi*i/19,i),0.0215) for i in range(19)]+[tube(spline([(0.010,0.040,1.872),(0.030,-0.010,1.900),(0.062,-0.060,1.880)],3),[0.010,0.016,0.018,0.016,0.011,0.006,0.002],segs=7), tube(spline([(-0.010,0.060,1.868),(-0.030,0.010,1.896),(-0.050,-0.040,1.886)],3),[0.010,0.016,0.018,0.016,0.011,0.006,0.002],segs=7)]) | hairy()
+# a thin silver circlet with two feathers of a swan
+circlet = join(tube([(0.1045*sin(radians(a)),0.013-0.1170*cos(radians(a)),1.8085+0.006*cos(radians(a))) for a in range(-180,181,12)],0.0050,segs=7), sphere(0.0085,segs=12,rings=8) | scale(1,0.7,1.4) | move(0,-0.1050,1.8160)) | hd() | silver()
+def _fe(l, w) = sheet(rows=[[(w*x*sin(pi*(0.10+0.86*v))**0.7,0,l*v) for x in (-1,-0.5,0,0.5,1)] for v in [i/8 for i in range(9)]], t=0.005)
+feather = join(_fe(0.125,0.017) | rot(26,0,0) | rot(0,0,38) | rot(0,20,0) | move(0.100,0.014,1.812), _fe(0.090,0.014) | rot(48,0,0) | rot(0,0,38) | rot(0,34,0) | move(0.102,0.018,1.806)) | hd() | mat("feather", color="#f7f8fb", roughness=0.7)
+# blue tunic to the knee, long sleeves
+_T = [(0.52,0.222,0.170,0),(0.55,0.220,0.168,0),(0.585,0.218,0.166,0),(0.64,0.213,0.160,0),(0.70,0.208,0.154,0),(0.77,0.202,0.148,0),(0.85,0.196,0.140,0),(0.90,0.189,0.133,0),(0.95,0.180,0.126,0),(1.05,0.148,0.110,0),(1.15,0.148,0.110,0),(1.30,0.172,0.124,-0.004),(1.40,0.170,0.118,0),(1.475,0.120,0.094,0.006),(1.520,0.074,0.072,0.010)]
+tunic = join(pleated(_T,0.0070,14,64,2.4), sleeves([0.024,0.058,0.060,0.060,0.055,0.052,0.052])) | bind(p, _all+["arm_l","arm_r","forearm_l","forearm_r"]) | linen(cloth_c)
+hem = band(_T,0.525,0.580,0.012,64) | bind(p, _low) | linen(sash_c)
+weave = diamonds(_T,0.553,0.020,0.021,64) | bind(p, _low) | silver()
+# the mail: rows of rings that alternate, from the hip to the collarbone, with short sleeves
+def _mr(z, j, n=80) = [((_at(_T,z,1)+0.0135+0.0040*(1-2*((i+j)%2)))*cos(2*pi*i/n),_at(_T,z,3)+(_at(_T,z,2)+0.0135+0.0040*(1-2*((i+j)%2)))*sin(2*pi*i/n),z) for i in range(n)]
+def _as(x) = (x, 0.001, 1.436+0.006*clamp((x-0.10)/0.09,0,1) if x<0.19 else 1.442-0.62*(x-0.19))
+mail = join(loft([_mr(0.715+0.0205*j,j) for j in range(37)]), both(tube([_as(0.092+0.0185*i) for i in range(12)],[(0.0800+0.0045*(1-2*(i%2))-0.0006*i)*min(1,0.62+0.13*i) for i in range(12)],segs=24))) | bind(p, _all+["arm_l","arm_r"]) | silver()
+mail_e = join(band(_T,0.700,0.722,0.022,64), both(tube([(0.292,0.002,1.379),(0.306,0.003,1.370)],[0.0800,0.0805],segs=22))) | bind(p, _all+["arm_l","arm_r"]) | gold()
+gorget = join(usek(0.10,1.75,0.014), tube([_cp(1.75,2*pi*i/36) for i in range(37)],0.0065,segs=6)) | bind(p, "chest") | silver()
+badge = join(torus(0.021,0.0055,segs=22,rings=7) | rot(90,0,0), sphere(0.0095,segs=12,rings=8)) | rot(-24,0,0) | move(0,-0.142,1.420) | bind(p, "chest") | gold()
+_B = [(0.98,0.178,0.127,0),(1.05,0.162,0.124,0),(1.12,0.162,0.124,0)]
+belt = band(_B,1.012,1.066,0.012) | bind(p, ["hips","spine"]) | linen(sash_c)
+belt_g = sphere(0.024,segs=14,rings=10) | scale(1.2,0.5,1) | move(0,-0.144,1.039) | bind(p, "hips") | gold()
+sash = join([strip([(0.030*s+0.016*s*v,-0.140-0.050*v,1.03-(0.45+0.04*s)*v) for v in [i/10 for i in range(11)]],0.020,(1,0,0),0.009) for s in (-1,1)]) | bind(p, ["thigh_l","thigh_r"]) | linen(sash_c)
+# a short blue cape
+def _kp(v, d) = ((0.148+0.110*v-0.030*v*v+0.008*v*cos(9*radians(d)))*sin(radians(d)), 0.012+(0.108+0.170*min(v,0.25)+0.055*v+0.008*v*cos(9*radians(d)))*cos(radians(d)), 1.484-0.72*v)
+cape = sheet(rows=[[_kp(v,-80+160*i/30) for i in range(31)] for v in (0,0.06,0.15,0.3,0.45,0.6,0.8,1)], t=0.011) | bind(p, _top) | linen("#5f97d6")
+brooch = both(join(sphere(0.019,segs=14,rings=10) | scale(1,0.6,1), torus(0.020,0.004,segs=18,rings=6) | rot(90,0,0)) | rot(-35,0,40) | move(0.137,-0.086,1.462)) | bind(p, "chest") | gold()
+cape_e = tube([_kp(1,-80+160*i/30) for i in range(31)],0.0065,segs=6) | bind(p, _top) | silver()
+cuff_ = both(tube([(0.470,-0.002,1.180),(0.545,-0.013,1.079)],[0.0580,0.0520],segs=16)) | bind(p, ["forearm_l","forearm_r"]) | silver()
+cuff_g = both(join(torus(0.0585,0.0045,segs=18,rings=6) | rot(0,-37,0) | move(0.470,-0.002,1.180), torus(0.0530,0.0045,segs=18,rings=6) | rot(0,-37,0) | move(0.544,-0.013,1.080))) | bind(p, ["forearm_l","forearm_r"]) | gold()
+garment = join(both(tube([(0.085,0,0.95),(0.104,-0.004,0.74),(0.106,-0.006,0.52),(0.104,0.002,0.30),(0.101,0.008,0.15)],[0.100,0.096,0.080,0.070,0.056],segs=18)), loft([ring(0.80,0.165,0.110), ring(0.95,0.155,0.106), ring(1.035,0.130,0.095)])) | bind(p, _low) | linen("#e6ecf4")
+skin_feet = shoes("#3a5590",0.24,0.006)

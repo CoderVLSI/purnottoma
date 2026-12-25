@@ -6,8 +6,9 @@ extends Node3D
 enum {IDLE, WALK, BLESS, CHEER, SIT, TALK}
 
 const KINDS := ["amma", "meera", "raghu", "devan", "kanu", "bhanu", "charu", "vira", "lata", "gopal", "mini", "vriddha", "dhola", "nabin", "ruma", "dara", "bela", "moti", "hariya",
-	"ke_m", "ke_f", "yu_m", "yu_f", "le_m", "le_f", "dj_m", "dj_f", "at_m", "at_f", "hr_m", "hr_f"]
-const SMALL := {"kanu": 0.66, "mini": 0.62}
+	"ke_m", "ke_f", "yu_m", "yu_f", "le_m", "le_f", "dj_m", "dj_f", "at_m", "at_f", "hr_m", "hr_f",
+	"dv_m", "dv_f", "gn_m", "gn_f", "wt_m", "wt_f", "kshana", "nimila"]
+const SMALL := {"kanu": 0.66, "mini": 0.62, "kshana": 0.64}
 
 class Folk:
 	var kind: String

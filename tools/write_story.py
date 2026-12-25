@@ -207,6 +207,13 @@ FIELD = json.loads(json.dumps(base["earth_fields"])); FIELD["props"] = [p for p 
 FNIGHT = json.loads(json.dumps(FIELD)); FNIGHT["sky"].update(top="#070817", mid="#241c40", horizon="#5a3450", below="#141020", sun="#7a5080", cloud="#3c2c50", cloud_dark="#0c0a18", rays=0.0, stars=0.2); FNIGHT["sun"].update(color="#a090d8", energy=0.8); FNIGHT["fill"] = {"dir": [0.4, 0.6, 1], "color": "#8078c8", "energy": 0.7}; FNIGHT["ambient"] = "#504878"; FNIGHT["fog"] = {"color": "#2c2040", "density": 0.014}
 SPRING = json.loads(json.dumps(FIELD)); SPRING["sky"].update(VILLAGE["sky"]); SPRING["ground"].update(a="#6a7a3c", b="#8a9a4c", cracks=0.0); SPRING["sun"] = VILLAGE["sun"]; SPRING["fog"] = VILLAGE["fog"]; SPRING["props"] = [{**p, "scale": [0.9, 1.3]} if p["model"] == "ea_crop" else p for p in SPRING["props"] if p["model"] != "ea_deadtree"] + [{"model": "ea_flower", "count": 80, "ring": [3, 15], "scale": [0.8, 1.4], "seed": 5}]
 sets.update(lamp_town=lamplit(EVENING), lamp_night=lamplit(DARK), pass_night=lamplit(PASS), pass_dawn=lamplit(PDAWN), field_dusk=FIELD, field_night=FNIGHT, field_spring=SPRING)
+HNIGHT = json.loads(json.dumps(base["svarga_bright"])); HNIGHT["sky"].update(top="#04061c", mid="#1b2160", horizon="#6a5aa8", below="#28305e", sun="#b4c2ff", cloud="#5a64a4", cloud_dark="#1a1f50", stars=1.0, clouds=0.35, rays=0.0, glow=0.3)
+HNIGHT["sun"].update(color="#c4d0ff", energy=0.75); HNIGHT["fill"].update(color="#ffb868", energy=0.8); HNIGHT["ambient"] = "#5a5c9c"; HNIGHT["ambient_energy"] = 0.45; HNIGHT["fog"] = {"color": "#28305e", "density": 0.004}
+HNIGHT["clouds"] = [{**c, "light": "#6a74b4", "shade": "#1c2050"} for c in HNIGHT.get("clouds", [])]
+HNIGHT["props"] = [{"model": "an_lamptree", "at": [-13, -5, -46], "scale": 1.5}, {"model": "an_gate", "at": [24, -5, -60], "scale": 1.2}] + [{"model": "an_house2", "at": [x, -5, z], "yaw": 25 * x} for x, z in ((-30, -40), (-24, -52), (2, -50), (9, -44), (34, -42))] + [{"model": "an_lamp", "at": [x, 0, z], "yaw": 40} for x, z in ((-3.6, -2.6), (3.9, -3.2))]
+HNIGHT["floors"] = [{**HNIGHT["floors"][0], "radius": 9, "a": "#8a8cb4", "b": "#6a6ca0", "glow": 0.25}]
+sets["svarga_night"] = HNIGHT
+sets["svarga_day"] = {**json.loads(json.dumps(base["svarga_bright"])), "props": HNIGHT["props"], "floors": [{**HNIGHT["floors"][0], "a": "#cfc4cc", "b": "#a49ccc"}]}
 sets["field_rest"] = json.loads(json.dumps(FNIGHT).replace("ea_deadtree", "ea_tree")); sets["field_rest"]["ground"].update(cracks=0.0, furrows=0.6)      # the same night after a good harvest
 snow = lambda n=260: fx("petals", count=n, area=[20, 9, 16], pos=[0, 0, -2], color="#ffffff", color2="#d8e4ff", size=0.05, speed=1.4)
 wind = fx("sfx", name="amb_wind", db=-7)
@@ -399,6 +406,19 @@ tales["darshan_dhanyapura"] = {"shots": life("dd", [
     ("field_spring", "leave", "unmesha:bless", None, [("narrator", "In the morning he was blind again, and gleaning, and in excellent spirits. He told no one. They only noticed that he had begun to wish each grain good day.")], {}),
 ])}
 
+tales["darshan_animishapura"] = {"shots": life("da", [
+    ("svarga_night", "wide", "nimila", W2, [("narrator", "All the lamps of heaven were burning again, and ten thousand eyes were open, looking out for him. He walked past them with a bag on his shoulder."), ("nimila", "You have come by the swan. I heard it set you down as if you weighed nothing at all. Or as if you weighed everything.")], {"shot": {**card("What the Closed Eyes Saw", "in Animishapura, the City That Does Not Blink")}}),
+    ("svarga_night", "right", "nimila", W2, [(W2, "They tell me that you are the only one here who sleeps, grandmother.")], {}),
+    ("svarga_night", "left", "nimila", W2, [("nimila", "Sleeps! I closed my eyes nine ages ago. Everybody was staring so hard. I thought that he might be shy.")], {}),
+    ("svarga_night", "right", "nimila", W2, [(W2, "And has he come?"), ("nimila", "He has been sitting beside me for some time, I think.")], turning),
+    ("svarga_night", "wide", None, None, [("narrator", "The devas long for this form, and never close their eyes, so as not to miss it. And she saw it without opening hers.")], {**shown([{"model": "nimila", "at": [-1.5, 0, 0.9], "yaw": 130, "clip": "bless", "snap": True, "rim": 0.5}]), **reveal(cam([-3.4, 1.7, 7.0], [-2.4, 1.75, 5.9], [-0.1, 1.15, 0], [0.0, 1.25, 0], (46, 42)), "Darshan", "the beholding")}),
+    ("svarga_night", "two", "nimila:bless", P, [("nimila", "There you are. No, do not say anything. I only wished to know whether you were tired too."), (P, "A little.")], {}),
+    ("svarga_day", "leave", "nimila", None, [("narrator", "In the morning the watch asked her if anyone had gone by. Only a traveller, she said. And she moved over a little on her stone, as one does for someone.")], {}),
+])}
+
+for sh in tales["darshan_animishapura"]["shots"][:-1]:      # the lamps burn
+    sh["fx"] += [fx("halo", pos=[x, 2.55, z], size=1.1, amount=0.9, rise=0.1) for x, z in ((-3.6, -2.6), (3.9, -3.2))] + [fx("halo", pos=[-13, y, -46], size=r, amount=0.6, rise=0.1) for y, r in ((5, 17), (11, 13), (16, 8))]
+
 # ---- Anapaya, his consort: he goes, and she is why someone still dares to call
 A = "anapaya"
 tales["anapaya"] = {"shots": life("an", [
@@ -439,9 +459,9 @@ W = [  # stage, id, name, model, what they suffered, what they say when free
  (5, "vanika", "Vanika, a gardener", "deva", "I knew every flower here by name. I am forgetting the names.", "Night jasmine. Sky lotus. I have them. I have them all."),
  (5, "madhu", "Madhu, a singer", "deva", "They did not take my voice. They took the reason for it.", "Give me a moment. There is a song coming."),
  (5, "soma", "Soma, a cupbearer", "deva", "I poured out the last light to a wounded friend. It was not enough.", "Our friend stands up! It was enough. It was only slow."),
- (6, "dvara", "Dvara, a gatekeeper", "deva", "I opened the gate. It called to me in my mother's voice.", "I will keep it still. And I will know her true voice now."),
- (6, "vira", "Vira, a guard", "deva", "I dropped my spear and ran. No one has said so. Everyone knows.", "Then let me stand here, at the place I ran from."),
- (6, "usha", "Usha, a lamplighter", "deva", "A thousand lamps, and each one I lit they blew out laughing.", "A thousand and one."),
+ (6, "dvara", "Dvara, a gatekeeper", "dvara", "I opened the gate. It called to me in my mother's voice.", "I will keep it still. And I will know her true voice now."),
+ (6, "vira", "Vira, a guard", "viradeva", "I dropped my spear and ran. No one has said so. Everyone knows.", "Then let me stand here, at the place I ran from."),
+ (6, "usha", "Usha, a lamplighter", "usha", "A thousand lamps, and each one I lit they blew out laughing.", "A thousand and one."),
  (7, "megha", "Megha, a cloud-mason", "deva", "I built this bridge so that no one would be alone. It broke under those who trusted it.", "It holds. Come across. Come, it holds."),
  (7, "pavan", "Pavan, a messenger", "deva", "I carried one message all this way: we need you. Then I forgot to whom.", "To you. It was to you."),
  (7, "lost_boy", "A boy who will not say his name", "kanu", "I was looking for my grandfather. They said that he went up. So I climbed.", "He is not here, is he? But I am not afraid now."),
@@ -479,10 +499,10 @@ for k, (form, title, pid, need, after, farewell) in enumerate(LEGENDS):
          "fx": [smoke, fx("halo", at=1.2, pos=at(1.5, 1.7, -3.4), size=2.4, amount=0.25, rise=2.5)]}]}
     extra[f"after_{form}"] = {"shots": [
         {"set": st, "music": "vaikuntha", "dur": 6, "fade_in": 0.6, "cam": cam(at(-1.7, 1.5, 4.2), at(-1.0, 1.55, 3.3), at(0.2, 1.35, 0), at(0.15, 1.4, 0), (42, 37)),
-         "actors": [one(-0.85, 0.1, 62, "bless" if m != "deva" else "idle"), him(0.8, -0.1, -48)],
+         "actors": [one(-0.85, 0.1, 62, "bless" if m not in ("deva", "dvara", "usha", "viradeva") else "idle"), him(0.8, -0.1, -48)],
          "lines": [L(f"thanks_{pid}", pid, q["thanks"], 0.7), L(f"after_{form}_1", form, farewell)], "fx": [fx("motes", count=90, area=[10, 5, 8], pos=at(0, 0, 0)), fx("halo", pos=at(0.8, 1.7, -1.0), size=3.4, amount=0.4, rise=2)]},
         {"set": st, "dur": 7, "fade_out": 0.9, "fade_out_color": "#fff4dc", "cam": cam(at(1.0, 1.3, 4.4), at(1.9, 2.4, 8.2), at(0, 1.3, 0), at(0, 1.7, -1), (42, 48)),
-         "actors": [one(-0.85, 0.1, 40, "bless" if m != "deva" else "idle"), him(0.8, -0.1, -10, name="form", glow_color="#fff0c8")], "lines": a1,
+         "actors": [one(-0.85, 0.1, 40, "bless" if m not in ("deva", "dvara", "usha", "viradeva") else "idle"), him(0.8, -0.1, -10, name="form", glow_color="#fff0c8")], "lines": a1,
          "fx": [fx("glow", at="end-3.4", dur=2.4, actor="form", **{"from": 0, "to": 1}), fx("hide", at="end-1.0", actor="form"), fx("souls", at="end-1.2", dur=1.2, pos=at(0.8, 0, -0.1), area=[2, 4, 2], count=160, color=f["sash"], color2="#fff0d0", size=0.07),
                 fx("motes", count=110, area=[14, 6, 11], pos=at(0, 0, 0)), fx("petals", count=70, area=[14, 8, 11], pos=at(0, 0, 0), color="#ffd0b0", color2="#fff0e0"), fx("sfx", at=1.0, name="heal", db=-9)]}]}
     if st == "earth_shore":
@@ -524,12 +544,12 @@ json.dump({"arms": ARMS, "mortals": MORTALS}, open(f"{R}/arms.json", "w"), inden
 cast_file = os.path.join(R, "..", "tools", "voice_cast.json"); V0 = json.load(open(cast_file)); cast = V0["cast"]
 like = lambda a, b: cast.setdefault(a, {**cast[b]})
 for f in forms: like(f, P)
-like("vishvarupa", P); like(W2, P); like("ritambhara", "amma"); like("vriddha", "devan"); like("unmesha", "devan"); cast.setdefault("shore_f", {**cast["meera"], "tag": "[warmly]", "pitch": 0.98}); cast.setdefault("shore_m", {**cast["raghu"], "tag": "[warmly]", "pitch": 1}); cast.setdefault("anapaya", {**cast["meera"], "tag": "[tender]", "pitch": 1.03}); cast.setdefault("narrator_b", {**cast["meera"], "tag": "[warm]", "pitch": 1}); like("teacher", "devan"); like("city_king", "raja")
+like("vishvarupa", P); like(W2, P); like("ritambhara", "amma"); like("vriddha", "devan"); like("unmesha", "devan"); cast.setdefault("shore_f", {**cast["meera"], "tag": "[warmly]", "pitch": 0.98}); cast.setdefault("shore_m", {**cast["raghu"], "tag": "[warmly]", "pitch": 1}); cast.setdefault("anapaya", {**cast["meera"], "tag": "[tender]", "pitch": 1.03}); cast.setdefault("narrator_b", {**cast["meera"], "tag": "[warm]", "pitch": 1}); like("nimila", "amma"); like("teacher", "devan"); like("city_king", "raja")
 for i, q in who.items():
-    like(i, q["model"] if q["model"] != "deva" else ("gardener" if i in ("vanika", "madhu", "usha", "rani", "megha") else "gatekeeper"))
-old = V0["lines"]; new = {k: v for k, v in old.items() if not k.startswith(("li_", "su_", "dv_", "dn_", "dd_", "an_", "need_", "after_", "grief_", "thanks_", "vi_"))}
+    like(i, q["model"] if q["model"] not in ("deva", "dvara", "usha", "viradeva") else ("gardener" if i in ("vanika", "madhu", "usha", "rani", "megha") else "gatekeeper"))
+old = V0["lines"]; new = {k: v for k, v in old.items() if not k.startswith(("li_", "su_", "dv_", "dn_", "dd_", "da_", "an_", "need_", "after_", "grief_", "thanks_", "vi_"))}
 for c, v in story["cutscenes"].items():
-    if c.startswith(("life_", "need_", "after_")) or c in ("vishvarupa", "sudurlabha", "darshan_vanapura", "darshan_nadipura", "darshan_dhanyapura", "anapaya"):
+    if c.startswith(("life_", "need_", "after_")) or c in ("vishvarupa", "sudurlabha", "darshan_vanapura", "darshan_nadipura", "darshan_dhanyapura", "darshan_animishapura", "anapaya"):
         for sh in v["shots"]:
             for l in sh.get("lines", []):
                 if l["speaker"] != "sumati": new[l["id"]] = {"speaker": "narrator_b" if l["speaker"] == "narrator" else l["speaker"], "text": l["text"]}      # Sumati speaks with her hands; these scenes have a second narrator

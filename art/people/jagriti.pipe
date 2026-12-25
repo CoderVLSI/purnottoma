@@ -1,0 +1,69 @@
+# Jagriti, Warden of the Long Watch in Animishapura: tall and calm, tired eyes, silver hair in a crown braid, a night-blue cloak sewn with small gold stars, a lamp at the belt.
+skin_c = "#7d5238"
+cloth_c = "#cdd6e6"
+sash_c = "#8fa3c8"
+gold_c = "#edc05c"
+hair_c = "#b9c0cd"
+lip_c = "#8e4c44"
+eye_c = "#5a4630"
+crown_n = 0
+hair_len = 0
+_w = 2
+bulk = 0.86
+extra_pose = [("spine",-1.5),("head",1.5)]
+#--- parts
+#include folk
+skin_body = _torso | scale(0.95,0.93,1) | cut(box(1.2,1.2,1.0,at=(0,0,0.93))) | remesh(0.022) | bind(p) | mat("skin", color=skin_c, roughness=0.5, subsurface=0.3)      # only the neck is seen
+skin_arms = wrists()
+# a longer, finer face with high cheekbones
+face = join(_face, both(sphere(0.022,segs=14,rings=10) | scale(1.1,0.7,0.75) | move(0.050,-0.066,1.706)), sphere(0.024,segs=14,rings=10) | scale(1,0.8,0.8) | move(0,-0.076,1.617)) | remesh(0.0080) | hd() | mat("skin", color=skin_c, roughness=0.5, subsurface=0.3)
+# tired eyes: a heavy upper lid lies over a third of the eye, and a soft fold under it
+eyes = both(sphere(0.0172,segs=18,rings=12) | scale(1.28,0.45,0.60) | rot(0,-4,0) | move(0.037,-0.0935,1.7325)) | hd() | mat("eye_white", color="#f6f1e6", roughness=0.2)
+_eo = sphere(0.0195,segs=22,rings=16) | scale(1.30,0.62,0.68) | rot(0,-2,0) | move(0.037,-0.0932,1.7330)
+hoods = both(_eo | cut(box(0.08,0.08,0.06) | rot(0,5,0) | move(0.037,-0.095,1.7065))) | hd() | mat("skin", color=skin_c, roughness=0.5, subsurface=0.3)
+folds = both(tube([(0.0185,-0.0985,1.7215),(0.028,-0.0995,1.7160),(0.040,-0.0975,1.7140),(0.052,-0.0905,1.7165)],[0.0010,0.0026,0.0028,0.0010],segs=7)) | hd() | mat("skin_fold", color="#6c4430", roughness=0.6)
+lids = both(tube([(0.0135,-0.1005,1.7350),(0.025,-0.1050,1.7378),(0.039,-0.1045,1.7372),(0.052,-0.0965,1.7345),(0.0655,-0.0840,1.7290)],[0.0010,0.0024,0.0028,0.0026,0.0010],segs=7)) | hd() | mat("lash", color="#2a1c18", roughness=0.5)
+brows = both(tube(spline([(0.017,-0.1035,1.7665),(0.032,-0.1015,1.7735),(0.048,-0.0940,1.7735),(0.066,-0.0790,1.7600)],2),[0.0018,0.0030,0.0033,0.0032,0.0028,0.0020,0.0008],segs=8)) | hd() | mat("hair", color="#9aa1ae", roughness=0.55)
+lips = join(arc_tube((0,-0.0985,1.6760),0.0215,0.0085,start=192,end=348,r=0.0046), tube([(-0.0235,-0.0945,1.6785),(-0.0070,-0.1032,1.6765),(0,-0.1036,1.6748),(0.0070,-0.1032,1.6765),(0.0235,-0.0945,1.6785)],[0.0016,0.0046,0.0040,0.0046,0.0016],segs=8)) | hd() | mat("lips", color=lip_c, roughness=0.45)
+# hair: combed back, and a crown braid of three strands
+def _bd(k) = [((0.1000+0.0070*sin(2*(13*a+2*pi*k/3)))*cos(a), 0.016+(0.1085+0.0070*sin(2*(13*a+2*pi*k/3)))*sin(a), 1.806-0.024*sin(a)+0.0140*sin(13*a+2*pi*k/3)) for a in [2*pi*i/130 for i in range(131)]]
+hair = join([cap(0.1135), combed(4), sphere(0.052,segs=18,rings=12) | scale(1.15,0.80,0.90) | move(0,0.098,1.712)]+[tube(_bd(k),0.0112,segs=7) for k in range(3)]) | hairy()
+wisps = both(tube(spline([(0.090,-0.030,1.795),(0.094,-0.036,1.750),(0.090,-0.034,1.700),(0.094,-0.026,1.655)],3),[0.004,0.005,0.0055,0.0055,0.005,0.0045,0.004,0.003,0.002,0.001],segs=6)) | hairy()
+def _star(r, t=0.007) = extrude2d([(r*(1.0 if i%2==0 else 0.34)*sin(pi*i/4),r*(1.0 if i%2==0 else 0.34)*cos(pi*i/4)) for i in range(8)],t) | rot(90,0,0) | move(0,t/2,0)
+brow_star = join(_star(0.017,0.006) | move(0,-0.1055,1.803), tube([(x*0.080,-0.100+0.062*x*x,1.803+0.010*x*x) for x in [i/6 for i in range(-6,7)]],0.0032,segs=6)) | hd() | gold()
+drops = both(join(sphere(0.0065,segs=10,rings=8) | move(0.092,-0.006,1.678), sphere(0.0075,segs=10,rings=8) | scale(0.9,0.9,1.9) | move(0.092,-0.006,1.656))) | hd() | gold()
+# a straight moon-pale gown to the ground
+_G = [(0.055,0.226,0.186,0),(0.10,0.223,0.182,0),(0.145,0.220,0.179,0),(0.24,0.213,0.172,0),(0.34,0.210,0.168,0),(0.41,0.208,0.165,0),(0.46,0.206,0.163,0),(0.51,0.204,0.161,0),(0.56,0.202,0.158,0),(0.62,0.200,0.154,0),(0.70,0.196,0.148,0),(0.80,0.191,0.140,0),(0.92,0.180,0.126,0),(1.05,0.142,0.107,0),(1.18,0.138,0.106,-0.003),(1.30,0.158,0.120,-0.009),(1.40,0.160,0.114,-0.002),(1.475,0.116,0.090,0.006),(1.520,0.070,0.068,0.010)]
+dress = pleated(_G,0.0055,16,64) | bind(p, _all) | linen(cloth_c)
+hem = band(_G,0.060,0.142,0.013,64) | bind(p, _all) | linen("#3a5590")
+weave = diamonds(_G,0.100,0.026,0.024,64) | bind(p, _all) | gold()
+garment = both(tube([(0.085,0,0.90),(0.100,0,0.55),(0.100,0.004,0.24)],[0.066,0.056,0.050],segs=10)) | bind(p, _low) | linen(cloth_c)
+sleeve = sleeves([0.026,0.068,0.073,0.065,0.056,0.054,0.058]) | bind(p, _slv) | linen(cloth_c)
+cuff_ = both(tube([(0.500,-0.006,1.140),(0.540,-0.012,1.086)],[0.0595,0.0620],segs=14)) | bind(p, ["forearm_l","forearm_r"]) | linen("#3a5590")
+cuff_g = both(join(torus(0.0605,0.0045,segs=20,rings=6) | rot(0,-37,0) | move(0.499,-0.006,1.141), torus(0.0625,0.0045,segs=20,rings=6) | rot(0,-37,0) | move(0.541,-0.012,1.085))) | bind(p, ["forearm_l","forearm_r"]) | gold()
+_B = [(0.98,0.168,0.118,0),(1.06,0.143,0.108,0),(1.14,0.141,0.107,0)]
+girdle = band(_B,1.008,1.078,0.012) | bind(p, ["hips","spine"]) | linen("#3a5590")
+girdle_g = join(band(_B,1.003,1.014,0.017), band(_B,1.072,1.083,0.016), _star(0.036,0.012) | move(0,-0.128,1.043)) | bind(p, ["hips","spine"]) | gold()
+sash = strip([(0,-0.130-0.044*v,1.01-0.47*v) for v in [i/12 for i in range(13)]],0.036,(1,0,0),0.009) | bind(p, ["thigh_l","thigh_r"]) | linen("#3a5590")
+sash_g = join([strip([(s*0.034,-0.133-0.044*v,1.01-0.47*v) for v in [i/12 for i in range(13)]],0.004,(1,0,0),0.010) for s in (-1,1)]+[_star(0.020,0.008) | move(0,-0.139-0.044*v,1.01-0.47*v) for v in (0.30,0.56,0.82)]) | bind(p, ["thigh_l","thigh_r"]) | gold()
+# the cloak, open in front, with stars
+def _kr(v) = 0.150+0.135*v-0.038*v*v
+def _kq(v) = 0.106+0.175*v-0.055*v*v
+def _kp(v, d, o=0) = _kp1(v, d*lerp(1,0.78,v), o)      # the front edges draw back toward the hem
+def _kp1(v, d, o) = ((_kr(v)+0.010*v*cos(9*radians(d))+o)*sin(radians(d)), 0.010+(_kq(v)+0.010*v*cos(9*radians(d))+o)*cos(radians(d)), 1.475-1.400*v)
+_kv = (0,0.05,0.12,0.2,0.28,0.34,0.40,0.45,0.5,0.55,0.6,0.64,0.68,0.72,0.76,0.8,0.86,0.93,1)
+cloak = sheet(rows=[[_kp(v,-104+208*i/44) for i in range(45)] for v in _kv], t=0.012) | bind(p, _all) | linen("#1c2f66")
+cloak_g = join([tube([_kp(v,s*104,0.002) for v in _kv],0.0075,segs=6) for s in (-1,1)]+[tube([_kp(1,-104+208*i/44,0.002) for i in range(45)],0.0075,segs=6)]) | bind(p, _all) | gold()
+_sv = (0.15,0.25,0.35,0.45,0.55,0.635,0.83,0.925)
+stars = join([_star(0.013+0.010*rand(5*r+c,3),0.005) | rot(0,0,180-(-84+42*c+(21 if r%2 else 0)+9*rand(5*r+c,7)-4)*lerp(1,0.78,_sv[r])) | move(_kp(_sv[r],-84+42*c+(21 if r%2 else 0)+9*rand(5*r+c,7)-4,0.009)) for r in range(8) for c in range(5) if not (r%2==1 and c==4) and not (r>5 and abs(c-2)<2)]) | bind(p, _all) | gold()
+mantle = usekh(0.30,2.75,0.013) | linen("#1c2f66")
+mantle_g = join([tube([_cp(u,2*pi*i/36) for i in range(37)],r,segs=6) for u,r in ((0.30,0.0075),(2.75,0.0070))]) | bind(p, "chest") | gold()
+def _on(u, a, m) = m | rot(-42*cos(radians(a)),0,0) | rot(0,0,a) | move(_cp(u,radians(a))[0]*1.02,_cp(u,radians(a))[1]*1.02-0.004*cos(radians(a)),_cp(u,radians(a))[2]+0.006)
+mantle_s = join([_on(1.65,a,_star(0.0135,0.006)) for a in (-66,-40,40,66)]) | bind(p, "chest") | gold()
+clasp = join(_star(0.034,0.012), sphere(0.010,segs=12,rings=8) | move(0,-0.007,0)) | rot(-30,0,0) | move(0,-0.137,1.437) | bind(p, "chest") | gold()
+# the lamp at her belt
+_lx = 0.165
+_ly = -0.140
+lamp = join(tube([(0.118,-0.108,1.035),(0.140,-0.128,1.020),(_lx,_ly,1.000)],0.0055,segs=6), torus(0.016,0.0040,segs=16,rings=6) | rot(90,0,0) | move(_lx,_ly,0.985), revolve([(0,0.972),(0.010,0.970),(0.020,0.952),(0.040,0.934),(0.043,0.926),(0,0.926)],segs=18) | move(_lx,_ly,0), revolve([(0,0.838),(0.030,0.838),(0.040,0.846),(0.040,0.856),(0,0.856)],segs=18) | move(_lx,_ly,0), [cyl(0.0035,0.078,segs=6) | move(_lx+0.035*cos(radians(a)),_ly+0.035*sin(radians(a)),0.891) for a in range(30,360,60)]) | bind(p, "hips") | gold()
+flame = sphere(0.026,segs=14,rings=10) | scale(1,1,1.25) | move(_lx,_ly,0.890) | bind(p, "hips") | mat("lampglow", color="#ffe2a0", emissive="#ffd27a", emission=2.2, roughness=0.4)
+skin_feet = shoes("#3a5590",0.10,0.002)

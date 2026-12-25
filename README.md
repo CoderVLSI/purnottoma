@@ -41,6 +41,11 @@ From Vaikuntha he goes out to protect Earth and the devas, and awakens twenty-fo
   First Pot, and one long table at which nobody eats alone. The earth goes from cracked to ploughed to green to gold. Three tasks: walk
   four fields with the plough, bring five gardens to life by walking round them, and sit down and breathe with the sick. Then Kedar, who
   eats last, calls everyone to the Long Table
+- **A fourth kingdom, in the clouds:** Animishapura, the City That Does Not Blink, around the Gates of the Devas (battles 16 to 18): round
+  isles in a sea of cloud, bridges between them, a tree with a thousand lamps, and **swans that carry you** wherever you look. The devas
+  here never close their eyes, so as not to miss him, and see only a traveller go by. Three tasks: stand at the posts that were deserted
+  and look at whatever whispers behind you, light the ten farthest lamps with the bow, and find with the mirror which of two faces is
+  nobody. Then Jagriti, who keeps the Long Watch, allows the One Blink: for one breath all the lamps of heaven go out
 - **Anapaya, his consort:** "she who is never apart". She stays beside the throne in Vaikuntha with a light that never went out, has
   other words for him after every place, and once in every battle, when the light goes out, she is holding it
 - **Three places only:** Vaikuntha (the hub), Earth and Svarga (four places each, three battles in each place), with two bosses
@@ -56,6 +61,8 @@ From Vaikuntha he goes out to protect Earth and the devas, and awakens twenty-fo
 ![The six shores](docs/shores.png)
 
 ![Dhanyapura, the kingdom of grain, at the Long Table](docs/dhanyapura.png)
+
+![Animishapura, the city of the devas](docs/animishapura.png)
 
 ![Anapaya, his consort, in Vaikuntha](docs/anapaya.png)
 
@@ -102,6 +109,8 @@ python3 tools/kingdom_map.py                                # the streets of a k
 python3 tools/kingdom_map.py river                          # the streets and the water of Nadipura
 python3 tools/write_fields.py                               # Dhanyapura: its fields, table, houses, people and words
 python3 tools/kingdom_map.py fields                         # the streets of Dhanyapura
+python3 tools/write_heaven.py                               # Animishapura: its isles, bridges, lamps, houses, people and words
+python3 tools/kingdom_map.py heaven                         # the streets of Animishapura
 BOB=/path/to/bob python3 tools/build_models.py --crowd /tmp/crowd meera raghu    # the people of the crowd, then
 godot --headless --path . -s tools/bake_crowd.gd -- /tmp/crowd                   # their light meshes in assets/crowd
 ```

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Paints the streets of a kingdom from data/NAME.json: red = trodden earth, green = paving, blue = light of the lamps at night.
 A kingdom with water also gets NAME_water.png: how deep in the water a point lies, 0.5 at the bank, and one with shores beyond the sea
-gets shore_paths.png, the plan they share.   kingdom_map.py [kingdom | river | fields]"""
+gets shore_paths.png, the plan they share.   kingdom_map.py [kingdom | river | fields | heaven]"""
 import json, os, struct, sys, zlib
 import numpy as np
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

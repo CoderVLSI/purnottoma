@@ -1,0 +1,74 @@
+# Shared pieces of Animishapura, the City That Does Not Blink: moon marble with thin gold edges, slender lancets, lotus buds, swans, the open almond.
+#include vn
+# --- materials
+def moon(m) = m | smooth(38) | mat("an_moon",color=(0.94,0.945,0.975),roughness=0.42)
+def mist(m) = m | smooth(38) | mat("an_mist",color=(0.70,0.79,0.92),roughness=0.55)
+def gilt(m,a=180) = m | smooth(a) | mat("an_gilt",color=(1.0,0.76,0.33),metallic=0.5,roughness=0.32)
+def sky_(m) = m | smooth(55) | mat("an_sky",color=(0.33,0.63,0.92),roughness=0.4)
+def lapis(m) = m | smooth(55) | mat("an_lapis",color=(0.07,0.15,0.47),roughness=0.35)
+def rose(m) = m | smooth(180) | mat("an_rose",color=(0.97,0.56,0.58),roughness=0.7)
+def glow(m) = m | smooth(180) | mat("an_glow",color=(1,0.88,0.62),emissive=(1,0.78,0.46),emission=1.3)
+def leaf(m) = m | smooth(60) | mat("an_leaf",color=(0.45,0.70,0.60),roughness=0.8)
+def cloud(m) = m | smooth(80) | mat("an_cloud",color=(0.97,0.97,1.0),emissive=(0.75,0.82,1),emission=0.18,roughness=1)
+# --- places: one shape at many points; n copies round the z axis at radius r, the first toward -y (k: turned by k steps)
+def put(p,P) = join([p | move(q[0],q[1],q[2]) for q in P])
+def around(p,n,r=0,k=0) = join([p | move(0,-r,0) | rot(0,0,360*(i+k)/n) for i in range(n)])
+def spots(n,r,z,k=0) = [(r*sin(2*pi*(i+k)/n),-r*cos(2*pi*(i+k)/n),z) for i in range(n)]
+# a wire of gold along the points P, r thick: 6 triangles a step (tube doubles the points and is round)
+def wire(P,r=0.04) = sweep([(r*sin(2*pi*k/3),-r*cos(2*pi*k/3)) for k in range(3)],P)
+# --- slender ogee lancets: width w, height h, the curve begins k*w below the tip. On y = 0, foot on z = 0
+def _ogc(w,h,k,n) = bezier([(w/2,h-k*w),(w/2,h-k*w*0.48),(w*0.13,h-k*w*0.30),(0,h)],n)
+def _ogj(c,n) = [(p[0],p[1]) for p in c]+[(-c[n-1-i][0],c[n-1-i][1]) for i in range(n)]
+def og(w,h,k=0.95,n=5) = [(w/2,0)]+_ogj(_ogc(w,h,k,n),n)+[(-w/2,0)]
+def win(w,h,t=0.1,k=0.95,n=5) = extrude2d(og(w,h,k,n),t) | rot(90,0,0) | move(0,t,0)
+def winr(w,h,r,k=0.95,n=5,s=3) = wire([(p[0],0,p[1]) for p in og(w,h,k,n)],r) if s<5 else tube([(p[0],0,p[1]) for p in og(w,h,k,n)],r,segs=s)
+# a flat raised frame round a lancet: b wide, t thick, front at y = -t
+def lframe(w,h,b,t,k=0.95,n=5) = extrude2d([(p[0],p[1]) for p in og(w+2*b,h+1.7*b,k,n)]+[(-w/2,0)]+[og(w,h,k,n)[2*n+1-i] for i in range(2*n+2)],t) | rot(90,0,0)
+# --- the open almond, sign of the city: half width a, half height b, lying in the plane y = 0; ring, disc
+def almo(a,b,n=8) = [(a*(-1+2*i/n),b*(1-abs(-1+2*i/n)**1.7)) for i in range(n)]+[(a*(1-2*i/n),-b*(1-abs(1-2*i/n)**1.7)) for i in range(n)]
+def almond(a,b,r,n=8,s=3) = wire([(p[0],0,p[1]) for p in almo(a,b,n)+[almo(a,b,n)[0]]],r) if s<5 else tube([(p[0],0,p[1]) for p in almo(a,b,n)+[almo(a,b,n)[0]]],r,segs=s)
+def almondp(a,b,t,n=8) = extrude2d([almo(a,b,n)[2*n-1-i] for i in range(2*n)],t) | rot(90,0,0) | move(0,t,0)
+def hoop(R,r,n=20,s=5) = torus(R,r,segs=n,rings=s) | rot(90,0,0)
+# --- lathe work
+def lathe(q,n=16) = revolve(q,segs=n)
+# a ring from a closed profile (lathe would close an open one to the middle)
+def loop(q,n=24) = revolve(q+[q[0]],segs=n)
+def band(r,z,h=0.12,o=0.06,n=16) = revolve([(0,z),(r,z),(r+o,z+h*0.3),(r+o,z+h*0.7),(r,z+h),(0,z+h)],segs=n)
+# a tall lotus bud for a dome: radius r, height h, n soft folds of depth d. And its gold ribs in the valleys
+def _bx(u) = (0.80+1.1*u-1.5*u*u-0.4*u**3) if u<0.42 else max(0,1-(u-0.42)/0.58)**1.35*0.968+0.012
+def _bu() = (0,0.07,0.16,0.28,0.42,0.54,0.66,0.77,0.87,0.95,1)
+def bud(r,h,n=12,d=0.05,m=3) = loft([(h*u,[(r*_bx(u)*(1-d+d*2*abs(sin(pi*i/m)))*cos(2*pi*i/(n*m)),r*_bx(u)*(1-d+d*2*abs(sin(pi*i/m)))*sin(2*pi*i/(n*m))) for i in range(n*m)]) for u in _bu()])
+def budrib(r,h,n,t,d=0.05,s=3) = join([wire([(r*_bx(u)*(1-d*0.6)*cos(2*pi*i/n),r*_bx(u)*(1-d*0.6)*sin(2*pi*i/n),h*u) for u in (0,0.07,0.16,0.28,0.42,0.54,0.66,0.77,0.87,0.95)],t*1.25) for i in range(n)])
+# a gold needle with discs for the top of a dome
+def spire(r,h,s=8) = revolve([(0,0),(r,0),(r*1.1,h*0.05),(r*0.4,h*0.12),(r*0.75,h*0.2),(r*0.85,h*0.27),(r*0.3,h*0.36),(r*0.2,h*0.44),(r*0.42,h*0.5),(r*0.18,h*0.56),(r*0.10,h*0.75),(0,h)],segs=s)
+# --- petals: w wide, h high, leaning out by o toward -y; thin and light. pring: n of them round a circle of radius r
+# m = 4 fine, 3 middling (76 triangles), 2.5 a folded leaf (32), 2 the same for small gold work (20)
+def _petal(w,h,o,t=0.02,m=4,c=0.12) = sheet(rows=[[(w/2*s*v,-o*u*u+c*w*v*v*s,h*u) for v in (-1,-0.5,0,0.5,1)] for (u,s) in ([(0,0.62),(0.3,1),(0.62,0.86),(0.86,0.45),(1,0.04)] if m>3 else [(0,0.65),(0.42,1),(0.8,0.55),(1,0.04)])],t=t)
+def _leaf3(w,h,o,c,m) = loft([[(-w/2*q,-o*u*u+c*w,h*u),(0,-o*u*u-c*w*0.5,h*u),(w/2*q,-o*u*u+c*w,h*u)] for (u,q) in (((0,0.62),(0.22,0.93),(0.45,1),(0.68,0.74),(0.87,0.36),(1,0.03)) if m>2 else ((0,0.7),(0.42,1),(0.8,0.5),(1,0.03)))])
+def petal(w,h,o,t=0.02,m=4,c=0.12) = _petal(w,h,o,t,m,c) if m>2.6 else _leaf3(w,h,o,c,m)
+def pring(n,r,w,h,o,k=0,t=0.02,m=4,c=0.12) = around(petal(w,h,o,t,m,c),n,r,k)
+# a lotus bowl, open above: radius r, height h; and one with petals round it
+def bowl(r,h,n=16,t=0.06) = revolve([(0,0),(r*0.28,0),(r*0.62,h*0.18),(r*0.9,h*0.55),(r,h),(r-t,h),(r*0.86-t,h*0.6),(r*0.5,h*0.30),(0,h*0.24)],segs=n)
+# a small lamp bowl, its middle on the origin, hanging of petals: for flames
+def cup(r,s=7) = revolve([(0,-r*0.75),(r*0.25,-r*0.72),(r*0.8,-r*0.3),(r,r*0.25),(r*0.84,r*0.2),(0,-r*0.2)],segs=s)
+# --- a slender column with a lotus head: marble shaft, gold rings and petals. Take both
+def shaft(r,h,s=10) = revolve([(0,0),(r*1.9,0),(r*1.9,h*0.025),(r*1.3,h*0.05),(r*1.05,h*0.09),(r*0.82,h*0.84),(r*0.95,h*0.88),(r*1.7,h*0.965),(r*2.0,h*0.97),(r*2.0,h),(0,h)],segs=s)
+# the light one for far or many places
+def shaftl(r,h,s=6) = revolve([(0,0),(r*1.7,0),(r*1.05,h*0.07),(r*0.85,h*0.86),(r*1.9,h),(0,h)],segs=s)
+def rings(r,h,s=10) = join([band(r*1.12,h*0.095,r*0.35,r*0.16,s),band(r*0.86,h*0.80,r*0.35,r*0.16,s)])
+def head(r,h,n=8) = pring(n,r*0.85,r*1.15,h*0.12,r*1.0,0.5,0.015,2) | move(0,0,h*0.835)
+# --- steps down toward -y from z = h: n steps, w wide; the first edge at y = 0
+def steps(w,n,h,run=0.36) = join([box(w,run*(n-k),h*(k+1)/(n+1),z0=0) | move(0,-run*(n-k)/2,0) for k in range(n)])
+# --- a swan (hamsa) for finials: about h high, breast toward -y
+def swan(h,s=7) = join([tube([(0,y*h,z*h) for (y,z) in ((0.60,0.40),(0.42,0.30),(0.20,0.21),(-0.05,0.20),(-0.26,0.28),(-0.36,0.44),(-0.30,0.62),(-0.27,0.78),(-0.34,0.92),(-0.45,0.90),(-0.62,0.83))],[q*h for q in (0.012,0.09,0.17,0.20,0.15,0.08,0.055,0.05,0.062,0.045,0.006)],segs=s)]
+ +[petal(0.34*h,0.72*h,0.12*h,0.02*h,3) | rot(-62,0,0) | rot(0,q*16,0) | move(q*0.17*h,-0.10*h,0.24*h) for q in (-1,1)])
+# --- flat signs on the plane y = 0: a star of n rays, a row of small petals (points up) from x0 to x1
+def star(r,n=8,t=0.02,q=0.42) = loft([[(r*(1 if i%2==0 else q)*sin(-pi*i/n),0,r*(1 if i%2==0 else q)*cos(pi*i/n)) for i in range(2*n)],[(0,-t,0)]])
+def crest(x0,x1,h,n,t=0.05) = join([extrude2d([(x0+(x1-x0)*(i+u)/n,h*v) for (u,v) in ((0.04,0),(0.96,0),(0.90,0.42),(0.5,1),(0.10,0.42))],t) | rot(90,0,0) | move(0,t/2,0) for i in range(n)])
+def crestr(r,h,n,t=0.05) = around(crest(-pi*r/n,pi*r/n,h,1,t),n,r)
+# --- an awning of cloth: w wide, d out toward -y, falling by f, a scalloped hem of n waves; the upper edge on the origin
+def awn(w,d,f,n=6,hem=0.18,t=0.03) = sheet(rows=[[(x,-d*v*(1+0.0*x),-f*v**0.8+0.06*f*cos(2*pi*n*(x/w+0.5))*v) for x in [w*(i/(4*n)-0.5) for i in range(4*n+1)]] for v in (0,0.5,1)]+[[(w*(i/(4*n)-0.5),-d*1.01,-f-hem*(0.35+0.65*abs(sin(pi*i/4)))) for i in range(4*n+1)]],t=t)
+# a ribbon that flies toward +x: length l, height b
+def ribbon(l,b,wave=0.12,n=10,t=0.015) = sheet(rows=[[(l*i/n,wave*l*sin(i*0.9)*(i/n),v*b*(1-0.35*i/n)-0.10*l*(i/n)**2+wave*0.5*l*sin(i*0.7)*(i/n)) for i in range(n+1)] for v in (-0.5,0.5)],t=t)
+# a volute, a curl of cloud: radius r, thickness q
+def curl(r,q,m=14) = tube([(r*(0.25+0.75*(1-j/m))*cos(j*0.52),0,r*(0.25+0.75*(1-j/m))*sin(j*0.52)) for j in range(m+1)],[q*(1-0.6*j/m) for j in range(m+1)],segs=6)

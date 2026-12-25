@@ -137,19 +137,6 @@ func _strings() -> void:
 		posts[i].y = 1.9
 	_many(cm, wood, posts)
 
-func _many(mesh: Mesh, mat: Material, at: Array[Vector3]) -> void:
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = mesh
-	mm.instance_count = at.size()
-	for i in at.size():
-		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, at[i]))
-	var mi := MultiMeshInstance3D.new()
-	mi.multimesh = mm
-	mi.material_override = mat
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mi)
-
 func _in_field(p: Vector3, room: float) -> bool:
 	for c: Array in (K.crops as Array) + (K.ploughed as Array):
 		var l := Basis(Vector3.UP, -deg_to_rad(c[4] if c.size() > 4 else 0.0)) * (p - Vector3(c[0], 0, c[1]))

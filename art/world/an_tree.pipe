@@ -1,0 +1,16 @@
+# A tree of heaven, 6 m: a twisted silver stem, clouds of blossom in white and dawn rose over pale leaves. Under 1800 triangles
+#include an
+_t = ((0.1,-0.45,3.45,1.20),(1.60,0.30,3.75,1.10),(-1.50,0.40,4.00,1.15),(0.50,0.95,4.65,1.05),(-0.40,-0.20,5.05,1.05),(-1.05,-0.95,2.95,0.75))
+def limb(P,R) = loft([[(p[0]+r*cos(2*pi*j/5),p[1]+r*sin(2*pi*j/5),p[2]) for j in range(5)] for (p,r) in zip(P,R)])
+trunk_ = mist(join([limb([(0.34*cos(a),0.34*sin(a),0),(0.17*cos(a+0.8),0.17*sin(a+0.8),0.8),(0.14*cos(a+2.2),0.14*sin(a+2.2),1.6),(0.10*cos(a+3.6),0.10*sin(a+3.6),2.5)],[0.20,0.15,0.13,0.10]) for a in (0,2.09,4.19)]
+ +[limb([(0,0,2.2),(x*0.55,y*0.55,2.2+(z-2.2)*0.42),(x*0.95,y*0.95,z)],[0.13,0.09,0.03]) for (x,y,z,r) in _t]))
+def puff_(x,y,z,r,q,i) = icosphere(r,1) | scale(1,1,q) | rot(12*sin(3*i),12*sin(5*i),50*i) | move(x,y,z)
+leaf_ = leaf(join([puff_(x,y,z-0.05,r,0.42,i) for (x,y,z,r,i) in [(q[0],q[1],q[2],q[3],q[0]*3) for q in _t]]))
+def pale(m,c) = m | smooth(60) | mat("an_dawn",color=c,roughness=0.8)
+# the clouds of blossom: (cluster, turn, size)
+def cl(i,a,k) = puff_(_t[i][0]+_t[i][3]*0.42*cos(a),_t[i][1]+_t[i][3]*0.42*sin(a),_t[i][2]+0.24*_t[i][3],_t[i][3]*k,0.62,i+a)
+def star5(r) = loft([[(r*(1 if j%2==0 else 0.5)*cos(pi*j/5),r*(1 if j%2==0 else 0.5)*sin(pi*j/5),0.30*r*(1 if j%2==0 else 0.1)) for j in range(10)],[(0,0,-0.1*r)]])
+def fl(i,a,el,r) = star5(r) | rot(0,90-el,degrees(a)) | move(_t[i][0]+_t[i][3]*0.98*cos(radians(el))*cos(a),_t[i][1]+_t[i][3]*0.98*cos(radians(el))*sin(a),_t[i][2]+_t[i][3]*(0.02+0.62*sin(radians(el))))
+white_ = pale(join([cl(0,-1.9,0.66),cl(1,0.2,0.70),cl(3,1.2,0.72),cl(4,2.6,0.68),cl(2,3.6,0.6)]+[fl(i,a,el,0.24) for (i,a,el) in ((0,-0.4,22),(1,-1.9,20),(2,-2.1,24),(4,-0.7,30),(3,-0.4,25))]),(0.98,0.97,0.99))
+rose_ = pale(join([cl(0,1.0,0.62),cl(2,-1.0,0.70),cl(4,-0.8,0.70),cl(5,-1.6,0.78),cl(1,2.4,0.55)]+[fl(i,a,el,0.24) for (i,a,el) in ((0,-1.3,8),(1,-0.7,10),(2,2.2,20),(4,-2.2,18),(3,1.8,12))]),(0.98,0.70,0.74))
+gold_ = gilt(band(0.27,1.50,0.08,0.03,7))

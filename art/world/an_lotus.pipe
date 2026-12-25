@@ -1,0 +1,10 @@
+# Sky lotuses on tall stems, 0.7 m, under 250 triangles
+#include an
+_q = ((0,0,0.52,1),(0.17,0.09,0.36,0.78),(-0.13,0.13,0.28,0.6))
+# a folded petal of ten triangles
+def pt(w,h,o,c) = loft([[(-w*0.32,c*w,0),(0,-c*w*0.5,0),(w*0.32,c*w,0)],[(-w/2,-o*0.25+c*w,h*0.5),(0,-o*0.25-c*w*0.5,h*0.5),(w/2,-o*0.25+c*w,h*0.5)],[(0,-o,h)]])
+def pr(n,r,w,h,o,k,c) = around(pt(w,h,o,c),n,r,k)
+def bloom_(n,m) = join([pr(n,0.025,0.17,0.15,0.13,0,0.10),pr(m,0.015,0.13,0.18,0.03,0.5,0.12)])
+white_ = moon(bloom_(6,2) | move(0,0,0.52))
+rose_ = rose(join([bloom_(5,2) | rot(0,18,0) | scale(0.78) | move(0.17,0.09,0.36),pr(3,0.012,0.11,0.17,-0.01,0,0.14) | scale(0.65) | move(-0.13,0.13,0.28)]))
+leaf_ = leaf(join([wire([(x*0.2,y*0.2,0),(x*0.75,y*0.75,z*0.5),(x,y,z+0.015)],0.013*(0.6+0.4*k)) for (x,y,z,k) in _q]+[pt(0.15,0.24,0.20,0.10) | rot(0,0,a) for a in (30,215)]))

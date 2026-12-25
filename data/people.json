@@ -123,7 +123,7 @@
   "id": "dvara",
   "stage": 6,
   "name": "Dvara, a gatekeeper",
-  "model": "deva",
+  "model": "dvara",
   "grief": "I opened the gate. It called to me in my mother's voice.",
   "thanks": "I will keep it still. And I will know her true voice now."
  },
@@ -131,7 +131,7 @@
   "id": "vira",
   "stage": 6,
   "name": "Vira, a guard",
-  "model": "deva",
+  "model": "viradeva",
   "grief": "I dropped my spear and ran. No one has said so. Everyone knows.",
   "thanks": "Then let me stand here, at the place I ran from."
  },
@@ -139,7 +139,7 @@
   "id": "usha",
   "stage": 6,
   "name": "Usha, a lamplighter",
-  "model": "deva",
+  "model": "usha",
   "grief": "A thousand lamps, and each one I lit they blew out laughing.",
   "thanks": "A thousand and one."
  },

@@ -16,6 +16,8 @@ var heart_hp := 0.0
 var heart_max := 0.0
 var foe_speed := 1.0            ## lowered by the time-walker's power
 var combat := false
+var archery := false            ## there is something to shoot at although no one fights
+var marks: Array = []           ## what a bow may be aimed at then: {at, r}
 var veiled := false             ## people are about: his eight-armed form is sudurlabha, so they see only a traveller
 
 func spawn_player(at: Vector3) -> void:
@@ -60,6 +62,10 @@ func in_sight(from: Vector3, to: Vector3) -> Vector3:
 		if off < r and along > 0.0:
 			free = minf(free, along - sqrt(r * r - off * off))
 	return from.lerp(to, clampf(free / l, 0.12, 1.0))
+
+## A shot has reached one of the marks. True if it goes no farther.
+func struck(_mark: Dictionary, _shot: Shot) -> bool:
+	return false
 
 func bound() -> Array[Soul]:
 	return souls.filter(func(s: Soul) -> bool: return not s.free)
