@@ -1,0 +1,2 @@
+# A clump of green shoots, 0.35 m high, one material
+sprout_ = join([loft([[(0.03+0.16*u*u,w*(j-1),h*0.35*(u-0.12*u**4)+(0.006*w/0.018 if j==1 else 0)) for j in range(3)] for (u,w) in ((0,0.012),(0.55,0.018),(1,0.002))]) | rot(0,0,137.5*i) | move(0.17*sqrt(i/12)*cos(i*2.1),0.17*sqrt(i/12)*sin(i*2.1),0) for (i,h) in [(k,0.72+0.36*rand(k)) for k in range(12)]]) | smooth(60) | mat("dh_sprout",color=(0.36,0.62,0.16),roughness=0.85)

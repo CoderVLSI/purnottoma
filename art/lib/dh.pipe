@@ -1,0 +1,36 @@
+# Shared pieces of Dhanyapura, the City of One Table: battered clay walls with soft horned parapets, straw caps, rust dadoes, rice-paste patterns.
+#include vn
+def clay(m,c=(0.80,0.54,0.29)) = m | smooth(38) | mat("dh_clay",color=c,roughness=0.97)
+def rust(m) = m | smooth(38) | mat("dh_rust",color=(0.60,0.21,0.10),roughness=0.95)
+def rice(m) = m | smooth(180) | mat("dh_rice",color=(0.98,0.94,0.85),roughness=0.9)
+def straw(m,c=(0.88,0.68,0.31)) = m | smooth(48) | mat("dh_straw",color=c,roughness=1)
+def wood(m) = m | smooth(75) | mat("dh_wood",color=(0.36,0.23,0.14),roughness=0.88)
+def earth(m) = m | smooth(38) | mat("dh_earth",color=(0.62,0.45,0.30),roughness=1)
+def terra(m) = m | smooth(50) | mat("dh_terra",color=(0.72,0.35,0.19),roughness=0.85)
+def chilli(m) = m | smooth(60) | mat("dh_chilli",color=(0.80,0.09,0.05),roughness=0.6)
+def night(m) = m | mat("dh_dark",color=(0.13,0.07,0.045),roughness=1)
+# a rectangle with round corners, a clay block that leans in by the part b, and a parapet whose corners rise like soft horns
+def rq(w,d,r,m=3) = [(sx*(w/2-r)+r*cos(radians(a0+90*j/m)),sy*(d/2-r)+r*sin(radians(a0+90*j/m))) for (sx,sy,a0) in ((1,1,0),(-1,1,90),(-1,-1,180),(1,-1,270)) for j in range(m+1)]
+def block(w,d,h,z0=0,r=0.45,b=0.05) = loft([(z0,rq(w,d,r)),(z0+h,rq(w-d*b,d-d*b,r))])
+def pq(w,d,r) = [(p[0],p[1],sin(pi*(i%5)/4)) for (i,p) in [(k,rq(w,d,r,4)[k%20]) for k in range(21)]]
+def parap(w,d,z,h=0.55,c=0.35,t=0.2,r=0.45) = sheet(rows=[[(x,y,z) for (x,y,k) in pq(w,d,r)],[(x,y,z+h*0.7+c*0.5*k) for (x,y,k) in pq(w,d,r)],[(x,y,z+h+c*k) for (x,y,k) in pq(w,d,r)]],t=t)
+# patterns: flat, on the plane y = 0, looking toward -y
+def flat(q,t=0.025) = extrude2d(q,t) | rot(90,0,0)
+def dots(x0,x1,z,n,r=0.04) = join([flat([(x0+(x1-x0)*i/(n-1)+r*cos(pi*k/3),z+r*sin(pi*k/3)) for k in range(6)]) for i in range(n)])
+def teeth(x0,x1,z,h,n) = join([flat([(x0+(x1-x0)*i/n,z),(x0+(x1-x0)*(i+0.9)/n,z),(x0+(x1-x0)*(i+0.45)/n,z+h)]) for i in range(n)])
+def stripe(x0,x1,z,h=0.05) = flat([(x0,z),(x1,z),(x1,z+h),(x0,z+h)])
+def ear(h,n=5) = join([flat([(-0.013*h,0),(0.013*h,0),(0.009*h,0.95*h),(-0.009*h,0.95*h)])]+[flat([(x*h,(z+0.105*k)*h) for (x,z) in q]) for k in range(n) for q in ([(0.018,0.37),(0.112,0.52),(0.026,0.465)],[(-0.026,0.465),(-0.112,0.52),(-0.018,0.37)])]+[flat([(0.035*h,0.90*h),(0,1.06*h),(-0.035*h,0.90*h)])])
+def sunny(r,n=12) = join([flat([(r*0.42*cos(2*pi*k/n),r*0.42*sin(2*pi*k/n)) for k in range(n)])]+[flat([(r*q*cos(2*pi*(k+o)/n),r*q*sin(2*pi*(k+o)/n)) for (q,o) in ((0.56,0.8),(0.56,0.2),(1,0.5))]) for k in range(n)])
+# lay a pattern on a leaning wall (depth d, height h, lean b, foot z0) or round a clay dome
+def onw(m,d,h,z0=0,b=0.05) = m | rot(-degrees(atan2(d*b/2,h)),0,0) | move(0,-d/2,z0)
+def ond(m,r,z,tilt,a) = m | rot(-tilt,0,0) | move(0,-r,z) | rot(0,0,a)
+# a cap of straw in layers: [(outer radius, inner radius, foot, top), ...]
+def cap(q,n=28) = join([loft([(z,[(r*(1+0.045*(i%2))*cos(2*pi*i/n),r*(1+0.045*(i%2))*sin(2*pi*i/n)) for i in range(n)]) for (z,r) in ((z0,r0*0.92),(z0+0.03,r0),(z0+0.5*(z1-z0),r0+(r1-r0)*0.45),(z1,r1))]) for (r0,r1,z0,z1) in q])
+def ladder(w,h,lean,n,r=0.045) = join([tube([(s*w/2,-lean,0),(s*w/2,0,h)],r,segs=5) for s in (-1,1)]+[tube([(-w/2-0.05,-lean*(1-u),h*u),(w/2+0.05,-lean*(1-u),h*u)],r*0.75,segs=5) for u in [(k+0.7)/n for k in range(n)]])
+def pot(k,x,y,z=0,n=12) = revolve([(0,0),(0.12,0),(0.27,0.18),(0.25,0.33),(0.12,0.43),(0.17,0.50),(0.12,0.50),(0.09,0.42),(0,0.40)],segs=n) | scale(k) | move(x,y,z)
+def chain(x,y,z,n=7) = join([cone(0.035,0.004,0.17,segs=4) | rot(180-28*cos(i*2.4),28*sin(i*2.4),0) | move(x+0.045*sin(i*2.4),y-0.03,z-0.095*i) for i in range(n)])
+# a bound sheaf of wheat: height h, waist w, slender and open-headed
+def straws(h,w,n=9) = revolve([(0,0),(w*1.25,0),(w*0.95,h*0.22),(w*0.72,h*0.45),(w*1.0,h*0.62),(w*1.7,h*0.80),(0,h*0.86)],segs=n)
+def heads(h,w,n) = join([loft([[(0.02*h*q*cos(2*pi*j/4),0.02*h*q*sin(2*pi*j/4),0.27*h*u) for j in range(4)] for (u,q) in ((0,0.3),(0.35,1.3),(0.7,1.0),(1,0.1))]) | rot(0,10+42*sqrt(i/n),137.5*i) | move(w*1.35*sqrt(i/n)*cos(radians(137.5*i)),w*1.35*sqrt(i/n)*sin(radians(137.5*i)),h*0.76) for i in range(n)])
+# a thin window frame with few triangles
+def frame(w,h,r) = tube([(x,0,z) for (x,z) in [(w/2,0),(w/2,h*0.6)]+[(ax(w,a),h*(0.6+0.33*sin(a*pi/10))) for a in (2,4)]+[(0,h)]+[(-ax(w,a),h*(0.6+0.33*sin(a*pi/10))) for a in (4,2)]+[(-w/2,h*0.6),(-w/2,0)]],r,segs=4)

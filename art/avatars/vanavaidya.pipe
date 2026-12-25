@@ -9,6 +9,7 @@ eye_c = "#c9ffd8"
 hair_len = 0.75
 crown_n = 0
 bulk = 0.95
+sits = 1
 #--- parts
 def lf(l, w) = sphere(0.5,segs=5,rings=5) | scale(w,w*0.20,l) | move(0,0,l*0.47)
 def held(m) = m | rot(0,-26,0) | rot(12,0,0) | move(0.622,-0.050,0.940) | bind(p, "weapon_l")

@@ -19,6 +19,9 @@ def avatar(name, kind='avatars'):
     if val('human'): s += rd('lib/face.pipe')
     if val('human') and val('hair_len') > 0: s += rd('lib/hair.pipe')
     if val('crown_n') > 0: s += rd('lib/crown.pipe')
+    if re.search(r'^sits\s*=', head, re.M):      # a form that can sit down beside someone, in the pose of the crowd
+        s = re.sub(r'^clips\(.*$', lambda m: m[0].replace(', once', ', sit=2.4, once'), s, flags=re.M)
+        s = re.sub(r'^p = if_cast.*$', lambda m: '_v = sin(2*pi*t/2.4)\n' + re.search(r'^_pq = .*$', rd('lib/crowd.pipe'), re.M)[0] + '\n' + m[0].replace('p = if_cast', 'p = _pq if clip=="sit" else (if_cast', 1) + ')', s, flags=re.M)
     if kind == 'people':        # plain folk: lighter meshes, no gold, their own clips and poses
         s = re.sub(r'^clips\(.*$', 'clips("idle", "run", %sbless=3.0, sorrow=4.0)' % ('"attack", ' if 'fighter' in head else ''), s, flags=re.M)
         s = re.sub(r'^p = if_cast.*$', lambda m: (rd('lib/people.pipe').strip().rpartition('\np = ')[0] + '\n' + rd('lib/crowd.pipe').strip() if a.crowd else rd('lib/people.pipe').strip()), s, flags=re.M)

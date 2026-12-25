@@ -21,6 +21,8 @@ func _ready() -> void:
 			await _lives()
 		"kingdom":
 			await _kingdom()
+		"fields":
+			await _fields()
 		"river":
 			await _river()
 		"touch":
@@ -735,6 +737,137 @@ func _river() -> void:
 	main.queue_free()
 	await _sleep(0.3)
 
+func _fields() -> void:
+	Game.town = 2
+	Game.veil = false
+	var K := Game.kingdom_data
+	Game.kingdom = Game._new_kingdom()
+	Game.unlocked = []
+	for q: Dictionary in K.speakers + K.saved:
+		_check(ResourceLoader.exists("res://assets/models/%s.glb" % q.get("model", q.id)), "model of " + q.id)
+	for q: Dictionary in K.speakers:
+		_check((q.lines as Array).size() == 5, "%s has words for every time" % q.name)
+	for d: Dictionary in K.deeds:
+		_check((K[d.places] as Array).size() == int(d.total), "%s has all its places" % d.title)
+	_check((K.patients as Array).size() == (K.beds as Array).size(), "there is someone in every cot")
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	await _sleep(0.2)
+	var sizes := []
+	for n in 4:
+		Game.battles = 6 + n
+		main._chosen("fields")
+		await _until("Dhanyapura with %d battles won" % n, 60.0, func() -> bool:
+			_skip(main)
+			return main.world is FieldsKingdom and main.world.level == n and main.hud._fade.color.a < 0.1 and not main._busy)
+		var k: FieldsKingdom = main.world
+		if n == 0:
+			_check(main.told == ["sudurlabha"] and Game.veil, "first it is told why people see a traveller")
+			_check(k.filming, "the first visit is shown from above")
+			_press("interact")
+			await _sleep(0.3)
+		_check(not k.filming and k.player.control, "and then he walks")
+		sizes.append(k.crowd.folk.size())
+		for q: Dictionary in k._spots:
+			var near := false
+			for a in 24:
+				var at: Vector3 = q.at + Vector3(sin(TAU * a / 24.0), 0, cos(TAU * a / 24.0)) * (float(q.r) - 0.3)
+				var p := k.settle(k.settle(at, 0.5), 0.5)
+				near = near or (p.distance_to(q.at) < float(q.r) and k.settle(p, 0.5).distance_to(p) < 0.05)
+			_check(near, "a place at %s can be reached" % q.at)
+		await _sleep(12.0)
+		var lost := 0
+		for f in k.crowd.folk:
+			if f.ring > 0.0 or f.pace <= 0.0:
+				continue
+			for o: Array in k.obstacles:
+				if o.size() > 2 and Vector2(f.at.x - o[0].x, f.at.z - o[0].z).length() < float(o[1]) - 0.6:
+					lost += 1
+		_check(lost == 0, "no one walks through a house (%d)" % lost)
+	print("  people: ", sizes)
+	_check(sizes[0] < sizes[1] and sizes[1] < sizes[2] and sizes[2] < sizes[3] and sizes[3] > 100, "the kingdom fills with people")
+	var k: FieldsKingdom = main.world
+	# the plough: he who walks away loses nothing, and he who walks it up and down has a field
+	for i in 4:
+		var way: Array = K.furrows[i].way
+		await _at(k, k.v3(way[0]), "halayogi")
+		_press("interact")
+		await _sleep(0.3)
+		_check(not k._ploughing.is_empty(), "he has the plough")
+		if i == 0:
+			k.player.position = Vector3(0, 0, 20)
+			await _sleep(0.4)
+			_check(k._ploughing.is_empty() and k.player.haste == 1.0 and (Game.kingdom.plough as Array).is_empty(), "it waits for him when he goes away")
+			await _at(k, k.v3(way[0]), "halayogi")
+			_press("interact")
+			await _sleep(0.3)
+		for leg in 3:
+			var a := k.v3(way[leg])
+			var b := k.v3(way[leg + 1])
+			for s in 12:
+				k.player.position = a.lerp(b, (s + 1) / 12.0)
+				await _sleep(0.08)
+			var clear := k.settle(b, 0.5)
+			_check(clear.distance_to(b) < 0.6, "nothing stands in field %d at %s" % [i + 1, b])
+		await _until("field %d is ploughed" % (i + 1), 5.0, func() -> bool: return (Game.kingdom.plough as Array).has(i))
+		_check(k._ploughing.is_empty() and k.player.haste == 1.0, "and he lets go of it")
+	for i in 5:
+		var g := k.v3(K.gardens[i])
+		await _at(k, g, "bijadhara")
+		_press("interact")
+		await _sleep(0.2)
+		for s in 26:
+			var a := TAU * s / 24.0
+			k.player.position = g + Vector3(sin(a), 0, cos(a)) * 4.0
+			await _sleep(0.06)
+		await _until("garden %d is green" % (i + 1), 5.0, func() -> bool: return (Game.kingdom.sow as Array).has(i))
+	for i in 4:
+		await _at(k, k.v3(K.beds[i]), "vanavaidya")
+		_press("interact")
+		await _sleep(0.2)
+		_check(not k._sitting.is_empty() and not k.player.control, "he sits down with %s" % K.patients[i][1])
+		_press("interact")
+		await _sleep(0.1)
+		_check(int(k._sitting.breaths) == 0, "too early costs nothing")
+		await _until("three breaths", 30.0, func() -> bool:
+			if not k._sitting.is_empty() and not k._sitting.hit and k._sitting.t > 2.2 and k._sitting.t < 3.3:
+				_press("interact")
+			return k._sitting.is_empty())
+		_check(k.player.control and (Game.kingdom.sit as Array).has(i), "and stands up again")
+	for d: Dictionary in K.deeds:
+		_check(k.done(d.id), "%s is finished" % d.title)
+	var kept: Variant = JSON.parse_string(JSON.stringify({"battles": 9, "unlocked": Game.unlocked, "opening": true, "veil": true, "kingdom": Game.deeds[0], "river": Game.deeds[1], "fields": Game.kingdom}))
+	Game.kingdom = {}
+	Game.restore(kept)
+	_check(Game.kingdom_done() and Game.veil, "and are remembered")
+	k.player.position = k.v3(K.speakers[0].at) + Vector3(0.4, 0, 1.6)
+	await _sleep(0.6)
+	_press("interact")
+	await _until("the Long Table", 20.0, func() -> bool: return main.world is Kingdom and main.world.night)
+	await _until("Kedar has spoken", 40.0, func() -> bool: return not main.world.filming and main.world.player.control)
+	var seated := (main.world.crowd.folk as Array).filter(func(f: Variant) -> bool: return f.at.y > 0.3).size()
+	_check(Game.kingdom.fest and seated > 60, "they sit down together (%d)" % seated)
+	await _darshan(main)
+	main.world.player.position = main.world.v3(K.night_at) + Vector3(0.3, 0, 1.6)
+	await _sleep(0.6)
+	_press("interact")
+	await _until("morning", 20.0, func() -> bool: return main.world is Kingdom and not main.world.night and main.hud._fade.color.a < 0.1)
+	# a battle that begins in the fields ends in the fields
+	Game.unlocked = []
+	Game.battles = 7
+	main.kingdom()
+	await _until("the city needs him again", 20.0, func() -> bool: return main.world is Kingdom and main.world.level == 1 and main.hud._fade.color.a < 0.1)
+	main.world.player.position = main.world.settle(main.world.v3(K.troubles[1]) + Vector3(1, 0, 1), 0.5)
+	await _sleep(0.6)
+	_press("interact")
+	if await _until("battle 8 from the fields", 90.0, func() -> bool: return main.world is Stage and not main._busy and main.world._live):
+		_check(main.battle == 8, "it is the battle for Tara")
+		main.world.player.autopilot = true
+		await _until("back in the fields", 500.0, func() -> bool: return main._mode == "kingdom" and main.world is FieldsKingdom and not main._busy)
+		_check(Game.battles == 8 and main.world.level == 2, "and it is green")
+	main.queue_free()
+	await _sleep(0.3)
+
 ## Goes to a place, and takes the form that fits it.
 func _at(k: Kingdom, at: Vector3, form: String) -> void:
 	k.player.velocity = Vector3.ZERO
@@ -842,16 +975,16 @@ func _shots(dir: String, which: Array) -> void:
 		add_child(hud)
 		hud._fade.color.a = 0.0
 		var w: World
-		if id.begins_with("town") or id.begins_with("river"):              # "town or river:battles won:x:z:yaw in degrees[:n for night, a for an overview, f for a crossing]"
+		if id.begins_with("town") or id.begins_with("river") or id.begins_with("fields"):              # "town or river:battles won:x:z:yaw in degrees[:n for night, a for an overview, f for a crossing]"
 			var q := id.split(":")
-			Game.town = 1 if q[0] == "river" else 0
+			Game.town = {"river": 1, "fields": 2}.get(q[0], 0)
 			Game.kingdom = Game._new_kingdom()
 			Game.battles = int(q[1]) + 3 * Game.town
 			Game.kingdom.night = q.size() > 5 and q[5].contains("n")
 			if Game.kingdom.night or int(q[1]) > 3:
 				for d: Dictionary in Game.kingdom_data.deeds:
 					Game.kingdom[d.id] = range(int(d.total))
-			w = [Kingdom, RiverKingdom][Game.town].new()
+			w = [Kingdom, RiverKingdom, FieldsKingdom][Game.town].new()
 			add_child(w)
 			w.player.position = Vector3(float(q[2]), 0, float(q[3]))
 			w.player.cam_yaw = deg_to_rad(float(q[4]))
@@ -939,6 +1072,30 @@ func _shots(dir: String, which: Array) -> void:
 			w.player.set_form("naukanatha", true)
 			w._cross(w.deed("ferry"), 0, w._deed_nodes[["ferry", 0]])
 			await _sleep(3.4)
+		if w is FieldsKingdom and id.count(":") > 4:      # p behind the plough, g halfway round a garden, s beside a cot
+			var f: FieldsKingdom = w
+			if id.get_slice(":", 5).contains("p"):
+				var way: Array = f.K.furrows[0].way
+				await _at(f, f.v3(way[0]), "halayogi")
+				_press("interact")
+				await _sleep(0.3)
+				for s in 30:
+					var at := f.v3(way[0]).lerp(f.v3(way[1]), minf(s / 16.0, 1.0)) if s < 17 else f.v3(way[2]).lerp(f.v3(way[3]), (s - 17) / 20.0)
+					f.player.yaw = PI if s < 17 else 0.0
+					f.player.position = at
+					await _sleep(0.1)
+				f.player.cam_yaw = -0.7
+			elif id.get_slice(":", 5).contains("g"):
+				await _at(f, f.v3(f.K.gardens[0]), "bijadhara")
+				_press("interact")
+				for s in 18:
+					f.player.position = f.v3(f.K.gardens[0]) + Vector3(sin(TAU * s / 24.0), 0, cos(TAU * s / 24.0)) * 4.2
+					await _sleep(0.1)
+				await _sleep(1.0)
+			elif id.get_slice(":", 5).contains("s"):
+				await _at(f, f.v3(f.K.beds[1]), "vanavaidya")
+				_press("interact")
+				await _sleep(2.8)
 		if w is Stage:
 			if id.begins_with("arm:"):
 				if w.player.arms.arm.act == "bow":

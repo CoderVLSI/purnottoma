@@ -153,6 +153,11 @@ static func arena(root: Node3D, stage: Dictionary, radius: float) -> Array:
 			var a := TAU * (i - 3.8) / 16.0
 			var at := Vector3(sin(a), 0, cos(a)) * (radius + 13.0 + 5.0 * (i % 3))
 			put(root, ["nd_house", "nd_house2", "nd_house"][i % 3], at, a + PI, 1.0, i % 2 == 0)
+	if stage["id"] == "fields":                    # and the clay roofs of Dhanyapura beyond the crops
+		for i in 11:
+			var a := TAU * (i + 0.5) / 11.0
+			var at := Vector3(sin(a), 0, cos(a)) * (radius + 13.0 + 5.0 * (i % 3))
+			put(root, ["dh_house", "dh_granary", "dh_house2", "dh_granary"][i % 4], at, a + PI, 1.0, i % 2 == 0)
 	if th.has("sea"):
 		water(root, 0.18, "#2b7f95", "#dff4ee", 300.0, Vector3(0, 0, -150.0 - radius - 4.0))
 	var obstacles: Array = []

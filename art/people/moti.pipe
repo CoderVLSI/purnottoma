@@ -1,0 +1,26 @@
+# Moti, a cook of the Long Table: plump and pleased with the world, bare arms, white cloth, a rust apron, a towel on the shoulder.
+skin_c = "#a26c48"
+cloth_c = "#f3eee2"
+sash_c = "#f3eee2"
+hair_c = "#1c1412"
+lip_c = "#8c4a3a"
+eye_c = "#3a2412"
+crown_n = 0
+hair_len = 0
+bulk = 1.28
+#--- parts
+face = join(_face, both(sphere(0.038,segs=16,rings=12) | scale(1,0.78,0.95) | move(0.044,-0.054,1.686)), sphere(0.062,segs=18,rings=12) | scale(1.10,1.0,0.75) | move(0,-0.030,1.624)) | remesh(0.0085) | hd() | mat("skin", color=skin_c, roughness=0.5, subsurface=0.3)
+hair = join(sphere(0.113,segs=26,rings=16) | scale(0.89,0.97,1.04) | move(0,0.015,1.746) | cut(box(0.4,0.2,0.26,at=(0,-0.148,1.655))), both(tube([(0.093,-0.012,1.770),(0.093,-0.024,1.735)],[0.004,0.004],segs=7))) | hd() | mat("hair", color=hair_c, roughness=0.6)
+cap = join(sphere(0.112,segs=26,rings=14) | scale(0.93,1.02,0.80) | move(0,0.016,1.800) | cut(box(0.5,0.5,0.2,at=(0,0,1.704))), torus(0.107,0.015,segs=32,rings=8) | scale(0.93,1.02,1.3) | rot(-6,0,0) | move(0,0.012,1.806), sphere(0.020,segs=10,rings=8,at=(0,0.130,1.795)), both(tube([(0.005,0.130,1.795),(0.030,0.150,1.755),(0.036,0.146,1.705)],[0.012,0.017,0.009],segs=7) | scale(1,1,1))) | hd() | cloth("#f3eee2")
+moustache = both(tube(spline([(0.003,-0.114,1.697),(0.024,-0.112,1.695),(0.050,-0.098,1.700)],3),[0.006,0.0075,0.008,0.0075,0.006,0.004,0.002],segs=8)) | hd() | mat("hair", color=hair_c, roughness=0.6)
+# the clothes part at the apron string: the upper half moves with the back, the lower half with the legs
+vest = loft([ring(1.03,0.246,0.211,-0.032,32), ring(1.10,0.241,0.211,-0.034,32), ring(1.17,0.236,0.204,-0.032,32), ring(1.30,0.230,0.172,-0.012,32), ring(1.41,0.232,0.156,0.004,32), ring(1.470,0.180,0.134,0.008,32)]) | bind(p, ["hips","spine","chest"]) | cloth("#f3eee2")
+skirt = loft([ring(0.80,0.260,0.194,-0.004,32), ring(0.94,0.258,0.205,-0.016,32), ring(1.045,0.243,0.209,-0.032,32)]) | bind(p, ["hips","thigh_l","thigh_r"]) | cloth("#f3eee2")
+def flap(rows) = sheet(rows=[[((q[1]+0.018)*sin(a*q[4]),q[3]-(q[2]+0.018)*cos(a*q[4]),q[0]) for a in (-1,-0.75,-0.5,-0.25,0,0.25,0.5,0.75,1)] for q in rows], t=0.011)
+bib = flap([(1.30,0.230,0.172,-0.012,0.60),(1.235,0.234,0.190,-0.023,0.70),(1.17,0.236,0.204,-0.032,0.82),(1.10,0.241,0.211,-0.034,1.02),(1.04,0.245,0.211,-0.032,1.15)]) | bind(p, ["hips","spine","chest"]) | cloth("#b04a28")
+apron = flap([(1.055,0.245,0.211,-0.032,1.15),(0.94,0.260,0.206,-0.016,1.15),(0.80,0.260,0.194,-0.004,1.12),(0.66,0.256,0.188,-0.004,1.08),(0.54,0.256,0.190,-0.004,1.04)]) | bind(p, ["hips","thigh_l","thigh_r"]) | cloth("#b04a28")
+ties = join(torus(0.266,0.011,segs=36,rings=6) | scale(1,0.892,1) | move(0,-0.032,1.05), both(tube([(0.115,-0.194,1.295),(0.128,-0.164,1.420),(0.125,-0.090,1.515),(0.115,0.020,1.535),(0.070,0.130,1.485),(0,0.168,1.43)],0.010,segs=6)), both(tube([(0.006,0.198,1.05),(0.045,0.225,0.98),(0.050,0.210,0.86)],[0.012,0.018,0.008],segs=7))) | bind(p, ["hips","spine","chest"]) | cloth("#8a3820")
+_t = spline([(-0.165,-0.185,1.16),(-0.160,-0.165,1.34),(-0.160,-0.02,1.525),(-0.160,0.13,1.40),(-0.160,0.175,1.20)],4)
+towel = sheet(rows=[[(q[0]+v*0.046,q[1],q[2]) for v in (-1,-0.5,0,0.5,1)] for q in _t], t=0.012) | bind(p, ["spine","chest"]) | cloth("#e4c27a")
+spoon = join(tube([(0.085,-0.276,0.93),(0.100,-0.270,1.06)],0.009,segs=7), sphere(0.030,segs=12,rings=8) | scale(0.85,0.4,1.25) | move(0.104,-0.268,1.090)) | bind(p, "hips") | mat("wood", color="#c08a50", roughness=0.8)
+pocket = sheet(rows=[[(0.280*sin(a),-0.018-0.236*cos(a),z) for a in (0.10,0.25,0.40,0.55,0.70)] for z in (1.00,0.93,0.86)], t=0.010) | bind(p, ["hips","thigh_l","thigh_r"]) | cloth("#8a3820")

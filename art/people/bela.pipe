@@ -1,0 +1,27 @@
+# Bela, a farm woman of thirty: green and ochre, a headcloth against the sun, a sickle in the belt, field-strong arms.
+skin_c = "#7c4d33"
+cloth_c = "#5d7d3a"
+sash_c = "#d99a32"
+gold_c = "#d8a24a"
+hair_c = "#1b1210"
+lip_c = "#8e4238"
+eye_c = "#33210f"
+crown_n = 0
+hair_len = 0
+bulk = 0.95
+#--- parts
+hair = (sphere(0.111,segs=28,rings=18) | scale(0.88,0.97,1.05) | move(0,0.012,1.746) | cut(box(0.4,0.2,0.26,at=(0,-0.148,1.655)))) | hd() | mat("hair", color=hair_c, roughness=0.5)
+kerchief = join(sphere(0.120,segs=28,rings=18) | scale(0.90,0.99,1.06) | move(0,0.020,1.752) | cut(box(0.5,0.3,0.5,at=(0,-0.150,1.555))) | cut(box(0.5,0.6,0.4,at=(0,0,1.50))), torus(0.106,0.012,segs=32,rings=7) | scale(0.93,1.03,1.5) | rot(-14,0,0) | move(0,0.014,1.800)) | hd() | cloth("#d99a32")
+veil = sheet(rows=[[((0.098+0.035*v)*sin(a),0.022+(0.100+0.040*v)*cos(a),1.755-0.30*v+0.012*cos(3*a)*v) for a in [radians(d) for d in range(-80,81,20)]] for v in [i/6 for i in range(7)]], t=0.008) | hd() | cloth("#d99a32")
+blouse = join(loft([ring(1.16,0.136,0.104,-0.004), ring(1.30,0.170,0.130,-0.010), ring(1.40,0.176,0.126,-0.002), ring(1.470,0.128,0.096,0.006)]), both(tube([(0.045,0.003,1.462),(0.10,0,1.430),(0.185,0,1.440),(0.29,0.003,1.385)],[0.028,0.070,0.077,0.066],segs=12))) | bind(p, ["spine","chest","arm_l","arm_r"]) | cloth("#c98527")
+skirt = loft([[((q[1]+q[3]*cos(12*a))*cos(a),(q[2]+q[3]*cos(12*a))*sin(a),q[0]) for a in [2*pi*i/48 for i in range(48)]] for q in [(0.20,0.232,0.196,0.012),(0.42,0.214,0.172,0.010),(0.66,0.214,0.154,0.007),(0.86,0.212,0.140,0.004),(0.96,0.202,0.126,0.002),(1.01,0.160,0.112,0),(1.05,0.138,0.102,0)]]) | bind(p, ["hips","thigh_l","shin_l","thigh_r","shin_r"]) | cloth(cloth_c)
+_c = spline([(-0.155,0.0,1.03),(-0.10,-0.122,1.11),(0.02,-0.154,1.26),(0.10,-0.122,1.40),(0.13,0.0,1.492),(0.13,0.140,1.38),(0.115,0.140,1.12),(0.11,0.165,0.80)],4)
+pallu = sheet(rows=[[(q[0]+v*0.050,q[1]+0.01*abs(v),q[2]-v*0.042) for v in (-1,-0.5,0,0.5,1)] for q in _c], t=0.010) | bind(p, ["hips","spine","chest"]) | cloth("#3f5f2c")
+sash = sheet(rows=[[(x*(0.048+0.030*v),-0.138-0.070*v-0.008*cos(x*9.4),1.02-0.62*v) for x in (-1,-0.66,-0.33,0,0.33,0.66,1)] for v in [i/12 for i in range(13)]], t=0.010) | bind(p, ["hips","thigh_l","shin_l","thigh_r","shin_r"]) | cloth(sash_c)
+girdle = torus(0.150,0.018,segs=36,rings=8) | scale(1,0.76,1.3) | move(0,0,1.030) | bind(p, "hips") | cloth("#d99a32")
+_a = [radians(d) for d in range(-60,151,15)]
+blade = sheet(rows=[[(0.105*r*cos(a),0,0.105*r*sin(a)) for r in (1.0,0.80+0.17*abs((i-6)/8)**1.5)] for i,a in zip(range(15),_a)], t=0.006) | rot(0,20,78) | move(0.186,-0.02,1.155) | bind(p, "hips") | mat("steel", color="#b9bec4", metallic=0.8, roughness=0.35)
+handle = tube([(0.180,-0.075,1.085),(0.196,-0.060,0.930)],[0.013,0.017],segs=9) | bind(p, "hips") | mat("wood", color="#8a5a34", roughness=0.8)
+bangles = both(join([cyl(0.034,0.008,segs=16) | rot(0,-37,0) | move(0.545-0.013*k,-0.014,1.079+0.017*k) for k in range(3)])) | bind(p, ["forearm_l","forearm_r"]) | mat("glass", color="#b03a24", roughness=0.3)
+jewels = join(both(sphere(0.0095,segs=10,rings=8,at=(0.092,-0.012,1.683))), sphere(0.0042,segs=8,rings=6,at=(0.0135,-0.112,1.704))) | hd() | gold()
+dot = sphere(0.0065,segs=12,rings=8) | scale(1,0.5,1) | move(0,-0.1025,1.780) | hd() | mat("dot", color="#b5281e", roughness=0.6)

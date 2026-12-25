@@ -1,0 +1,16 @@
+# The south gate of Dhanyapura: two beehive towers, a lintel of painted clay and giant sheaves of wheat that bow to each other. Passage 7 m, 10 m tall
+#include dh
+earth_ = earth(join([cyl(1.75,0.4,segs=20,z0=0) | move(s*5.2,0,0) for s in (-1,1)]))
+def tower(x) = revolve([(0,0.3),(1.52,0.3),(1.50,1.6),(1.40,3.2),(1.26,4.8),(1.18,5.6),(1.34,5.9),(1.34,6.2),(0,6.2)],segs=22) | move(x,0,0)
+wall_ = clay(join([tower(s*5.2) for s in (-1,1)]+[extrude2d([(-4.3,6.1),(-4.3,4.4),(-3.6,4.95),(-2.4,5.3),(0,5.45),(2.4,5.3),(3.6,4.95),(4.3,4.4),(4.3,6.1),(2.2,6.45),(0,6.75),(-2.2,6.45)],1.1) | rot(90,0,0) | move(0,0.55,0)]))
+rust_ = rust(join([join([join([revolve([(1.2,0.3),(1.58,0.3),(1.56,1.15),(1.2,1.15)],segs=22) | move(s*5.2,0,0) for s in (-1,1)]+[revolve([(1.0,4.55),(1.33,4.55),(1.29,4.95),(1.0,4.95)],segs=22) | move(s*5.2,0,0) for s in (-1,1)]+[extrude2d([(-4.2,6.05),(0,6.72),(4.2,6.05),(4.2,6.3),(0,7.0),(-4.2,6.3)],1.3) | rot(90,0,0) | move(0,0.65,0)]),
+ join([pot(1.7,s*3.95+s*0.1,-1.55,0) for s in (-1,1)]+[pot(1.2,s*6.6,-1.5,0) for s in (-1,1)])]),
+ join([torus(0.50,0.09,segs=14,rings=5,at=(s*5.2,0,z)) for s in (-1,1) for z in (7.35,7.52)])]))
+rice_ = rice(join([ond(teeth(-0.21,0.21,0,0.32,2),1.54,1.28,0,a) | move(s*5.2,0,0) for s in (-1,1) for a in range(0,360,18)]+[ond(ear(2.3,5),1.50,1.95,4.6,a+20) | move(s*5.2,0,0) for s in (-1,1) for a in range(0,360,40)]+[join([sunny(0.52,14) | move(0,-0.55,6.03)]+[flat([(x,z),(x+0.3,z-0.0),(x+0.15,z+0.26)]) | move(0,-0.55,0) for (x,z) in [(sg*(0.85+0.42*i)-0.15,5.62-0.02*i*i) for sg in (-1,1) for i in range(7)]]) | rot(0,0,q) for q in (0,180)]))
+# giant ears on their stalks: (end x, end height, lean of the ear, y)
+_e = ((2.9,9.9,80,0.0,1.35),(4.0,10.3,48,0.35,1.2),(3.7,9.2,68,-0.45,1.05),(5.4,10.3,12,-0.15,1.1))
+stalk_ = straw(join([straws(3.0,0.66,14) | move(s*5.2,0,6.0) for s in (-1,1)]+[tube([(s*5.2,y*0.3,6.4),(s*(5.2+0.1*(x-4)),y*0.6,7.9),(s*(x+0.62*(5.2-x)),y*0.9,z-0.45),(s*x,y,z)],[0.10,0.09,0.075,0.06],segs=5) for s in (-1,1) for (x,z,a,y,k) in _e]))
+def grain(s,x,y,z,a,k) = join([loft([[(q*0.16*cos(2*pi*j/4),q*0.14*sin(2*pi*j/4),0.66*u) for j in range(4)] for (u,q) in ((0,0.2),(0.4,1),(1,0.05))]) | rot(0,sd*25,0) | move(sd*0.13,0,0.29*i) for i in range(5) for sd in (-1,1)]+[cone(0.13,0.01,0.85,segs=4) | move(0,0,1.40)]) | scale(k) | rot(0,-s*a,0) | move(s*x,y,z-0.05)
+head_ = straw(join([grain(s,x,y,z,a,k) for s in (-1,1) for (x,z,a,y,k) in _e]+[heads(3.0,0.66,16) | move(s*5.2,0,6.0) for s in (-1,1)])) | mat("dh_ear",color=(0.98,0.74,0.24),roughness=0.85)
+glow_ = warm(join([pane(0.55,1.0,0.12) | move(0,-1.42,3.9) | rot(0,0,a) | move(s*5.2,0,0) for s in (-1,1) for a in (0,180)]))
+wood_ = wood(join([frame(0.65,1.1,0.055) | move(0,-1.45,3.86) | rot(0,0,a) | move(s*5.2,0,0) for s in (-1,1) for a in (0,180)]))

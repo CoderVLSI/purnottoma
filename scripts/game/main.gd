@@ -97,14 +97,14 @@ func hub(at := Vector3.INF) -> void:
 				hud.say("Someone is waiting beside %s's shrine" % Game.form(l.form).name, 3.5)
 			return
 
-## Vanapura, the forest kingdom, or Nadipura, the kingdom on the river.
+## Vanapura, the forest kingdom, Nadipura, the kingdom on the river, or Dhanyapura, the kingdom of grain.
 func kingdom(at := Vector3.INF, dance := false) -> void:
 	_from_kingdom = false
 	await _veil()
 	_mode = "kingdom"
 	get_tree().paused = false
 	await hud.fade(1.0, 0.4)
-	var k: Kingdom = [Kingdom, RiverKingdom][Game.town].new()
+	var k: Kingdom = [Kingdom, RiverKingdom, FieldsKingdom][Game.town].new()
 	k.gate_used.connect(hub)
 	k.battle_wanted.connect(func(b: int) -> void:
 		if not _busy:

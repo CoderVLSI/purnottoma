@@ -237,11 +237,15 @@ func _flame(at: Vector3) -> void:
 	var sm := SphereMesh.new()
 	sm.radius = 0.13
 	sm.height = 0.42
+	sm.radial_segments = 10                 # small and many: the usual sphere has 4000 triangles
+	sm.rings = 5
 	Fx.mesh(self, sm, Fx.glow(FIRE, 2.6), at + Vector3.UP * 2.55)
 	if night:
 		sm = SphereMesh.new()
 		sm.radius = 0.55
 		sm.height = 1.1
+		sm.radial_segments = 12
+		sm.rings = 6
 		Fx.mesh(self, sm, Fx.glow(Color("#ff9a3a"), 0.5, 0.16), at + Vector3.UP * 2.55)
 
 # ---- those who live here

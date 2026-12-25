@@ -1,0 +1,6 @@
+# Bound sheaves of wheat leaning together, 1.6 m
+#include dh
+def lean(m,a) = m | rot(-13,0,0) | move(0,-0.34,0) | rot(0,0,a)
+stalk_ = straw(join([lean(straws(1.42+0.08*k,0.17,11),120*k+15) for k in range(3)]+[lean(join([tube([(0.14*cos(i*1.05),0.14*sin(i*1.05),0.62),(0.21*cos(i*1.05),0.21*sin(i*1.05),0),(0.24*cos(i*1.05),0.24*sin(i*1.05),0)],[0.012,0.018,0.012],segs=3) for i in range(6)]),120*k+15) for k in range(3)]))
+head_ = straw(join([lean(heads(1.42+0.08*k,0.17,20),120*k+15) for k in range(3)]),(0.97,0.76,0.28)) | mat("dh_ear",color=(0.97,0.74,0.25),roughness=0.9)
+band_ = rust(join([lean(torus(0.135,0.03,segs=12,rings=5,at=(0,0,0.64)),120*k+15) for k in range(3)]))

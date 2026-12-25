@@ -1,0 +1,5 @@
+# A clump of ripe wheat, 1.1 m wide, 1 m tall: very light, one material, drawn a thousand times
+def X(i) = 0.40*sqrt((i+0.5)/19)*cos(i*2.4)
+def Y(i) = 0.40*sqrt((i+0.5)/19)*sin(i*2.4)
+def Z(i) = 0.68+0.10*rand(i)
+wheat_ = join([loft([[(X(i)*k+w*cos(2*pi*j/3+i),Y(i)*k+w*sin(2*pi*j/3+i),z) for j in range(3)] for (k,w,z) in ((1,0.011,-0.02),(1.10,0.009,Z(i)-0.02),(1.18,0.038,Z(i)+0.07),(1.48,0.002,Z(i)+0.23))]) for i in range(19)]+[loft([[(0.06*q+0.30*u,0.020*w*(j-1),0.10+0.55*u-0.50*u*u+(0.006 if j==1 else 0)) for j in range(3)] for (u,w,q) in ((0,0.5,1),(0.5,1,1),(1,0.1,1))]) | rot(0,0,72*i+20) for i in range(5)]) | smooth(50) | mat("dh_wheat",color=(0.93,0.70,0.24),roughness=0.9)

@@ -207,6 +207,7 @@ FIELD = json.loads(json.dumps(base["earth_fields"])); FIELD["props"] = [p for p 
 FNIGHT = json.loads(json.dumps(FIELD)); FNIGHT["sky"].update(top="#070817", mid="#241c40", horizon="#5a3450", below="#141020", sun="#7a5080", cloud="#3c2c50", cloud_dark="#0c0a18", rays=0.0, stars=0.2); FNIGHT["sun"].update(color="#a090d8", energy=0.8); FNIGHT["fill"] = {"dir": [0.4, 0.6, 1], "color": "#8078c8", "energy": 0.7}; FNIGHT["ambient"] = "#504878"; FNIGHT["fog"] = {"color": "#2c2040", "density": 0.014}
 SPRING = json.loads(json.dumps(FIELD)); SPRING["sky"].update(VILLAGE["sky"]); SPRING["ground"].update(a="#6a7a3c", b="#8a9a4c", cracks=0.0); SPRING["sun"] = VILLAGE["sun"]; SPRING["fog"] = VILLAGE["fog"]; SPRING["props"] = [{**p, "scale": [0.9, 1.3]} if p["model"] == "ea_crop" else p for p in SPRING["props"] if p["model"] != "ea_deadtree"] + [{"model": "ea_flower", "count": 80, "ring": [3, 15], "scale": [0.8, 1.4], "seed": 5}]
 sets.update(lamp_town=lamplit(EVENING), lamp_night=lamplit(DARK), pass_night=lamplit(PASS), pass_dawn=lamplit(PDAWN), field_dusk=FIELD, field_night=FNIGHT, field_spring=SPRING)
+sets["field_rest"] = json.loads(json.dumps(FNIGHT).replace("ea_deadtree", "ea_tree")); sets["field_rest"]["ground"].update(cracks=0.0, furrows=0.6)      # the same night after a good harvest
 snow = lambda n=260: fx("petals", count=n, area=[20, 9, 16], pos=[0, 0, -2], color="#ffffff", color2="#d8e4ff", size=0.05, speed=1.4)
 wind = fx("sfx", name="amb_wind", db=-7)
 B8 = f"idle:{BOY}"
@@ -389,13 +390,13 @@ tales["darshan_nadipura"] = {"shots": life("dn", [
 ])}
 
 tales["darshan_dhanyapura"] = {"shots": life("dd", [
-    ("field_dusk", "wide", "unmesha", W2, [("narrator", "The Long Table was cleared. But someone was still down in the stubble, on his knees, in the dark."), ("unmesha", "Sixty years I have lived on what the reapers drop. One grain, and then the next. It keeps the hands honest.")], {"shot": {**card("What the Blind Man Saw", "in Dhanyapura, the City of One Table")}}),
-    ("field_dusk", "right", "unmesha", W2, [(W2, "And how do you find them, without a light?")], {}),
-    ("field_dusk", "left", "unmesha", W2, [("unmesha", "I was born without one. I do not look for them. I wait until I know where they are. And you, traveller: you step upon the straw, and the straw does not break. For days I have wondered how to mention it politely.")], {}),
-    ("field_dusk", "right", "unmesha", W2, [(W2, "Put down the bag for a moment, grandfather. And look.")], turning),
-    ("field_dusk", "wide", None, None, [("narrator", "He had never seen a face, or a field, or the sun. He had nothing to compare it with. And so he saw it as it is.")], {**shown([{"model": "unmesha", "at": [-1.5, 0, 0.9], "yaw": 130, "clip": "bless", "snap": True, "rim": 0.5}]), **reveal(cam([-3.4, 1.7, 7.0], [-2.4, 1.75, 5.9], [-0.1, 1.15, 0], [0.0, 1.25, 0], (46, 42)), "Darshan", "the beholding")}),
-    ("field_dusk", "two", "unmesha:bless", W2, [("unmesha", "So that is what they mean, when they say: morning."), (W2, "Shall I leave you your eyes?"), ("unmesha", "What would I look at, after that? Leave me the grains. I know now whose hand they fall from.")], {}),
-    ("field_dusk", "leave", "unmesha:bless", None, [("narrator", "In the morning he was blind again, and gleaning, and in excellent spirits. He told no one. They only noticed that he had begun to wish each grain good day.")], {}),
+    ("field_rest", "wide", "unmesha:sorrow", W2, [("narrator", "The Long Table was cleared. But someone was still down in the stubble, on his knees, in the dark."), ("unmesha", "Sixty years I have lived on what the reapers drop. One grain, and then the next. It keeps the hands honest.")], {"shot": {**card("What the Blind Man Saw", "in Dhanyapura, the City of One Table")}}),
+    ("field_rest", "right", "unmesha", W2, [(W2, "And how do you find them, without a light?")], {}),
+    ("field_rest", "left", "unmesha", W2, [("unmesha", "I was born without one. I do not look for them. I wait until I know where they are. And you, traveller: you step upon the straw, and the straw does not break. For days I have wondered how to mention it politely.")], {}),
+    ("field_rest", "right", "unmesha", W2, [(W2, "Put down the bag for a moment, grandfather. And look.")], turning),
+    ("field_rest", "wide", None, None, [("narrator", "He had never seen a face, or a field, or the sun. He had nothing to compare it with. And so he saw it as it is.")], {**shown([{"model": "unmesha", "at": [-1.5, 0, 0.9], "yaw": 130, "clip": "bless", "snap": True, "rim": 0.5}]), **reveal(cam([-3.4, 1.7, 7.0], [-2.4, 1.75, 5.9], [-0.1, 1.15, 0], [0.0, 1.25, 0], (46, 42)), "Darshan", "the beholding")}),
+    ("field_rest", "two", "unmesha:bless", W2, [("unmesha", "So that is what they mean, when they say: morning."), (W2, "Shall I leave you your eyes?"), ("unmesha", "What would I look at, after that? Leave me the grains. I know now whose hand they fall from.")], {}),
+    ("field_spring", "leave", "unmesha:bless", None, [("narrator", "In the morning he was blind again, and gleaning, and in excellent spirits. He told no one. They only noticed that he had begun to wish each grain good day.")], {}),
 ])}
 
 for sh in grace["shots"][:2]:        # further up the beach, away from the Earth-Heart

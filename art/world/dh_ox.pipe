@@ -1,0 +1,30 @@
+# A humped plough ox with painted horns, a rust cloth and a bell, 1.45 m at the shoulder; clips idle and walk
+clips("idle","walk")
+rig = skeleton("quadruped",1.3)
+p = cycle(rig, clip)
+def both(m) = m | mirror(x)
+_b = join([tube([(0,0.64,1.03),(0,0.48,1.06),(0,0.12,1.00),(0,-0.26,1.01),(0,-0.50,1.10),(0,-0.66,1.19),(0,-0.80,1.28)],[0.15,0.28,0.33,0.34,0.28,0.225,0.155],segs=16), sphere(1,segs=14,rings=10) | scale(0.155,0.25,0.19) | rot(-10,0,0) | move(0,-0.40,1.38), sphere(0.135,segs=14,rings=10) | scale(0.95,1.1,1) | move(0,-0.88,1.36), tube([(0,-0.92,1.33),(0,-1.08,1.22),(0,-1.15,1.17)],[0.12,0.095,0.085],segs=12),
+ tube([(0,-0.74,1.10),(0,-0.66,0.86),(0,-0.48,0.66),(0,-0.30,0.72)],[0.045,0.06,0.055,0.03],segs=8),
+ both(tube([(0.14,-0.52,0.92),(0.15,-0.46,0.60),(0.15,-0.49,0.27),(0.15,-0.49,0.04)],[0.145,0.080,0.056,0.064],segs=9)), both(tube([(0.14,0.50,0.97),(0.16,0.41,0.62),(0.15,0.60,0.32),(0.15,0.58,0.04)],[0.190,0.100,0.060,0.064],segs=9))]) | remesh(0.052)
+def hide(m) = m | mat("fur",color="#b9a68c",roughness=0.9)
+def dark(m) = m | mat("dark",color="#4a372b",roughness=0.9)
+def red(m) = m | mat("dh_rust",color=(0.62,0.20,0.10),roughness=0.85)
+def gold(m) = m | mat("dh_ochre",color=(0.95,0.66,0.20),roughness=0.7)
+hide_ = hide(join([_b,
+ tube([(0,0.66,1.12),(0,0.80,1.02),(0,0.81,0.72),(0,0.79,0.52)],[0.032,0.024,0.018,0.014],segs=6),
+ both(tube([(0.10,-0.86,1.38),(0.21,-0.84,1.34),(0.29,-0.84,1.27)],[0.03,0.055,0.01],segs=7))]) | smooth(55) | bind(p))
+# painted horns: rust with ochre rings, tips of brass
+def hn(u) = (0.07+0.20*sin(pi*0.62*u),-0.85-0.05*u+0.10*sin(pi*u),1.45+0.48*u)
+# the cloth on his back with an ochre hem
+def cl(y,a,r=0.345) = (r*sin(radians(a)),y,1.00+0.02*y+(r+0.015)*cos(radians(a)))
+red_ = red(join([both(tube([hn(k/6) for k in range(7)],[0.042,0.040,0.036,0.030,0.023,0.015,0.006],segs=8)),
+ sheet(rows=[[cl(y,a,0.352) for a in range(-100,101,20)] for y in (-0.10,0.04,0.18,0.32)],t=0.018)]) | smooth(55) | bind(p, ["head","spine","chest","hips"]))
+gold_ = gold(join([both(join([sphere(1,segs=8,rings=5) | scale(r,r,0.028) | rot(0,q,0) | move(hn(u)[0],hn(u)[1],hn(u)[2]) for (u,r,q) in ((0.22,0.047,34),(0.50,0.041,10),(0.74,0.031,-12))])),
+ join([sphere(1,segs=8,rings=5) | scale(0.035,0.02,0.035) | move(0.035*k,-1.005+0.05*abs(k)*0.3,1.43-0.02*abs(k)) for k in (-2,-1,0,1,2)]),
+ join([tube([cl(y,a,0.362) for a in range(-100,101,20)],0.016,segs=5) for y in (-0.10,0.32)]+[sphere(0.028,segs=6,rings=5) | move(cl(-0.06+0.07*k,s*102,0.36)) for k in range(6) for s in (-1,1)]),
+ join([sphere(0.042,segs=6,rings=5) | move(0.245*cos(2*pi*k/18),-0.62-0.06*sin(2*pi*k/18),1.12+0.25*sin(2*pi*k/18)) for k in range(18)]),
+ revolve([(0,0.11),(0.035,0.11),(0.055,0.03),(0.075,0),(0,0)],segs=10) | move(0,-0.735,0.79)]) | smooth(55) | bind(p, ["head","neck","spine","chest","hips"]))
+dark_ = dark(join([sphere(0.055,segs=8,rings=6) | scale(0.7,0.7,1.7) | move(0,0.79,0.47),
+ sphere(0.088,segs=10,rings=8) | scale(1,0.55,0.80) | move(0,-1.185,1.165),
+ both(sphere(0.024,segs=8,rings=6,at=(0.112,-0.965,1.375))),
+ both(join([cyl(0.068,0.06,segs=8,z0=0) | move(0.15,y,0) for y in (-0.49,0.58)]))]) | smooth(55) | bind(p, ["tail2","head","hand_l","hand_r","foot_l","foot_r"]))

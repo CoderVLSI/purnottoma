@@ -1,0 +1,8 @@
+# A clay oil lamp on a post, unlit; the flame is added by the game at 2.55 m
+#include dh
+earth_ = earth(join([cyl(0.34,0.14,segs=12,z0=0), cyl(0.24,0.16,segs=12,z0=0.14)]))
+post_ = clay(revolve([(0,0.25),(0.15,0.25),(0.12,0.7),(0.095,1.4),(0.085,2.05),(0.17,2.22),(0,2.24)],segs=10))
+band_ = rust(join([cyl(0.155,0.30,segs=10,z0=0.42), cyl(0.112,0.14,segs=10,z0=1.45)]))
+rice_ = rice(join([flat([(-0.03,0),(0.03,0),(0,0.12)],0.008) | move(0,-0.117,0.80) | rot(0,0,a) for a in range(0,360,36)]+[flat([(-0.025,0),(0.025,0),(0,0.09)],0.008) | move(0,-0.093,1.66) | rot(0,0,a) for a in range(0,360,45)]))
+bowl_ = terra(join([revolve([(0,2.20),(0.10,2.20),(0.25,2.33),(0.30,2.46),(0.26,2.47),(0.19,2.37),(0,2.35)],segs=16), revolve([(0,0),(0.05,0),(0.07,0.05),(0.03,0.10),(0,0.17)],segs=6) | move(0,0,2.34)]+[sphere(1,segs=6,rings=4) | scale(0.045,0.09,0.035) | move(0,-0.30,2.45) | rot(0,0,a) for a in range(0,360,90)]))
+string_ = straw(join([torus(0.105,0.022,segs=10,rings=4,at=(0,0,2.02)), torus(0.105,0.022,segs=10,rings=4,at=(0,0,1.97))]+[cone(0.020,0.004,0.24,segs=4) | rot(180,0,0) | move(0.108*cos(a),0.108*sin(a),1.99) for a in [0.63*k for k in range(10)]]))

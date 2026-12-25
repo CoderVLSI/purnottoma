@@ -1,0 +1,12 @@
+# One length of the Long Table: 6 m along x, 1.1 m wide, 0.78 m high, a bench on each side; both ends run on into the next length
+#include dh
+def deck(m) = m | smooth(40) | mat("dh_plank",color=(0.50,0.32,0.18),roughness=0.85)
+wood_ = deck(join([box(6.0,0.355,0.075,z0=0.705) | move(0,-0.37+0.37*j,0) for j in range(3)]+[box(6.0,0.17,0.065,z0=0.385) | move(0,s*1.05+q,0) for s in (-1,1) for q in (-0.09,0.09)]+[box(0.10,1.0,0.09,z0=0.61) | move(x,0,0) for x in (-1.5,1.5)]))
+clay_ = clay(join([block(0.42,0.80,0.61,0,0.12,0.12) | move(x,0,0) for x in (-1.5,1.5)]+[block(0.34,0.32,0.385,0,0.08,0.1) | move(x,s*1.05,0) for x in (-2.25,-0.75,0.75,2.25) for s in (-1,1)]))
+cloth_ = rust(sheet(rows=[[(-3+0.75*i,y,0.790+0.004*sin(pi*i/2)) for i in range(9)] for y in (-0.21,0.21)],t=0.012))
+rice_ = rice(join([flat([(-2.925+0.3*i,-0.19),(-2.775+0.3*i,-0.19),(-2.85+0.3*i,-0.07)],0.004) | rot(-90,0,0) | scale(1,s,1) | move(0,0,0.803) for i in range(20) for s in (1,)]+[flat([(-2.925+0.3*i,0.19),(-2.85+0.3*i,0.07),(-2.775+0.3*i,0.19)],0.004) | rot(-90,0,0) | move(0,0,0.803) for i in range(20)]))
+def bowl(x,y,k=1) = revolve([(0,0),(0.06,0),(0.135,0.075),(0.12,0.075),(0,0.045)],segs=12) | scale(k) | move(x,y,0.782)
+_b = ((-2.35,-0.38),(-1.45,-0.40),(-0.35,-0.37),(0.75,-0.40),(1.7,-0.38),(2.55,-0.40),(-2.5,0.40),(-1.6,0.37),(-0.75,0.40),(0.3,0.38),(1.35,0.40),(2.3,0.37))
+bowl_ = terra(join([bowl(x,y) for (x,y) in _b]+[bowl(-1.0,0,1.7), bowl(1.9,0,1.7), pot(0.55,0.62,0.02,0.796)]))
+bread_ = straw(join([cyl(0.145,0.018,segs=10,z0=0.80+0.02*k) | rot(0,0,20*k) | move(x+0.012*k,y,0) for (x,y,n) in ((0.05,0.0,5),(-2.3,0.02,4)) for k in range(n)]+[cyl(0.13,0.02,segs=10,z0=0.782) | move(x+0.30,y,0) for (x,y) in [_b[k] for k in (0,3,6,9)]]))
+food_ = bloom(join([sphere(1,segs=9,rings=5) | scale(0.105,0.105,0.045) | move(x,y,0.838) for (x,y) in [_b[2*k] for k in range(6)]]+[icosphere(0.052,1) | move(x+0.10*cos(i*2.4)*sqrt(i/9),0.10*sin(i*2.4)*sqrt(i/9),0.93-0.004*i) for x in (-1.0,1.9) for i in range(9)]),(0.94,0.62,0.14))

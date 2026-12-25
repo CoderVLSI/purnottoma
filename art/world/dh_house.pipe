@@ -1,0 +1,13 @@
+# A clay house of Dhanyapura, 5 m wide: flat roof behind a horned parapet, a ladder, chillies drying; door toward -y
+#include dh
+earth_ = earth(join([block(5.7,5.3,0.30,0,0.6,0.02), block(1.7,0.6,0.16,0,0.12,0) | move(0,-2.85,0)]))
+wall_ = clay(join([block(5.0,4.6,3.1,0.28) - (pane(1.05,2.05,1.0) | move(0,-2.9,0.30)), parap(4.70,4.30,3.36,0.5,0.42)]))
+dado_ = rust(join([join([block(5.05,4.65,0.62,0.28,0.45,0.01) - (box(1.25,3,3) | move(0,-2.3,1)), block(0.3,1.5,0.32,0.28,0.12,0) | rot(0,0,90) | move(-1.6,-2.5,0)]),
+ join([pot(1.1,-2.15,-2.72,0),pot(0.8,-1.62,-2.85,0),pot(0.9,1.5,1.2,3.38),pot(0.65,1.0,1.45,3.38)])]))
+glow_ = warm(join([pane(1.0,2.0,0.05) | move(0,-1.98,0.30), pane(0.6,0.85,0.08) | move(-1.6,-2.28,1.55)]+[pane(0.6,0.85,0.08) | move(x,-2.46,1.55) | rot(0,0,a) for a in (90,-90) for x in (-0.95,0.95)]+[pane(0.6,0.85,0.08) | move(x,-2.27,1.55) | rot(0,0,180) for x in (-1.2,1.2)]))
+wood_ = wood(join([rim(1.12,2.12,0.075) | move(0,-2.29,0.30), rim(0.66,0.92,0.05) | move(-1.6,-2.29,1.53)]+[rim(0.66,0.92,0.05) | move(x,-2.47,1.53) | rot(0,0,a) for a in (90,-90) for x in (-0.95,0.95)]+[rim(0.66,0.92,0.05) | move(x,-2.28,1.53) | rot(0,0,180) for x in (-1.2,1.2)]
+ +[cyl(0.075,5.0,segs=6,axis=y) | move(-2.0+0.8*i,0,3.12) for i in range(6)]+[ladder(0.48,4.25,0.85,9) | move(1.85,-2.2,0)]))
+rice_ = rice(join([onw(join([stripe(-2.05,-0.78,0.66),stripe(0.78,2.05,0.66),teeth(-2.05,-0.78,0.76,0.16,6),teeth(0.78,2.05,0.76,0.16,6),dots(-2.0,2.0,2.62,17),ear(1.35) | move(-0.88,0,1.10),ear(1.35) | move(1.05,0,1.10)]),4.6,3.1,0.28)]
+ +[onw(join([stripe(-1.8,1.8,0.66),teeth(-1.8,1.8,0.76,0.16,14),ear(1.35) | move(0,0,1.10),dots(-1.8,1.8,2.62,14)]),5.0,3.1,0.28,0.046) | rot(0,0,a) for a in (90,-90)]+[onw(join([stripe(-2.0,2.0,0.66),teeth(-2.0,2.0,0.76,0.16,16),sunny(0.42,12) | move(0,0,1.75)]),4.6,3.1,0.28) | rot(0,0,180)]))
+red_ = chilli(join([chain(x,-2.42,2.86,8) for x in (-2.05,-1.18,0.86)]+[cone(0.045,0.006,0.24,segs=4) | rot(90,0,137*i) | move(-0.7+1.25*sqrt(i/46)*cos(2.4*i),-0.5+0.85*sqrt(i/46)*sin(2.4*i),3.50+0.03*(i%3)) for i in range(46)]))
+straw_ = straw(join([cyl(1.4,0.05,segs=18,z0=3.40) | scale(1,0.72,1) | move(-0.7,-0.35,0), sheet(rows=[[(-0.95+0.38*i,-2.24-0.62*v,2.72-0.30*v*v-0.05*(i%2)*v) for i in range(6)] for v in (0,0.5,1)],t=0.09)]))

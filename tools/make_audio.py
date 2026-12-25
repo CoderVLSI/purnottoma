@@ -431,7 +431,7 @@ def master(x, target, loop, ceil=0.72):
 # ------------------------------------------------------------------ arranging helpers
 CH = {"I": "S G P", "II": "R M D", "iii": "G P N", "IV": "m D S'", "V": "P N R'", "vi": "D, S G",
       "i": "S g P", "iv": "m d S'", "bIII": "g P n", "v": "P n R'", "bVI": "d, S g", "bVII": "n, R m",
-      "S5": "S P S'", "bII": "r m d", "IVm": "m d S'"}
+      "S5": "S P S'", "bII": "r m d", "IVm": "m d S'", "Vs": "P S' R'"}
 
 class Song:
     def __init__(self, name, sa, bpm, bars, per, loop=True, scale="SRGMPDN", tail=0, rt=3.0):
@@ -476,6 +476,15 @@ class Song:
                 r = pitch(CH[c].split()[0]) * self.sa
                 while r > self.sa * .75: r /= 2
                 self.m.pads("low", r, t - .03, d, bass, att=.12, rel=.35, voices=3, det=5)
+
+    def sing(self, bar, notes, bus="aah", n=4, oct=1, gain=.1, late=.02, **k):
+        """A few people singing one tune together: each a little late, a little off, in his own place."""
+        k = {"glide": .10, "vib": 16, "attack": .10, "dip": .3, **k}
+        for i in range(n):
+            f = self.sa * 2.0 ** (oct + self.rng.normal(0, 5) / 1200)
+            d, pan = abs(self.rng.normal(0, late)), (2 * i / (n - 1) - 1) * .75 if n > 1 else 0
+            for t0, f0, a in self.v.line(parse(notes), f, self.beat, [s + np.log2(f) for s in self.scale], **k):
+                self.m.add(bus, self.v.bowed(f0, a, 2), self.at(bar) + t0 + d, gain / n ** .5, pan)
 
     def arp(self, bar, names, pat, step=.5, inst="santoor", gain=.12, oct=1, swing=0.0):
         """Broken chords; pat indexes chord tones, going up an octave every three."""
@@ -700,6 +709,116 @@ def festival():
     s.gliss(23, 2, "S' n D P M G R S", .9, "santoor", .09)
     return s.done(-17.0)
 
+def fields():           # Dhanyapura by day: raga Durga, two slow steps to the bar, one calls and the others answer
+    s = Song("fields", 164.81, 228, 56, 6, scale="SRmPD", rt=2.2)
+    A = """P:2 m:1 P:2 D:1 | ^S':3 D:3 | P:2 D:1 P:2 m:1 | R:5 -:1 | m:2 P:1 D:2 P:1 | ^S':3 R':3 | D:2 P:1 m:2 R:1 | S:5 -:1"""
+    B = """^S':3 S':2 R':1 | D:2 S':1 D:3 | m:2 P:1 D:2 m:1 | P:5 -:1 | R':2 R':1 S':2 D:1 | ^S':3 P:3 | D:2 P:1 m:2 R:1 | S:5 -:1"""
+    C = """D,:2 S:1 S:2 R:1 | m:2 P:1 D:3 | P:2 m:1 R:2 m:1 | R:5 -:1 | D,:2 S:1 S:2 R:1 | m:2 P:1 D:3 | S':2 D:1 P:2 m:1 | P:5 -:1"""
+    low_a = "S:2 R:1 S:2 S:1 | P,:5 -:1", "m:2 R:1 S:2 D,:1 | P,:5 -:1"      # a second voice under the answers
+    low_b = "D,:2 S:1 m:2 S:1 | R:5 -:1", low_a[1]
+    ca, cb, cc = "I IV I V IV Vs IV I", "I vi IV V Vs I IV I", "vi IV V V vi IV I V"
+    al = " ".join(["I I IV I", ca, ca, cb, cc, ca, cb, "IV I IV I"])
+    part = lambda x, i: "|".join(x.split("|")[i:i + 2])
+    def round_of(bar, x, low, crowd, second=False):
+        for i in (0, 4):
+            s.melody(bar + i, part(x, i), "flute", 1, .29, glide=.07, attack=.05)
+            s.sing(bar + i + 2, part(x, i + 2), "aah", crowd, 1, .36)
+            s.melody(bar + i + 2, part(x, i + 2), "lead", 1, .13, .2)
+            if second:
+                s.sing(bar + i + 2, low[i // 4], "ooh", 3, 1, .22)
+    s.drone("P, S S S,", 3, .065)
+    s.chords(0, al, "strings", .016, att=.35, rel=.6, bass=.035)
+    s.arp(0, al, (0, 3, 2, 1, 3, 2), step=1, inst="sitar", gain=.06, oct=0)
+    for b, c in enumerate(al.split()):                  # the feet of the ox: root, then fifth
+        r = pitch(CH[c].split()[0]) * s.sa
+        while r > s.sa * .8: r /= 2
+        for q, f in ((0, r), (3, r * 1.5 if c != "Vs" else r * 2)):
+            s.m.add("pluck", s.v.harp(f), s.at(b, q) + s.hum(), .13 if q == 0 else .09, -.1)
+    round_of(4, A, low_a, 3)
+    round_of(12, A, low_a, 5, True)
+    round_of(20, B, low_b, 5, True)
+    for i in (0, 4):                                    # the men at the plough begin, the flute replies
+        s.sing(28 + i, part(C, i), "low", 3, 1, .27)
+        s.sing(28 + i, part(C, i), "ooh", 3, 1, .27)
+        s.melody(30 + i, part(C, i + 2), "flute", 1, .27, glide=.08, attack=.05)
+    round_of(36, A, low_a, 5, True)
+    round_of(44, B, low_b, 6, True)
+    s.melody(44, B, "flute", 1, .12, -.3, glide=.07, attack=.05)
+    s.sing(52, "D:2 P:1 m:2 R:1 | S:5 -:1", "ooh", 4, 1, .24)
+    s.melody(54, "D:2 P:1 m:2 R:1 | S:5 -:1", "flute", 1, .20, .2, glide=.08)
+    s.gliss(3, 3, "S R m P D S'", .8, "santoor", .06)
+    s.gliss(35, 3, "S R m P D S'", .8, "santoor", .06)
+    s.beats(0, 56, "D . . d . .", step=1, gain=.12)
+    s.beats(4, 24, "dha . na ge . na | dha . na dhin na ke", step=1, gain=.15)
+    s.beats(36, 18, "dha . na ge . na | dha . na dhin na ke", step=1, gain=.16)
+    s.beats(12, 40, ". . r . . s", step=1, gain=.09)
+    for b in range(0, 56):                              # the bell at the ox's neck, not quite in time
+        for q in (0, 3):
+            if (b * 2 + q // 3) % 5 != 3:
+                s.m.add("bell", s.v.bell(s.sa * (4.5 if q else 4), 1.1), s.at(b, q) + .05 + abs(s.hum(.02)), .022, .55)
+    return s.done()
+
+def table():            # the Long Table at night: raga Desh in seven slow beats; every few bars more people sit down
+    s = Song("table", 116.54, 94, 20, 7, scale="SRGmPDnN", rt=3.8)
+    A = """G:2 R:1 G:1 m:1 P:2 | D:2 m:1 P:2 G:2 | R:1 m:1 P:1 n:1 D:1 P:2 | D:1 m:1 G:1 ^R:3 -:1"""
+    A2 = """G:2 R:1 G:1 m:1 P:2 | ^S':2 n:1 D:2 m:2 | P:1 D:1 m:1 G:2 R:2 | R:1 G:1 N,:1 S:3 -:1"""
+    B = """m:1 P:1 N:1 ^S':4 | R':2 S':1 n:1 D:1 P:2 | m:1 P:1 D:1 ^S':2 D:2 | P:2 m:1 G:1 m:1 R:2"""
+    lowA2 = "S:2 N,:1 S:1 R:1 G:2 | G:2 P:1 m:2 S:2 | G:1 m:1 R:1 S:2 N,:2 | N,:1 S:1 P,:1 G,:3 -:1"
+    lowB = "D,:1 S:1 R:1 G:4 | P:2 m:1 R:1 m:1 R:2 | S:1 R:1 m:1 D:2 m:2 | G:2 R:1 S:1 R:1 N,:2"
+    ca, ca2 = "I:7 IV:3 I:4 v:7 IV:3 V:4", "I:7 vi:3 IV:4 I:5 V:2 V:3 I:4"
+    cb = "IV:3 vi:4 v:7 IV:7 I:5 V:2"
+    al = " ".join(["I:7 IV:3 I:4", ca, ca2, cb, ca2, "IV:3 I:4 I:7"])
+    spans, p = [], 0.0
+    for w in al.split():
+        c, d = w.split(":"); spans.append((p, float(d), c)); p += float(d)
+    def seat(bus, first, last, gain, oct=1, **k):       # a group of voices or strings between two bars
+        for q, d, c in spans:
+            if first * 7 <= q < last * 7:
+                for n in CH[c].split():
+                    s.m.pads(bus, pitch(n) * s.sa * 2.0 ** oct, s.at(0, q) - .06, d * s.beat, gain, **k)
+    s.drone("P, S S S,", 1.75, .11)
+    seat("ooh", 0, 20, .030, att=.9, rel=1.2)
+    seat("strings", 6, 20, .013, att=.8, rel=1.1)
+    seat("aah", 10, 18, .026, att=.5, rel=1.0)
+    for q, d, c in spans:
+        r = pitch(CH[c].split()[0]) * s.sa
+        while r > s.sa * .95: r /= 2
+        for f, g in ((r, .040), (r * 2, .022)):
+            s.m.pads("low", f, s.at(0, q) - .03, d * s.beat, g, att=.2, rel=.5, voices=3, det=5)
+        ns = [pitch(n) for n in CH[c].split()]
+        full = 10 <= q / 7 < 18
+        for j in range(int(d * 2)):                     # harp all through; santoor joins when the table is full
+            k = (0, 2, 3, 4, 5, 4, 3, 2)[j % 8]
+            f, t = ns[k % 3] * 2.0 ** (k // 3) * s.sa, s.at(0, q + j / 2) + s.hum()
+            s.m.add("pluck", s.v.harp(f * 2), t, (.15 if j % 2 == 0 else .10) * s.rng.uniform(.85, 1.1), .5 * np.sin(j * 1.7))
+            if full and j % 2 == 0:
+                s.m.add("pluck", s.v.santoor(f * 4), t, .035, -.5 * np.sin(j * 1.7))
+    k = dict(glide=.13, attack=.10, vib=14)
+    s.melody(2, A, "flute", 1, .28, **k)                # one, alone
+    s.melody(6, A2, "flute", 1, .26, **k)
+    s.sing(6, A2, "ooh", 2, 1, .12, **k)                # two more
+    s.melody(10, B, "lead", 1, .12)
+    s.melody(10, B, "flute", 1, .20, .2, **k)
+    s.sing(10, B, "aah", 4, 1, .24, .03, **k)           # a family
+    s.sing(10, lowB, "ooh", 3, 1, .16, .03, **k)
+    s.sing(14, A2, "aah", 8, 1, .44, .03, **k)          # the whole street
+    s.sing(14, A2, "ooh", 4, 0, .17, .03, **k)
+    s.sing(14, lowA2, "ooh", 5, 1, .20, .03, **k)
+    s.melody(14, A2, "lead", 1, .13)
+    s.melody(14, A2, "flute", 2, .11, .25, **k)
+    s.melody(18, "D:1 m:1 R:1 S:3 -:1", "flute", 1, .20, **k)
+    rup = "tin . tin . na . dhin . na . dhin . na ."
+    s.beats(6, 4, "D . . . . . d . . . d . . .", gain=.07)
+    s.beats(10, 4, rup, gain=.12)
+    s.beats(14, 4, "tin . tin . na ke dhin . na . dhin . na na", gain=.15)
+    s.beats(14, 4, "D . . . . . D . . . d . . .", gain=.10)
+    s.beats(10, 8, "s . . . s . c . s . c . s .", gain=.08)
+    s.gliss(9, 5, "S R m P N S'", 1.1, "harp", .09)
+    s.gliss(13, 5, "P, S R m P N S' R'", 1.2, "santoor", .05)
+    for b, q, n in ((0, 0, "S'"), (0, 5, "P"), (1, 3, "G'"), (4, 5, "P"), (6, 0, "S'"), (9, 3, "S'"), (12, 5, "D"), (14, 0, "S'"), (17, 3, "G'"), (19, 0, "S'"), (19, 5, "P")):
+        s.bell(b, q, n, .045, 1, (-.6, .5, .1)[(b + q) % 3], 6)
+    return s.done()
+
 def svarga():
     s = Song("svarga", 164.81, 96, 28, 4, scale="SRGPN", rt=3.6)
     A = "S:1 R:.5 G:.5 ^P:2 | N:1 P:1 G:2 | R:.5 G:.5 P:1 N:1 S':1 | ^R':3 -:1 | R':.5 S':.5 N:1 P:2 | G:1 P:1 R:2 | G:.5 R:.5 N,:1 R:1 G:1 | S:3 -:1"
@@ -855,7 +974,7 @@ def ending():
     s.m.add("big", s.v.dhol(50, 2.0), s.at(17), .25)
     return s.done(-17.5)
 
-MUSIC = dict(title=title, vaikuntha=vaikuntha, earth=earth, svarga=svarga, kingdom=kingdom, festival=festival, river=river, boats=boats, battle=battle, boss=boss,
+MUSIC = dict(title=title, vaikuntha=vaikuntha, earth=earth, svarga=svarga, kingdom=kingdom, festival=festival, river=river, boats=boats, fields=fields, table=table, battle=battle, boss=boss,
              awakening=awakening, ending=ending)
 ONCE = {"awakening", "ending"}
 
@@ -1220,6 +1339,33 @@ def amb_wind(m, v):
         for c in (0, 1):
             n1, n2 = (filt(m.rng.standard_normal(m.N).astype(F), lp(90, 2)) for _ in range(2))
             m.b["drum"][c] += (.9 / (1 + k * .5) * g * (n1 * np.cos(ph) - n2 * np.sin(ph))).astype(F)
+
+@amb(-27)
+def amb_fields(m, v):   # wind going over ripe wheat, larks high up, crickets far off
+    r, x = m.rng, np.arange(m.N) / m.N * TAU
+    gust = lambda p: .55 + .22 * np.sin(2 * x + p) + .11 * np.sin(5 * x + 2 * p + 1) + .06 * np.sin(11 * x + p)
+    loop_noise(m, bp(70, 380, 1), (gust(0), gust(.5)), gain=.035)
+    loop_noise(m, bp(1100, 4200, 1), (gust(.2) ** 1.6, gust(.9) ** 1.6), gain=.055)
+    flick = (np.maximum(0, filt(r.standard_normal(m.N).astype(F), lp(14, 2)) * 40) ** 2).astype(F)
+    loop_noise(m, bp(2800, 7000, 1), (flick / flick.max() * gust(.3), np.roll(flick, 9000) / flick.max() * gust(1)), gain=.09)   # ears ticking
+    for t0, pan, g, base in ((1.2, -.7, 1, 2900), (6.9, .6, .6, 3400), (12.3, .2, .45, 3100), (16.1, -.5, .8, 2800)):
+        t, motif = t0, None                             # a lark: quick notes, each figure said several times
+        for _ in range(int(r.integers(5, 9))):
+            if motif is None or r.uniform() < .45:
+                motif = [(r.uniform(.8, 1.35), r.uniform(.8, 1.25), r.uniform(.035, .09)) for _ in range(int(r.integers(2, 5)))]
+            for a, z, d in motif:
+                y = tt(d)
+                f = base * (a + (z - a) * y / d)
+                m.add("flute", (np.sin(TAU * np.cumsum(f) / SR) * np.sin(np.pi * y / d) ** 1.5).astype(F), t, .035 * g * r.uniform(.6, 1), pan)
+                t += d + r.uniform(.01, .035)
+            t += r.uniform(.03, .12)
+    for f, pan, every, g in ((4150, -.8, .62, 1), (4480, .85, .74, .8), (3900, .3, .97, .5)):
+        n = int(m.N / SR / every)
+        for i in range(n):                              # three chirps, rest
+            if np.sin(3 * TAU * i / n + pan) < -.75: continue
+            for j in range(3):
+                y = tt(.032)
+                m.add("flute", (np.sin(TAU * f * y) * np.sin(np.pi * y / .032) ** 2).astype(F), i * m.N / SR / n + j * .048 + r.uniform(0, .02), .016 * g, pan)
 
 # ------------------------------------------------------------------ files
 def encode(x, path, q=4.0, limit_bytes=1_200_000):

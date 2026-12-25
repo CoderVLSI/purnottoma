@@ -24,8 +24,8 @@ var cleared: int:               ## places at peace
 var legends: Array = []         ## why each form came, one for each battle
 var arms := {}                  ## the weapon of each form, by its id
 var mortals: Array = []         ## he as a mortal, and as the form of all forms: only in the battles that call for them
-var towns: Array = []           ## the kingdoms that can be walked: the forest (places, people, words) and the river
-var deeds: Array = [{}, {}]     ## what was done in each of them
+var towns: Array = []           ## the kingdoms that can be walked: the forest (places, people, words), the river, the fields
+var deeds: Array = [{}, {}, {}]     ## what was done in each of them
 var town := 0                   ## the kingdom he is in, or was in last
 var kingdom_data: Dictionary:
 	get:
@@ -35,7 +35,7 @@ var kingdom: Dictionary:
 		return deeds[town]
 	set(v):
 		deeds[town] = v
-const TOWN_KEYS := ["kingdom", "river"]      ## their names in the save file and in the menus
+const TOWN_KEYS := ["kingdom", "river", "fields"]      ## their names in the save file and in the menus
 var veil := false               ## it was told why people see only a traveller
 var beheld := false             ## the form of all forms was seen
 var seen_opening := false
@@ -62,8 +62,8 @@ func _ready() -> void:
 	teachings = _json("res://data/story.json").teachings
 	lives = _json("res://data/story.json").lives
 	legends = _json("res://data/legends.json")
-	towns = [_json("res://data/kingdom.json"), _json("res://data/river.json")]
-	deeds = [_new_kingdom(0), _new_kingdom(1)]
+	towns = [_json("res://data/kingdom.json"), _json("res://data/river.json"), _json("res://data/fields.json")]
+	deeds = [_new_kingdom(0), _new_kingdom(1), _new_kingdom(2)]
 	var a: Dictionary = _json("res://data/arms.json")
 	arms = a.arms
 	mortals = a.mortals
@@ -189,7 +189,7 @@ func save_game() -> void:
 		return
 	var f := FileAccess.open(SAVE, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"unlocked": unlocked, "freed": freed, "heard": heard, "battles": battles, "beheld": beheld, "veil": veil, "kingdom": deeds[0], "river": deeds[1], "opening": seen_opening, "sens": sensitivity}))
+		f.store_string(JSON.stringify({"unlocked": unlocked, "freed": freed, "heard": heard, "battles": battles, "beheld": beheld, "veil": veil, "kingdom": deeds[0], "river": deeds[1], "fields": deeds[2], "opening": seen_opening, "sens": sensitivity}))
 
 func load_game() -> void:
 	if not FileAccess.file_exists(SAVE):
@@ -245,7 +245,7 @@ func reset() -> void:
 	beheld = false
 	veil = false
 	town = 0
-	deeds = [_new_kingdom(0), _new_kingdom(1)]
+	deeds = [_new_kingdom(0), _new_kingdom(1), _new_kingdom(2)]
 	seen_opening = false
 	form_id = ""
 	weapon_index = 0

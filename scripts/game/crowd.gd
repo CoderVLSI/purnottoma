@@ -5,7 +5,7 @@ extends Node3D
 
 enum {IDLE, WALK, BLESS, CHEER, SIT, TALK}
 
-const KINDS := ["amma", "meera", "raghu", "devan", "kanu", "bhanu", "charu", "vira", "lata", "gopal", "mini", "vriddha", "dhola", "nabin", "ruma", "dara"]
+const KINDS := ["amma", "meera", "raghu", "devan", "kanu", "bhanu", "charu", "vira", "lata", "gopal", "mini", "vriddha", "dhola", "nabin", "ruma", "dara", "bela", "moti", "hariya"]
 const SMALL := {"kanu": 0.66, "mini": 0.62}
 
 class Folk:

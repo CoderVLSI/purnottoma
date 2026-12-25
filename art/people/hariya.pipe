@@ -1,0 +1,22 @@
+# Hariya, a young farmer: lean and quick, a striped turban, a wheat stalk behind the ear, indigo cloth faded by the sun.
+skin_c = "#734830"
+cloth_c = "#e8dcbc"
+sash_c = "#a8441f"
+hair_c = "#17100e"
+lip_c = "#7c4034"
+eye_c = "#2e1d10"
+crown_n = 0
+hair_len = 0
+bulk = 0.98
+#--- parts
+hair = join(sphere(0.112,segs=24,rings=16) | scale(0.89,0.97,1.02) | move(0,0.015,1.746) | cut(box(0.4,0.2,0.26,at=(0,-0.148,1.655))), both(tube([(0.093,-0.012,1.775),(0.092,-0.024,1.728)],[0.004,0.004],segs=7))) | hd() | mat("hair", color=hair_c, roughness=0.6)
+moustache = both(tube([(0.003,-0.113,1.696),(0.022,-0.110,1.695),(0.044,-0.098,1.689)],[0.004,0.0052,0.0015],segs=7)) | hd() | mat("hair", color=hair_c, roughness=0.6)
+_br5 = [0.096,0.106,0.106,0.096,0.078]
+def band(k) = torus(_br5[k],0.0230,segs=32,rings=8) | scale(0.94,1.02,1.0) | rot(8-3.0*k,-10+3*k,0) | move(0,0.016+0.002*k,1.808+0.0200*k)
+turban = join([band(k) for k in (0,2,4)]+[sphere(0.078,segs=20,rings=12) | scale(1,1.05,0.75) | move(0,0.024,1.868)]) | hd() | cloth("#a8441f")
+stripes = join([band(k) for k in (1,3)]) | hd() | cloth("#ead9ae")
+tail = sheet(rows=[[(-0.050-0.014*v+u*0.026,0.128+0.018*sin(v*2.6)-0.008*u*u,1.825-0.24*v) for u in (-1,-0.5,0,0.5,1)] for v in [i/6 for i in range(7)]], t=0.009) | hd() | cloth("#a8441f")
+stalk = join([tube([(0.100,0.052,1.712),(0.106,0.020,1.745),(0.124,-0.030,1.785),(0.142,-0.068,1.822)],0.0036,segs=6)]+[sphere(0.0110,segs=8,rings=6) | scale(0.80,0.80,1.45) | rot(24,14,0) | move(0.143+0.0040*i+0.0070*(1-2*(i%2)),-0.069-0.0055*i,1.824+0.0105*i) for i in range(9)]+[tube([(0.176,-0.114,1.910),(0.186+0.014*k,-0.132,1.965-0.006*abs(k))],[0.0019,0.0007],segs=4) for k in (-1,0,1)]) | hd() | mat("wheat", color="#dba93f", roughness=0.8)
+kurta = join(loft([ring(0.80,0.232,0.160,0,32), ring(0.96,0.224,0.150,0,32), ring(1.035,0.158,0.118,0,32), ring(1.14,0.158,0.118,0,32), ring(1.30,0.196,0.140,-0.004,32), ring(1.41,0.192,0.134,0,32), ring(1.475,0.134,0.100,0.007,32)]), both(tube([(0.045,0.003,1.465),(0.10,0,1.430),(0.19,0,1.443),(0.265,0.002,1.405)],[0.028,0.073,0.081,0.072],segs=14))) | bind(p, ["hips","spine","chest","arm_l","arm_r","thigh_l","thigh_r"]) | cloth("#3f5270")
+sash = sheet(rows=[[(x*(0.050+0.028*v),-0.152-0.024*v-0.008*cos(x*9.4),1.02-0.62*v) for x in (-1,-0.66,-0.33,0,0.33,0.66,1)] for v in [i/12 for i in range(13)]], t=0.010) | bind(p, ["hips","thigh_l","thigh_r"]) | cloth(sash_c)
+girdle = join(torus(0.164,0.018,segs=34,rings=8) | scale(1,0.75,1.4) | move(0,0,1.035), sphere(0.026,segs=12,rings=8,at=(0.050,-0.122,1.035))) | bind(p, "hips") | cloth("#a8441f")

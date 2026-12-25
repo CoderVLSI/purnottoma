@@ -1,0 +1,32 @@
+# Unmesha, the Gleaner, sage of Dhanyapura: blind and very old, white hair in a knot, a mended undyed cloth, a bag of gleaned grain, a thin stick.
+skin_c = "#7d543a"
+cloth_c = "#cfc1a2"
+sash_c = "#b9a884"
+hair_c = "#efebe4"
+lip_c = "#6e4536"
+eye_c = "#7d543a"
+crown_n = 0
+hair_len = 0
+bulk = 0.78
+staff = 1
+grip = ["hand_l",(0.40,-0.19,0.80 if clip=="sorrow" else 1.14),(1,0.6,-0.4)]
+extra_pose = [("spine",3),("chest",4),("head",-8)]
+#--- parts
+# closed eyes: smooth lids over the eyeballs, a fine line of lashes below
+eyes = both(sphere(0.0200,segs=20,rings=14) | scale(1.25,0.55,0.80) | rot(0,-8,0) | move(0.037,-0.0915,1.733)) | hd() | mat("skin", color=skin_c, roughness=0.5)
+iris = both(tube([(0.0145,-0.0995,1.7290),(0.025,-0.1025,1.7235),(0.038,-0.1020,1.7215),(0.051,-0.0955,1.7235),(0.0605,-0.0850,1.7290)],[0.0010,0.0021,0.0025,0.0021,0.0010],segs=7)) | hd() | mat("lash", color="#3a251a", roughness=0.7)
+pupils = both(tube([(0.018,-0.1005,1.7440),(0.036,-0.1000,1.7500),(0.058,-0.0850,1.7430)],[0.0008,0.0016,0.0008],segs=6)) | hd() | mat("lash", color="#5a3a28", roughness=0.7)
+lids = both(tube([(0.016,-0.104,1.765),(0.036,-0.103,1.774),(0.064,-0.084,1.758)],[0.0045,0.0065,0.0025],segs=7)) | hd() | mat("hair", color=hair_c, roughness=0.7)
+sash = sheet(rows=[[(x*(0.055+0.025*v),-0.078-0.024*v-0.007*cos(x*9.4),0.99-0.60*v) for x in (-1,-0.66,-0.33,0,0.33,0.66,1)] for v in [i/12 for i in range(13)]], t=0.010) | bind(p, ["hips","sash","sash2"]) | cloth(sash_c)
+hair = join(sphere(0.113,segs=28,rings=18) | scale(0.88,0.97,1.05) | move(0,0.018,1.748) | cut(box(0.4,0.2,0.26,at=(0,-0.142,1.655))), both(tube([(0.093,-0.010,1.765),(0.093,-0.020,1.725),(0.088,-0.030,1.685)],[0.003,0.011,0.010],segs=8)), torus(0.034,0.017,segs=20,rings=8,at=(0,0.040,1.868)), sphere(0.045,segs=18,rings=12) | scale(1,1,0.92) | move(0,0.042,1.902), torus(0.030,0.014,segs=18,rings=7) | rot(18,24,0) | move(0,0.040,1.915)) | hd() | mat("hair", color=hair_c, roughness=0.65)
+tie = torus(0.041,0.007,segs=18,rings=6,at=(0,0.040,1.872)) | hd() | cloth("#b9a884")
+beard = join(sphere(0.062,segs=20,rings=14) | scale(1.08,0.80,0.86) | move(0,-0.052,1.632), tube([(0,-0.078,1.640),(0,-0.098,1.590),(0,-0.104,1.545),(0,-0.100,1.515)],[0.052,0.046,0.028,0.006],segs=14), both(tube(spline([(0.090,-0.018,1.715),(0.084,-0.040,1.675),(0.056,-0.070,1.640)],3),[0.004,0.011,0.016,0.019,0.021,0.023,0.024],segs=9)), both(tube(spline([(0.003,-0.114,1.695),(0.030,-0.109,1.688),(0.054,-0.090,1.660)],3),[0.008,0.010,0.011,0.011,0.010,0.008,0.004],segs=8))) | hd() | mat("hair", color=hair_c, roughness=0.7)
+wrap = loft([ring(0.60,0.200,0.124,0), ring(0.76,0.198,0.120,0), ring(0.92,0.190,0.114,0), ring(1.01,0.150,0.106,0.002), ring(1.18,0.138,0.104,0.000), ring(1.32,0.154,0.110,0.002), ring(1.41,0.152,0.098,0.006)]) | bind(p, ["hips","spine","chest","thigh_l","thigh_r"]) | cloth("#cfc1a2")
+_c = spline([(-0.155,0.0,1.02),(-0.10,-0.108,1.14),(0.00,-0.128,1.28),(0.090,-0.100,1.42),(0.115,0.0,1.485),(0.105,0.115,1.38),(0.06,0.135,1.16),(0.05,0.140,0.86)],4)
+mantle = sheet(rows=[[(q[0]+v*0.060,q[1]+0.010*abs(v),q[2]-v*0.048+0.006*sin(3*k)*abs(v)) for v in (-1,-0.5,0,0.5,1)] for k,q in zip(range(len(_c)),_c)], t=0.011) | bind(p, ["hips","spine","chest"]) | cloth("#ddd0b2")
+patches = join(box(0.060,0.010,0.055) | rot(0,18,0) | move(-0.058,-0.108,1.09), box(0.050,0.010,0.050) | rot(0,-12,0) | move(0.066,-0.107,1.000)) | bind(p, ["hips","spine"]) | cloth("#a88a5e")
+bag = join(sphere(0.074,segs=16,rings=12) | scale(0.80,0.95,1.05) | move(-0.205,-0.015,0.90), cone(0.030,0.044,0.050,segs=12) | move(-0.200,-0.012,0.985), torus(0.032,0.008,segs=14,rings=6,at=(-0.200,-0.012,0.965))) | bind(p, "hips") | cloth("#9a7a4e")
+strap = tube(spline([(-0.190,-0.045,0.99),(-0.120,-0.125,1.12),(0.02,-0.144,1.28),(0.110,-0.100,1.44),(0.135,0.0,1.500),(0.095,0.125,1.38),(-0.06,0.135,1.16),(-0.185,0.03,0.99)],4),0.0065,segs=6) | bind(p, ["hips","spine","chest"]) | mat("rope", color="#8a6c42", roughness=1)
+_e = [(-0.215,-0.030,8),(-0.190,-0.010,-4),(-0.205,0.012,16)]
+ears = join([tube([(0,0,0),(0,0,0.075)],0.0035,segs=5) | rot(0,-e[2],0) | move(e[0],e[1],0.99) for e in _e]+[sphere(0.0095,segs=7,rings=5) | scale(0.8,0.8,1.5) | move(0.0085*(1-2*(i%2)),0,0.070+0.011*i) | rot(0,-e[2],0) | move(e[0],e[1],0.99) for e in _e for i in range(6)]) | bind(p, "hips") | mat("wheat", color="#d9ab48", roughness=0.8)
+stick = tube([(0.415,-0.255,0.02),(0.420,-0.260,0.70),(0.414,-0.257,1.20),(0.424,-0.262,1.72)],[0.009,0.0105,0.011,0.009],segs=8) | bind(p, "hips") | mat("wood", color="#8a6844", roughness=0.8)
