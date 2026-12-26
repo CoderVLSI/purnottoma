@@ -10,7 +10,7 @@ const KINDS := ["amma", "meera", "raghu", "devan", "kanu", "bhanu", "charu", "vi
 	"dv_m", "dv_f", "gn_m", "gn_f", "wt_m", "wt_f", "kshana", "nimila",
 	"tr_m", "tr_f", "po_m", "po_f", "hd_m", "hd_f", "guddu", "nihshabda",
 	"ms_m", "ms_f", "mg_m", "mg_f", "kt_m", "kt_f", "patra", "setuka"]
-const SMALL := {"kanu": 0.66, "mini": 0.62, "kshana": 0.64, "guddu": 0.64, "chhoti": 0.68, "patra": 0.66}
+const SMALL := {"kanu": 0.66, "mini": 0.62, "kshana": 0.64, "guddu": 0.64, "chhoti": 0.68, "patra": 0.66, "dhruvi": 0.66, "vayuna": 1.08}
 
 class Folk:
 	var kind: String

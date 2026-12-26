@@ -128,6 +128,7 @@ static func scatter(root: Node3D, id: String, places: Array[Transform3D], shadow
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
 		mi.material_override = m.material_override
+		mi.set_meta("of", [id, places, rel])
 		if not shadow:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(mi)

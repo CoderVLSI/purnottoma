@@ -127,7 +127,8 @@ for z in range(96, -105, -8):
 needle += [[*P(-114, -26, 6)], [-10, -6, -138], [6, -14, -139], [*P(-122, 2, -15)]]
 needle += [P(z, 0, -15) for z in range(-108, 109, 12)] + [P(120, 6, -13), P(131, 18, -4), P(126, 32, 10), P(110, 33, 18)]
 high = [[round(62 * math.sin(a), 2), round(40 + 6 * math.sin(2*a), 2), round(128 * math.cos(a), 2)] for a in (math.tau * i / 20 for i in range(20))]
-WINDS = [{"name": "The Long Way", "need": 1, "points": loop(long_way), "color": "#9fe6d8"}, {"name": "The Needle", "need": 1, "points": loop(needle), "color": "#ffc0a8"}, {"name": "The High Road", "need": 2, "points": loop(high), "color": "#b8c8ff"}]
+TRIES = [[(t, q) for t in (1, 4, 30) for q in (1, 2)]] * 2
+WINDS = [{"name": "The Long Way", "need": 1, "points": loop(long_way), "color": "#35b8a4", "tries": TRIES[0]}, {"name": "The Needle", "need": 1, "points": loop(needle), "color": "#f0784f", "tries": TRIES[1]}, {"name": "The High Road", "need": 2, "points": loop(high), "color": "#6f86ee", "tries": [(30, 1)]}]
 PIERS = [z for z in (112, 72, 40, -40, -112)]
 LANDINGS = [[*out(i, -1.4), 0, PLAT[i][4]] for i in TOWERS] + [[*P(83, -2.6), 1, "the House of Letters"], [*P(12.5, 7.4), 1, "the Great Hearth"], [*P(-66, 0.2), 1, "the northern plaza"], [*P(-116, 0), 1, "the unfinished end"]]
 
@@ -189,9 +190,10 @@ def near_z(x, z):                                       # along(), quickly
     s = z
     for _ in range(5): b = bend(s); s += ((x - mid(s)) * b + z - s) / (1 + b * b)
     b = bend(s); return s, ((x - mid(s)) - (z - s) * b) / math.hypot(1, b)
-for w in WINDS:
-    pts = [list(p) for p in w["points"]]; n = len(pts)
-    for turn in range(260):
+LEAVE = [[t[0] + math.sin(t[2]) * 7.8, 18.5, t[1] + math.cos(t[2]) * 7.8] for t in TOWERS_AT]      # where a kite comes from its tower
+def tamed(w, turns, seed):
+    rng = random.Random(seed); pts = [list(p) for p in w["points"]]; n = len(pts); left = 1
+    for turn in range(turns):
         move = [[0, 0, 0] for _ in pts]; left = 0
         for i in range(n):
             a, b, c, d = pts[i-1], pts[i], pts[(i+1) % n], pts[(i+2) % n]
@@ -207,7 +209,33 @@ for w in WINDS:
         if not left: break
         for p, m in zip(pts, move):
             for j in range(3): p[j] += m[j]
-    w["points"] = loop(pts); print(w["name"], "free after %d turns" % turn if not left else "STILL %d TOUCH" % left)
+    if left or w["name"] != "The High Road":            # what the pushing did not solve is found by trying, never making a sharp bend
+        at_k = lambda a, b, c, d, t: [.5*(2*b[j] + (c[j]-a[j])*t + (2*a[j]-5*b[j]+4*c[j]-d[j])*t*t + (3*b[j]-a[j]-3*c[j]+d[j])*t**3) for j in range(3)]
+        def bad(i):                                     # how badly the piece after point i touches, and how it bends there
+            a, b, c, d = pts[i % n - 1], pts[i % n], pts[(i+1) % n], pts[(i+2) % n]
+            return sum(.5 + e[0] for k in range(16) for e in [escape(at_k(a, b, c, d, k / 16))] if e)
+        def bend_at(i): a, b, c = pts[i % n - 1], pts[i % n], pts[(i+1) % n]; return .02 * max(0, math.dist([a[j] + c[j] for j in range(3)], [2*b[j] for j in range(3)]) - 7) ** 2
+        def steep(i): a, b = pts[i % n], pts[(i+1) % n]; return 3 * max(0, abs(a[1]-b[1]) / (math.dist(a[::2], b[::2]) + .1) - .75)      # no kite climbs a wall
+        meet = 1 if w["name"] == "The Needle" else 0      # the ringed road begins at the second tower, and the others leave it room
+        far1 = lambda: min(math.dist(at_k(pts[q-1], pts[q], pts[(q+1) % n], pts[(q+2) % n], k / 4), LEAVE[1]) for q in range(n) for k in range(4))
+        room = lambda: .3 * (max(0, far1() - 4) if meet else max(0, 17 - far1()))
+        cost = lambda i: room() + sum(bad(q) + steep(q) + bend_at(q) for q in range(i-3, i+4))
+        for tries in range(9000):
+            if tries % 200 == 0:
+                sick = [i for i in range(n) if bad(i) > 0 or bend_at(i) > 1.2 or steep(i) > 0]
+                if not sick and room() < .3: break
+                sick = sick or list(range(n))
+            i = rng.choice(sick) + rng.choice((-1, 0, 1, 2)); both = [i % n] + ([(i+1) % n] if rng.random() < .4 else []); old = [pts[q] for q in both]
+            was = cost(i); s = rng.choice((.6, 2, 5))
+            by = [rng.gauss(0, s) for _ in range(3)]
+            for q in both: pts[q] = [v + w_ for v, w_ in zip(pts[q], by)]; pts[q][1] = max(-20, min(30, pts[q][1]))
+            if cost(i) >= was:
+                for q, o in zip(both, old): pts[q] = o
+        bend = max(math.dist([pts[q-1][j] + pts[(q+1) % n][j] for j in range(3)], [2*pts[q][j] for j in range(3)]) for q in range(n))
+        return [sum(1 for i in range(n) if bad(i) > 0), round(sum(map(steep, range(n))) + sum(map(bend_at, range(n))) + room(), 2)], pts, "touch and strain %s, sharpest bend %.0f, tower %.0f m" % ("%s", bend, far1())
+    return [0, 0], pts, "%s"
+for w in WINDS:                                         # some tries, and the best of them
+    best = min((tamed(w, turns, seed) for turns, seed in w.pop("tries")), key=lambda q: q[0]); w["points"] = loop(best[1]); print(w["name"], best[2] % best[0])
 
 K = {"name": "Setupura", "meaning": "The City Between", "called": "the city on the bridge", "place": 7, "size": 300, "curve": [14, round(W, 6), 130],
  "spawn": P(116, 0), "night_from": P(33, 0), "day_from": P(76, 4.6), "night_at": P(12.4, -5.0), "music": ["vaikuntha", "setu", "letters"], "amb": "amb_setu",

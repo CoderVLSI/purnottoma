@@ -102,7 +102,7 @@ An animal that has come may be walked about as, everywhere he may walk; where no
 | `age_stage.gd`, `age_foe.gd`, `beasts.gd` | the battle; the enemy with the boon; one small class for each animal's answer |
 | `age_pool.gd`, `age_book.gd`, `tools/bake_ages.gd` | the pool; its menus and pages; the still figures on the stones (`assets/crowd/ag_*.res`) |
 
-Checks: `ages N`, `ages menu`; pictures: `age:N:step` (0 to 7), `pool`, `pool:menu`, `pool:<animal>`.
+Checks: `ages N`, `ages menu`; pictures: `age:N:step` (0 to 7; 8 his power, 12 a blow, 13 a walk; 13:9, 13:10, 13:11 the end of the peacock), `pool`, `pool:menu`, `pool:none` and `pool:bare` (to count its draws), `pool:<animal>`.
 
 ## Files and owners
 | Path | What |

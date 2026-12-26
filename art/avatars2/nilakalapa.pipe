@@ -137,7 +137,7 @@ def tz_(j) = 0.016+0.006*(2-j)
 def bars(par,h) = [fset(cov(0.120,0.086),i,tz_(j),0.030-0.058*j) for i in range(_nf) for j in range(3) if (i<9 or j==1) and i%2==h]
 # a narrow pale bar across each covert
 def bar_(u0,u1) = loft([[(0.120*u,0.0430,-0.012*u*u-0.0040),(0.120*u,0,-0.012*u*u+0.0092),(0.120*u,-0.0430,-0.012*u*u-0.0040)] for u in (u0,u1)])
-def pale_(h) = [fset(bar_(0.60,0.76),i,tz_(j),0.030-0.058*j) for i in range(9) for j in range(3) if i%2==h]
+def pale_(h) = [fset(bar_(0.60,0.76),i,tz_(j),0.030-0.058*j) for i in range(6) for j in range(3) if i%2==h]
 w_bara = sk(wb(pale_(0),0),"pc_cream","#ecd9a4",0.55,0)
 w_barb = sk(wb(pale_(1),1),"pc_cream","#ecd9a4",0.55,0)
 w_bar2a = sk(wb(bars(1,0),0),"pc_teal","#0a8fa6",0.36)

@@ -202,17 +202,17 @@ age('chandrariksha', 'Chandrariksha', 'Moon on Her Breast', 'the she-bear', 'The
     "You are woman, you are man, you are the boy and the girl. You are the old one who goes leaning on a staff.", 'after the Shvetashvatara Upanishad 4.3')
 
 age('madhusangha', 'Madhusangha', 'the Ten Thousand', 'the swarm of bees', 'The Last Flower', 'earth', '#ffb83a', 'Neither one nor two. We shall be there directly.',
-    'One Hum', 'orbs', 10, beast(10.0, 12, 8, 1.7, 6.4, 7, .3), blow('Darts', 'ten thousand small ones', 'Fly through his men: whoever you touch is free.', '#ffd86a', 14, 3.2, 3.0, .35, 1),
+    'One Hum', 'orbs', 10, beast(10.0, 12, 8, 1.7, 5.0, 7, .3), blow('Darts', 'ten thousand small ones', 'Fly through his men: whoever you touch is free.', '#ffd86a', 14, 3.2, 3.0, .35, 1),
     dict(kind='ag_shade', name='Ekakin, Who Is Alone', tint='#8a8a9a', size=1.05), 'Neither he nor she, neither one nor two can harm him',
     dict(name='The old gardener', models=[['devan', 0, 0, 0, 1]], she='he'),
-    ground('#4a6ab0', '#b0b0c8', '#f8dca0', '#fff0c8', '#7a7a50', '#8c7a4c', '#d4ccb0', [["ea_tree", 22], ["ea_hut", 4]], [["ea_flower", 60], ["ea_grass", 60], ["ea_tree2", 5]], 'amb_fields', pitch=-46),
+    ground('#34406e', '#7c84a8', '#d8b088', '#ffe0b0', '#464e42', '#5a5042', '#9494a4', [["ea_tree", 22], ["ea_hut", 4]], [["ea_flower", 60], ["ea_grass", 60], ["ea_tree2", 5]], 'amb_fields', pitch=-46),
     ["“Neither a he nor a she,” he had asked, “neither one nor two.” He had counted everything, and felt safe.",
      "He put out the gardens, for he could not bear it when things belong together. His men walked in rows, and each of them was alone.",
      "An old gardener went to the last flower every morning and talked to it, so that it should not think it was the last."],
     "“Somebody will come,” he told it. “Somebody always comes. You only have to stay open.”",
     "The old man opened his hand, and there was a whole summer in it.",
-    ["Fly through his men. Each one you touch remembers that he belongs somewhere.", "When he stands alone, cover him, and stay."],
-    "Fly right into them. When none are left, stay on him, and give way when he gathers his smoke.",
+    ["Fly through his men. Each one you touch remembers that he belongs somewhere.", "Wake the three sleeping flowers. Then cover him, and stay."],
+    "Fly right into them. When none are left, wake the three flowers. Then stay on him, and give way when he gathers his smoke.",
     "This is why bees hum. Each one says a small part of a word, and only all of them together can say it.",
     "There are so many flowers in that garden now that he cannot talk to all of them. He tries.",
     "This earth is honey for all beings, and all beings are honey for this earth.", 'after the Brihadaranyaka Upanishad 2.5.1')
@@ -281,3 +281,13 @@ n = sum(len(a['need']) + len(a['after']) for a in A)
 assert n < 3200, n
 json.dump(dict(ages=A, vibhuti=VIBHUTI), open(OUT, 'w'), ensure_ascii=False, indent=1)
 print(len(A), 'ages,', n, 'letters to speak')
+
+# the spoken lines go into the casting sheet of the voices: she tells the ages, and he speaks for the men in need
+import os
+CAST = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'voice_cast.json')
+V = json.load(open(CAST))
+V['lines'] = {k: v for k, v in V['lines'].items() if not k.startswith('ag_')}
+for a in A:
+    V['lines']['ag_%d_need' % a['n']] = {'speaker': 'narrator' if a['n'] in (2, 3, 10, 12) else 'narrator_b', 'text': a['need']}
+    V['lines']['ag_%d_after' % a['n']] = {'speaker': 'narrator_b', 'text': a['after']}
+json.dump(V, open(CAST, 'w'), indent=1, ensure_ascii=False)

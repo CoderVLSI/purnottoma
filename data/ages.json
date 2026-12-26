@@ -1272,7 +1272,7 @@
     "turn": 12,
     "grip": 8,
     "eye": 1.7,
-    "back": 6.4,
+    "back": 5.0,
     "jump": 7,
     "fall": 0.3,
     "bank": 0.0
@@ -1310,13 +1310,13 @@
     "she": "he"
    },
    "theme": {
-    "top": "#4a6ab0",
-    "mid": "#b0b0c8",
-    "low": "#f8dca0",
-    "sun": "#fff0c8",
-    "a": "#7a7a50",
-    "b": "#8c7a4c",
-    "fog": "#d4ccb0",
+    "top": "#34406e",
+    "mid": "#7c84a8",
+    "low": "#d8b088",
+    "sun": "#ffe0b0",
+    "a": "#464e42",
+    "b": "#5a5042",
+    "fog": "#9494a4",
     "far": [
      [
       "ea_tree",
@@ -1353,9 +1353,9 @@
    "avesha": "The old man opened his hand, and there was a whole summer in it.",
    "how": [
     "Fly through his men. Each one you touch remembers that he belongs somewhere.",
-    "When he stands alone, cover him, and stay."
+    "Wake the three sleeping flowers. Then cover him, and stay."
    ],
-   "hint": "Fly right into them. When none are left, stay on him, and give way when he gathers his smoke.",
+   "hint": "Fly right into them. When none are left, wake the three flowers. Then stay on him, and give way when he gathers his smoke.",
    "after": "This is why bees hum. Each one says a small part of a word, and only all of them together can say it.",
    "stays": "There are so many flowers in that garden now that he cannot talk to all of them. He tries.",
    "teaching": "This earth is honey for all beings, and all beings are honey for this earth.",

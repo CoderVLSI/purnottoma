@@ -3,6 +3,9 @@ render_mode diffuse_burley;
 uniform vec3 col_a : source_color = vec3(0.25, 0.35, 0.15);
 uniform vec3 col_b : source_color = vec3(0.45, 0.36, 0.22);
 uniform float freq = 0.12;
+uniform vec3 wake = vec3(0.0);	// where new colour spreads: its middle, and how far it has come
+uniform vec3 col_c : source_color = vec3(0.1, 0.3, 0.1);
+uniform vec3 col_d : source_color = vec3(0.3, 0.5, 0.1);
 uniform float tiles = 0.0;
 uniform sampler2D streets : filter_linear_mipmap, repeat_disable, hint_default_black;	// red: trodden earth, green: paving, blue: lamplight
 uniform float street_size = 0.0;
@@ -25,6 +28,12 @@ void fragment() {
 	vec2 p = wp.xz * freq;
 	float f = n(p) * 0.5 + n(p * 2.7) * 0.3 + n(p * 9.0) * 0.2;
 	vec3 c = mix(col_a, col_b, smoothstep(0.3, 0.7, f)) * (0.85 + 0.3 * n(p * 40.0));
+	if (wake.z > 0.0) {
+		float d = length(wp.xz - wake.xy) + (f - 0.5) * 7.0;
+		float w = 1.0 - smoothstep(wake.z - 5.0, wake.z, d);
+		c = mix(c, mix(col_c, col_d, smoothstep(0.3, 0.7, f)) * (0.85 + 0.3 * n(p * 40.0)), w);
+		EMISSION = vec3(0.9, 0.75, 0.2) * w * (1.0 - w) * 0.9;
+	}
 	if (street_size > 0.0) {
 		vec2 from = wp.xz - street_at.xy;
 		vec2 uv = vec2(from.x * street_at.z - from.y * street_at.w, from.x * street_at.w + from.y * street_at.z) / street_size + 0.5;

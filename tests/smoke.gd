@@ -41,7 +41,9 @@ func _ready() -> void:
 			if a[1] == "menu":
 				await _ages_menu()
 			else:
+				Game.touch = a.size() > 2 and a[2] == "touch"
 				await _age(int(a[1]))
+				Game.touch = false
 		"stage":
 			await _stage(int(a[1]), int(a[2]) - 1 if a.size() > 2 else 0)
 		"again":                                # one battle, many times: "again 23 10"
@@ -2093,11 +2095,26 @@ func _shoot_age(dir: String, name: String, n: int, step: int, hud: Hud) -> void:
 		if step >= 2:
 			s.avesha()
 			await _sleep(7.0 if step == 2 else 22.0)
+	elif step in [8, 12, 13]:       # in the middle of his power, of a blow, of a walk to the side
+		s.begin(2)
+		await _sleep(1.0)
+		if step == 13:
+			Input.action_press("move_right")
+			await _sleep(1.1)
+			Input.action_release("move_right")
+		else:
+			s.player.act("cast" if step == 8 else "attack", 0.9)
+			await _sleep(0.4)
 	else:
 		s.begin(2)
 		s.player.autopilot = true
 		await pass_until.call(3.0, func() -> bool: return false)
-		if step > 4:
+		if step > 8:                # the peacock: 9 the fan opens, 10 half his dance, 11 the last picture
+			var dances := func(k: float) -> bool: return s._over or n == 13 and s.answer.dance > k
+			await pass_until.call(300.0, func() -> bool: return dances.call(0.03 if step == 9 else 0.62))
+			if step == 11:
+				await pass_until.call(80.0, func() -> bool: return over[0])
+		elif step > 4:
 			await pass_until.call(300.0, func() -> bool: return s._over or step == 5 and s.foe.hp < s.foe.max_hp * 0.55 and (n != 13 or s.answer.stream > 0.0 and s.answer.fill > 0.9) and (n != 7 or s.answer.out > 2.0))
 			if step > 5:
 				await pass_until.call(40.0, func() -> bool: return over[0] or step == 6 and not s.foe.alive)
@@ -2202,6 +2219,11 @@ func _shots(dir: String, which: Array) -> void:
 			w = Hub.new()
 			add_child(w)
 			w.player.position = Hub.POOL + Vector3(4.6, 0, 2.6)
+			if id == "pool:none":               # to count what the pool costs: without it, and without its animals
+				w.get_children().filter(func(c: Node) -> bool: return c is AgePool)[0].free()
+			elif id == "pool:bare":
+				for c in w.get_children().filter(func(c: Node) -> bool: return c is AgePool)[0].find_children("*", "MeshInstance3D", true, false):
+					c.visible = not c.mesh.resource_path.contains("crowd")
 			w.player.cam_yaw = 1.05
 			w.player.yaw = 1.05 + PI
 			var what := id.get_slice(":", 1) if id.contains(":") else ""
@@ -2211,7 +2233,7 @@ func _shots(dir: String, which: Array) -> void:
 				w.player.cam_yaw = PI + 0.5
 				w.player.yaw = 0.0
 				w.player.showing = true
-			elif what != "":
+			elif what not in ["", "none", "bare"]:
 				hud.watch(w)
 				{"menu": AgeBook.menu, "vibhuti": AgeBook.vibhuti, "animals": AgeBook.animals}[what].call_deferred(hud)
 		elif id.begins_with("age:"):              # "age:13:2": age, step (0 the telling, 1 the boon, 2 the avesha, 3 the change, 4 the animal, 5 half answered, 6 the end, 7 after)
@@ -2281,6 +2303,11 @@ func _shots(dir: String, which: Array) -> void:
 		elif id == "page":
 			hud.teaching_page(8)
 		await _sleep(1.2)
+		if w is BridgeKingdom and id.count(":") > 4 and id.get_slice(":", 5).contains("v"):      # the film of the festival
+			w.film("festival")
+			for k in 6:
+				await _sleep(4.4)
+				await _snap("%s/festival_%d.png" % [dir, k])
 		if w is RiverKingdom and id.count(":") > 4 and id.get_slice(":", 5).contains("f"):      # on the water, with a passenger
 			w.player.set_form("naukanatha", true)
 			w._cross(w.deed("ferry"), 0, w._deed_nodes[["ferry", 0]])

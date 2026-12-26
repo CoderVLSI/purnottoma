@@ -101,6 +101,8 @@ func set_form(id: String, quiet := false) -> void:
 	model_id = "pathika" if hidden else form.id as String
 	_model = Game.model(model_id)
 	add_child(_model)
+	if not beast.is_empty():
+		Beasts.coat(_model)
 	_model.scale = Vector3.ONE * big
 	_ap = Game.anim(_model)
 	_play("idle")
@@ -404,7 +406,7 @@ func use_power() -> void:
 	aim()
 	cooldown = cooldown_max
 	act("cast", 0.9, 1.3)
-	Game.sfx("pow_%s" % form.kind)
+	Game.sfx("pow_%s" % ("aura" if form.kind == "hold" else form.kind as String))
 	world.message.emit(form.power, 1.2)
 	powers.use(form.kind, color())
 

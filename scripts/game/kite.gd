@@ -7,7 +7,7 @@ extends Node3D
 const IN := 6.5                 ## how wide a road is
 const LOW := -26.0              ## deeper than this the wind lifts him
 const HIGH := 78.0
-const STREAKS := 26
+const STREAKS := 12
 
 var city: BridgeKingdom
 var ride := {}                  ## {node, tower, mode, a, p, w, v, bank, t, ...}
@@ -33,7 +33,7 @@ func _ready() -> void:
 		var c := smooth(l, true)
 		roads.append({"curve": c, "long": c.get_baked_length(), "name": w.name, "need": int(w.need), "color": Color(w.color as String)})
 		if city.level >= int(w.need):
-			ribbon_road(self, c, Color(w.color as String), 4 if Game.touch else 6, 3.4, 0.5 if not city.night else 0.75, true)
+			ribbon_road(self, c, Color(w.color as String), 2 if Game.touch else 3, 3.6, 0.75 if not city.night else 0.6, true)
 	for i in (K.towers as Array).size():
 		var n := Scenery.put(self, "st_kite", _perch(i), _front(i), 1.0, not Game.touch)
 		if city.level == 0:
@@ -76,7 +76,7 @@ static func smooth(l: Array[Vector3], closed: bool) -> Curve3D:
 	return c
 
 ## Threads of light that wind round a curve.
-static func ribbon_road(to: Node3D, c: Curve3D, color: Color, threads: int, r: float, strength: float, closed := false) -> MeshInstance3D:
+static func ribbon_road(to: Node3D, c: Curve3D, color: Color, threads: int, r: float, strength: float, closed := false, wide := 1.0) -> MeshInstance3D:
 	var long := c.get_baked_length()
 	var n := maxi(8, int(long / (5.0 if Game.touch else 3.0)))
 	var turns := roundf(long / 85.0)
@@ -95,7 +95,7 @@ static func ribbon_road(to: Node3D, c: Curve3D, color: Color, threads: int, r: f
 			var a := TAU * (float(k) / threads + turns * i / n)
 			var o := x * cos(a) + y * sin(a)
 			var far := r * (0.72 + 0.28 * sin(TAU * (3.0 * i / n + k * 0.37)))
-			var w := (x * -sin(a) + y * cos(a)) * (0.10 + 0.05 * (k % 3))
+			var w := (x * -sin(a) + y * cos(a)) * (0.8 + 0.25 * (k % 3)) * wide
 			var now := [p + o * far - w, p + o * far + w, u * beat]
 			if i:
 				st.set_color(Color(fposmod(k * 0.381, 1.0), 0, 0))
@@ -144,7 +144,8 @@ func mount(i: int) -> void:
 		_wind.play()
 	Game.sfx(city.have("kite_catch", "wing_flap"))
 	Game.music("kiteflight" if ResourceLoader.exists("res://assets/audio/music/kiteflight.ogg") else "flight", city.K.amb)
-	city.message.emit("Look where you want to go.\nIn the bright roads the wind holds you.\nStick: turn, dive and rise" if Game.touch else "Look where you want to go. In the bright roads\nthe wind holds you.\nForward: dive   Back: rise   Jump: higher   Dodge: lower", 4.5)
+	_since = 0.0
+	_taught += 1
 
 ## The nearest road that is open: [which, how far along, how far away].
 func nearest(p: Vector3) -> Array:
@@ -247,7 +248,7 @@ func _steer(dt: float) -> void:
 	var near := nearest(n.position)
 	var inside := float(near[2]) < IN
 	if inside and int(r.road) != int(near[0]):
-		city.message.emit(roads[near[0]].name, 1.8)
+		_road = [roads[near[0]].name, _since + 1.8]
 		Game.sfx(city.have("kite_catch", "wing_flap"), -8.0)
 	r.road = near[0] if inside else (-1 if float(near[2]) > IN + 5.0 else r.road)
 	r.along = near[1]
@@ -408,12 +409,24 @@ func _alight() -> void:
 	ride_home[i] = tw
 	city.land_music.emit()
 
+static var _taught := 0           ## the lessons are given on the first two rides
+var _since := 0.0
+var _road := ["", 0.0]
+
 var ride_home := {}              ## the ways home of kites that nobody stands on
 
 func hint() -> String:
 	if ride.get("mode", "") != "fly":
 		return ""
-	return "%s[F]  Down to %s" % [("Ring %d of %d     %.1f\n" % [int(_run.next), _rings.size(), float(_run.t)]) if not _run.is_empty() else "", city.K.landings[below((ride.node as Node3D).position)][3]]
+	_since += get_process_delta_time()
+	var lessons := ["Look where you want to go", "In the coloured roads the wind holds you", "Stick forward: dive.  Back: rise" if Game.touch else "Forward: dive.  Back: rise", "Jump: higher.  Dodge: lower"]
+	if _taught <= 2 and _since < 2.2 * lessons.size():      # one short line at a time
+		return lessons[int(_since / 2.2)]
+	if not _run.is_empty():
+		return "Ring %d of %d     %.1f" % [int(_run.next), _rings.size(), float(_run.t)]
+	if _since < float(_road[1]):
+		return _road[0]
+	return "[F]  Down to %s" % [city.K.landings[below((ride.node as Node3D).position)][3]]
 
 # ---- the kite run
 
@@ -422,12 +435,18 @@ func _hang_rings() -> void:
 	var c: Curve3D = road.curve
 	var from := c.get_closest_offset(_perch(1)) + 25.0
 	var tm := TorusMesh.new()
-	tm.inner_radius = 3.7
+	tm.inner_radius = 3.6
 	tm.outer_radius = 4.1
 	tm.rings = 30
 	tm.ring_segments = 6
-	_gold = Fx.glow(Color("#ffc84a"), 1.8, 1.0)
-	_pale = Fx.glow(Color("#ff9a90"), 0.8, 0.75)
+	_gold = StandardMaterial3D.new()         # the next one shines, the others are plain gold
+	_gold.albedo_color = Color("#ffb21c")
+	_gold.emission_enabled = true
+	_gold.emission = Color("#ff9d10")
+	_gold.emission_energy_multiplier = 1.0
+	_pale = _gold.duplicate()
+	_pale.albedo_color = Color("#c98a24")
+	_pale.emission_energy_multiplier = 0.22
 	for i in 14:
 		var u := fposmod(from + float(road.long) * i / 14.8, road.long)
 		var bent := INF                        # where the road is straightest hereabouts
@@ -504,7 +523,7 @@ func _make_streaks() -> void:
 	mm.instance_count = STREAKS
 	_streaks = MultiMeshInstance3D.new()
 	_streaks.multimesh = mm
-	_streaks.material_override = Fx.glow(Color("#ffffff"), 0.6, 0.34)
+	_streaks.material_override = Fx.glow(Color("#ffffff"), 0.5, 0.22)
 	_streaks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_streaks.custom_aabb = AABB(Vector3(-300, -100, -400), Vector3(600, 300, 800))
 	_streaks.visible = false

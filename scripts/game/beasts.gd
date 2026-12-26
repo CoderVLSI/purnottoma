@@ -15,6 +15,19 @@ static func cry(id: String) -> void:
 	if CRIES.has(id):
 		Game.sfx(CRIES[id][0], CRIES[id][1], 0.03)
 
+## White coats in white light lose their form, so they are a little darker here than they were painted.
+const COATS := {"chatush_white": 0.78, "shashi_white": 0.84, "shashi_mane": 0.85, "hima_snow": 0.66, "hima_fur": 0.85}
+
+static func coat(model: Node3D) -> void:
+	for m in Game.meshes(model):
+		for i in (m.mesh.get_surface_count() if m.mesh else 0):
+			var mat := m.get_active_material(i) as BaseMaterial3D
+			if mat and COATS.has(mat.resource_name):
+				mat = mat.duplicate()
+				var k: float = COATS[mat.resource_name]
+				mat.albedo_color = Color(mat.albedo_color.r * k, mat.albedo_color.g * k, mat.albedo_color.b * k, mat.albedo_color.a)
+				m.set_surface_override_material(i, mat)
+
 static func flat(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
@@ -59,6 +72,9 @@ class Answer extends Node:
 		pass
 	func after() -> void:
 		pass
+	## How the last picture is taken, if not in the usual way. The seconds it is looked at.
+	func frame(_there: Vector3) -> float:
+		return 0.0
 
 	func _process(dt: float) -> void:
 		if s == null or foe == null or not s.playing():
@@ -112,7 +128,7 @@ class Answer extends Node:
 		p.cooldown = rest
 		p.cooldown_max = rest
 		p.act("cast", hold)
-		Game.sfx("pow_%s" % s.age.kind, -2.0)
+		Game.sfx("pow_%s" % ("aura" if s.age.kind == "hold" else s.age.kind as String), -2.0)
 
 	func near(r: float) -> bool:
 		return Beasts.flat(foe.position, p.position) < r + foe.body
@@ -1057,7 +1073,7 @@ class Pangolin extends Answer:
 	func touched(_v: float, _dir: Vector3) -> bool:
 		if out <= 0.0:
 			return false
-		progress(0.06)
+		progress(0.043)
 		return true
 
 	func power() -> bool:
@@ -1198,7 +1214,7 @@ class Leopard extends Answer:
 		if not near(12.0):
 			return false
 		swing(0.7, "pow_dive")
-		var part := 0.18 if ghost > 0.0 else 0.11
+		var part := 0.13 if ghost > 0.0 else 0.085
 		ghost = 0.0
 		var d := (foe.position - p.position) * Vector3(1, 0, 1)
 		var to := foe.position - d.normalized() * (foe.body + 0.6)
@@ -1389,6 +1405,7 @@ class Bull extends Answer:
 	var four := 0.0
 	var borne := 0
 	var _side := 0.0
+	var _long := 0.0                ## since he last struck
 
 	func start() -> void:
 		company = 1
@@ -1421,12 +1438,22 @@ class Bull extends Answer:
 	func _round() -> void:
 		foe._rest = 1.1
 		_side += randf_range(1.4, 2.6)
-		var to := s.settle(p.position + Vector3(sin(p.yaw + _side), 0, cos(p.yaw + _side)) * 6.0, foe.body)
+		_long = 0.0
+		var to := p.position
+		for i in 8:                     # never with the small one between them
+			to = s.settle(p.position + Vector3(sin(p.yaw + _side), 0, cos(p.yaw + _side)) * 6.0, foe.body)
+			var c := Geometry3D.get_closest_point_to_segment(Vector3.ZERO, p.position * Vector3(1, 0, 1), to * Vector3(1, 0, 1))
+			if c.length() > foe.body + 1.3 or c.distance_to(p.position * Vector3(1, 0, 1)) < 0.5:
+				break
+			_side += 0.8
 		foe.create_tween().tween_property(foe, "position", to, 0.55).set_trans(Tween.TRANS_SINE)
 
 	func tick(dt: float) -> void:
 		calm += dt
 		four -= dt
+		_long += dt
+		if _long > 7.0 and foe.held <= 0.0:
+			_round()
 		if p.velocity.length() < 1.0 and near(9.0):         # he looks at whoever speaks to him
 			var d := foe.position - p.position
 			p.yaw = lerp_angle(p.yaw, atan2(d.x, d.z), 1.0 - exp(-2.6 * dt))
@@ -1570,6 +1597,97 @@ class Bees extends Answer:
 	var smoke := 5.0
 	var puff := -1.0
 	var cover := 0.0
+	var woken := 0
+	var _buds: Array = []           ## [flower, its place, ring, awake, seconds the swarm has been on it]
+	var _halo: MeshInstance3D
+	var _dust: CPUParticles3D
+
+	## So many small ones must not be lost against one large grey one: they shine.
+	func dress() -> void:
+		p.big = 1.65
+		p._model.scale = Vector3.ONE * p.big
+		for m in Game.meshes(p._model):
+			if m.mesh == null:
+				continue
+			for i in m.mesh.get_surface_count():
+				var mat := m.get_active_material(i) as BaseMaterial3D
+				if mat == null or not (mat.resource_name.contains("mb_honey") or mat.resource_name.contains("mb_fur")):
+					continue
+				mat = mat.duplicate()
+				m.set_surface_override_material(i, mat)
+				mat.albedo_color = Color("#ffb400") if mat.resource_name.contains("mb_honey") else Color("#f08a10")
+				mat.emission_enabled = true
+				mat.emission = Color("#ff9c00")
+				mat.emission_energy_multiplier = 0.9 if mat.resource_name.contains("mb_honey") else 0.45
+		var g := Gradient.new()
+		g.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+		g.colors = PackedColorArray([Color(1.0, 0.72, 0.2, 0.6), Color(1.0, 0.62, 0.12, 0.17), Color(1.0, 0.6, 0.1, 0.0)])
+		var gt := GradientTexture2D.new()
+		gt.gradient = g
+		gt.fill = GradientTexture2D.FILL_RADIAL
+		gt.fill_from = Vector2(0.5, 0.5)
+		gt.fill_to = Vector2(0.5, 0.0)
+		var q := QuadMesh.new()
+		q.size = Vector2(4.6, 4.6)
+		var hm := StandardMaterial3D.new()
+		hm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		hm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		hm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		hm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		hm.albedo_texture = gt
+		_halo = Fx.mesh(s, q, hm, p.position)
+		_dust = Fx.particles(Color("#ffc020"), 90 if not Game.touch else 45, 1.1, 0.1)
+		_dust.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+		_dust.emission_sphere_radius = 1.7
+		_dust.spread = 180.0
+		_dust.initial_velocity_max = 1.6
+		_dust.gravity = Vector3.ZERO
+		s.add_child(_dust)
+
+	func _process(dt: float) -> void:
+		if is_instance_valid(_halo) and p:
+			_halo.position = p.position + Vector3.UP * 2.1
+			_halo.scale = Vector3.ONE * (1.0 + 0.06 * sin(t * 5.0))
+			_dust.position = _halo.position
+		super(dt)
+
+	func _flowers() -> void:
+		for i in 3:
+			var a := TAU * (i + 0.5) / 3.0
+			var at := s.settle(Vector3(sin(a), 0, cos(a)) * 11.0, 1.2)
+			var n := Scenery.put(s, "ea_flower", at, a, 2.2, false)
+			for m in Game.meshes(n):
+				m.material_overlay = Fx.glow(Color("#8a8aa0"), 0.2, 0.5)
+			var tm := TorusMesh.new()
+			tm.inner_radius = 1.32
+			tm.outer_radius = 1.42
+			tm.rings = 32
+			tm.ring_segments = 4
+			_buds.append([n, at, thing(Fx.mesh(s, tm, Fx.glow(Color("#ffc84a"), 1.2, 0.8), at + Vector3.UP * 0.12)), false, 0.0])
+		s.message.emit("Wake the three flowers", 2.5)
+		s.whisper.emit("", s.age.how[1])
+
+	func _bud(at: Vector3) -> Array:
+		var best: Array = []
+		for q: Array in _buds:
+			if not q[3] and (best.is_empty() or Beasts.flat(q[1], at) < Beasts.flat(best[1], at)):
+				best = q
+		return best
+
+	func _wake(q: Array) -> void:
+		q[3] = true
+		woken += 1
+		(q[2] as Node3D).visible = false
+		var n: Node3D = q[0]
+		for m in Game.meshes(n):
+			m.material_overlay = null
+		n.create_tween().tween_property(n, "scale", Vector3.ONE * 5.0, 1.0).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_ELASTIC)
+		Fx.ring(s, q[1], Color("#ffc84a"), 5.0, 0.9, 0.06)
+		Fx.burst(s, (q[1] as Vector3) + Vector3.UP * 2.2, Color("#ffd040"), 60, 4.0, 1.8, 0.15, 0.6)
+		Game.sfx("heal", -5.0)
+		progress(0.05)
+		if woken == 3:
+			s.message.emit("Now cover him, and stay", 2.5)
 
 	func start() -> void:
 		company = 0
@@ -1584,7 +1702,7 @@ class Bees extends Answer:
 		return s.enemies.size() - 1
 
 	func why() -> String:
-		return "His men stand round him" if men() > 0 else "Do not strike. Cover him"
+		return "His men stand round him" if men() > 0 else ("The flowers are asleep" if woken < 3 else "Do not strike. Cover him")
 
 	func tick(dt: float) -> void:
 		for e: Enemy in s.enemies.duplicate():
@@ -1594,6 +1712,18 @@ class Bees extends Answer:
 					return
 		if men() > 0:
 			s.state = "Each of them once belonged somewhere   %d left" % men()
+			return
+		if _buds.is_empty():
+			_flowers()
+		if woken < 3:
+			var q := _bud(p.position)
+			if Beasts.flat(q[1], p.position) < (2.6 if soft else 2.0):
+				idle = 0.0
+				q[4] += dt
+				(q[2] as Node3D).scale = Vector3.ONE * (1.0 - 0.7 * clampf(float(q[4]) / 0.8, 0.0, 1.0))
+				if q[4] > 0.8:
+					_wake(q)
+			s.state = "Wake the flowers  " + dots(woken, 3)
 			return
 		if puff > 0.0:
 			puff -= dt
@@ -1617,7 +1747,7 @@ class Bees extends Answer:
 			if cover > 0.35:
 				cover = 0.0
 				Fx.burst(s, foe.middle(), Color("#ffd86a"), 10, 2.0, 1.2, 0.12)
-				progress(0.026)
+				progress(0.021)
 		s.state = "He gathers his smoke: away!" if puff > 0.0 else "Cover him, and stay"
 
 	func _touch(e: Enemy) -> void:
@@ -1628,7 +1758,7 @@ class Bees extends Answer:
 		progress(0.045)
 
 	func touched(_v: float, _dir: Vector3) -> bool:
-		if men() > 0:
+		if men() > 0 or woken < 3:
 			return false
 		progress(0.008)
 		return true
@@ -1642,7 +1772,11 @@ class Bees extends Answer:
 		for e: Enemy in s.enemies.duplicate():
 			if e != foe and e.alive and Beasts.flat(e.position, p.position) < 4.2 and s.playing():
 				_touch(e)
-		if s.playing() and men() == 0 and near(4.0):
+		if s.playing() and men() == 0 and woken < 3 and not _buds.is_empty():
+			var q := _bud(p.position)
+			if Beasts.flat(q[1], p.position) < 4.2:
+				_wake(q)
+		elif s.playing() and men() == 0 and near(4.0):
 			progress(0.09)
 		return true
 
@@ -1653,6 +1787,8 @@ class Bees extends Answer:
 				best = e
 		if best:
 			return go(best.position, 0.1)
+		if woken < 3:
+			return Vector3.ZERO if _buds.is_empty() else go(_bud(p.position)[1], 0.6)
 		if puff > 0.0:
 			return -go(foe.position, 0.0)
 		if near(2.0):
@@ -1673,6 +1809,18 @@ class Peacock extends Answer:
 	var ring := 0
 	var dance := -1.0
 	var at_child := false
+	const LEAD := 3.6               ## the stillness before the fan opens; in the music it opens at 32.7 seconds
+	const LONG := 21.8              ## and from there to where the music begins to dance
+	var hush := 0.0
+	var _show := 0.0                ## how long he is still looked at from in front
+	var _front := Vector3.BACK
+	var _wave := 0.0                ## how far the colour has come over the land
+	var _land: ShaderMaterial
+	var _grow: Array = []           ## what stands in its way: [distance, multimesh, which, place, part of the model, grows]
+	var _due := 0
+	var _busy: Array = []
+	var _said := 0
+	var _sun := 0.6
 	var _tick := 0.0
 	var _way := Vector3.FORWARD     ## where the poison goes
 	var _ray: MeshInstance3D
@@ -1767,7 +1915,7 @@ class Peacock extends Answer:
 			p.haste = 1.0
 
 	func power() -> bool:
-		if dance >= 0.0 and open:
+		if dance >= 0.0:
 			return true
 		p.cooldown = 0.35
 		p.cooldown_max = 0.35
@@ -1891,15 +2039,121 @@ class Peacock extends Answer:
 		_quiet(3.6)
 		progress(0.17)
 		if ring >= ZONES and s.playing():
-			dance = 0.0
-			p.haste = 1.0
-			set_open(true)
-			s.message.emit("The fan is full. Dance!", 3.0)
-			Game.music("peacock")
-			Game._music[0].seek(52.5)       # the dance in the music begins at 54.5
-			company = 0
-			free_all(p.position, 90.0)
-			_make_rain()
+			_be_still()
+
+	## For a breath there is no sound but the beginning of a melody, and he has folded everything he drank.
+	func _be_still() -> void:
+		dance = 0.0
+		hush = LEAD
+		p.haste = 1.0
+		company = 0
+		free_all(p.position, 90.0)
+		set_open(false)
+		p.control = false
+		p.velocity = Vector3.ZERO
+		Game.music("peacock")
+		Game._music[0].seek(32.7 - LEAD)
+		_front = -p.position * Vector3(1, 0, 1)
+		_front = _front.normalized().rotated(Vector3.UP, 1.3) if _front.length() > 1.0 else Vector3.BACK      # the child and the serpent on either side of him
+		var side := Vector3(_front.z, 0, -_front.x)
+		s._eye.make_current()
+		s._film(p.position + _front * 3.4 + side * 1.0 + Vector3.UP * 0.9, p.position + _front * 6.6 - side * 0.4 + Vector3.UP * 1.0, p.position + Vector3.UP * 1.0, p.position + Vector3.UP * 1.9, LEAD + 1.6)
+		s.whisper.emit("", "Nothing moves. Even the poison waits.")
+		_make_rain()
+		_prepare()
+
+	## Everything that will wake up when the colour reaches it.
+	func _prepare() -> void:
+		_sun = s.sun.light_energy
+		var trees: Array[Transform3D] = []
+		for n in s.get_children():
+			var m := n as MeshInstance3D
+			if m and m.material_override is ShaderMaterial and (m.material_override as ShaderMaterial).shader == preload("res://shaders/ground.gdshader"):
+				_land = m.material_override
+				_land.set_shader_parameter("col_c", Color("#35632c"))
+				_land.set_shader_parameter("col_d", Color("#7c9f48"))
+				_land.set_shader_parameter("wake", Vector3(p.position.x, p.position.z, 0.01))
+			if n.has_meta("of") and n.get_meta("of")[0] == "ea_deadtree":
+				trees.append_array(n.get_meta("of")[1])
+				_await(n, false)
+		var kinds: Array = [[] as Array[Transform3D], [] as Array[Transform3D], [] as Array[Transform3D]]
+		for i in trees.size():
+			(kinds[i % 3] as Array[Transform3D]).append(trees[i].scaled_local(Vector3.ONE * 0.8))
+		_sow("ea_tree", kinds[0], Color.TRANSPARENT)
+		_sow("ea_tree", kinds[1], Color("#e8608c"))          # some of them blossom, as they do when the rain comes
+		_sow("ea_tree", kinds[2], Color("#f0a424"))
+		var f: Array[Transform3D] = []
+		var g: Array[Transform3D] = []
+		for i in (200 if not Game.touch else 90):
+			var a := randf() * TAU
+			var at := Vector3(sin(a), 0, cos(a)) * sqrt(randf_range(0.01, 1.0)) * 27.0
+			(f if i % 5 < 3 else g).append(Transform3D(Basis(Vector3.UP, a * 7.0).scaled(Vector3.ONE * randf_range(0.9, 1.7)), at))
+		_sow("ea_flower", f, Color.TRANSPARENT)
+		_sow("ea_grass", g, Color.TRANSPARENT)
+		_grow.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0])
+
+	func _sow(id: String, places: Array[Transform3D], blossom: Color) -> void:
+		var before := s.get_child_count()
+		Scenery.scatter(s, id, places, id == "ea_tree")
+		for i in range(before, s.get_child_count()):
+			var n := s.get_child(i) as MultiMeshInstance3D
+			var mat := n.multimesh.mesh.surface_get_material(0) as BaseMaterial3D
+			if blossom.a > 0.0 and mat and mat.resource_name.contains("sunlit"):
+				mat = mat.duplicate()
+				mat.albedo_color = blossom
+				n.material_override = mat
+			_await(n, true)
+
+	func _await(n: Node, grows: bool) -> void:
+		var of: Array = n.get_meta("of")
+		var mm := (n as MultiMeshInstance3D).multimesh
+		for i in of[1].size():
+			var at: Transform3D = of[1][i]
+			_grow.append([Beasts.flat(at.origin, p.position), mm, i, at, of[2], grows, 0.0])
+			if grows:
+				mm.set_instance_transform(i, at.scaled_local(Vector3.ONE * 0.001) * (of[2] as Transform3D))
+
+	func _colour(dt: float) -> void:
+		if _land:
+			_land.set_shader_parameter("wake", Vector3(_land.get_shader_parameter("wake").x, _land.get_shader_parameter("wake").y, _wave))
+		while _due < _grow.size() and float(_grow[_due][0]) < _wave - 1.5:
+			_busy.append(_grow[_due])
+			_due += 1
+		for q: Array in _busy:
+			q[6] = minf(1.0, float(q[6]) + dt / 1.8)
+			var u: float = q[6]
+			var k := 1.0 + 2.2 * pow(u - 1.0, 3.0) + 1.2 * pow(u - 1.0, 2.0) if q[5] else 1.0 - u      # a little too far, and back
+			(q[1] as MultiMesh).set_instance_transform(q[2], (q[3] as Transform3D).scaled_local(Vector3.ONE * maxf(k, 0.001)) * (q[4] as Transform3D))
+		_busy = _busy.filter(func(q: Array) -> bool: return float(q[6]) < 1.0)
+
+	## First the yellow sky becomes a sky of rain, and then a washed one.
+	func _sky() -> void:
+		var k := clampf(dance * 2.2, 0.0, 1.0)
+		var c := smoothstep(0.55, 1.0, dance)
+		for q: Array in [["top", "#1c2c5c", "#2a5cae"], ["mid", "#46689a", "#8cc4e4"], ["low", "#9ab8c8", "#f8eccc"]]:
+			s.sky.set_shader_parameter(q[0], Color(s.age.theme[q[0]] as String).lerp(Color(q[1] as String), k).lerp(Color(q[2] as String), c))
+		s.env.fog_light_color = Color(s.age.theme.fog as String).lerp(Color("#7898b8"), k).lerp(Color("#c4dce0"), c)
+		s.sun.light_energy = lerpf(lerpf(_sun, _sun * 0.8, k), 1.05, c)
+		s.sun.light_color = Color(s.age.theme.sun as String).lerp(Color("#fff0d0"), c)
+
+	func _process(dt: float) -> void:
+		super(dt)
+		if s and s._over and dance >= 1.0:              # the colour goes on to the edge of the world
+			_wave += dt * 16.0
+			_colour(dt)
+
+	## The fan opens, and the music knew it.
+	func _opening() -> void:
+		s.message.emit("Dance!", 3.0)
+		s.whisper.emit("", "")
+		Game.sfx("awaken", -5.0)
+		var mid := p.position + Vector3.UP * 1.8
+		Fx.sphere(s, mid, Color("#fff0c0"), 7.0, 1.2, 0.35)
+		for i in ZONES:
+			Fx.ring(s, p.position + Vector3.UP * 0.1 * i, Color(LIGHT[i] as String), 6.0 + 4.0 * i, 1.4 + 0.25 * i, 0.06)
+			Fx.burst(s, mid, Color(LIGHT[i] as String), 26, 5.0 + i, 2.2, 0.14, 0.4)
+		p.shake = 0.25
+		_show = 3.0
 
 	func _make_rain() -> void:
 		var q := BoxMesh.new()
@@ -1920,26 +2174,50 @@ class Peacock extends Answer:
 		s.add_child(_rain)
 
 	func _dance(dt: float) -> void:
-		if not open:
-			set_open(true)
-		var moves := p.velocity.length() > 0.8 or absf(p._attack_t) > 0.0
-		dance += dt * (1.0 if moves or p.autopilot else (0.6 if soft or t > 90.0 else 0.25)) / 13.0
 		idle = 0.0
 		without = 0.0
+		p.invulnerable = maxf(p.invulnerable, 0.3)
+		if hush > 0.0:
+			var was := hush
+			hush -= dt
+			s.state = ""
+			p.velocity = Vector3.ZERO
+			p.yaw = lerp_angle(p.yaw, atan2(_front.x, _front.z), 1.0 - exp(-4.0 * dt))
+			if hush <= 0.55 and was > 0.55:
+				set_open(true)
+			if hush <= 0.0:
+				_opening()
+			return
+		if _show > 0.0:
+			_show -= dt
+			p.velocity = Vector3.ZERO
+			if _show <= 0.0:                # his face is what the dance is seen from
+				p.cam_yaw = atan2(_front.x, _front.z)
+				p.cam_pitch = -0.2
+				p._cam.make_current()
+				p.control = true
+		if not open:
+			set_open(true)
+		var moves := p.velocity.length() > 0.8 or absf(p._attack_t) > 0.0 or _show > 0.0
+		dance += dt * (1.0 if moves or p.autopilot else (0.8 if soft else 0.5)) / LONG
+		_wave = 1.5 + 34.0 * pow(clampf(dance, 0.0, 1.0), 1.4)
+		_colour(dt)
+		_sky()
 		_turn += dt * (2.2 if moves else 0.9)
+		if _show > 0.0:
+			p.yaw = lerp_angle(p.yaw, atan2(_front.x, _front.z), 1.0 - exp(-6.0 * dt))
+			_turn = 0.0
 		p.yaw = p.yaw + dt * sin(_turn) * 2.4
 		p._model.rotation.z = sin(_turn * 2.0) * 0.07
 		p._model.position.y = absf(sin(_turn * 2.0)) * 0.12
 		_rain.position = p.position + Vector3.UP * 13.0
-		if dance > 0.22 and not _rain.emitting:
+		if dance > 0.17 and not _rain.emitting and _said == 0:
 			_rain.emitting = true
 			Game.sfx("rain_begin", -2.0)
-			Game.music("peacock")
-			s.whisper.emit("", "Something falls on the dust, and leaves a dark spot. Then another.")
-		var k := clampf(dance * 1.3, 0.0, 1.0)                  # the yellow sky becomes a sky of rain
-		for q: Array in [["top", "#1c2c5c"], ["mid", "#46689a"], ["low", "#9ab8c8"]]:
-			s.sky.set_shader_parameter(q[0], Color(s.age.theme[q[0]] as String).lerp(Color(q[1] as String), k))
-		s.env.fog_light_color = Color(s.age.theme.fog as String).lerp(Color("#7898b8"), k)
+		for q: Array in [[0.17, "Something falls on the dust, and leaves a dark spot. Then another."], [0.45, "Where he has danced, the ground is green."], [0.75, "And the trees remember what they were."]].slice(_said, _said + 1):
+			if dance > float(q[0]):
+				_said += 1
+				s.whisper.emit("", q[1])
 		_tick -= dt
 		if _tick <= 0.0:
 			_tick = 0.5
@@ -1952,6 +2230,8 @@ class Peacock extends Answer:
 			progress(1.0)
 
 	func auto() -> Variant:
+		if hush > 0.0 or _show > 0.0:
+			return Vector3.ZERO
 		if dance >= 0.0:
 			return Vector3(sin(t * 1.6), 0, cos(t * 1.6))
 		if wind > 0.0 or stream > 0.0:
@@ -1986,19 +2266,48 @@ class Peacock extends Answer:
 			Fx.ring(s, foe.position + Vector3.UP * i * 0.6, c, 3.4 + i * 0.3, 1.2, 0.05)
 			Fx.burst(s, foe.position + Vector3.UP * (0.4 + i * 0.6), c, 26, 5.0, 2.0, 0.16, 2.0)
 			await Fx.wait(self, 0.12)
-		s.rainbow(foe.position - d * 16.0 + Vector3.DOWN * 2.0, atan2(d.x, d.z), 24.0)
+		s.rainbow(Vector3(0, -3.0, -36.0), 0.0, 32.0)
 		foe.release()
 		await Fx.wait(self, 2.6)
 
 	func after() -> void:
 		p._model.position.y = 0.0
-		s.brighten(5.0, "#2a58a4", "#8ab8d8", "#e8f0d8")
-		for i in 26:                # the first green
-			var a := randf() * TAU
-			var n := Scenery.put(s, "ea_flower", s.settle(Vector3(sin(a), 0, cos(a)) * randf_range(2.0, 14.0), 0.3), a, 0.02, false)
-			n.create_tween().tween_property(n, "scale", Vector3.ONE * randf_range(0.8, 1.3), 1.6).set_delay(randf() * 3.0).set_ease(Tween.EASE_OUT)
+		s.brighten(3.0, "#2a5cae", "#8cc4e4", "#f8eccc")
 		if _rain:
-			_rain.create_tween().tween_property(_rain, "speed_scale", 0.6, 4.0)
+			_rain.emitting = false
+		p.position = Vector3(0, p.position.y, -3.0)         # between the child and the bow of colours
+		var q := QuadMesh.new()
+		q.size = Vector2(0.12, 0.08)
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.vertex_color_use_as_albedo = true
+		q.material = m
+		var c := CPUParticles3D.new()               # petals, from trees that had none this morning
+		c.mesh = q
+		c.amount = 70 if Game.touch else 150
+		c.lifetime = 7.0
+		c.preprocess = 3.0
+		c.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+		c.emission_box_extents = Vector3(15, 2, 8)
+		c.position = Vector3(0, 8, -9)
+		c.gravity = Vector3(0.25, -0.35, 0.1)
+		c.spread = 180.0
+		c.initial_velocity_max = 0.7
+		c.angular_velocity_max = 160.0
+		c.angle_max = 360.0
+		c.particle_flag_rotate_y = true
+		var g := Gradient.new()
+		g.set_color(0, Color("#ff9ab8"))
+		g.set_color(1, Color("#ffd070"))
+		c.color_initial_ramp = g
+		s.add_child(c)
+
+	func frame(there: Vector3) -> float:
+		p._model.rotation.z = 0.0
+		p.position = Vector3(there.x, p.position.y, there.z)
+		s._film(Vector3(1.6, 1.1, 3.4), Vector3(-1.2, 2.6, 9.0), there + Vector3.UP * 1.3, there + Vector3.UP * 3.0, 8.0)
+		return 9.5
 
 # ---- 14: nothing seen is true, and whoever hates him feeds him
 
@@ -2140,9 +2449,11 @@ class Dog extends Answer:
 			p.velocity = Vector3.ZERO
 			p.yaw = atan2(here.x - p.position.x, here.z - p.position.z)
 			p.showing = true
+			Game.sfx("pow_aura", -8.0)
 			lies = 0.01
 		else:
 			_sniff = 3.0
+			Game.sfx("dog", -12.0)
 			s.message.emit("He lifts his nose", 1.0)
 		return true
 

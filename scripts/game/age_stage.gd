@@ -356,7 +356,8 @@ func finish() -> void:
 	for e: Enemy in enemies.duplicate():
 		if e != foe:
 			e._release()
-	Game.music("")
+	if age.id != "nilakalapa":
+		Game.music("")
 	await answer.farewell()
 	if is_instance_valid(foe) and foe.alive:
 		foe.release()
@@ -382,9 +383,11 @@ func finish() -> void:
 	var side := Vector3(dir.z, 0, -dir.x)
 	var back := float(age.beast.back)
 	_eye.make_current()
-	_film(dir * 1.4 + side * back * 0.95 + Vector3.UP * 1.3, dir * 1.6 - dir * back * 0.55 + side * back * 0.75 + Vector3.UP * 1.9, dir * 1.6 + Vector3.UP, dir * 1.4 + Vector3.UP * 1.2, 7.0)
+	var long := answer.frame(there)
+	if long <= 0.0:
+		_film(dir * 1.4 + side * back * 0.95 + Vector3.UP * 1.3, dir * 1.6 - dir * back * 0.55 + side * back * 0.75 + Vector3.UP * 1.9, dir * 1.6 + Vector3.UP, dir * 1.4 + Vector3.UP * 1.2, 7.0)
 	Fx.burst(self, there + Vector3.UP, color(), 60, 4.0, 2.4, 0.12, 0.4)
-	await _beat(6.5)
+	await _beat(maxf(long, 6.5))
 	_can_hurry = false
 	won.emit()
 
@@ -392,7 +395,7 @@ func finish() -> void:
 func brighten(time: float, top := "#3a68b4", mid := "#a4c8e8", low := "#ffe8c0") -> void:
 	var t := create_tween().set_parallel()
 	for k: Array in [["top", top], ["mid", mid], ["low", low]]:
-		var from: Color = Color(age.theme[k[0]] as String)
+		var from: Color = sky.get_shader_parameter(k[0])
 		t.tween_method(func(u: float) -> void: sky.set_shader_parameter(k[0], from.lerp(Color(k[1] as String), u)), 0.0, 1.0, time)
 	t.tween_property(env, "fog_light_color", Color(low).lerp(Color(mid), 0.5), time)
 	t.tween_property(env, "ambient_light_energy", 0.6, time)

@@ -149,7 +149,7 @@ func _ready() -> void:
 	story.add_child(_said)
 	_play_ui.add_child(story)
 	story.anchor_left = 0.24
-	story.anchor_right = 0.76
+	story.anchor_right = 0.71 if Game.touch else 0.76      # clear of the thumb
 	story.anchor_top = 0.69
 	story.anchor_bottom = 0.69
 	_vignette = ColorRect.new()
@@ -273,6 +273,7 @@ func _process(_dt: float) -> void:
 			n.visible = false
 		elif n == _form:
 			n.visible = true
+	_weapon_label.modulate.a = 1.0 - (_who.get_parent() as Control).modulate.a if st and _weapon_label.get_parent().visible else 1.0      # one line at a time
 	if not st is AgeStage and not Game.touch:
 		_keys.visible = true
 	if b:

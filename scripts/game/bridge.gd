@@ -7,7 +7,7 @@ extends Kingdom
 signal land_music               ## the kite is down again
 
 const DIM := {"top": "#39415a", "mid": "#7c8398", "low": "#a7a4ae", "sun": "#c2c2cc", "a": "#5c6474", "b": "#6c7484", "fog": "#868c9c"}
-const DAY := {"top": "#3a6cb8", "mid": "#a3b8e2", "low": "#ffd2c8", "sun": "#ffe2c4", "a": "#98a8bc", "b": "#a4b4c6", "fog": "#cdbfd6"}
+const DAY := {"top": "#3a6cb8", "mid": "#a3b8e2", "low": "#f0bfae", "sun": "#ffdcb8", "a": "#8495ad", "b": "#93a4ba", "fog": "#93a6cc"}
 const DARK := {"top": "#050822", "mid": "#262a66", "low": "#a85c7c", "sun": "#b0bcff", "a": "#4a5474", "b": "#58648a", "fog": "#2e3060"}
 const CLOUDS := -42.0
 const COLORS := ["#e4573d", "#f2a23c", "#f6d77a", "#3f9c94", "#7cc7bb", "#e88a94", "#f3ede0", "#4f6fae"]
@@ -32,6 +32,9 @@ var _post := {}                 ## letters that fly along the roads of the wind
 var _lanterns := {}             ## {swarm, home, t0, stage}
 var _fires: Array[Node3D] = []
 var _cloth: ShaderMaterial
+var _moon: DirectionalLight3D
+var _sweeper := {}
+var _swing := 0.0               ## how far the camera has gone to the side
 var _gone := -1.0               ## when the wind took them all
 
 func theme() -> Dictionary:
@@ -138,7 +141,42 @@ func ground(_p: Vector3) -> float:
 	return -300.0 if kite and not kite.ride.is_empty() else 0.0
 
 func in_sight(from: Vector3, to: Vector3) -> Vector3:
-	return to if player.aboard else super.in_sight(from, to)
+	if player.aboard:
+		_swing = 0.0
+		return to
+	var best := 0.0                          # a wall behind him: the camera goes to the side, not into his back
+	var room := 0.0
+	var long := from.distance_to(to)
+	for a: float in [0.0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05]:
+		var d := from.distance_to(super.in_sight(from, from + (to - from).rotated(Vector3.UP, a))) - absf(a) * 0.9 - (0.0 if a * _swing > 0.0 else 0.3)
+		for e: float in [-0.35, 0.35]:         # and not along a wall either
+			d = minf(d, 1.2 + from.distance_to(super.in_sight(from, from + (to - from).rotated(Vector3.UP, a + e))))
+		if d > room + 0.05:
+			room = d
+			best = a
+		if a == 0.0 and d > minf(long, 4.0) - 0.35:
+			break
+	_swing = lerpf(_swing, best, 1.0 - exp(-5.0 * get_process_delta_time()))
+	var q := super.in_sight(from, from + (to - from).rotated(Vector3.UP, _swing))
+	return q + Vector3.UP * maxf(0.0, 2.6 - from.distance_to(q)) * 0.7
+
+## The tasks: only the three signs that are nearest are lit, and none while he is busy.
+func _sign_of(p: Vector3, d: Dictionary) -> MeshInstance3D:
+	var b := _beam(p, _tint(d), 0.28)
+	b.set_meta("task", d.id)
+	return b
+
+func _thin() -> void:
+	super._thin()
+	var l: Array = []
+	for b in _beams:
+		if b.has_meta("task"):
+			b.visible = false
+			if _dash.is_empty() and (not _bearing or b.get_meta("task") == "hearths"):
+				l.append([b.global_position.distance_squared_to(player.position), b])
+	l.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0])
+	for i in mini(3, l.size()):
+		(l[i][1] as Node3D).visible = true
 
 ## Metres to the edge, from inside.
 func _rim(p: Vector3) -> float:
@@ -185,12 +223,29 @@ func _land() -> void:
 		_ice.append({"i": i, "a": a, "dir": (b - a).normalized(), "long": a.distance_to(b), "step": a.distance_to(b) / rows, "rows": rows, "half": 1.8 if int(g[2]) == 1 else 3.3, "wide": int(g[2]), "front": float(rows) if linked[i] else 0.0, "on": false, "wait": 0.0, "said": 0})
 	var th := theme()
 	var w := level / 3.0
-	Scenery.light(self, th, -20.0 if night else lerpf(-34.0, -27.0, w), 1.0 if night else 0.0, lerpf(0.007, 0.0009, w) if not night else 0.0026, 0.74 if night else lerpf(0.72, 0.86, w))
+	Scenery.light(self, th, -20.0 if night else lerpf(-34.0, -27.0, w), 1.0 if night else 0.0, lerpf(0.007, 0.0006, w) if not night else 0.0026, 0.74 if night else lerpf(0.72, 0.86, w))
+	for n in get_children():
+		if n is WorldEnvironment:              # so much white: less glow, and a darker picture by day
+			var env := (n as WorldEnvironment).environment
+			env.glow_intensity = 0.4 if night else 0.2
+			env.tonemap_exposure = 1.0 if night else lerpf(1.0, 0.86, w)
+			env.adjustment_enabled = not night
+			env.adjustment_contrast = lerpf(1.0, 1.1, w)
+			env.adjustment_saturation = lerpf(1.0, 1.2, w)
+			if night:
+				env.ambient_light_energy *= 1.5
+	if night:                                # moonlight that falls on whatever one looks at
+		_moon = DirectionalLight3D.new()
+		_moon.light_color = Color("#a9b8ff")
+		_moon.light_energy = 0.42
+		_moon.light_specular = 0.0
+		_moon.shadow_enabled = false
+		add_child(_moon)
 	_deck(th, w)
 	_belly(w)
 	_edges()
 	_rails()
-	Scenery.water(self, CLOUDS, "#23265a" if night else "#" + Color("#5c6278").lerp(Color("#a0acd8"), w).to_html(false), "#6a5c94" if night else "#" + Color("#858a9c").lerp(Color("#fff0ea"), w).to_html(false), 1300.0, Vector3.ZERO, 0.8)
+	Scenery.water(self, CLOUDS, "#23265a" if night else "#" + Color("#5c6278").lerp(Color("#4f6fae"), w).to_html(false), "#6a5c94" if night else "#" + Color("#858a9c").lerp(Color("#93abdc"), w).to_html(false), 1300.0, Vector3.ZERO, 0.8)
 	_clouds()
 	var legs: Array[Transform3D] = []
 	for p: Array in K.piers:
@@ -446,7 +501,15 @@ func _clouds() -> void:
 		l.append(Transform3D(Basis(Vector3.UP, a * 5.0).scaled(Vector3.ONE * _rng.randf_range(6.0, 13.0)), Vector3(cos(a) * r, _rng.randf_range(-44, -4 if i % 4 == 0 else -28), sin(a) * r)))
 	for i in 9:                              # the southern shore, from which one comes
 		l.append(Transform3D(Basis(Vector3.UP, i * 1.9).scaled(Vector3.ONE * _rng.randf_range(4.5, 7.5)), Vector3(-44 + 11 * i, _rng.randf_range(-16, -9), 158 + 7 * (i % 3))))
+	var from := get_child_count()
 	_wedges("sv_cloud", l, false)
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaders/cloud.gdshader")
+	var w := level / 3.0
+	m.set_shader_parameter("lit", Color("#8f86c0") if night else Color("#8c90a0").lerp(Color("#ece6ea"), w))
+	m.set_shader_parameter("shade", Color("#2c2c66") if night else Color("#565c74").lerp(Color("#6f8cc6"), w))
+	for i in range(from, get_child_count()):
+		(get_child(i) as GeometryInstance3D).material_override = m
 	l = []
 	for i in 6:
 		l.append(Transform3D(Basis(Vector3.UP, i * 1.1).scaled(Vector3.ONE * _rng.randf_range(1.6, 2.6)), Vector3(-66 + 26 * i + (12 if i > 2 else -12), -12, 176 + 9 * (i % 2))))
@@ -461,6 +524,19 @@ func _zones(id: String, places: Array[Transform3D], shadow := true) -> void:
 		part.get_or_add(clampi(int((132.0 - t.origin.z) / 64.0), 0, 3) if not Game.touch else (clampi(int((132.0 - t.origin.z) / 128.0), 0, 1) if id.contains("house") else 0), [] as Array[Transform3D]).append(t)
 	for k: int in part:
 		Scenery.scatter(self, id, part[k], shadow and not Game.touch)
+
+## What stands between the camera and him dissolves.
+func _melt(mi: MultiMeshInstance3D) -> void:
+	var mesh := mi.multimesh.mesh.duplicate() as Mesh
+	for i in mesh.get_surface_count():
+		var m := mesh.surface_get_material(i) as BaseMaterial3D
+		if m:
+			m = m.duplicate()
+			m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+			m.distance_fade_min_distance = 3.2
+			m.distance_fade_max_distance = 5.0
+			mesh.surface_set_material(i, m)
+	mi.multimesh.mesh = mesh
 
 # ---- things that move, many in one drawing
 
@@ -588,7 +664,11 @@ func _town() -> void:
 	_bells(bells)
 	_duck(at(-58.0, 0.0, -4.4))
 	for id: String in places:
+		var from := get_child_count()
 		_zones(id, places[id], id != "st_basket")
+		if id in ["st_tree", "st_stall", "st_lamp", "st_mast"]:
+			for i in range(from, get_child_count()):
+				_melt(get_child(i) as MultiMeshInstance3D)
 	_lights(glow, 0.15)
 	_ribbons(cloth)
 	_stones()
@@ -713,7 +793,11 @@ func _paper() -> void:
 	mm.instance_count = n
 	var mi := MultiMeshInstance3D.new()
 	mi.multimesh = mm
-	mi.material_override = Fx.glow(Color("#ffffff"), 0.35, 0.5)
+	var sm := StandardMaterial3D.new()       # strings, not beams
+	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sm.albedo_color = Color("#6a6078", 0.35)
+	mi.material_override = sm
 	mi.custom_aabb = AABB(Vector3(-80, -10, -160), Vector3(160, 60, 320))
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
@@ -841,7 +925,7 @@ func _people() -> void:
 				var boy := crowd.add("kanu", p, a + PI, Crowd.SIT, _rng)
 				boy.ring = 0.001
 				continue
-			var f := crowd.add("patra" if k == 3 else grown[(i * 4 + k) % grown.size()], p, a + PI if warm else _rng.randf() * TAU, Crowd.SIT if warm else Crowd.IDLE, _rng)
+			var f := crowd.add("patra" if k == 3 else ["ms_m", "kt_f", "raghu", "ms_f", "kt_m", "amma"][(i * 4 + k) % 6], p, a + PI if warm else _rng.randf() * TAU, Crowd.SIT if warm else Crowd.IDLE, _rng)
 			f.ring = 0.001                   # they do not turn to him: this file moves them
 			f.pace = 0.0
 			l.append(f)
@@ -956,7 +1040,7 @@ func _deed(d: Dictionary) -> void:
 	if d.id == "hearths" and level >= 3 and not done("hearths"):
 		var p := v3(K.tree)
 		var spot := {"at": p, "r": 5.2, "form": d.form}
-		_beam(p, _tint(d))
+		_sign_of(p, d).set_meta("task", "fire")
 		spot.text = func() -> String: return _invite(d, "The Great Hearth\n[F]  Take the fire into your robe" if not _bearing else "The fire is in your robe. Carry it to where it is cold")
 		spot.act = func() -> void:
 			if player.form.id != d.form:
@@ -981,7 +1065,7 @@ func _letter(d: Dictionary, i: int) -> void:
 	var heap := Scenery.put(self, "st_letters", p, i * 1.7, 1.0, false)
 	if level < int(d.battle):
 		return
-	var beam := _beam(p, _tint(d))
+	var beam := _sign_of(p, d)
 	var spot := {"at": p, "r": 2.5, "form": d.form}
 	spot.text = func() -> String: return _invite(d, "To %s\n[F]  Take the letter, and run" % q.to)
 	spot.act = func() -> void:
@@ -1020,7 +1104,7 @@ func _letter_way(i: int) -> Curve3D:
 
 func _run_off(i: int, signs: Array) -> void:
 	var c := _letter_way(i)
-	var road := Kite.ribbon_road(self, c, Color("#bff4e6"), 3, 1.5, 1.4)
+	var road := Kite.ribbon_road(self, c, Color("#58c8b4"), 3, 1.5, 1.0, false, 0.3)
 	var puffs: Array = []
 	for k in 10:
 		var u := c.get_baked_length() * (0.12 + 0.08 * k)
@@ -1148,7 +1232,7 @@ func _span(d: Dictionary, i: int) -> void:
 	if level < int(d.battle):
 		return
 	var p := v3(K.spans_at[i])
-	w.beam = _beam(p, _tint(d))
+	w.beam = _sign_of(p, d)
 	var spot := {"at": p, "r": 2.4, "form": d.form}
 	spot.text = func() -> String: return _invite(d, "[F]  " + (d.prompt as String))
 	spot.act = func() -> void:
@@ -1268,7 +1352,7 @@ func _hearth(d: Dictionary, i: int) -> void:
 		return
 	if level < int(d.battle):
 		return
-	var beam := _beam(p, _tint(d))
+	var beam := _sign_of(p, d)
 	var spot := {"at": p, "r": 3.4, "form": d.form}
 	spot.text = func() -> String: return _invite(d, "[F]  " + (d.prompt as String) if _bearing else "Cold ashes. Fire is only in the Great Hearth, in the middle of the bridge")
 	spot.act = func() -> void:
@@ -1367,6 +1451,30 @@ func _talk() -> void:
 	super._talk()
 	for i in 3:                              # the ones who called have come a step to the side
 		pass
+	for q in _spots:                         # the old woman and her broom: she sweeps while nobody stands beside her
+		if q.has("who") and (q.at as Vector3).distance_to(v3((K.speakers as Array).filter(func(x: Dictionary) -> bool: return x.id == "setuka")[0].at)) < 0.1:
+			_sweeper = q
+			_sweeper.first = q.rest
+			for m in Game.meshes(q.who):
+				if String(m.name).begins_with("broom"):
+					m.visible = false
+			var foot := Vector3(-0.12, 0.0, 0.85)
+			var grip := Vector3(-0.27, 1.12, 0.12)
+			var pole := CylinderMesh.new()
+			pole.top_radius = 0.018
+			pole.bottom_radius = 0.022
+			pole.height = grip.distance_to(foot)
+			pole.radial_segments = 6
+			var twigs := CylinderMesh.new()
+			twigs.top_radius = 0.035
+			twigs.bottom_radius = 0.15
+			twigs.height = 0.36
+			twigs.radial_segments = 8
+			for l: Array in [[pole, "#8a5a34", 0.5], [twigs, "#d9a441", 0.13]]:
+				var m := StandardMaterial3D.new()
+				m.albedo_color = Color(l[1] as String)
+				var mi := Fx.mesh(q.who, l[0], m, foot.lerp(grip, l[2]))
+				mi.basis = Basis(Quaternion(Vector3.UP, (grip - foot).normalized()))
 	var s := _boy()
 	if not s.is_empty() and (Game.kingdom.hearths as Array).has(6):      # he sits already, among the others
 		(s.who as Node3D).visible = false
@@ -1471,6 +1579,14 @@ func _unhandled_input(ev: InputEvent) -> void:
 
 func _process(dt: float) -> void:
 	_time += dt
+	if absf(_swing) > 0.01 and not filming and not player.aboard:
+		player._cam.global_basis = Basis(Vector3.UP, _swing) * player._cam.global_basis
+	if not _sweeper.is_empty():
+		_sweeper.rest = float(_sweeper.first) + 0.38 * sin(_time * 1.9)
+	if _moon:
+		var eye := get_viewport().get_camera_3d()
+		if eye:
+			_moon.rotation = Vector3(-0.55, eye.global_rotation.y + 0.5, 0)
 	if level > 0:
 		var l: Array = _wheels.at
 		for i in l.size():
