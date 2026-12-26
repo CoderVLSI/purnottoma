@@ -38,7 +38,7 @@ var kingdom: Dictionary:
 		return deeds[town]
 	set(v):
 		deeds[town] = v
-const TOWN_KEYS := ["kingdom", "river", "fields", "heaven", "mountain"]      ## their names in the save file and in the menus
+const TOWN_KEYS := ["kingdom", "river", "fields", "heaven", "mountain", "bridge"]      ## their names in the save file and in the menus
 var veil := false               ## it was told why people see only a traveller
 var met := false                ## he has sat with Anapaya, and she holds the light for him
 var beheld := false             ## the form of all forms was seen
@@ -67,7 +67,7 @@ func _ready() -> void:
 	teachings = _json("res://data/story.json").teachings
 	lives = _json("res://data/story.json").lives
 	legends = _json("res://data/legends.json")
-	towns = [_json("res://data/kingdom.json"), _json("res://data/river.json"), _json("res://data/fields.json"), _json("res://data/heaven.json"), _json("res://data/mountain.json")]
+	towns = [_json("res://data/kingdom.json"), _json("res://data/river.json"), _json("res://data/fields.json"), _json("res://data/heaven.json"), _json("res://data/mountain.json"), _json("res://data/bridge.json")]
 	deeds = _all_new()
 	var ag: Dictionary = _json("res://data/ages.json")
 	age_data = ag.ages
@@ -205,7 +205,7 @@ func save_game() -> void:
 		return
 	var f := FileAccess.open(SAVE, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"unlocked": unlocked, "ages": ages, "freed": freed, "heard": heard, "battles": battles, "beheld": beheld, "veil": veil, "met": met, "kingdom": deeds[0], "river": deeds[1], "fields": deeds[2], "heaven": deeds[3], "mountain": deeds[4], "opening": seen_opening, "sens": sensitivity}))
+		f.store_string(JSON.stringify({"unlocked": unlocked, "ages": ages, "freed": freed, "heard": heard, "battles": battles, "beheld": beheld, "veil": veil, "met": met, "kingdom": deeds[0], "river": deeds[1], "fields": deeds[2], "heaven": deeds[3], "mountain": deeds[4], "bridge": deeds[5], "opening": seen_opening, "sens": sensitivity}))
 
 func load_game() -> void:
 	if not FileAccess.file_exists(SAVE):

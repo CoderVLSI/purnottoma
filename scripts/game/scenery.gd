@@ -172,6 +172,12 @@ static func arena(root: Node3D, stage: Dictionary, radius: float) -> Array:
 			var at := Vector3(sin(a), 0, cos(a)) * (radius + 24.0 + 7.0 * (i % 3)) + Vector3.DOWN * (2.0 + 1.5 * (i % 2))
 			put(root, ["an_house", "an_house2"][i % 2], at, a + PI, 1.0, false)
 			put(root, "sv_cloud", at + Vector3.DOWN * 3.4, a, 2.2, false)
+	if stage["id"] == "bridge":                    # the houses of Setupura, hanging over the edge of their bridge, and its masts
+		for i in 9:
+			var a := TAU * (i + 0.5) / 9.0
+			var at := Vector3(sin(a), 0, cos(a)) * (radius + 22.0 + 6.0 * (i % 3)) + Vector3.DOWN * (1.0 + 1.5 * (i % 2))
+			put(root, ["st_house", "st_house2", "st_mast"][i % 3], at, a + PI, 1.0, false)
+			put(root, "sv_cloud", at + Vector3.DOWN * 5.0, a, 2.0, false)
 	if th.has("sea"):
 		water(root, 0.18, "#2b7f95", "#dff4ee", 300.0, Vector3(0, 0, -150.0 - radius - 4.0))
 	var obstacles: Array = []

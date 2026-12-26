@@ -10,10 +10,10 @@ const KINDS := {
 	"kshudhasura": {"hit": 0.95, "hp": 1300.0, "speed": 2.5, "damage": 18.0, "reach": 5.0, "wind": 1.0, "rest": 1.5, "body": 2.2, "h": 5.5, "color": "#ffb02a", "boss": true},
 	"tamoraja": {"hit": 0.82, "hp": 1500.0, "speed": 3.2, "damage": 19.0, "reach": 5.2, "wind": 0.95, "rest": 1.7, "body": 1.9, "h": 5.0, "color": "#9a7bff", "boss": true},
 	# the lords of the Fourteen Ages; see age_foe.gd
-	"ag_serpent": {"hit": 0.5, "hp": 1000.0, "speed": 2.4, "damage": 12.0, "reach": 5.0, "wind": 1.0, "rest": 2.0, "body": 2.2, "h": 4.5, "color": "#8adf3a", "boss": true},
-	"ag_titan": {"hit": 0.5, "hp": 1000.0, "speed": 3.0, "damage": 13.0, "reach": 3.8, "wind": 1.0, "rest": 1.7, "body": 1.4, "h": 3.6, "color": "#c06a3a", "boss": true},
-	"ag_shade": {"hit": 0.5, "hp": 1000.0, "speed": 3.6, "damage": 11.0, "reach": 3.2, "wind": 0.9, "rest": 1.6, "body": 0.9, "h": 3.2, "color": "#6a6fd0", "boss": true},
-	"ag_digger": {"hit": 0.5, "hp": 1000.0, "speed": 3.4, "damage": 12.0, "reach": 3.4, "wind": 0.95, "rest": 1.6, "body": 1.4, "h": 2.4, "color": "#c08a2a", "boss": true},
+	"ag_serpent": {"hit": 0.70, "hp": 1000.0, "speed": 2.4, "damage": 12.0, "reach": 5.0, "wind": 1.0, "rest": 2.0, "body": 2.2, "h": 4.5, "color": "#8adf3a", "boss": true},
+	"ag_titan": {"hit": 0.76, "hp": 1000.0, "speed": 3.0, "damage": 13.0, "reach": 3.8, "wind": 1.0, "rest": 1.7, "body": 1.4, "h": 3.6, "color": "#c06a3a", "boss": true},
+	"ag_shade": {"hit": 0.62, "hp": 1000.0, "speed": 3.6, "damage": 11.0, "reach": 3.2, "wind": 0.9, "rest": 1.6, "body": 0.9, "h": 3.2, "color": "#6a6fd0", "boss": true},
+	"ag_digger": {"hit": 0.68, "hp": 1000.0, "speed": 3.4, "damage": 12.0, "reach": 3.4, "wind": 0.95, "rest": 1.6, "body": 1.4, "h": 2.4, "color": "#c08a2a", "boss": true},
 }
 
 var world: World

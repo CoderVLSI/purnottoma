@@ -1,0 +1,73 @@
+# Madhusangha, the Ten Thousand: a swarm of bees that is one being. 56 bees around a glowing heart at 1.3 m, about 2 m across. In "bless" and "cast" they draw a flower in the air, facing the front.
+# Every bee has a bone that begins in the heart: its turns carry the bee round the heart.
+clips(idle=3.2,run=1.6,attack=0.8,cast=1.2,bless=4,once=["attack","cast"])
+#include wg
+Z = 1.3
+_N = 56
+_g = 137.508
+_r = [0.98*sqrt((i+10)/(_N+10)) for i in range(_N)]
+def rot_(a,v,d) = [v[k]*cos(radians(d))+cr(a,v)[k]*sin(radians(d))+a[k]*dt(a,v)*(1-cos(radians(d))) for k in range(3)]
+# where each bee is on the ball, and the axis of its way round it
+_dz = [1-2*((i*23)%_N+0.5)/_N for i in range(_N)]
+_dr = [[sqrt(1-_dz[i]**2)*cos(radians(_g*i)),sqrt(1-_dz[i]**2)*sin(radians(_g*i)),_dz[i]] for i in range(_N)]
+_hl = [[0.55*sin(i*2.1),0.55*cos(i*3.7),1 if i%4 else -1] for i in range(_N)]
+_ax = [un(cr(_dr[i],cr(_hl[i],_dr[i]))) for i in range(_N)]
+# at rest they stand evenly apart, so that each keeps to its own bone
+_ro = [(i*23)%_N for i in range(_N)]
+_rd = [[sqrt(1-(1-(2*i+1)/_N)**2)*cos(radians(_g*i)),sqrt(1-(1-(2*i+1)/_N)**2)*sin(radians(_g*i)),1-(2*i+1)/_N] for i in _ro]
+_f0 = [fr(_rd[i],[0.3,0.2,1] if abs(_rd[i][2])<0.8 else [1,0.2,0]) for i in range(_N)]
+_nm = ["b"+str(i) for i in range(_N)]
+def pt(i,r) = (r*_rd[i][0],r*_rd[i][1],Z+r*_rd[i][2])
+rig = skeleton([("body",(0,0.1,Z),(0,-0.1,Z),0),("heart",(0,0,Z),(0,0,Z+0.05),"body")]+[(_nm[i],pt(i,0.02),pt(i,_r[i]+0.03),"body") for i in range(_N)])
+# the frame of bee i in each shape: x away from the heart, y the way it flies
+def ball(i,k,wob) = fr(rot_(_ax[i],_dr[i],360*k),un([_ax[i][0]+wob*sin(2*pi*k*3+i),_ax[i][1],_ax[i][2]+wob*cos(2*pi*k*3+i)]))
+# the comet: the bees stream out behind, each in its own small ring
+def cd(i) = un([_dr[i][0]*0.55,0.72+0.75*_dr[i][1]+0.35*(_r[i]-0.6),_dr[i][2]*0.45])
+def ce(i,w) = un([cd(i)[0]+0.17*sin(w+i*2.4),cd(i)[1],cd(i)[2]+0.17*cos(w*(1 if i%2 else -1)+i*2.4)])
+def comet(i,w) = fr(ce(i,w),un(cr(ce(i,w),[0.12*sin(w+i),-1,0.05])))
+# the spear: all of them forward
+def se(i) = un([_dr[i][0]*0.30,-1,_dr[i][2]*0.30])
+def spear(i) = fr(se(i),un(cr(se(i),[_dr[i][2],-0.2,-_dr[i][0]])))
+# the flower: rings of golden angles in one plane, turning; c opens it like a cup toward the front
+def fd(i,a,c) = un([cos(radians(_g*i+a)),-c,sin(radians(_g*i+a))])
+def flower(i,a,c) = fr(fd(i,a,c),[0,-1,0.0001])
+def sw(F) = [(_nm[i],eul(mm(F[i],tr(_f0[i])))) for i in range(_N)]
+_wr = 2*pi*t/1.6
+_w4 = 2*pi*t/3.2
+_w6 = 2*pi*t/4
+def hb(a) = [("heart",eul(rz(a)))]
+def p_idle(k) = pose(rig,sw([ball(i,t/3.2,0.12) for i in range(_N)])+hb(112.5*t),move=(0,0,0.04*sin(_w4)))
+def p_run(k) = pose(rig,sw([comet(i,_wr) for i in range(_N)])+hb(225*t),body=(4*sin(_wr),3*cos(_wr),0),move=(0,-0.25,0.04*sin(_wr)))
+def mixp(L) = keys(t,L)
+_pb = pose(rig,sw([ball(i,0,0.12) for i in range(_N)]))
+def p_att(k) = pose(mixp([(0,_pb),(0.16,pose(rig,sw([comet(i,0) for i in range(_N)]))),(0.34,pose(rig,sw([spear(i) for i in range(_N)]))),(0.48,pose(rig,sw([spear(i) for i in range(_N)]))),(0.8,_pb)]),move=(0,keys(t,[(0,0),(0.16,0.25),(0.34,-0.55),(0.48,-0.5),(0.8,0)]),keys(t,[(0,0),(0.16,0.12),(0.34,-0.05),(0.8,0)])))
+def p_cast(k) = pose(mixp([(0,_pb),(0.38,pose(rig,sw([flower(i,0,0.9) for i in range(_N)]))),(0.60,pose(rig,sw([flower(i,60,-0.05) for i in range(_N)]))),(0.85,pose(rig,sw([flower(i,115,0.5) for i in range(_N)]))),(1.2,_pb)]),move=(0,keys(t,[(0,0),(0.38,0.1),(0.6,-0.2),(1.2,0)]),keys(t,[(0,0),(0.38,0.15),(1.2,0)])))
+# the flower turns once in four seconds, slowly breathing
+def p_bless(k) = pose(rig,sw([flower(i,90*t,0.22+0.16*sin(_w6-2*_r[i])+0.10*cos(radians(5*_g*i))*_r[i]) for i in range(_N)])+hb(90*t),move=(0,0,0.03*sin(_w6)))
+p = p_run(1) if clip=="run" else (p_att(1) if clip=="attack" else (p_cast(1) if clip=="cast" else (p_bless(1) if clip=="bless" else p_idle(1))))
+# ---- one bee, flying along +y, its back to +x (away from the heart); about 13 cm, larger than life
+def bee(m,i) = m | scale(1.0+0.18*sin(i*1.7)) | move(_r[i],0,0) | rot(eul(_f0[i])[0],eul(_f0[i])[1],eul(_f0[i])[2]) | move(0,0,Z)
+def sw_(m,h) = join([bee(m,i) for i in range(_N) if i%3==h]) | bind(p,[_nm[i] for i in range(_N) if i%3==h])
+def el(y,z,a,b,c,s,r) = sphere(1,segs=s,rings=r) | scale(a,b,c) | move(z,y,0)
+def seg(y,r) = [(r*cos(2*pi*j/8)-0.35*(y+0.02)*(-y-0.02)*3-0.004,y,r*sin(2*pi*j/8)) for j in range(8)]
+# the dark bands and the head are one piece, joined inside the body, so that they stay together
+def dark() = join([loft([seg(y,r) for (y,r) in ((-0.057,0.0232),(-0.047,0.0240),(-0.046,0.008),(-0.035,0.008),(-0.034,0.0258),(-0.024,0.0252),(-0.023,0.006),(0.022,0.006),(0.030,0.012),(0.041,0.0160),(0.052,0.009))])]+[loft([[(0.006,0.046,s*0.004),(0.006,0.046,s*0.010),(0.011,0.044,s*0.007)],[(0.014,0.078,s*0.015)]]) for s in (-1,1)])
+honey0 = sw_(loft([[(-0.006,-0.078,0)],seg(-0.060,0.018),seg(-0.036,0.0245),seg(-0.018,0.021),seg(-0.006,0.010)]),0) | smooth(180) | mat("mb_honey",color="#f0a71c",roughness=0.45,emissive="#c87800",emission=0.18)
+honey1 = sw_(loft([[(-0.006,-0.078,0)],seg(-0.060,0.018),seg(-0.036,0.0245),seg(-0.018,0.021),seg(-0.006,0.010)]),1) | smooth(180) | mat("mb_honey",color="#f0a71c",roughness=0.45,emissive="#c87800",emission=0.18)
+honey2 = sw_(loft([[(-0.006,-0.078,0)],seg(-0.060,0.018),seg(-0.036,0.0245),seg(-0.018,0.021),seg(-0.006,0.010)]),2) | smooth(180) | mat("mb_honey",color="#f0a71c",roughness=0.45,emissive="#c87800",emission=0.18)
+fur0 = sw_(join([el(0.013,0.001,0.021,0.022,0.0215,7,5)]),0) | smooth(180) | mat("mb_fur",color="#d98f2e",roughness=0.95)
+fur1 = sw_(join([el(0.013,0.001,0.021,0.022,0.0215,7,5)]),1) | smooth(180) | mat("mb_fur",color="#d98f2e",roughness=0.95)
+fur2 = sw_(join([el(0.013,0.001,0.021,0.022,0.0215,7,5)]),2) | smooth(180) | mat("mb_fur",color="#d98f2e",roughness=0.95)
+head0 = sw_(dark(),0) | smooth(180) | mat("mb_dusk",color="#2a2350",roughness=0.6)
+head1 = sw_(dark(),1) | smooth(180) | mat("mb_dusk",color="#2a2350",roughness=0.6)
+head2 = sw_(dark(),2) | smooth(180) | mat("mb_dusk",color="#2a2350",roughness=0.6)
+def wing(s,L,W,a) = loft([[(0.002*k,-W*k*0.35,L*u),(0.004*k+0.0006,0,L*u),(0.002*k,W*k*0.65,L*u)] for (u,k) in ((0,0.22),(0.6,1),(1,0.4))]) | rot(0,0,0) | rot(a,0,0) | rot(0,18,0) | move(0.017,0.012,0.008) | scale(1,1,s)
+wings0 = sw_(join([wing(s,L,W,a) for s in (1,-1) for (L,W,a) in ((0.074,0.036,14),(0.052,0.028,48))]),0) | smooth(180) | mat("mb_wing",color=(0.86,0.94,1.0,0.55),alpha=0.55,roughness=0.2,emissive="#9fc4ff",emission=0.12)
+wings1 = sw_(join([wing(s,L,W,a) for s in (1,-1) for (L,W,a) in ((0.074,0.036,14),(0.052,0.028,48))]),1) | smooth(180) | mat("mb_wing",color=(0.86,0.94,1.0,0.55),alpha=0.55,roughness=0.2,emissive="#9fc4ff",emission=0.12)
+wings2 = sw_(join([wing(s,L,W,a) for s in (1,-1) for (L,W,a) in ((0.074,0.036,14),(0.052,0.028,48))]),2) | smooth(180) | mat("mb_wing",color=(0.86,0.94,1.0,0.55),alpha=0.55,roughness=0.2,emissive="#9fc4ff",emission=0.12)
+# ---- the heart: a drop of light in a small comb of gold, with the crescent of dawn under it
+def ht(m) = m | bind(p,"heart")
+_cp = [(a,e) for (e,n,o) in ((52,5,0),(10,9,20),(-32,8,0)) for a in [360*j/n+o for j in range(n)]]
+comb = ht(join([torus(0.040,0.0065,segs=6,rings=5) | rot(0,90,0) | move(0.108,0,0) | rot(0,-e,0) | rot(0,0,a) | move(0,0,Z) for (a,e) in _cp])) | smooth(180) | mat("av_gold",color="#f2b840",metallic=0.6,roughness=0.28)
+light_ = ht(sphere(0.088,segs=18,rings=12) | scale(1,1,1.1) | move(0,0,Z)) | smooth(180) | mat("mb_heart",color="#ffd98a",emissive="#ffb23a",emission=2.0,roughness=0.4)
+moon = join([tube([(0.165*cos(radians(b)),-0.03,Z+0.165*sin(radians(b))) for b in range(200,341,10)],[0.002+0.013*sin(pi*k/14) for k in range(15)],segs=6)]) | bind(p,"body") | smooth(60) | mat("av_gold",color="#f2b840",metallic=0.6,roughness=0.28)

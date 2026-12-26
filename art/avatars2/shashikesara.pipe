@@ -72,4 +72,4 @@ _tb = ["hips","t0","t1","t2","t3"]
 tail_ = moon(join([lock(tl(2*pi*j/11,0.085+0.02*rand(j),0.8+0.3*rand(j,4)),(-sin(2*pi*j/11),cos(2*pi*j/11),0),0.12,0.04) for j in range(11)])) | bind(p,_tb)
 tail2_ = moon2(join([lock(tl(2*pi*(j+0.5)/7,0.07,1.0+0.25*rand(j,8)),(-sin(2*pi*(j+0.5)/7),cos(2*pi*(j+0.5)/7),0),0.12,0.04) for j in range(7)])) | bind(p,_tb)
 # ---- the signs: the dawn on the brow, one thin chain of gold with a crescent on the breast
-sign = dawn(dmark() | scale(0.115) | rot(-40,0,0) | move(0,-1.578,2.185)) | bind(p,"head")
+sign = dawn(dmark() | scale(0.095) | rot(-40,0,0) | move(0,-1.563,2.180)) | bind(p,"head")

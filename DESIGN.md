@@ -71,10 +71,38 @@ the longer it is chased (Vyaghrapada). No task can be lost. Snow is one material
 The city is about calling and being heard. The extra note in the echo is Purushottama. Only Nihshabda, silent for sixty years, has asked who it is
 that answers; the beholding is given to him, and he says one word.
 
+## The city between
+Setupura (battles 19 to 21, place 7): `data/bridge.json` (written by `tools/write_bridge.py`), `bridge.gd` (`BridgeKingdom extends Kingdom`),
+`kite.gd` (`Kite`), `Game.town` 5, saved as `bridge`. The deck follows a curve of 260 m; `settle()` keeps everyone on the deck, the platforms and
+the arms, so nobody can fall. The middle is broken until its spans are built. `bridge.gd` runs after the player and holds him while he is on a kite.
+A kite flies where one looks. Within a road of wind (`winds`) it is carried and drawn gently to the middle; near houses, deck and piers it is
+turned away; it can always be set down. `write_bridge.py` says how many places of a road touch something. The crossing of two roads keeps the
+rider on his own. No task can be lost: a letter that stops goes back to its sender.
+The city is about building toward someone. Only Setuka sweeps the end that leads nowhere; the beholding is given to her, from the other side.
+
 ## Anapaya
 His consort, original like him: she has one form and stays, he has many and goes. She is the breath before a call, the courage to believe
 that one will be heard. Two arms, an open hand and a lamp. In code: `hub.gd` (`HERS`, her words by places won), cutscene `anapaya`, `Game.met`,
 `Stage._held()`: once in every battle she holds the light when he falls or the heart goes out. She never appears on Earth as herself.
+
+## The Fourteen Ages
+In Vaikuntha lies the Pool of Ages: fourteen stones round still water. In each age he came once more, always as an animal, and never as a fish,
+a tortoise or a boar, whose stories are told elsewhere. They stand beside the twenty-four and are never counted among them. All are open from the
+beginning, only the fourteenth waits for five others. An age is told (a dark page over a slow picture), fought in three steps, and told to its end:
+1. He fights as himself. The lord of the age comes, and his boon holds: nothing touches him.
+2. Avesha: for one breath something stands in the small one who had stayed, and buys the time. Then she is herself again, and he changes.
+3. The player is the animal, with its own walk, blow, power, and its own answer to the boon. A hint comes after 12 quiet seconds, a softer rule after 60.
+He who falls begins again at that step. Kings, sages and brave people are his splendours (vibhuti), and are never called anything less or more than
+that: the page "Vibhuti and Avesha" at the pool tells it. After the Vishnudharmottara Purana 1.176 to 189; enemies, plots and words are our own.
+An animal that has come may be walked about as, everywhere he may walk; where nobody fights, its power button only shows it (the fan opens).
+
+| Path | What |
+|---|---|
+| `tools/write_ages.py` -> `data/ages.json` | words, numbers, grounds and light of all fourteen |
+| `age_stage.gd`, `age_foe.gd`, `beasts.gd` | the battle; the enemy with the boon; one small class for each animal's answer |
+| `age_pool.gd`, `age_book.gd`, `tools/bake_ages.gd` | the pool; its menus and pages; the still figures on the stones (`assets/crowd/ag_*.res`) |
+
+Checks: `ages N`, `ages menu`; pictures: `age:N:step` (0 to 7), `pool`, `pool:menu`, `pool:<animal>`.
 
 ## Files and owners
 | Path | What |

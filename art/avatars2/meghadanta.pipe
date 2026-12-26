@@ -21,7 +21,7 @@ _idle = plant(pose(rig,trunk(mixl(_hang,_curl,0.5-0.5*cos(_i)),7,3,2*_i)+ears(-8
  +[("spine",(0.6*sin(2*_i),0,0)),("n1",(1.5*sin(_i),0,2.5*sin(_i))),("head",(1.5*sin(_i-0.6),0,3*sin(_i-0.4)))],move=(0.025*sin(_i),0,0.004*sin(2*_i))),_F,_H,_Qi)
 def step(w,S,h,d,q) = plant(pose(rig,swing(walk4(w,S,h,h,d,46,18),24,45,26,42)+q[0]+[("hips",(q[2]*sin(4*pi*w),1.6*sin(2*pi*w),0)),("n1",(2.5*sin(4*pi*w+0.8),0,1.5*sin(2*pi*w))),("head",(q[3]+2*sin(4*pi*w),0,0))],move=(0.03*sin(2*pi*w),0,-0.03+q[1]*sin(4*pi*w+1))),_F,_H,walk4(w,S,h,h,d,46,18))
 _wk = step(t/1.6,0.95,0.17,0.68,[trunk([-3,-2,0,3,6,9,12,16,18],8,4,2*pi*t/1.6)+ears(-4,12,2*pi*t/1.6)+tail(3,9,2*pi*t/1.6),0.012,0.6,0])
-_run = step(t/0.9,1.45,0.30,0.50,[trunk([-34,-18,-8,2,8,14,20,24,24],6,6,4*pi*t/0.9)+ears(26,9,4*pi*t/0.9)+tail(22,10,2*pi*t/0.9),0.045,1.6,-7])
+_run = step(t/0.9,1.28,0.30,0.50,[trunk([-34,-18,-8,2,8,14,20,24,24],6,6,4*pi*t/0.9)+ears(26,9,4*pi*t/0.9)+tail(22,10,2*pi*t/0.9),0.045,1.6,-7])
 # the blow: the trunk goes up and comes down like a tree, with the whole forehead behind it
 _a = keys(t,[(0,0),(0.20,1),(0.32,0,"in"),(0.8,0)])
 _s = keys(t,[(0,0),(0.19,0),(0.33,1,"in"),(0.46,0.9),(0.8,0)])

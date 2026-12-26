@@ -8,8 +8,9 @@ enum {IDLE, WALK, BLESS, CHEER, SIT, TALK}
 const KINDS := ["amma", "meera", "raghu", "devan", "kanu", "bhanu", "charu", "vira", "lata", "gopal", "mini", "vriddha", "dhola", "nabin", "ruma", "dara", "bela", "moti", "hariya",
 	"ke_m", "ke_f", "yu_m", "yu_f", "le_m", "le_f", "dj_m", "dj_f", "at_m", "at_f", "hr_m", "hr_f",
 	"dv_m", "dv_f", "gn_m", "gn_f", "wt_m", "wt_f", "kshana", "nimila",
-	"tr_m", "tr_f", "po_m", "po_f", "hd_m", "hd_f", "guddu", "nihshabda"]
-const SMALL := {"kanu": 0.66, "mini": 0.62, "kshana": 0.64, "guddu": 0.64, "chhoti": 0.68}
+	"tr_m", "tr_f", "po_m", "po_f", "hd_m", "hd_f", "guddu", "nihshabda",
+	"ms_m", "ms_f", "mg_m", "mg_f", "kt_m", "kt_f", "patra", "setuka"]
+const SMALL := {"kanu": 0.66, "mini": 0.62, "kshana": 0.64, "guddu": 0.64, "chhoti": 0.68, "patra": 0.66}
 
 class Folk:
 	var kind: String

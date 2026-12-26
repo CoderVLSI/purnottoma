@@ -266,6 +266,15 @@ func _process(_dt: float) -> void:
 		for i in _weapons.size():
 			var on := i == Game.weapon_index
 			_weapons[i].add_theme_stylebox_override("panel", panel(Color(0.25, 0.18, 0.4, 0.9) if on else INK, GOLD if on else Color(GOLD, 0.3), 2 if on else 1, 8, 4))
+		if st is AgeStage and not Game.touch:         # nothing but the picture while a change is shown
+			_keys.visible = st._live
+	for n: Control in [_form, _hp, _power, _power_label, _heart, _heart_label, _boss, _boss_label, _weapon_label.get_parent()]:
+		if st is AgeStage and not st._live:
+			n.visible = false
+		elif n == _form:
+			n.visible = true
+	if not st is AgeStage and not Game.touch:
+		_keys.visible = true
 	if b:
 		_boss.value = b.hp / b.max_hp
 		_boss_label.text = "%s\n%s" % [b.title, (world as AgeStage).state] if world is AgeStage else "Kshudhasura, the Hunger" if b.kind == "kshudhasura" else "Tamoraja, the Lightless King"
@@ -399,7 +408,7 @@ func place_menu(n: int) -> void:
 	if w >= 0:
 		var k := _button("Walk in %s, %s" % [Game.towns[w].name, Game.towns[w].called], Game.TOWN_KEYS[w], true, 19)
 		k.custom_minimum_size = Vector2(560, 60)
-		k.add_theme_stylebox_override("normal", panel([Color(0.10, 0.27, 0.13, 0.94), Color(0.06, 0.24, 0.32, 0.94), Color(0.36, 0.20, 0.06, 0.94), Color(0.16, 0.18, 0.44, 0.94), Color(0.34, 0.12, 0.13, 0.94)][w], GOLD, 2))
+		k.add_theme_stylebox_override("normal", panel([Color(0.10, 0.27, 0.13, 0.94), Color(0.06, 0.24, 0.32, 0.94), Color(0.36, 0.20, 0.06, 0.94), Color(0.16, 0.18, 0.44, 0.94), Color(0.34, 0.12, 0.13, 0.94), Color(0.12, 0.28, 0.34, 0.94)][w], GOLD, 2))
 		v.add_child(k)
 	v.add_child(_button("Back to the gate", "gate"))
 	_focus_first(v)

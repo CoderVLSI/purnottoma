@@ -7,7 +7,7 @@ extends Kingdom
 signal land_music               ## the kite is down again
 
 const DIM := {"top": "#39415a", "mid": "#7c8398", "low": "#a7a4ae", "sun": "#c2c2cc", "a": "#5c6474", "b": "#6c7484", "fog": "#868c9c"}
-const DAY := {"top": "#3a6cb8", "mid": "#a3b8e2", "low": "#ffc8b0", "sun": "#ffe2c4", "a": "#8fa2b8", "b": "#a6b6c6", "fog": "#cdbfd6"}
+const DAY := {"top": "#3a6cb8", "mid": "#a3b8e2", "low": "#ffd2c8", "sun": "#ffe2c4", "a": "#98a8bc", "b": "#a4b4c6", "fog": "#cdbfd6"}
 const DARK := {"top": "#050822", "mid": "#262a66", "low": "#a85c7c", "sun": "#b0bcff", "a": "#4a5474", "b": "#58648a", "fog": "#2e3060"}
 const CLOUDS := -42.0
 const COLORS := ["#e4573d", "#f2a23c", "#f6d77a", "#3f9c94", "#7cc7bb", "#e88a94", "#f3ede0", "#4f6fae"]
@@ -185,15 +185,18 @@ func _land() -> void:
 		_ice.append({"i": i, "a": a, "dir": (b - a).normalized(), "long": a.distance_to(b), "step": a.distance_to(b) / rows, "rows": rows, "half": 1.8 if int(g[2]) == 1 else 3.3, "wide": int(g[2]), "front": float(rows) if linked[i] else 0.0, "on": false, "wait": 0.0, "said": 0})
 	var th := theme()
 	var w := level / 3.0
-	Scenery.light(self, th, -20.0 if night else lerpf(-34.0, -27.0, w), 1.0 if night else 0.0, lerpf(0.007, 0.0014, w) if not night else 0.0026, 0.74 if night else lerpf(0.72, 0.86, w))
+	Scenery.light(self, th, -20.0 if night else lerpf(-34.0, -27.0, w), 1.0 if night else 0.0, lerpf(0.007, 0.0009, w) if not night else 0.0026, 0.74 if night else lerpf(0.72, 0.86, w))
 	_deck(th, w)
 	_belly(w)
 	_edges()
 	_rails()
-	Scenery.water(self, CLOUDS, "#23265a" if night else "#" + Color("#5c6278").lerp(Color("#a0acd8"), w).to_html(false), "#6a5c94" if night else "#" + Color("#858a9c").lerp(Color("#fff0ea"), w).to_html(false), 1300.0, Vector3.ZERO, 1.1)
+	Scenery.water(self, CLOUDS, "#23265a" if night else "#" + Color("#5c6278").lerp(Color("#a0acd8"), w).to_html(false), "#6a5c94" if night else "#" + Color("#858a9c").lerp(Color("#fff0ea"), w).to_html(false), 1300.0, Vector3.ZERO, 0.8)
 	_clouds()
+	var legs: Array[Transform3D] = []
 	for p: Array in K.piers:
-		Scenery.put(self, "st_pier", Vector3(p[0], -1.5, p[1]), p[2], 1.0, false)
+		legs.append(Transform3D(Basis(Vector3.UP, p[2]), Vector3(p[0], -1.5, p[1])))
+	Scenery.scatter(self, "st_pier", legs, false)
+	var towers: Array[Transform3D] = []
 	var g := v3(K.gate)
 	Scenery.put(self, "st_gate", g, atan2(_bend(128.0), 1.0))
 	for s: float in [-1.0, 1.0]:
@@ -207,12 +210,13 @@ func _land() -> void:
 	Scenery.put(self, "st_great", v3(K.tree))
 	obstacles.append([v3(K.tree), 2.9, 5.0])
 	air.append([Vector2(K.tree[0], K.tree[1]), 3.2, 6.5])
-	_fire(v3(K.tree) + Vector3.UP * 0.9, [0.35, 0.6, 0.8, 1.2][level] * (1.25 if night else 1.0), true)
+	_fire(v3(K.tree) + Vector3.UP * 1.15, [0.35, 0.6, 0.8, 1.2][level] * (1.25 if night else 1.0), true)
 	for t: Array in K.towers:
-		Scenery.put(self, "st_tower", v3(t), t[2])
+		towers.append(Transform3D(Basis(Vector3.UP, t[2]), v3(t)))
 		obstacles.append([v3(t), 2.9, 14.0])
 		air.append([Vector2(t[0], t[1]), 3.2, 17.0])
 		_spin("st_wheel", Transform3D(Basis(Vector3.UP, t[2]), v3(t)) * Transform3D(Basis.IDENTITY, Vector3(0, 14.3, -1.55)))
+	_zones("st_tower", towers)
 	Scenery.put(self, "st_end", v3(K.end), K.end[2])
 
 ## The street, painted by tools/kingdom_map.py, over the spine, the platforms and the arms.
@@ -250,7 +254,7 @@ func _deck(th: Dictionary, w: float) -> void:
 		var y := 0.012
 		for v: Vector2 in [a - o, b + o, a + o, a - o, b - o, b + o]:
 			st.add_vertex(Vector3(v.x, y, v.y))
-	m.set_shader_parameter("laid", 0.0)
+	m.set_shader_parameter("laid", 0.35)
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
 	m.render_priority = 0
@@ -454,7 +458,7 @@ func _clouds() -> void:
 func _zones(id: String, places: Array[Transform3D], shadow := true) -> void:
 	var part := {}
 	for t in places:
-		part.get_or_add(clampi(int((132.0 - t.origin.z) / (64.0 if not Game.touch else 128.0)), 0, 3), [] as Array[Transform3D]).append(t)
+		part.get_or_add(clampi(int((132.0 - t.origin.z) / 64.0), 0, 3) if not Game.touch else (clampi(int((132.0 - t.origin.z) / 128.0), 0, 1) if id.contains("house") else 0), [] as Array[Transform3D]).append(t)
 	for k: int in part:
 		Scenery.scatter(self, id, part[k], shadow and not Game.touch)
 
@@ -482,6 +486,7 @@ func _spin(_id: String, t: Transform3D) -> void:
 
 func _town() -> void:
 	var places := {}
+	var glow: Array[Vector3] = []
 	var cloth: Array = []                    # ribbons: [where, length, width]
 	var set_at := func(id: String, p: Vector3, yaw: float, s := 1.0) -> void:
 		places.get_or_add(id, [] as Array[Transform3D]).append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * s), p))
@@ -501,6 +506,9 @@ func _town() -> void:
 		air.append([Vector2(p.x, p.z), float(SIZES[b[0]]) * s + 0.4, h])
 		for hub: Array in HUBS.get(b[0], []):
 			_spin("", Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * s), p) * Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * float(hub[1])), hub[0]))
+		if night or glow.size() % 3 < level:
+			glow.append(p + Basis(Vector3.UP, yaw) * (DOORS[b[0]] as Vector3) * s)
+			glow.append(p + Vector3.DOWN * 2.2)
 		for i in (2 if Game.touch else 4):
 			cloth.append([p + Basis(Vector3.UP, yaw) * Vector3(_rng.randf_range(-2.6, 2.6), h * _rng.randf_range(0.62, 1.0), _rng.randf_range(-2.0, 2.4)), _rng.randf_range(2.2, 6.0), _rng.randf_range(0.16, 0.3)])
 	for i in (K.stalls as Array).size():
@@ -514,7 +522,7 @@ func _town() -> void:
 			obstacles.append([p + Vector3(cos(yaw), 0, -sin(yaw)) * x, 1.0])
 		cloth.append([p + Vector3.UP * 2.6, 2.2, 0.16])
 	for m: Array in K.masts:
-		set_at.call("st_mast", v3(m), atan2(-0.28, -0.96))
+		set_at.call("st_mast", v3(m), atan2(0.96, -0.28))      # its ribbons fly to its right
 		obstacles.append([v3(m), 0.4])
 		air.append([Vector2(m[0], m[1]), 0.4, 9.0])
 		for i in 6:
@@ -527,7 +535,6 @@ func _town() -> void:
 		set_at.call("st_tree", v3(t), 0.0, s)
 		obstacles.append([v3(t), 0.75 * s])
 		air.append([Vector2(t[0], t[1]), 0.8, 3.6])
-	var glow: Array[Vector3] = []
 	for i in (K.more_lamps as Array).size():
 		var p := v3(K.more_lamps[i])
 		var to := _street(p)
@@ -537,6 +544,17 @@ func _town() -> void:
 			glow.append(p + Vector3.UP * 2.4)
 		if i % 2 == 0:
 			cloth.append([p + Vector3.UP * 2.6, 1.6, 0.13])
+	if level > 0:                            # on the towers, the gate, the hall and the piers
+		var put_at := func(o: Vector3, yaw: float, l: Array) -> void:
+			for q: Vector3 in l:
+				glow.append(o + Basis(Vector3.UP, yaw) * q)
+		for t: Array in K.towers:
+			put_at.call(v3(t), float(t[2]), [Vector3(2.25, 11, 2), Vector3(-2.25, 11, 2), Vector3(2.12, 13.3, -1.95), Vector3(-2.12, 13.3, -1.95)])
+		put_at.call(v3(K.gate), atan2(_bend(128.0), 1.0), [Vector3(3.15, 4.75, 1.15), Vector3(-3.15, 4.75, 1.15), Vector3(3.15, 4.75, -1.15), Vector3(-3.15, 4.75, -1.15)])
+		put_at.call(v3(K.hall), float(K.hall[2]), [Vector3(2.35, 3.3, 5.35), Vector3(-2.35, 3.3, 5.35), Vector3(0, -2.2, 0)])
+		put_at.call(v3(K.end), float(K.end[2]), [Vector3(4.0, 1.35, 4.15)])
+		for q: Array in K.piers:
+			put_at.call(v3(q), float(q[2]), [Vector3(7, -5.6, 1.6), Vector3(-7, -5.6, 1.6), Vector3(7, -5.6, -1.6), Vector3(-7, -5.6, -1.6)])
 	# lines from roof to roof across the street, with ribbons on them; and baskets and bells under the deck
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -570,7 +588,7 @@ func _town() -> void:
 	_bells(bells)
 	_duck(at(-58.0, 0.0, -4.4))
 	for id: String in places:
-		_zones(id, places[id])
+		_zones(id, places[id], id != "st_basket")
 	_lights(glow, 0.15)
 	_ribbons(cloth)
 	_stones()
@@ -580,7 +598,9 @@ func _town() -> void:
 		_set_one(_wheels.swarm, i, at_wheels[i])
 	_paper()
 
-const HUBS := {"house": [[Vector3(2.2, 8.75, 1.75), 0.5]]}
+## Where a wheel turns on a house, and where its lantern hangs.
+const HUBS := {"house": [[Vector3(2.2, 8.75, 1.75), 0.5]], "house2": [[Vector3(0, 7.6, 2.75), 0.45]], "house3": [[Vector3(-3.1, 6.35, 1.55), 0.4]]}
+const DOORS := {"house": Vector3(-2.35, 2.25, 2.95), "house2": Vector3(0, 3.3, 3.05), "house3": Vector3(1.05, 2.35, 2.35)}
 
 func _bells(l: Array[Transform3D]) -> void:
 	var st := SurfaceTool.new()
@@ -935,7 +955,7 @@ func _deed(d: Dictionary) -> void:
 			_hearth(d, i)
 	if d.id == "hearths" and level >= 3 and not done("hearths"):
 		var p := v3(K.tree)
-		var spot := {"at": p, "r": 4.6, "form": d.form}
+		var spot := {"at": p, "r": 5.2, "form": d.form}
 		_beam(p, _tint(d))
 		spot.text = func() -> String: return _invite(d, "The Great Hearth\n[F]  Take the fire into your robe" if not _bearing else "The fire is in your robe. Carry it to where it is cold")
 		spot.act = func() -> void:
@@ -1249,7 +1269,7 @@ func _hearth(d: Dictionary, i: int) -> void:
 	if level < int(d.battle):
 		return
 	var beam := _beam(p, _tint(d))
-	var spot := {"at": p, "r": 3.0, "form": d.form}
+	var spot := {"at": p, "r": 3.4, "form": d.form}
 	spot.text = func() -> String: return _invite(d, "[F]  " + (d.prompt as String) if _bearing else "Cold ashes. Fire is only in the Great Hearth, in the middle of the bridge")
 	spot.act = func() -> void:
 		if player.form.id != d.form:
@@ -1473,7 +1493,7 @@ func _process(dt: float) -> void:
 		kite.fly(dt)
 		text = kite.hint()
 	else:
-		text = "%d\nForward, forward!\n[F]  Turn back" % int(float(_dash.v) * 3.6)
+		text = "Forward, forward!\n[F]  Turn back"
 		_run(dt)
 	_warm(dt)
 	prompt.emit(text.replace("[F]", "[ Touch ]") if Game.touch else text)

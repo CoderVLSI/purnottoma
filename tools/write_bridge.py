@@ -74,7 +74,11 @@ at_z = {106: "A1", 42: "B2", 54: "B1", 2: "C0", -36: "D1", -44: "D2", -52: "D3",
 CROSS = []                                              # the ways that lead over a gap: only when there is ice in it
 for i, (z, s, l, r, name) in enumerate(PLAT):
     c = PLATFORMS[i]; NODES[f"T{i}"] = rd([c[0], c[1]]) if i not in TOWERS else out(i, -1.2)
-    for zz in ((2, -36) if i == 3 else (z,)): (CROSS if l == 14 else ROADS).append([at_z[zz], f"T{i}", 1.5])
+    for zz in ((2, -36) if i == 3 else (z,)):
+        if i == 3:                                      # the masons' way bends where it meets the deck and the platform
+            arm = next(q for q in ARMS if q["to"] == 3 and q["a"] == P(zz, s * (half(zz) - 1.2))); n = f"X{'S' if zz > 0 else 'N'}"
+            NODES[n + "0"] = rd([arm["a"][0] + (arm["b"][0]-arm["a"][0]) * .06, arm["a"][1] + (arm["b"][1]-arm["a"][1]) * .06]); NODES[n + "1"] = arm["b"]; ROADS += [[at_z[zz], n + "0", 1.5], [n + "0", n + "1", 1.5], [n + "1", "T3", 1.5]]
+        else: (CROSS if l == 14 else ROADS).append([at_z[zz], f"T{i}", 1.5])
 CROSS.append(["C1", "D0", 2.2])
 NODES["G"] = P(130, 0); ROADS.append(["G", "M0", 2.0])
 
@@ -161,6 +165,50 @@ for i in range(10):
     a = TURN + (i + .5) * math.tau / 10; p = rd([HEARTH[0] + math.sin(a)*12, HEARTH[1] + math.cos(a)*12])
     if all(math.dist(p, x) > c + 0.3 for x, c in keep) and road_gap(p) > .4: LAMPS.append(p)
 
+# the roads of the wind keep clear of everything that stands there
+AIR = [(h[1], h[2], SIZE[h[0]] + 0.4, 11.0) for h in houses] + [(t[0], t[1], 3.2, 17.0) for t in TOWERS_AT] + [(*GATE, 6, 11), (*HALL[:2], 9, 13.5), (*HEARTH, 3.2, 6.5)] + [(*m, .4, 9) for m in MASTS]
+def escape(p):                                          # the shortest way out of whatever is at p, or None
+    x, y, z = p; best = None
+    def way(cost, v):
+        nonlocal best
+        if cost > 0.01 and (best is None or cost < best[0]): best = (cost, v)
+    s, o = near_z(x, z); hs = half(s); n = math.hypot(1, bend(s)); ea = (1 / n, -bend(s) / n); sg = 1 if o >= 0 else -1
+    for cx, cz, r, top in AIR:
+        d = math.dist((x, z), (cx, cz)) or .01
+        if d < r + 3.6 and -4 < y < top + 2.6: way(top + 2.6 - y, (0, top + 2.6 - y, 0)); k = r + 3.6 - d; way(k * 1.3, ((x-cx)/d*k, 0, (z-cz)/d*k))
+    for cx, cz, r in PLATFORMS:
+        d = math.dist((x, z), (cx, cz)) or .01; reach = r + 2.6 if y > -9 else r * .5 + 2.6
+        if d < reach and -21 < y < 5.5: way(5.5 - y, (0, 5.5 - y, 0)); k = reach - d; way(k * 1.1, ((x-cx)/d*k, 0, (z-cz)/d*k))
+    if -125 < s < 134 and abs(o) < hs + 2.6 and -8.6 < y < 5.5:
+        way(5.5 - y, (0, 5.5 - y, 0)); way(y + 8.6, (0, -8.6 - y, 0)); k = hs + 2.6 - abs(o); way(k, (ea[0]*sg*k, 0, ea[1]*sg*k))
+    for zz in PIERS:
+        if abs(s - zz) < 5 and y < -3 and 4.2 < abs(o) < 16.5:
+            k = 4.2 - abs(o); way(-k, (ea[0]*sg*k, 0, ea[1]*sg*k)); k = 16.5 - abs(o); way(k, (ea[0]*sg*k, 0, ea[1]*sg*k))
+    return best
+def near_z(x, z):                                       # along(), quickly
+    s = z
+    for _ in range(5): b = bend(s); s += ((x - mid(s)) * b + z - s) / (1 + b * b)
+    b = bend(s); return s, ((x - mid(s)) - (z - s) * b) / math.hypot(1, b)
+for w in WINDS:
+    pts = [list(p) for p in w["points"]]; n = len(pts)
+    for turn in range(260):
+        move = [[0, 0, 0] for _ in pts]; left = 0
+        for i in range(n):
+            a, b, c, d = pts[i-1], pts[i], pts[(i+1) % n], pts[(i+2) % n]
+            for k in range(8):
+                t = k / 8; q = [.5*(2*b[j] + (c[j]-a[j])*t + (2*a[j]-5*b[j]+4*c[j]-d[j])*t*t + (3*b[j]-a[j]-3*c[j]+d[j])*t**3) for j in range(3)]
+                e = escape(q)
+                if e:
+                    left += 1
+                    for j in range(3):
+                        for idx, f in ((i, 1-t), ((i+1) % n, t)):
+                            v = e[1][j] * f * .55
+                            if abs(v) > abs(move[idx][j]): move[idx][j] = v
+        if not left: break
+        for p, m in zip(pts, move):
+            for j in range(3): p[j] += m[j]
+    w["points"] = loop(pts); print(w["name"], "free after %d turns" % turn if not left else "STILL %d TOUCH" % left)
+
 K = {"name": "Setupura", "meaning": "The City Between", "called": "the city on the bridge", "place": 7, "size": 300, "curve": [14, round(W, 6), 130],
  "spawn": P(116, 0), "night_from": P(33, 0), "day_from": P(76, 4.6), "night_at": P(12.4, -5.0), "music": ["vaikuntha", "setu", "letters"], "amb": "amb_setu",
  "spine": SPINE, "step": STEP, "gap": GAP, "platforms": PLATFORMS, "arms": ARMS, "piers": [[*P(z, 0), round(math.atan2(bend(z), 1), 4)] for z in PIERS], "towers": TOWERS_AT, "end": [*P(NORTH, 0), round(math.pi + math.atan2(bend(NORTH), 1), 4)],
@@ -192,7 +240,7 @@ K = {"name": "Setupura", "meaning": "The City Between", "called": "the city on t
    ["This one is called Lightning, and this one is called Even Faster, and they are both hanging there like washing. Do not laugh. They can hear you."],
    ["IT IS BACK! Go to a kite-tower, quick, any of them! Stand on the board and hold on. The wind does the rest. Lean where you want to go. If you fall out of the wind, then you fall a bit, and then it catches you. It always does. I have tried it forty times. Do not tell my mother."],
    ["Have you been UNDER the bridge? Nobody ever looks at it from underneath. The masons have carved things there that nobody was meant to see. There is a duck."],
-   ["I have hung rings along the Needle, fourteen of them! Fly through the golden one, and then I count. My best is sixty-one. I am allowed to count fast."],
+   ["I have hung rings along the Needle, fourteen of them! Fly through the golden one, and then I count. My best is thirty. I am allowed to count slowly."],
    ["I have made one for my grandmother that has no string. She always said: child, do hold on to it. This one I am allowed to let go."]]},
   {"id": "tarka", "name": "Old Tarka, a ferryman of the air", "at": SPEAKERS_AT["tarka"], "lines": [
    ["A ferryman of the air without a wind is a man on a balcony. I have seen a great deal of this balcony."],

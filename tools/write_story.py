@@ -214,6 +214,8 @@ HNIGHT["props"] = [{"model": "an_lamptree", "at": [-13, -5, -46], "scale": 1.5},
 HNIGHT["floors"] = [{**HNIGHT["floors"][0], "radius": 9, "a": "#8a8cb4", "b": "#6a6ca0", "glow": 0.25}]
 sets["svarga_night"] = HNIGHT
 sets["svarga_day"] = {**json.loads(json.dumps(base["svarga_bright"])), "props": HNIGHT["props"], "floors": [{**HNIGHT["floors"][0], "a": "#cfc4cc", "b": "#a49ccc"}]}
+SETU = [{"model": "st_house", "at": [-17, -5, -24], "yaw": 40}, {"model": "st_house3", "at": [17, -5, -27], "yaw": -40}, {"model": "st_mast", "at": [-9, -4, -20], "yaw": 0}, {"model": "st_mast", "at": [11, -4, -19], "yaw": 20}, prop("st_lamp", -3.4, -2.6, 30, 1.0), prop("st_lamp", 3.7, -3.0, -30, 1.0)]      # the unfinished end, and behind it the last houses of the bridge
+sets["setu_night"] = {**json.loads(json.dumps(HNIGHT)), "props": SETU}; sets["setu_dawn"] = {**json.loads(json.dumps(sets["svarga_day"])), "props": SETU}
 sets["field_rest"] = json.loads(json.dumps(FNIGHT).replace("ea_deadtree", "ea_tree")); sets["field_rest"]["ground"].update(cracks=0.0, furrows=0.6)      # the same night after a good harvest
 for nm, src in (("peak_night", DARK), ("peak_dawn", PDAWN)):       # the top of a needle of rock: snow, stars, and nothing round it but depth
     PK = json.loads(json.dumps(PDAWN)); PK["ground"] = {"a": "#c8d0e4", "b": "#e8ecf8", "c": "#7c7c94", "amp": 0.5, "freq": 0.1, "flat": 7, "flat_edge": 11, "seed": 31, "size": 27, "cells": 40}
@@ -439,6 +441,17 @@ tales["darshan_shikharapura"] = {"shots": life("ds", [
     ("peak_dawn", "leave", "nihshabda:bless", None, [("narrator", "It was the only word that he spoke in sixty years, and nobody else heard it. In the morning they brought him tea. He was listening, as always. But now he was smiling, like someone who has been answered.")], {}),
 ])}
 
+# every bridge is built from two sides: she has kept the one end clean, and he comes from the other
+tales["darshan_setupura"] = {"shots": life("db", [
+    ("setu_night", "wide", "setuka", W2, [("narrator", "The bridge ends there. Someone was sweeping the last step.")], {"shot": {**card("Who Comes from the Other Side", "in Setupura, the City Between")}}),
+    ("setu_night", "left", "setuka", W2, [("setuka", "They say that it leads nowhere.")], {}),
+    ("setu_night", "right", "setuka", W2, [(W2, "For whom do you sweep it?")], {}),
+    ("setu_night", "left", "setuka", W2, [("setuka", "Every bridge is built from both sides. I only keep ours clean.")], {}),
+    ("setu_night", "wide", None, None, [("narrator", "And out there, where no bridge was, someone came toward her.")], {**shown([{"model": "setuka", "at": [-1.5, 0, 0.9], "yaw": 130, "clip": "bless", "snap": True, "rim": 0.5}]), **reveal(cam([-3.4, 1.7, 7.0], [-2.4, 1.75, 5.9], [-0.1, 1.15, 0], [0.0, 1.25, 0], (46, 42)), "Darshan", "the beholding")}),
+    ("setu_night", "two", "setuka:bless", P, [(P, "I have been building too. You swept so well that I could find the way."), ("setuka", "There is sand on your feet.")], {}),
+    ("setu_dawn", "leave", "setuka", None, [("narrator", "In the morning it was swept again. She was expecting nobody. She was humming.")], {}),
+])}
+
 # ---- Anapaya, his consort: he goes, and she is why someone still dares to call
 A = "anapaya"
 tales["anapaya"] = {"shots": life("an", [
@@ -564,12 +577,12 @@ json.dump({"arms": ARMS, "mortals": MORTALS}, open(f"{R}/arms.json", "w"), inden
 cast_file = os.path.join(R, "..", "tools", "voice_cast.json"); V0 = json.load(open(cast_file)); cast = V0["cast"]
 like = lambda a, b: cast.setdefault(a, {**cast[b]})
 for f in forms: like(f, P)
-like("vishvarupa", P); like(W2, P); like("ritambhara", "amma"); like("vriddha", "devan"); like("unmesha", "devan"); cast.setdefault("shore_f", {**cast["meera"], "tag": "[warmly]", "pitch": 0.98}); cast.setdefault("shore_m", {**cast["raghu"], "tag": "[warmly]", "pitch": 1}); cast.setdefault("anapaya", {**cast["meera"], "tag": "[tender]", "pitch": 1.03}); cast.setdefault("narrator_b", {**cast["meera"], "tag": "[warm]", "pitch": 1}); like("nimila", "amma"); like("nihshabda", "devan"); like("teacher", "devan"); like("city_king", "raja")
+like("vishvarupa", P); like(W2, P); like("ritambhara", "amma"); like("vriddha", "devan"); like("unmesha", "devan"); cast.setdefault("shore_f", {**cast["meera"], "tag": "[warmly]", "pitch": 0.98}); cast.setdefault("shore_m", {**cast["raghu"], "tag": "[warmly]", "pitch": 1}); cast.setdefault("anapaya", {**cast["meera"], "tag": "[tender]", "pitch": 1.03}); cast.setdefault("narrator_b", {**cast["meera"], "tag": "[warm]", "pitch": 1}); like("nimila", "amma"); like("nihshabda", "devan"); like("setuka", "amma"); like("teacher", "devan"); like("city_king", "raja")
 for i, q in who.items():
     like(i, q["model"] if q["model"] not in ("deva", "dvara", "usha", "viradeva") else ("gardener" if i in ("vanika", "madhu", "usha", "rani", "megha") else "gatekeeper"))
-old = V0["lines"]; new = {k: v for k, v in old.items() if not k.startswith(("li_", "su_", "dv_", "dn_", "dd_", "da_", "ds_", "an_", "need_", "after_", "grief_", "thanks_", "vi_"))}
+old = V0["lines"]; new = {k: v for k, v in old.items() if not k.startswith(("li_", "su_", "dv_", "dn_", "dd_", "da_", "ds_", "db_", "an_", "need_", "after_", "grief_", "thanks_", "vi_"))}
 for c, v in story["cutscenes"].items():
-    if c.startswith(("life_", "need_", "after_")) or c in ("vishvarupa", "sudurlabha", "darshan_vanapura", "darshan_nadipura", "darshan_dhanyapura", "darshan_animishapura", "darshan_shikharapura", "anapaya"):
+    if c.startswith(("life_", "need_", "after_")) or c in ("vishvarupa", "sudurlabha", "darshan_vanapura", "darshan_nadipura", "darshan_dhanyapura", "darshan_animishapura", "darshan_shikharapura", "darshan_setupura", "anapaya"):
         for sh in v["shots"]:
             for l in sh.get("lines", []):
                 if l["speaker"] != "sumati": new[l["id"]] = {"speaker": "narrator_b" if l["speaker"] == "narrator" else l["speaker"], "text": l["text"]}      # Sumati speaks with her hands; these scenes have a second narrator

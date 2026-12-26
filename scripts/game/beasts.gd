@@ -6,6 +6,15 @@ extends RefCounted
 static func answer(n: int) -> Answer:
 	return [Owl, Elephant, Ray, Gharial, Goose, Horse, Pangolin, Leopard, Spider, Bull, Bear, Bees, Peacock, Dog][n - 1].new()
 
+## The voice of each animal, and how loud.
+const CRIES := {"nishapaksha": ["owl", -5.0], "meghadanta": ["trumpet", -3.0], "sagarapaksha": ["pow_wave", -10.0], "ghatapala": ["pow_furrow", -8.0], "himahamsa": ["wing_flap", -3.0],
+	"shashikesara": ["neigh", -3.0], "vajrashalka": ["pow_furrow", -10.0], "himadvipin": ["pow_dive", -9.0], "urnanabha": ["thread", -3.0], "chatushpada": ["bull", -3.0],
+	"chandrariksha": ["bear", -3.0], "madhusangha": ["bee_hum", -5.0], "nilakalapa": ["peacock_call", -3.0], "anugamin": ["dog", -3.0]}
+
+static func cry(id: String) -> void:
+	if CRIES.has(id):
+		Game.sfx(CRIES[id][0], CRIES[id][1], 0.03)
+
 static func flat(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
@@ -113,7 +122,28 @@ class Answer extends Node:
 
 	func go(at: Vector3, close := 0.4) -> Vector3:
 		var d := (at - p.position) * Vector3(1, 0, 1)
-		return d.normalized() if d.length() > close else Vector3.ZERO
+		if d.length() <= close:
+			return Vector3.ZERO
+		var u := d.normalized()
+		var mid := -p.position * Vector3(1, 0, 1)            # round those who stand in the middle, not through them
+		var along := mid.dot(u)
+		if along > 0.0 and along < d.length() and mid.length() < 5.0 and (mid - u * along).length() < 1.9:
+			var side := Vector3(u.z, 0, -u.x)
+			return (u * 0.35 + side * (-1.0 if side.dot(mid) > 0.0 else 1.0)).normalized()
+		return u
+
+	## A sound that goes on as long as the battle does.
+	func hum(sound: String, volume: float) -> void:
+		var st: AudioStream = Game._stream("res://assets/audio/sfx/%s.ogg" % sound, false)
+		if st is AudioStreamOggVorbis:
+			st = st.duplicate()
+			(st as AudioStreamOggVorbis).loop = true
+			var a := AudioStreamPlayer.new()
+			a.bus = "SFX"
+			a.stream = st
+			a.volume_db = volume
+			add_child(a)
+			a.play()
 
 	## Dots for the line under the enemy's name.
 	func dots(n: int, of: int) -> String:
@@ -152,7 +182,7 @@ class Answer extends Node:
 		var n := 0
 		for e: Enemy in s.enemies.duplicate():
 			if e != foe and e.alive and Beasts.flat(e.position, at) < r + e.body:
-				e.hurt(9999.0, Vector3.ZERO)
+				e._release()
 				n += 1
 		return n
 
@@ -204,7 +234,7 @@ class Owl extends Answer:
 		if not was:
 			return false
 		was = false
-		_struck(0.17)
+		_struck(0.12)
 		return true
 
 	func _struck(part: float) -> void:
@@ -223,7 +253,7 @@ class Owl extends Answer:
 		fling(s.settle(foe.position - d.normalized() * (foe.body + 1.0), 0.5), 1.4, 0.45, func() -> void:
 			if was:
 				was = false
-				_struck(0.28)
+				_struck(0.2)
 			else:
 				foe.ward()
 			free_all(p.position, 2.5))
@@ -316,7 +346,7 @@ class Elephant extends Answer:
 			n.position = s.settle(goal * Vector3(1, 0, 1) + Vector3(randf_range(-3, 3), 0, randf_range(-3, 3)), 1.4)
 			if hits and s.playing():
 				foe.held = 5.0 if soft else 3.2
-				progress(0.13))
+				progress(0.1))
 
 	func power() -> bool:
 		cast(7.0, 1.0)
@@ -340,7 +370,7 @@ class Elephant extends Answer:
 				Game.sfx("boss_slam", -3.0)
 				if foe.held > 0.0:
 					foe.held = 0.8
-					progress(0.2)
+					progress(0.14)
 				else:
 					foe.held = 0.7
 					progress(0.03), 0.0, 1.0, 0.8)
@@ -420,7 +450,7 @@ class Ray extends Answer:
 	func touched(_v: float, _dir: Vector3) -> bool:
 		if up <= 0.0:
 			return false
-		progress(0.055)
+		progress(0.04)
 		return true
 
 	func power() -> bool:
@@ -839,6 +869,8 @@ class Horse extends Answer:
 		last = i
 		since = 0.0
 		Game.sfx("ring_hit", -8.0, 0.0)
+		if done % 2 == 1:
+			Game.sfx("gallop", -5.0)
 		var m := _lamps[i].material_override as StandardMaterial3D
 		m.albedo_color.a = 1.0
 		_lamps[i].create_tween().tween_property(m, "albedo_color:a", 0.3, 3.0)
@@ -949,14 +981,13 @@ class Pangolin extends Answer:
 		p.haste = 1.9 if roll > 0.0 else 1.0
 		if roll > 0.0:
 			p._act_t = 0.1
-			spin += dt * 16.0
-			p._model.rotation.x = spin
-			p._model.position.y = 0.0
+			spin += dt
+			if p._ap and p._ap.current_animation == "cast" and p._ap.current_animation_position > 0.92:      # the ball of the clip goes on turning
+				p._ap.seek(0.28, true)
 			free_all(p.position, 1.6)
 		elif spin != 0.0:
 			spin = 0.0
 			p._act_t = 0.0
-			p._model.rotation.x = 0.0
 		if out > 0.0:
 			out -= dt
 			s.state = "Now strike!"
@@ -1026,7 +1057,7 @@ class Pangolin extends Answer:
 	func touched(_v: float, _dir: Vector3) -> bool:
 		if out <= 0.0:
 			return false
-		progress(0.075)
+		progress(0.06)
 		return true
 
 	func power() -> bool:
@@ -1167,7 +1198,7 @@ class Leopard extends Answer:
 		if not near(12.0):
 			return false
 		swing(0.7, "pow_dive")
-		var part := 0.26 if ghost > 0.0 else 0.15
+		var part := 0.18 if ghost > 0.0 else 0.11
 		ghost = 0.0
 		var d := (foe.position - p.position) * Vector3(1, 0, 1)
 		var to := foe.position - d.normalized() * (foe.body + 0.6)
@@ -1273,7 +1304,7 @@ class Spider extends Answer:
 			if absf(round) >= full:
 				thread = true
 				idle = 0.0
-				Game.sfx("pow_orbs", -4.0)
+				Game.sfx("thread", -2.0)
 				var h := hoop(Color("#ffe49a"), foe.body + 0.35, 0.09, foe.position + Vector3.UP * (0.7 + 0.45 * many))
 				h.reparent(foe)
 				thing(h)
@@ -1300,7 +1331,7 @@ class Spider extends Answer:
 				tied[i] = true
 				thread = false
 				round = 0.0
-				swing(0.5, "pow_shield")
+				swing(0.5, "thread")
 				Fx.ring(s, post(i), Color("#ffe49a"), 4.0)
 				Fx.burst(s, post(i) + Vector3.UP * 2.0, Color("#ffe49a"), 26, 3.0, 1.2)
 				progress(0.25)
@@ -1415,6 +1446,7 @@ class Bull extends Answer:
 	func power() -> bool:
 		cast(11.0, 0.8)
 		four = 5.0
+		Game.sfx("bull", -2.0)
 		for i in 4:
 			var a := p.yaw + PI / 4 + TAU * i / 4.0
 			Fx.pillar(s, p.position + Vector3(sin(a), 0, cos(a)) * 1.1, Color("#fff0c8"), 0.3, 9.0, 1.4)
@@ -1508,7 +1540,7 @@ class Bear extends Answer:
 
 	func power() -> bool:
 		cast(10.0, 1.0)
-		Game.sfx("boss_roar", 0.0)
+		Game.sfx("bear", 0.0)
 		Fx.sphere(s, p.chest(), Color("#e8d8ff"), 12.0, 0.7, 0.2)
 		Fx.ring(s, p.position, Color("#e8d8ff"), 12.0)
 		p.shake = 0.6
@@ -1541,10 +1573,11 @@ class Bees extends Answer:
 
 	func start() -> void:
 		company = 0
+		hum("bee_hum", -12.0)
 		for i in MEN:
-			var a := TAU * i / MEN
+			var a := TAU * i / float(MEN)
 			var e := s.spawn("asura_grunt" if i % 3 else "asura_runner")
-			e.position = s.settle(foe.position + Vector3(sin(a), 0, cos(a)) * 5.0, 1.0)
+			e.position = s.settle(foe.position + Vector3(sin(a), 0, cos(a)) * (5.0 + 4.0 * (i % 2)), 1.0)
 			e._wants_heart = i % 2 == 0
 
 	func men() -> int:
@@ -1584,15 +1617,15 @@ class Bees extends Answer:
 			if cover > 0.35:
 				cover = 0.0
 				Fx.burst(s, foe.middle(), Color("#ffd86a"), 10, 2.0, 1.2, 0.12)
-				progress(0.034)
+				progress(0.026)
 		s.state = "He gathers his smoke: away!" if puff > 0.0 else "Cover him, and stay"
 
 	func _touch(e: Enemy) -> void:
 		freed += 1
 		Fx.burst(s, e.middle(), Color("#ffc84a"), 26, 4.0, 1.4, 0.13, 1.0)
 		Fx.beam(s, p.position + Vector3.UP * 1.3, e.middle(), Color("#ffd86a"), 0.05, 0.4)
-		e.hurt(9999.0, Vector3.ZERO)
-		progress(0.055)
+		e._release()
+		progress(0.045)
 
 	func touched(_v: float, _dir: Vector3) -> bool:
 		if men() > 0:
@@ -1602,12 +1635,12 @@ class Bees extends Answer:
 
 	func power() -> bool:
 		cast(10.0, 0.7)
-		Fx.sphere(s, p.position + Vector3.UP * 1.3, Color("#ffc84a"), 8.0, 0.8, 0.25)
+		Fx.sphere(s, p.position + Vector3.UP * 1.3, Color("#ffc84a"), 4.6, 0.8, 0.25)
 		for i in 26:
 			var a := randf() * TAU
-			Fx.beam(s, p.position + Vector3.UP * 1.3, p.position + Vector3(sin(a) * 7.0, randf_range(0.4, 3.0), cos(a) * 7.0), Color("#ffd86a"), 0.02, 0.5)
+			Fx.beam(s, p.position + Vector3.UP * 1.3, p.position + Vector3(sin(a) * 4.2, randf_range(0.4, 2.6), cos(a) * 4.2), Color("#ffd86a"), 0.02, 0.5)
 		for e: Enemy in s.enemies.duplicate():
-			if e != foe and e.alive and Beasts.flat(e.position, p.position) < 7.5 and s.playing():
+			if e != foe and e.alive and Beasts.flat(e.position, p.position) < 4.2 and s.playing():
 				_touch(e)
 		if s.playing() and men() == 0 and near(4.0):
 			progress(0.09)
@@ -1862,7 +1895,8 @@ class Peacock extends Answer:
 			p.haste = 1.0
 			set_open(true)
 			s.message.emit("The fan is full. Dance!", 3.0)
-			Game.music("varsha" if ResourceLoader.exists("res://assets/audio/music/varsha.ogg") else "awakening")
+			Game.music("peacock")
+			Game._music[0].seek(52.5)       # the dance in the music begins at 54.5
 			company = 0
 			free_all(p.position, 90.0)
 			_make_rain()
@@ -1899,8 +1933,8 @@ class Peacock extends Answer:
 		_rain.position = p.position + Vector3.UP * 13.0
 		if dance > 0.22 and not _rain.emitting:
 			_rain.emitting = true
-			Game.sfx("thunder", -6.0)
-			Game.music(Game._music_name, "amb_rain")
+			Game.sfx("rain_begin", -2.0)
+			Game.music("peacock")
 			s.whisper.emit("", "Something falls on the dust, and leaves a dark spot. Then another.")
 		var k := clampf(dance * 1.3, 0.0, 1.0)                  # the yellow sky becomes a sky of rain
 		for q: Array in [["top", "#1c2c5c"], ["mid", "#46689a"], ["low", "#9ab8c8"]]:
@@ -1949,7 +1983,7 @@ class Peacock extends Answer:
 		await Fx.wait(self, 2.6)
 		for i in 7:                 # and he is a rainbow
 			var c := Color(["#ff4a4a", "#ff9a3a", "#ffe04a", "#5ae06a", "#3ac8e8", "#4a6aff", "#a05aff"][i] as String)
-			Fx.ring(s, foe.position + Vector3.UP * i * 0.6, c, 5.0 + i * 0.6, 1.2, 0.05)
+			Fx.ring(s, foe.position + Vector3.UP * i * 0.6, c, 3.4 + i * 0.3, 1.2, 0.05)
 			Fx.burst(s, foe.position + Vector3.UP * (0.4 + i * 0.6), c, 26, 5.0, 2.0, 0.16, 2.0)
 			await Fx.wait(self, 0.12)
 		s.rainbow(foe.position - d * 16.0 + Vector3.DOWN * 2.0, atan2(d.x, d.z), 24.0)
@@ -2087,7 +2121,7 @@ class Dog extends Answer:
 
 	func blow() -> bool:
 		p.showing = false
-		swing(0.6, "hit")
+		swing(0.6, "dog")
 		Fx.ring(s, p.position, Color("#ffdca0"), 5.0, 0.5, 0.05)
 		for q: Array in _false:
 			if Beasts.flat((q[0] as Node3D).position, p.position) < 5.0:

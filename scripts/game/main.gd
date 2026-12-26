@@ -116,14 +116,14 @@ func hub(at := Vector3.INF) -> void:
 				hud.say("Someone is waiting beside %s's shrine" % Game.form(l.form).name, 3.5)
 			return
 
-## Vanapura, the forest kingdom, Nadipura, the kingdom on the river, Dhanyapura, the kingdom of grain, Animishapura, the city of the devas, or Shikharapura, the city on the mountain.
+## Vanapura, the forest kingdom, Nadipura, the kingdom on the river, Dhanyapura, the kingdom of grain, Animishapura, the city of the devas, Shikharapura, the city on the mountain, or Setupura, the city on the bridge.
 func kingdom(at := Vector3.INF, dance := false) -> void:
 	_from_kingdom = false
 	await _veil()
 	_mode = "kingdom"
 	get_tree().paused = false
 	await hud.fade(1.0, 0.4)
-	var k: Kingdom = [Kingdom, RiverKingdom, FieldsKingdom, HeavenKingdom, MountainKingdom][Game.town].new()
+	var k: Kingdom = [Kingdom, RiverKingdom, FieldsKingdom, HeavenKingdom, MountainKingdom, BridgeKingdom][Game.town].new()
 	k.gate_used.connect(hub)
 	k.battle_wanted.connect(func(b: int) -> void:
 		if not _busy:
@@ -415,7 +415,7 @@ func start_age(n: int) -> void:
 	var s := _age_stage(0)
 	s.tell()
 	hud._play_ui.hide()
-	Game.music(_age.realm, _age.theme.amb)
+	Game.music("ages", _age.theme.amb)
 	_mouse(false)
 	AgeBook.telling(hud, _age)
 	await hud.fade(0.0, 1.4)
@@ -435,7 +435,7 @@ func _enter_age(wave: int) -> void:
 	if s == null or s.wave != 0 or s._over or s.playing() or not hud.visible or wave > 0 or s._live:
 		s = _age_stage(wave)
 	hud._play_ui.show()
-	Game.music("battle" if wave == 0 else "boss", _age.theme.amb)
+	Game.music(["battle", "boss", "beast"][wave], _age.theme.amb)
 	_mouse(true)
 	s.begin(wave)
 	await hud.fade(0.0, 0.6)

@@ -8,13 +8,19 @@ static func menu(hud: Hud) -> void:
 	for a: Dictionary in Game.age_data:
 		var done := Game.ages.has(a.id)
 		var open := Game.age_open(a.n)
-		var b := hud._button("%s\n%s" % [a.title if open else "· · ·", ("%s, %s" % [a.name, a.animal]) if done else ("%s   ·   not yet" % a.heart.name if open else "after five of the others")], "age_%d" % int(a.n), open, 15)
-		b.custom_minimum_size = Vector2(430, 54)
+		var b := hud._button("%s\n%s" % [a.title if open else "· · ·", ("%s, %s" % [a.name, a.animal]) if done else ("%s   ·   not yet" % a.heart.name if open else "after five of the others")], "age_%d" % int(a.n), open, 14)
+		b.custom_minimum_size = Vector2(430, 44)
+		b.add_theme_constant_override("line_spacing", 0)
 		if done:
 			_dye(b, a)
 		g.add_child(b)
-	v.add_child(hud._button("Vibhuti and Avesha   ·   how he is present", "vibhuti", true, 18))
-	v.add_child(hud._button("Leave the water still", "back", true, 18))
+	v.add_theme_constant_override("separation", 6)
+	(v.get_child(0) as Label).add_theme_font_size_override("font_size", 34)
+	var doors := _grid(v, 2)
+	for q: Array in [["Vibhuti and Avesha", "vibhuti"], ["Leave the water still", "back"]]:
+		var b := hud._button(q[0], q[1], true, 17)
+		b.custom_minimum_size = Vector2(430, 42)
+		doors.add_child(b)
 	hud._focus_first(g)
 
 ## The animals that have come, to walk about as.

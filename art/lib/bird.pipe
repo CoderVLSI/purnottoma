@@ -7,7 +7,7 @@ _fo = [fr([cos(radians(f[1])),sin(radians(f[1])),0],_up) for f in _fe]
 # at rest every other feather hangs, so that each keeps to its own bone
 _nh = len([f for f in _fe if f[3]<2])
 def ex(i) = 58-17*(i-_nh) if i>=_nh else 0
-def tl(i) = 42 if i%2 else -42
+def tl(i) = 42 if (i//2)%2 else -42
 _fr = [mm(rz(ex(i)),mm(_fo[i],ry(tl(i)))) for i in range(_nf)]
 def ftip(i) = (_fe[i][0][0]+_fe[i][2]*_fr[i][0][0],_fe[i][0][1]+_fe[i][2]*_fr[i][1][0],_fe[i][0][2]+_fe[i][2]*_fr[i][2][0])
 _wingbones = [("wing_l",_S,_E,"body"),("fore_l",_E,_W,"wing_l"),("hand_l",_W,_H,"fore_l")]+[(_q[i]+"_l",_fe[i][0],ftip(i),_bn[_fe[i][3]]+"_l") for i in range(_nf)]
@@ -38,7 +38,7 @@ def flame_(x,kx,ka,s) = loft([[br(x,kx,ka,0,-0.5*s,0.25*s)],[br(x,kx,ka,-0.32*s,
 def plume(L,W,b=0.05,t=0.008) = loft([[(L*u,W/2*w,-b*L*u*u-0.10*W*w),(L*u,0,-b*L*u*u+t),(L*u,-W/2*w,-b*L*u*u-0.10*W*w),(L*u,0,-b*L*u*u-t*0.6)] for (u,w) in ((0,0.3),(0.2,0.75),(0.6,1),(0.9,0.72),(1,0.06))])
 def cov(L,W,b=0.10,t=0.007) = loft([[(L*u,W/2*w,-b*L*u*u-0.10*W*w),(L*u,0,-b*L*u*u+t),(L*u,-W/2*w,-b*L*u*u-0.10*W*w)] for (u,w) in ((0,0.4),(0.35,1),(0.8,0.85),(1,0.1))])
 def fset(m,i,z=0,back=0) = m | move(-back,0,z) | rot(0,tl(i),0) | rot(0,0,_fe[i][1]+ex(i)) | move(_fe[i][0][0],_fe[i][0][1],_fe[i][0][2])
-def wb(m) = join(m) | mirror(x) | bind(p,[q+s for q in _q for s in ("_l","_r")])
+def wb(m,h) = join(m) | mirror(x) | bind(p,[_q[i]+s for i in range(_nf) if i%2==h for s in ("_l","_r")])
 def limb(a,b,r0,r1) = tube([mx(a,b,-0.10),mx(a,b,0),mx(a,b,0.5),mx(a,b,1),mx(a,b,1.10)],[r0*0.5,r0,(r0+r1)*0.48,r1,r1*0.5],segs=8) | mirror(x)
 def col(m,n,c,r=0.6,k=0,a=180) = m | smooth(a) | mat(n,color=c,roughness=r,metallic=k)
 def gold(m) = m | smooth(60) | mat("av_gold",color="#f2b840",metallic=0.6,roughness=0.28)

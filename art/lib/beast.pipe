@@ -68,7 +68,20 @@ _feet = ["fpaw_l","fpaw_r","hpaw_l","hpaw_r"]
 def srf(P,n=6) = [spline([(q[1],q[2],q[3]) for q in P],n),spline([(q[1],q[2],q[4]) for q in P],n)]
 def ons(S,y,a,o=0) = on1_(S,min(len(S[0])-1,len([1 for c in S[0] if c[0]>y])),y,a,o)
 def on1_(S,i,y,a,o) = ((S[0][i][2]+o)*sin(radians(a)),y,S[0][i][1]+(S[1][i][2]+o)*cos(radians(a)))
-# a long egg that stands on the skin at a point, to cut a spot of size r out of it
-def egg(q,a,r,L=0.08,s=8) = ball(q[0],q[1],q[2],r,r,L,0,a,0,s)
 # a lock of fur on the flank, lying back and down along the skin
 def tuft(S,y,a,L,w,o=0.02,th=0.02,back=0.6) = lock([ons(S,y,a,-0.02),ons(S,y+back*L*0.45,a+0.30*L*57/S[0][20][2]*(1-back),o),ons(S,y+back*L,a+0.75*L*57/S[0][20][2]*(1-back),o*0.7)],(sin(radians(a))*0.2,1-back,-0.6) if abs(back)<0.3 else (cos(radians(a)),0.25,-sin(radians(a))),w,th,2)
+# a tail that lies where the world wants it: the turn of a bone whose parent stands at pitch a, itself at pitch b, dz degrees of yaw more than the parent
+def lay(a,b,dz) = lay_(cos(radians(a)),sin(radians(a)),cos(radians(b)),sin(radians(b)),cos(radians(dz)),sin(radians(dz)))
+def lay_(ca,sa,cb,sb,C,S) = (degrees(atan2(ca*sb-sa*C*cb,sa*C*sb+ca*cb)),degrees(asin(clamp(sa*S,-1,1))),degrees(atan2(ca*S,C)))
+# ---- spots painted on flesh without any cutting. K = kin(stations); st(K,s) = the flesh round the place s, taken as a short cone:
+# centre, half widths, their growth along the way, direction. l = way along it, a = angle (0 the outer side, 90 the back), r = size
+def kin(P,n=6) = [spline([(q[0],q[1],q[2]) for q in P],n),spline([(q[3],q[4],q[5] if len(q)>5 else 0) for q in P],n)]
+def st(K,s) = st_(K[0][int(s)],K[0][int(s)+1],K[1][int(s)],K[1][int(s)+1],s-int(s))
+def st_(c,d,q,w,f) = sq_(c,d,q,w,f,sqrt((c[1]-d[1])**2+(c[2]-d[2])**2))
+def sq_(c,d,q,w,f,L) = [mx(c,d,f),mx(q,w,f),((w[0]-q[0])/L,(w[1]-q[1])/L),((d[0]-c[0])/L,(d[1]-c[1])/L,(d[2]-c[2])/L)]
+def cone_(c,q,g,T,l,a,o) = pt_((c[0]+T[0]*l,c[1]+T[1]*l,c[2]+T[2]*l),(q[0]+g[0]*l+o,q[1]+g[1]*l+o,q[2]),T,a)
+def dab(c,q,g,T,l,a,r,o,seed,m) = loft([[cone_(c,q,g,T,l+r*k*e*cos(2*pi*j/m),a+r*k*e*sin(2*pi*j/m)/((q[0]+q[1])/2),h) for j in range(m) for e in [0.78+0.44*rand(j,seed)]] for (k,h) in ((0.96,-0.012),(1,o),(0.45,o+0.003))])
+def spot(S,a,r,seed=0,o=0.006,m=7) = dab(S[0],S[1],S[2],S[3],0,radians(a),r,o,seed,m)
+def ros(S,a,r,q,o=0.006) = [dab(S[0],S[1],S[2],S[3],r*cos(2*pi*(k+rand(q))/6),radians(a)+r*sin(2*pi*(k+rand(q))/6)/((S[1][0]+S[1][1])/2),r*(0.33+0.13*rand(k,q)),o,q+k,6) for k in range(6) if rand(k+7,q)>0.12]
+# the place s at which a trunk that runs toward -y reaches y
+def kat(K,y) = [i+(K[0][i][1]-y)/max(0.0001,K[0][i][1]-K[0][i+1][1]) for i in range(len(K[0])-1) if K[0][i][1]>=y and K[0][i+1][1]<y][0]

@@ -21,7 +21,7 @@ def timber(m, c="#7d5836") = mat(m, "wood", color=c, roughness=0.8)
 def paper(m, c="#fbf3e0") = mat(m, "paper", color=c, roughness=0.9)
 def lit(m, c="#d5efff") = mat(m, "light", color=c, emissive=c, emission=1.3, roughness=0.3)
 # a garment whose underside is hollow, so that nothing hangs out between the legs
-def pleated(P, w, k=12, n=few(48,24), d=3) = loft([[(0,0,P[0][0]+0.030)]]+[hoop(P,q[0],0,n,w*clamp((P[len(P)-1][0]-q[0])*d,0,1),k) for q in P])
+def pleats(P, w, k=12, n=few(48,24), d=3) = loft([[(0,0,P[0][0]+0.030)]]+[hoop(P,q[0],0,n,w*clamp((P[len(P)-1][0]-q[0])*d,0,1),k) for q in P])
 # lines of age
 def fold(m, c) = m | hd() | mat("skin_fold", color=c, roughness=0.7)
 def crow(n=3) = both(join([tube([(0.0680,-0.0790,1.7325+0.0025*k),(0.0755,-0.0690,1.7340+0.0080*k),(0.0805,-0.0580,1.7345+0.0120*k)],[0.0006,0.0013,0.0006],segs=5) for k in range(-1,n-1)]))
@@ -41,8 +41,8 @@ def stream(path, w, d=(1,0,0), t=0.007) = sheet(rows=[[(q[0]+x*r*d[0],q[1]+x*r*d
 def fly(L, w0, w1, d=(1,0,0), n=3) = _fly(_curve(L,n),w0,w1,d)
 def _fly(q, w0, w1, d) = stream(q,[lerp(w0,w1,min(1,2.5*i/(len(q)-1))) for i in range(len(q))],d)
 # an apron with a bib
-def apron_(P, Z, w0, w1, o=0.016, t=0.010) = sheet(rows=[[on(P,z,x*lerp(w0,w1,(Z[0]-z)/(Z[0]-Z[len(Z)-1])),o) for x in few([-1,-0.75,-0.5,-0.25,0,0.25,0.5,0.75,1],[-1,-0.33,0.33,1])] for z in Z], t=t)
-def pocket_(P, z, a, w, h, o=0.022, t=0.012) = sheet(rows=[[on(P,z+h*v,a+w*u,o+0.004*(1-u*u)) for u in few((-1,-0.5,0,0.5,1),(-1,0,1))] for v in few((-1,0,1),(-1,1))], t=t)
+def apron_(P, Z, w0, w1, o=few(0.016,0.023), t=0.010) = sheet(rows=[[on(P,z,x*lerp(w0,w1,(Z[0]-z)/(Z[0]-Z[len(Z)-1])),o) for x in few([-1,-0.75,-0.5,-0.25,0,0.25,0.5,0.75,1],[-1,-0.33,0.33,1])] for z in Z], t=t)
+def pocket_(P, z, a, w, h, o=few(0.022,0.032), t=0.012) = sheet(rows=[[on(P,z+h*v,a+w*u,o+0.004*(1-u*u)) for u in few((-1,-0.5,0,0.5,1),(-1,0,1))] for v in few((-1,0,1),(-1,1))], t=t)
 # dust of light, as it falls from cut cloud
 def dust(P, n, z0, z1, a0, a1, o=0.024, k=0) = join([icosphere(few(0.0042,0.0075)*(0.7+0.8*rand(i+k)),few(1,0)) | move(on(P,lerp(z0,z1,rand(i*3+k+1)),lerp(a0,a1,rand(i*5+k+2)),o)) for i in range(few(n,max(2,n//4)))])
 # a chisel or a small tool, standing at q, its handle up
@@ -69,6 +69,10 @@ def spool_frame(c, l=0.19) = both(join(tube([(l/2+0.022,-0.020,-0.20),(l/2+0.022
 # wide trousers, gathered above the ankle
 def wide_trews(r=1.0) = both(tube([(0.088,0,0.90),(0.108,-0.004,0.74),(0.114,-0.006,0.56),(0.114,-0.002,0.38),(0.108,0.006,0.27),(0.102,0.008,0.215)],[0.100,0.118*r,0.128*r,0.136*r,0.112*r,0.060],segs=few(20,9))) | bind(p, _low)
 def ankle_tie() = both(torus(0.062,0.012,segs=few(20,8),rings=few(7,3),at=(0.102,0.008,0.222))) | bind(p, ["shin_l","shin_r"])
+# leg wraps that stay whole when the knee bends, and trousers that end inside them
+def shinwraps(z1=0.44, z0=0.17) = both(few(join([torus(lerp(0.057,0.074,i/9),0.0165,segs=16,rings=6) | rot(8*(1-2*(i%2)),0,0) | move(lerp(0.100,0.1045,i/9),lerp(0.008,0.000,i/9),lerp(z0,z1,i/9)) for i in range(10)]+[tube([(0.100,0.008,z0-0.02),(0.1045,0,z1)],[0.062,0.078],segs=12)]), tube([(lerp(0.100,0.1045,i/6),lerp(0.008,0,i/6),lerp(z0-0.02,z1+0.01,i/6)) for i in range(7)],[lerp(0.062,0.080,i/6)+0.010*(i%2) for i in range(7)],segs=8))) | bind(p, ["shin_l","shin_r"])
+def knee_trews(r=1.0) = both(tube([(0.088,0,0.86),(0.106,-0.004,0.70),(0.108,-0.006,0.54),(0.1055,-0.001,0.42),(0.104,0.001,0.32)],[0.096*r,0.106*r,0.094*r,0.078*r,0.066*r],segs=few(18,8))) | bind(p, _low)
+cheeks = few(both(sphere(1,segs=20,rings=12) | scale(0.0205,0.0052,0.0150) | rot(8,0,33) | move(0.0500,-0.0762,1.6950)), nil()) | hd() | mat("blush", color=blush_c, roughness=0.55, subsurface=0.3)
 def low_shoes(c, up=0.20) = shoes(c,up,0.008)
 # a paper kite, flat, looking toward -y, its middle at the origin: four fields, a cross of sticks, a border
 def _kc(a, b, c) = extrude2d([a,b,c],0.006) | rot(90,0,0)

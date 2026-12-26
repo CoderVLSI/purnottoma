@@ -440,6 +440,12 @@
    "voice_id": "Ovo9zk6HP23ctuW9isov",
    "voice": "Arjun",
    "tag": ""
+  },
+  "setuka": {
+   "voice_id": "AfGQOwNTk8JotVVaad3o",
+   "voice": "Sudha-Devarakonda",
+   "tag": "[elderly voice]",
+   "pitch": 0.92
   }
  },
  "lines": {
@@ -1626,6 +1632,38 @@
   "ds_08": {
    "speaker": "narrator_b",
    "text": "It was the only word that he spoke in sixty years, and nobody else heard it. In the morning they brought him tea. He was listening, as always. But now he was smiling, like someone who has been answered."
+  },
+  "db_01": {
+   "speaker": "narrator_b",
+   "text": "The bridge ends there. Someone was sweeping the last step."
+  },
+  "db_02": {
+   "speaker": "setuka",
+   "text": "They say that it leads nowhere."
+  },
+  "db_03": {
+   "speaker": "pathika",
+   "text": "For whom do you sweep it?"
+  },
+  "db_04": {
+   "speaker": "setuka",
+   "text": "Every bridge is built from both sides. I only keep ours clean."
+  },
+  "db_05": {
+   "speaker": "narrator_b",
+   "text": "And out there, where no bridge was, someone came toward her."
+  },
+  "db_06": {
+   "speaker": "purushottama",
+   "text": "I have been building too. You swept so well that I could find the way."
+  },
+  "db_07": {
+   "speaker": "setuka",
+   "text": "There is sand on your feet."
+  },
+  "db_08": {
+   "speaker": "narrator_b",
+   "text": "In the morning it was swept again. She was expecting nobody. She was humming."
   },
   "an_01": {
    "speaker": "anapaya",

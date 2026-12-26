@@ -148,6 +148,7 @@ func _foe_comes() -> void:
 	player.shake = 0.6
 	message.emit((age.foe.name as String).get_slice(",", 0), 2.5)
 	whisper.emit("", age.boon + ".")
+	_boon_t = 5.0
 
 func _process(dt: float) -> void:
 	_toll -= dt
@@ -264,7 +265,7 @@ func avesha() -> void:
 	foe.create_tween().tween_property(foe, "position", settle(dir * 15.0, foe.body), 0.7).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_EXPO)
 	for e: Enemy in enemies.duplicate():
 		if e != foe:
-			e.hurt(9999.0, Vector3.ZERO)
+			e._release()
 	_film(dir * 3.2 + side * 1.6 + Vector3.UP * 0.7, dir * 4.4 + side * 1.2 + Vector3.UP * 1.0, Vector3.UP * 1.1, Vector3.UP * 1.3, 6.5)
 	whisper.emit("", age.avesha)
 	await _beat(3.6)
@@ -287,8 +288,9 @@ func _change(dir: Vector3, side: Vector3) -> void:
 	player.act("cast", 3.0, 0.5)
 	whisper.emit("Purushottama", age.line)
 	await _beat(2.6)
-	Game.sfx("awaken")
 	for i in 5:                         # the light goes round him, faster and closer
+		if i == 2:
+			Game.sfx("transform")       # its hit comes after 0.6 s, when he changes
 		Fx.ring(self, at + Vector3.UP * (0.3 + 0.55 * i), c, 3.4 - 0.4 * i, 0.7, 0.05)
 		Fx.burst(self, at + Vector3.UP * (0.4 + 0.4 * i), c, 20, 3.0, 1.2, 0.12, 3.0)
 		await Fx.wait(self, 0.14)
@@ -304,7 +306,7 @@ func _change(dir: Vector3, side: Vector3) -> void:
 	player.act("cast", 3.4)
 	Fx.burst(self, at + Vector3.UP * 1.4, c, 110, 8.0, 2.0, 0.15, 0.6)
 	Fx.ring(self, at, c, 13.0, 1.1)
-	Game.sfx("pow_dawn", -3.0)
+	Beasts.cry(age.id)
 	Game.music("awakening")
 	message.emit("%s, %s" % [age.name, age.meaning], 3.4)
 	_hurry = false
@@ -335,7 +337,7 @@ func _begin_animal() -> void:
 	player.control = true
 	answer.start()
 	whisper.emit("", age.how[0])
-	Game.music("boss")
+	Game.music("beast")
 	await Fx.wait(self, 7.5)
 	if playing():
 		whisper.emit("", age.how[1])
@@ -353,13 +355,14 @@ func finish() -> void:
 	_queue.clear()
 	for e: Enemy in enemies.duplicate():
 		if e != foe:
-			e.hurt(9999.0, Vector3.ZERO)
+			e._release()
 	Game.music("")
 	await answer.farewell()
-	if foe.alive:
+	if is_instance_valid(foe) and foe.alive:
 		foe.release()
 	Game.sfx("wave_clear")
-	Game.music("ending")
+	if age.id != "nilakalapa":          # his own music goes on
+		Game.music("ending")
 	brighten(4.0)
 	answer.after()
 	_small("bless")

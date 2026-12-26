@@ -19,7 +19,7 @@ bulk = 0.98
 #include se
 skin_body = body_()
 _G = [(0.800,0.222,0.168,0.002),(0.88,0.210,0.150,0),(0.95,0.198,0.138,0),(1.04,0.164,0.121,0),(1.14,0.164,0.121,0),(1.30,0.194,0.139,-0.004),(1.41,0.190,0.133,0),(1.475,0.132,0.100,0.007),(1.515,0.082,0.075,0.010)]
-shirt = pleated(_G,0.0045,9,48,3) | bind(p, _all) | wool("#f1e8d6")
+shirt = pleats(_G,0.0045,9,48,3) | bind(p, _all) | wool("#f1e8d6")
 sleeve = sleeve_([0.028,0.066,0.082,0.086,0.088,0.090,0.092,0.092]) | bind(p, ["chest","arm_l","arm_r"]) | wool("#f1e8d6")
 sleeve_b = few(both(tube([(0.392,0.0062,1.280),(0.410,0.007,1.259)],[0.0935,0.0935],segs=16)), nil()) | bind(p, ["arm_l","arm_r"]) | cloth(cloth_c)
 bangles = few(both(join([torus(0.037,0.0060,segs=18,rings=7) | rot(0,-37,0) | move(0.530-0.014*k,-0.012,1.100+0.018*k) for k in (0,2)])), nil()) | bind(p, ["forearm_l","forearm_r"]) | wool("#f0b83a")
@@ -31,9 +31,9 @@ vest = _vs(26,334,0.004,0.010) | bind(p, _top) | cloth(cloth_c)
 vest_y = sheet(rows=[[_cp(lerp(1.0,3.0,k/few(3,1)),radians(lerp(a0,360-a0,i/few(28,12)))) for i in range(few(29,13))] for k,a0 in few(((0,54),(1,44),(2,36),(3,28)),((0,50),(1,28)))], t=0.016) | bind(p, ["chest","spine"]) | cloth(cloth_c)
 vest_e = few(both(tube([on(_V,z,radians(26),0.008) for z in (0.965,1.04,1.14,1.22,1.30,1.40)],0.0070,segs=6)), nil()) | bind(p, _top) | wool("#f0b83a")
 # the ribbons: a fringe round the breast, and a skirt of them under the sash, in three layers
-_R = [(0.40,0.262,0.214,0.004),(0.56,0.252,0.200,0.002),(0.80,0.232,0.176,0),(0.95,0.210,0.150,0),(1.04,0.178,0.133,0),(1.12,0.178,0.133,0)]
-ribs_a = ribs(_R,few(9,6),1.02,0.54,0.00,few(0.115,0.16),0.012) | bind(p, _low) | wool("#f0b83a")
-ribs_b = ribs(_R,few(9,6),1.02,0.60,0.23,few(0.115,0.16),0.017) | bind(p, _low) | wool("#2f8f8a")
+_R = [(0.40,0.250,0.182,0.004),(0.56,0.244,0.176,0.002),(0.80,0.230,0.164,0),(0.95,0.210,0.150,0),(1.04,0.178,0.133,0),(1.12,0.178,0.133,0)]
+ribs_a = ribs(_R,few(9,6),1.02,0.54,0.00,few(0.115,0.21),0.012) | bind(p, _low) | wool("#f0b83a")
+ribs_b = ribs(_R,few(9,6),1.02,0.60,0.23,few(0.115,0.21),0.017) | bind(p, _low) | wool("#2f8f8a")
 ribs_c = few(ribs(_R,9,1.02,0.66,0.46,0.100,0.022), ribs(_R,3,1.02,0.66,0.52,0.13,0.022)) | bind(p, _low) | cloth(cloth_c)
 ribs_d = few(ribs(_R,5,1.02,0.50,0.12,0.060,0.026,0.08), nil()) | bind(p, _low) | wool("#f5eee0")
 # a ribbon tied round each sleeve

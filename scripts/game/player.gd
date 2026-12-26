@@ -242,6 +242,7 @@ func show_himself() -> void:
 	aim()
 	act("cast", 1.2)
 	showing = true
+	Beasts.cry(form.id)
 	Fx.burst(world, chest(), color(), 24, 3.0, 1.4, 0.1, 0.4)
 
 func _camera(dt: float) -> void:

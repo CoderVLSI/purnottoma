@@ -1,0 +1,82 @@
+# Sagarapaksha, the Sea's Wing: a great ray that flies as it swims, between the earth and the water. 1.1 m above the ground, span 4.2 m, dark as the deep above and white below, with stars of the sea on its back.
+clips(idle=4,run=1.6,attack=0.8,cast=1.2,bless=5,once=["attack","cast"])
+#include wg
+Z = 1.1
+# the wing across: x, leading edge, trailing edge, half the thickness, height of the middle
+_p0 = [(0,-0.80,0.74,0.200,0),(0.20,-0.80,0.71,0.185,0),(0.42,-0.70,0.62,0.140,0),(0.75,-0.53,0.46,0.085,0.005),(1.10,-0.35,0.33,0.054,0.01),(1.45,-0.13,0.27,0.034,0.01),(1.75,0.09,0.31,0.020,0.01),(1.98,0.31,0.44,0.009,0.01),(2.10,0.47,0.52,0.003,0.01)]
+_p1 = spline([(a,b,c) for (a,b,c,d,e) in _p0],3)
+_p2 = spline([(a,d,e) for (a,b,c,d,e) in _p0],3)
+_pl = [(a[0],a[1],a[2],b[1],b[2]) for (a,b) in zip(_p1,_p2)]
+_np = len(_pl)
+_xb = [0.36,0.74,1.12,1.48,1.80,2.10]
+def ym(x) = -0.05+0.02*x+0.115*x*x*x*0.5
+rig = skeleton([("body",(0,0.30,Z),(0,-0.60,Z),0),("t1",(0,0.70,Z+0.01),(0,1.12,Z+0.01),"body"),("t2",(0,1.12,Z+0.01),(0,1.54,Z+0.01),"t1"),("t3",(0,1.54,Z+0.01),(0,2.00,Z+0.01),"t2"),("lobe_l",(0.27,-0.72,Z-0.01),(0.25,-1.12,Z-0.06),"body")]+[("w"+str(k)+"_l",(_xb[k],ym(_xb[k]),Z),(_xb[k+1],ym(_xb[k+1]),Z),"body" if k==0 else "w"+str(k-1)+"_l") for k in range(5)])
+# ---- the wave that runs from the shoulder to the tip; w the phase, A its size, up how high the wings are held
+def wav(w,A,up=0,tw=1) = [e for k in range(5) for e in lr("w"+str(k),(tw*A*5*cos(w-0.55*k),-up*[1,0.8,0.7,0.8,1][k]-A*[10,9,9,11,13][k]*sin(w-0.62*k),0))]
+def tail(a,b,c=0) = [("t1",(a+c,0,b)),("t2",(a,0,b)),("t3",(a-c,0,b))]
+def lob(a,b) = lr("lobe",(a,0,b))
+_w4 = 2*pi*t/4
+_wr = 2*pi*t/1.6
+_w5 = 2*pi*t/5
+def p_idle(k) = pose(rig,wav(_w4,1,1)+tail(2*sin(_w4-1.5),6*sin(_w4))+lob(4*sin(_w4),3*sin(_w4-0.6)),body=(2*cos(_w4),2*sin(_w4),0),move=(0,0,-0.045*sin(_w4-0.4)))
+def p_run(k) = pose(rig,wav(_wr,1.45,1)+tail(4*sin(_wr-1.5),0)+lob(-6,-8),body=(4*cos(_wr),0,0),move=(0,0,-0.06*sin(_wr-0.4)))
+# attack: it dips, sweeps under him and throws him up from the back
+_a = keys(t,[(0,0),(0.16,-1),(0.34,1),(0.48,0.9),(0.8,0)])
+def p_att(k) = pose(rig,wav(0,0,9*max(0,-_a)-4*max(0,_a),0)+lr("w0",(0,-6*_a,0))+lr("w3",(0,-14*max(0,_a),0))+lr("w4",(0,-18*max(0,_a),0))+tail(-14*_a,0,-6*_a)+lob(-10*_a,-10*max(0,_a)),body=(-34*max(0,_a)+20*max(0,-_a),0,0),move=(0,-0.45*max(0,_a)-0.1*max(0,-_a),0.55*max(0,_a)-0.38*max(0,-_a)))
+# cast: the wings close above like two waves, open wide, and it rises turning once
+_c1 = keys(t,[(0,0),(0.35,1),(0.62,-0.45),(0.9,0.3),(1.2,0)])
+def p_cast(k) = pose(rig,wav(0,0,19*_c1,0)+tail(8*_c1,14*sin(2*pi*t/1.2),4*_c1)+lob(-8*_c1,-14*max(0,_c1)),body=(-26*sin(pi*t/1.2),0,keys(t,[(0,0),(0.2,0),(1.1,360),(1.2,360)])),move=(0,0,keys(t,[(0,0),(0.2,-0.15),(0.62,0.80),(0.9,0.70),(1.2,0)])))
+# bless: it sinks low, bows, and shows first one wing and then the other
+def p_bless(k) = pose(rig,wav(_w5,0.45,5)+tail(3*sin(2*_w5-1),7*sin(_w5-0.8))+lob(5*sin(2*_w5),6*sin(_w5)),body=(7+4*sin(_w5*2),13*sin(_w5),0),move=(0,0,-0.30+0.03*sin(2*_w5)))
+p = p_run(1) if clip=="run" else (p_att(1) if clip=="attack" else (p_cast(1) if clip=="cast" else (p_bless(1) if clip=="bless" else p_idle(1))))
+
+# ---- the skin: a dark upper half and a white lower half, sewn along the edge
+def pq(x,j) = [a[j]+(b[j]-a[j])*(abs(x)-a[0])/max(0.00001,b[0]-a[0]) for (a,b) in [(_pl[k],_pl[k+1]) for k in range(_np-1)] if abs(x)>=a[0]-0.00001 and abs(x)<=b[0]+0.00001][0]
+# a point of the upper (s 1) or lower (s -1) skin at x, v from the front edge to the back one
+def sk_(x,v,s=1,o=0) = (x,pq(x,1)+(pq(x,2)-pq(x,1))*v,Z+pq(x,4)+s*(pq(x,3)*(1 if s>0 else 0.62)*sin(pi*clamp(v,0,1)**0.62)**0.8+o))
+_vs = [0,0.03,0.09,0.18,0.30,0.44,0.60,0.76,0.90,1]
+_xs = [-_pl[_np-1-k][0] for k in range(_np-1)]+[c[0] for c in _pl]
+def half(s) = loft([[sk_(x,v,s) for v in _vs]+[(x,pq(x,1)+(pq(x,2)-pq(x,1))*v,Z+pq(x,4)-s*0.0006) for v in (0.8,0.5,0.2)] for x in _xs])
+_all = ["body"]+["w"+str(k)+s for k in range(5) for s in ("_l","_r")]
+def col(m,n,c,r=0.5,k=0,a=70) = m | smooth(a) | mat(n,color=c,roughness=r,metallic=k)
+def deep(m) = col(m,"sp_deep","#16275e",0.42,0.15)
+def sea(m) = col(m,"sp_sea","#1f6f9c",0.42,0.15)
+def pearl(m) = col(m,"sp_pearl","#eef3f6",0.5)
+def star(m) = m | smooth(180) | mat("sp_star",color="#7df0f2",emissive="#36d8e6",emission=0.9,roughness=0.3)
+def gold(m) = m | smooth(60) | mat("av_gold",color="#f2b840",metallic=0.6,roughness=0.28)
+back_ = deep(half(1) | bind(p,_all))
+belly = pearl(half(-1) | bind(p,_all))
+# ---- markings that lie on the skin: v0(x)..v1(x) between x0 and x1
+def ar(u) = sin(pi*clamp(u,0.02,0.98))
+def e_(q,u) = q[0]+q[1]*u+q[2]*ar(u)
+def lay(x0,x1,f,g,s=1,n=9,o=0.0035) = join([loft([[sk_(x0+(x1-x0)*k/n,e_(f,k/n)+(e_(g,k/n)-e_(f,k/n))*c/4,s,-0.003 if (c==0 or c==4) else o) for c in range(5)] for k in range(n+1)])]) | mirror(x)
+_f1 = (0.33,0.10,-0.10)
+_g1 = (0.33,0.10,0.05)
+_f2 = (0.88,-0.05,0)
+_g2 = (0.89,-0.05,0.075)
+_f3 = (0.05,0.10,0)
+_g3 = (0.055,0.10,0.09)
+shoulder = pearl(lay(0.10,1.05,_f1,_g1) | bind(p,_all))
+band1 = sea(join([lay(0.05,1.75,_f2,_g2,1,12),lay(0.34,1.70,_f3,_g3,1,12)]) | bind(p,_all))
+edge_ = sea(lay(0.60,1.85,_f2,_g2,-1,10) | bind(p,_all))
+# the stars of the sea: a path of lights along each wing and down the spine
+_ss = [(0.16+0.115*k,0.56+0.14*sin(k*0.62)+0.012*k,0.017-0.0006*k) for k in range(15)]+[(0.24+0.17*k,0.72+0.05*cos(k*1.3),0.010) for k in range(9)]+[(0.45+0.19*k,0.40+0.05*sin(k*1.7),0.010) for k in range(7)]
+stars = star(join([sphere(r,segs=8,rings=4) | scale(1,1,0.45) | move(sk_(x,v,1,0.002)[0],sk_(x,v,1,0.002)[1],sk_(x,v,1,0.002)[2]) for (x,v,r) in _ss]) | mirror(x) | bind(p,_all))
+stars2 = star(join([sphere(0.017-0.001*k,segs=8,rings=4) | scale(1,1.5,0.45) | move(0,sk_(0,0.36+0.075*k,1,0.002)[1],sk_(0,0.36+0.075*k,1,0.002)[2]) for k in range(8)]) | bind(p,"body"))
+# ---- the head: a wide quiet mouth, the two lobes that lead the water in, kind dark eyes
+mouth = col(sheet(rows=[[(0.235*sin(radians(a)),-0.795-0.014*cos(radians(a))+0.03*(1-cos(radians(a))),Z-0.012+0.020*s*cos(radians(a))) for a in range(-90,91,15)] for s in (-1,1)],t=0.010) | bind(p,"body"),"sp_mouth","#0d1330",0.7)
+def lb(u,w,h,cx,y,z,tw) = [(cx+w*cos(2*pi*j/10)*cos(radians(tw))-h*sin(2*pi*j/10)*sin(radians(tw)),y,z+w*cos(2*pi*j/10)*sin(radians(tw))+h*sin(2*pi*j/10)*cos(radians(tw))) for j in range(10)]
+lobes = deep(join([loft([lb(0,0.080,0.060,0.285,-0.62,Z-0.005,0),lb(0,0.075,0.045,0.290,-0.76,Z-0.012,20),lb(0,0.070,0.026,0.288,-0.90,Z-0.028,42),lb(0,0.060,0.018,0.270,-1.02,Z-0.050,62),lb(0,0.042,0.013,0.245,-1.11,Z-0.072,78),lb(0,0.012,0.006,0.225,-1.15,Z-0.085,85)])]) | mirror(x) | bind(p,["lobe_l","lobe_r","body"]))
+_ey = (0.402,-0.655,Z+0.022)
+brow = deep(sphere(0.062,segs=14,rings=9) | scale(0.75,1.25,0.95) | move(0.372,-0.645,Z+0.022) | mirror(x) | bind(p,"body"))
+iris = col(sphere(0.031,segs=14,rings=9) | scale(0.6,1,1) | move(_ey[0],_ey[1]-0.004,_ey[2]) | mirror(x) | bind(p,"body"),"sp_iris","#d9a441",0.2)
+pupil = col(sphere(0.022,segs=12,rings=8) | scale(0.6,1,1) | move(_ey[0]+0.0085,_ey[1]-0.007,_ey[2]) | mirror(x) | bind(p,"body"),"sp_pupil","#0a0a14",0.06)
+glint = sphere(0.005,segs=6,rings=4) | move(_ey[0]+0.021,_ey[1]-0.013,_ey[2]+0.009) | mirror(x) | bind(p,"body") | mat("sp_glint",color="#ffffff",emissive="#ffffff",emission=0.8)
+gills = sea(join([tube([(0.13+0.018*k+0.10*u,-0.36+0.115*k+0.030*u*u,sk_(0.13+0.018*k+0.10*u,(-0.36+0.115*k+0.030*u*u-pq(0.13+0.018*k+0.10*u,1))/(pq(0.13+0.018*k+0.10*u,2)-pq(0.13+0.018*k+0.10*u,1)),-1,0.001)[2]) for u in (0,0.35,0.7,1)],[0.003,0.009,0.009,0.002],segs=6) for k in range(5)]) | mirror(x) | bind(p,"body"))
+# ---- the tail, the small fins at its root, the dawn mark on the brow
+whip = deep(tube([(0,0.62,Z+0.012),(0,0.80,Z+0.012),(0,1.12,Z+0.01),(0,1.54,Z+0.01),(0,2.00,Z+0.01)],[0.050,0.030,0.018,0.011,0.003],segs=8) | bind(p,["body","t1","t2","t3"]))
+fins = sea(join([loft([[(0.05,0.60,Z+0.010),(0.13,0.58,Z+0.020),(0.24,0.55,Z+0.010),(0.13,0.58,Z-0.004)],[(0.05,0.76,Z+0.010),(0.12,0.78,Z+0.018),(0.21,0.74,Z+0.008),(0.12,0.78,Z)],[(0.06,0.86,Z+0.008),(0.09,0.89,Z+0.012),(0.13,0.87,Z+0.008),(0.09,0.89,Z+0.004)]])]) | mirror(x) | bind(p,"body"))
+dorsal = deep(loft([[(-0.010,0.60,Z+0.03),(0,0.50,Z+0.05),(0.010,0.60,Z+0.03),(0,0.74,Z+0.01)],[(-0.005,0.68,Z+0.09),(0,0.63,Z+0.10),(0.005,0.68,Z+0.09),(0,0.76,Z+0.075)],[(0,0.74,Z+0.125)]]) | bind(p,"body"))
+def bm(x,v,o) = sk_(x,0.17+v,1,o)
+mark = gold(tube([bm(0.085*cos(radians(b)),0.055*sin(radians(b)),0.008) for b in range(195,346,15)],[0.003+0.0125*sin(pi*k/10) for k in range(11)],segs=6) | bind(p,"body"))
+flame = loft([[bm(0,-0.022,0.004)],[bm(-0.024,0.006,0.005),bm(0,0.006,0.020),bm(0.024,0.006,0.005)],[bm(-0.013,0.040,0.004),bm(0,0.040,0.016),bm(0.013,0.040,0.004)],[bm(0,0.080,0.003)]]) | smooth(180) | bind(p,"body") | mat("av_flame",color="#ffd27a",emissive="#ffb648",emission=1.2,roughness=0.3)

@@ -16,8 +16,8 @@ _round = 1.1
 _jaw = 1.0
 _nw = 0.95
 bulk = 0.86
-#--- parts
 def hd(m) = bind(m | move(0,0.004,-1.605) | scale(1.27) | move(0,0,1.560), p, "head")
+#--- parts
 #include se
 _f2 = join([sphere(0.108,segs=36,rings=24) | scale(0.86,0.95,1.07) | move(0,0,1.738), sphere(0.076,segs=28,rings=18) | scale(1.05,0.95,0.94) | move(0,-0.024,1.680), sphere(0.022,segs=16,rings=10) | scale(1.15,0.8,0.75) | move(0,-0.074,1.624),
   both(sphere(0.040,segs=18,rings=12) | scale(1.04,0.76,0.95) | move(0.046,-0.052,1.689)), tube([(0,-0.0990,1.735),(0,-0.1090,1.7135),(0,-0.1060,1.7065)],[0.0060,0.0102,0.0082],segs=12), both(sphere(0.026,segs=14,rings=10) | scale(0.42,0.80,1.25) | move(0.092,0.006,1.714))])
@@ -38,7 +38,7 @@ ribbon = both(join([sphere(0.0135,segs=12,rings=8) | move(0.126,0.012,1.752)]+[s
 # clothes: a jacket, an apron, short wide trousers, two different socks
 _G = [(0.640,0.246,0.194,0.002),(0.72,0.236,0.182,0.001),(0.85,0.216,0.158,0),(0.95,0.196,0.142,0),(1.05,0.170,0.127,0),(1.16,0.166,0.125,-0.002),(1.30,0.176,0.132,-0.006),(1.40,0.174,0.124,0),(1.470,0.126,0.096,0.006),(1.512,0.080,0.074,0.010)]
 skin_body = join(_torso | scale(0.93,0.90,1) | cut(box(1,1,1.4,at=(0,0,0.72))), both(tube([(0.440,0.003,1.220),(0.480,-0.004,1.166),(0.530,-0.011,1.100),(0.578,-0.0185,1.036)],[0.036,0.036,0.029,0.0225],segs=14))) | bind(p) | _glow()
-coat = pleated(_G,0.0060,9,48,2.2) | bind(p, _all) | cloth(cloth_c)
+coat = pleats(_G,0.0060,9,48,2.2) | bind(p, _all) | cloth(cloth_c)
 sleeve = longs([0.028,0.061,0.073,0.076,0.074,0.072,0.070,0.069,0.068]) | cloth(cloth_c)
 cuff_ = both(tube([(0.420,0.0065,1.246),(0.476,-0.003,1.172)],[0.0740,0.0730],segs=16)) | bind(p, ["arm_l","arm_r","forearm_l","forearm_r"]) | wool("#f6e6c8")
 hem = band(_G,0.640,0.682,0.010) | bind(p, _low) | wool("#f6e6c8")

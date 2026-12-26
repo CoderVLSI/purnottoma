@@ -31,7 +31,7 @@ func _tint(c: Color) -> void:
 			if mat == null:
 				continue
 			mat = mat.duplicate()
-			if mat.emission_enabled:
+			if mat.emission_enabled and mat.resource_name.contains("seam"):
 				mat.emission = mat.emission.lerp(c, 0.75)
 			mat.albedo_color = mat.albedo_color.lerp(Color(c, mat.albedo_color.a), 0.14)
 			m.set_surface_override_material(i, mat)
@@ -44,7 +44,10 @@ func face(at: Vector3, dt := 1.0, quick := 6.0) -> void:
 func _process(dt: float) -> void:
 	_ward_t -= dt
 	if mode == "hunt" or not alive:
+		var from := position
 		super(dt)
+		if alive and _ap and _ap.current_animation == "run" and held <= 0.0 and position.distance_to(from) < float(d.speed) * dt * 0.3:
+			position = world.settle(position + Vector3(cos(_yaw), 0, -sin(_yaw)) * float(d.speed) * dt, body)      # round what stands in his way
 		return
 	_flash -= dt
 	if _flash <= 0.0 and _meshes.size() > 0 and _meshes[0].material_overlay:

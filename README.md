@@ -52,6 +52,11 @@ From Vaikuntha he goes out to protect Earth and the devas, and awakens twenty-fo
   hold something up, run at the black ice without turning aside until the water reaches the mill, and chase what the children are afraid
   of. **Baskets on ropes** carry you up the cliff and over the gorge, and when the snow is back there is a **sledge run** with nine bells.
   Then Ghosha blows the Great Horn on the Night of Answers, and something answers with one note more
+- **A sixth kingdom, on the bridge:** Setupura, the City Between, on the Bridge of Clouds (battles 19 to 21): one long street with houses,
+  plazas and towers, carried by great piers above the clouds, and broken in the middle. Three tasks: carry letters through the wind without
+  stopping, grow ice across the gaps so that the masons can build on it, and light a fire for every hundred steps. From five towers you
+  can **ride a kite** on three roads of wind, over the roofs and under the arches, with fourteen rings; the wind never lets you fall.
+  Then comes the Night of Letters. At the unfinished end an old woman sweeps the last step, for someone who comes from the other side
 - **Anapaya, his consort:** "she who is never apart". She stays beside the throne in Vaikuntha with a light that never went out, has
   other words for him after every place, and once in every battle, when the light goes out, she is holding it
 - **Three places only:** Vaikuntha (the hub), Earth and Svarga (four places each, three battles in each place), with two bosses
@@ -121,6 +126,8 @@ python3 tools/write_heaven.py                               # Animishapura: its 
 python3 tools/kingdom_map.py heaven                         # the streets of Animishapura
 python3 tools/write_mountain.py                             # Shikharapura: its terraces, ramps, houses, people and words
 python3 tools/kingdom_map.py mountain                       # the streets of Shikharapura
+python3 tools/write_bridge.py                               # Setupura: its bridge, houses, towers, winds, people and words
+python3 tools/kingdom_map.py bridge                         # the streets of Setupura
 BOB=/path/to/bob python3 tools/build_models.py --crowd /tmp/crowd meera raghu    # the people of the crowd, then
 godot --headless --path . -s tools/bake_crowd.gd -- /tmp/crowd                   # their light meshes in assets/crowd
 ```

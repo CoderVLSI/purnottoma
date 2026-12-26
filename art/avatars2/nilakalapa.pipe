@@ -8,7 +8,7 @@ _N = 37
 _C = (0,0.31,0.78)
 _ar = [5.85*(i-18) for i in range(_N)]
 # at rest the rays stand all round, every other one leaning forward, so that each keeps to its own bone
-_rr = [mm(ry(360/_N*(i-18)),rx(38 if i%2 else 0)) for i in range(_N)]
+_rr = [mm(ry(360/_N*(i-18)),rx(38 if i%2 else (-38 if i==36 else 0))) for i in range(_N)]
 def rt(i,v) = (_C[0]+mv(_rr[i],v)[0],_C[1]+mv(_rr[i],v)[1],_C[2]+mv(_rr[i],v)[2])
 _rn = ["ray"+str(i) for i in range(_N)]
 # ---- the wing: shoulder, elbow, wrist, finger; feathers (root, angle in the plane, length, bone)
@@ -23,7 +23,7 @@ _bn = ["wing","fore","hand"]
 _fo = [fr([cos(radians(f[1])),sin(radians(f[1])),0],_up) for f in _fe]
 _nh = len([f for f in _fe if f[3]<2])
 def ex(i) = 58-17*(i-_nh) if i>=_nh else 0
-def tl(i) = 42 if i%2 else -42
+def tl(i) = 42 if (i//2)%2 else -42
 _fr = [mm(rz(ex(i)),mm(_fo[i],ry(tl(i)))) for i in range(_nf)]
 def ftip(i) = (_fe[i][0][0]+_fe[i][2]*_fr[i][0][0],_fe[i][0][1]+_fe[i][2]*_fr[i][1][0],_fe[i][0][2]+_fe[i][2]*_fr[i][2][0])
 rig = skeleton([("body",(0,0.30,0.70),(0,-0.20,0.70),0),("n1",(0,-0.20,0.74),(0,-0.325,0.88),"body"),("n2",(0,-0.325,0.88),(0,-0.325,1.02),"n1"),("n3",(0,-0.325,1.02),(0,-0.285,1.16),"n2"),("n4",(0,-0.285,1.16),(0,-0.300,1.28),"n3"),("head",(0,-0.300,1.28),(0,-0.46,1.30),"n4"),
@@ -44,7 +44,7 @@ def down(i,k,sway=0,l=0) = [u_(i)*13*k+sway,107.5-l,26*u_(i),3.2*u_(i)**2]
 def full(i) = [_ar[i],7,0,-15*u_(i)**2]
 def mixr(a,b,o) = [a[j]+(b[j]-a[j])*o for j in range(4)]
 def trn(L) = [ray(i,L[i]) for i in range(_N)]
-def feet(q,l,r) = reach(reach(q,"toe_l",l,bend=(0,1,0),turn=(0,0,0)),"toe_r",r,bend=(0,1,0),turn=(0,0,0))
+def feet(q,l,r,a=0,b=0) = reach(reach(q,"toe_l",l,bend=(0,1,0),turn=(a,0,0)),"toe_r",r,bend=(0,1,0),turn=(b,0,0))
 _fl = (0.100,0.02,0.035)
 _fR = (-0.100,0.02,0.035)
 _i4 = 2*pi*t/4
@@ -55,7 +55,7 @@ def p_idle(x) = feet(pose(rig,_fold+trn([down(i,1+0.05*sin(_i4),1.2*sin(_i4-1.2)
 # run: long quick steps, the neck forward, the train streaming behind
 _r8 = 2*pi*t/0.8
 def step(x,ph) = (x*0.8,0.02-0.27*cos(ph),0.035+0.17*max(0,sin(ph))**1.2)
-def p_run(x) = feet(pose(rig,_fold+trn([down(i,0.75,1.5*sin(_r8-1),9+2.5*sin(2*_r8-1.2)) for i in range(_N)])+neck((24+2*sin(2*_r8),0,0),(14+3*sin(2*_r8-0.4),0,0),(-6,0,0),(-12-3*sin(2*_r8-0.8),0,0),(-20-2*sin(2*_r8-0.8),0,0)),body=(4,2.5*sin(_r8),0),move=(0,0,-0.015+0.02*sin(2*_r8+0.6))),step(0.100,_r8),step(-0.100,_r8+pi))
+def p_run(x) = feet(pose(rig,_fold+trn([down(i,0.75,1.5*sin(_r8-1),9+2.5*sin(2*_r8-1.2)) for i in range(_N)])+neck((24+2*sin(2*_r8),0,0),(14+3*sin(2*_r8-0.4),0,0),(-6,0,0),(-12-3*sin(2*_r8-0.8),0,0),(-20-2*sin(2*_r8-0.8),0,0)),body=(4,2.5*sin(_r8),0),move=(0,0,-0.015+0.02*sin(2*_r8+0.6))),step(0.100,_r8),step(-0.100,_r8+pi),32*max(0,sin(_r8)),32*max(0,-sin(_r8)))
 # attack: it leaps, wings wide, both feet forward, the beak strikes down
 def attk(h,w,up,z) = feet(pose(keys(clamp(w,0,1),[(0,pose(rig,_fold)),(1,pose(rig,open_(up,-8,-up*0.35)))]),trn([mixr(down(i,1),[u_(i)*32,84,12*u_(i),2*u_(i)**2],w) for i in range(_N)])+neck((-10+44*h if h>0 else 30*h,0,0),(16*h,0,0),(8*h,0,0),(-6*h,0,0),(-14*h,0,0)),body=(-24*w+8*max(0,h),0,0),move=(0,-0.10*max(0,h),z)),(0.10,0.02-0.42*max(0,h),0.035+z*1.05+0.12*max(0,h)),(-0.10,0.02-0.34*max(0,h),0.035+z*1.05+0.05*max(0,h)))
 def p_att(x) = attk(keys(t,[(0,0),(0.16,-0.5),(0.32,1),(0.45,0.9),(0.8,0)]),keys(t,[(0,0),(0.2,1),(0.5,1),(0.8,0)]),keys(t,[(0,0),(0.16,62),(0.32,24),(0.46,-20),(0.6,10),(0.8,0)]),keys(t,[(0,0),(0.14,-0.05),(0.32,0.45),(0.5,0.24),(0.68,0),(0.8,0)]))
@@ -85,7 +85,7 @@ def tn(x) = un([at(_c,min(x+1,_m-1),0)-at(_c,max(x-1,0),0),at(_c,min(x+1,_m-1),1
 def on_(x,a,o,q) = ((at(_c,x,2)+o)*cos(radians(a)),at(_c,x,0)+q[1]*(at(_d,x,2)+o)*sin(radians(a)),at(_c,x,1)-q[0]*(at(_d,x,2)+o)*sin(radians(a)))
 def on(x,a,o=0) = on_(x,a,o,tn(x))
 _spine = ["body","n1","n2","n3","n4","head"]
-skin = sk(join([loft([[on(x,360*j/18) for j in range(18)] for x in [2.66*k for k in range(37)]])]),"pc_blue","#0f3fae",0.4) | bind(p,_spine)
+skin = sk(join([loft([[on(x,360*j/18) for j in range(18)] for x in [5*k for k in range(15)]+[73+2.55*k for k in range(10)]])]),"pc_blue","#0f3fae",0.4) | bind(p,_spine)
 # a body feather: rooted at x, pointing to the tail, w half its width in degrees
 def scl(x,a,L,w,o=0.004,e=0.010) = loft([[on(x,a-w*0.55,o),on(x,a,o+0.004),on(x,a+w*0.55,o)],[on(x-L*0.55,a-w,o+e*0.3),on(x-L*0.55,a,o+e*0.8+0.004),on(x-L*0.55,a+w,o+e*0.3)],[on(x-L*0.88,a-w*0.6,o+e*0.7),on(x-L*0.88,a,o+e+0.003),on(x-L*0.88,a+w*0.6,o+e*0.7)],[on(x-L,a,o+e)]])
 # the neck: rows from the brow down to the breast, their colours running from violet through lotus blue to teal, neighbours never quite the same
@@ -127,13 +127,21 @@ flame = loft([[br(0,-0.028,0.014)],[br(-0.018,-0.008,0.016),br(0,-0.008,0.028),b
 # ---- wings: a feather along +x, face up
 def plume(L,W,b=0.05) = loft([[(L*u,W/2*w,-b*L*u*u-0.10*W*w),(L*u,0,-b*L*u*u+0.007),(L*u,-W/2*w,-b*L*u*u-0.10*W*w),(L*u,0,-b*L*u*u-0.004)] for (u,w) in ((0,0.3),(0.2,0.75),(0.6,1),(0.9,0.72),(1,0.06))])
 def fset(m,i,z=0,back=0) = m | move(-back,0,z) | rot(0,tl(i),0) | rot(0,0,_fe[i][1]+ex(i)) | move(_fe[i][0][0],_fe[i][0][1],_fe[i][0][2])
-def wb(m) = join(m) | mirror(x) | bind(p,[q+s for q in _q for s in ("_l","_r")])
-w_pri = sk(wb([fset(plume(_fe[i][2],0.105),i,-0.0015*i,0.01) for i in range(9,_nf)]),"pc_copper","#b0541c",0.45)
-w_sec = sk(wb([fset(plume(_fe[i][2],0.120),i,-0.0015*i,0.01) for i in range(9)]),"pc_indigo","#26307e",0.38)
+def wb(m,h) = join(m) | mirror(x) | bind(p,[_q[i]+s for i in range(_nf) if i%2==h for s in ("_l","_r")])
+w_pria = sk(wb([fset(plume(_fe[i][2],0.105),i,-0.0015*i,0.01) for i in range(9,_nf) if i%2==0],0),"pc_copper","#b0541c",0.45)
+w_prib = sk(wb([fset(plume(_fe[i][2],0.105),i,-0.0015*i,0.01) for i in range(9,_nf) if i%2==1],1),"pc_copper","#b0541c",0.45)
+w_seca = sk(wb([fset(plume(_fe[i][2],0.120),i,-0.0015*i,0.01) for i in range(9) if i%2==0],0),"pc_indigo","#26307e",0.38)
+w_secb = sk(wb([fset(plume(_fe[i][2],0.120),i,-0.0015*i,0.01) for i in range(9) if i%2==1],1),"pc_indigo","#26307e",0.38)
 def cov(L,W,b=0.10) = loft([[(L*u,W/2*w,-b*L*u*u-0.10*W*w),(L*u,0,-b*L*u*u+0.006),(L*u,-W/2*w,-b*L*u*u-0.10*W*w)] for (u,w) in ((0,0.4),(0.35,1),(0.8,0.85),(1,0.1))])
-def bars(par) = [fset(cov(0.120,0.086),i,0.016+0.006*(2-j),0.030-0.058*j) for i in range(_nf) for j in range(3) if (j%2 if i<9 else 1)==par]
-w_bar = sk(wb(bars(0)),"pc_cream","#ecd9a4",0.55,0)
-w_bar2 = sk(wb(bars(1)),"pc_teal","#0a8fa6",0.36)
+def tz_(j) = 0.016+0.006*(2-j)
+def bars(par,h) = [fset(cov(0.120,0.086),i,tz_(j),0.030-0.058*j) for i in range(_nf) for j in range(3) if (i<9 or j==1) and i%2==h]
+# a narrow pale bar across each covert
+def bar_(u0,u1) = loft([[(0.120*u,0.0395,-0.012*u*u-0.0052),(0.120*u,0,-0.012*u*u+0.0092),(0.120*u,-0.0395,-0.012*u*u-0.0052)] for u in (u0,u1)])
+def pale_(h) = [fset(bar_(0.60,0.76),i,tz_(j),0.030-0.058*j) for i in range(9) for j in range(3) if i%2==h]
+w_bara = sk(wb(pale_(0),0),"pc_cream","#ecd9a4",0.55,0)
+w_barb = sk(wb(pale_(1),1),"pc_cream","#ecd9a4",0.55,0)
+w_bar2a = sk(wb(bars(1,0),0),"pc_teal","#0a8fa6",0.36)
+w_bar2b = sk(wb(bars(1,1),1),"pc_teal","#0a8fa6",0.36)
 def limb(a,b,r0,r1) = tube([mx(a,b,-0.10),mx(a,b,0),mx(a,b,0.5),mx(a,b,1),mx(a,b,1.10)],[r0*0.5,r0,(r0+r1)*0.48,r1,r1*0.5],segs=8)
 arm1 = sk(limb(_S,_E,0.040,0.026) | mirror(x),"pc_teal","#0a8fa6",0.36) | bind(p,["wing_l","wing_r"])
 arm2 = sk(limb(_E,_W,0.026,0.020) | mirror(x),"pc_teal","#0a8fa6",0.36) | bind(p,["fore_l","fore_r"])
@@ -144,10 +152,12 @@ legs_g = sk(join([tube([(0.100,-0.060,0.500),(0.100,-0.045,0.470),(0.100,0.01,0.
 def lg(m,b) = m | mirror(x) | smooth(60) | mat("pc_leg",color="#8d8074",roughness=0.55) | bind(p,[b+"_l",b+"_r"])
 leg1 = lg(tube([(0.100,0.050,0.325),(0.100,0.085,0.275)],[0.014,0.015],segs=8),"shin")
 leg2 = lg(join([sphere(0.0165,segs=8,rings=6) | move(0.100,0.085,0.275),tube([(0.100,0.085,0.275),(0.100,0.050,0.15),(0.100,0.02,0.035)],[0.0135,0.011,0.013],segs=8),cone(0.007,0.001,0.035,segs=6) | rot(-100,0,0) | move(0.100,0.055,0.105)]),"tars")
-leg3 = lg(join([sphere(0.017,segs=8,rings=6) | move(0.100,0.02,0.030)]+[tube([(0.100,0.02,0.028),(0.100+0.055*sin(radians(a)),0.02-0.055*cos(radians(a)),0.022),(0.100+L*sin(radians(a)),0.02-L*cos(radians(a)),0.011),(0.100+(L+0.022)*sin(radians(a)),0.02-(L+0.022)*cos(radians(a)),0.004)],[0.012,0.010,0.008,0.002],segs=5) for (a,L) in ((0,0.115),(34,0.095),(-34,0.095),(176,0.045))]),"toe")
+def foot(s) = join([sphere(0.017,segs=8,rings=6) | move(s*0.100,0.02,0.030)]+[tube([(s*0.100,0.02,0.028),(s*0.100+0.055*sin(radians(a)),0.02-0.055*cos(radians(a)),0.022),(s*0.100+L*sin(radians(a)),0.02-L*cos(radians(a)),0.011),(s*0.100+(L+0.022)*sin(radians(a)),0.02-(L+0.022)*cos(radians(a)),0.004)],[0.012,0.010,0.008,0.002],segs=5) for (a,L) in ((0,0.115),(34,0.095),(-34,0.095),(176,0.045))])
+leg3l = foot(1) | smooth(60) | mat("pc_leg",color="#8d8074",roughness=0.55) | bind(p,"toe_l")
+leg3r = foot(-1) | smooth(60) | mat("pc_leg",color="#8d8074",roughness=0.55) | bind(p,"toe_r")
 # ---- the train. c_(r) is the gentle forward curl of a ray; the eyes sit at r with half width w
 def c_(r) = -0.042*r*(r-2.1)
-def on_ray(m,i) = m | rot(38 if i%2 else 0,0,0) | rot(0,360/_N*(i-18),0) | move(_C[0],_C[1],_C[2])
+def on_ray(m,i) = m | rot(38 if i%2 else (-38 if i==36 else 0),0,0) | rot(0,360/_N*(i-18),0) | move(_C[0],_C[1],_C[2])
 def rb(L) = join(L) | bind(p,_rn)
 _eyes = [(i,r,0.112*(0.42+0.58*r/2.05)) for i in range(_N) for r in ((2.05,1.62,1.23,0.90) if i%2==0 else (1.84,1.42,1.05))]
 _edge = [i for i in range(_N) if i%2]
@@ -156,16 +166,21 @@ def ov(r,w,k,n,y) = [(k*w*sin(2*pi*j/n)*(1-0.10*cos(2*pi*j/n)),c_(r)-0.042*(2*r-
 def disc(r,w,k,n,y) = loft([ov(r,w,k,n,-y),ov(r,w,k,n,y)])
 def dome(r,w,k,n,y) = loft([[(0,c_(r)-y,r)],ov(r,w,k,n,0),[(0,c_(r)+y,r)]])
 def heart(r,w,n,y) = [(w*0.36*sin(2*pi*j/n),c_(r)+y,r+w*(0.06+0.36*cos(2*pi*j/n)*(0.45 if j==n//2 else 1))) for j in range(n)]
-t_van = sk(rb([on_ray(vane(r,w*1.1),i) for (i,r,w) in _eyes if i%2==0]),"pc_vane","#5c9a2c",0.42,0.35,55)
-t_van2 = sk(rb([on_ray(vane(r,w*1.1),i) for (i,r,w) in _eyes if i%2]),"pc_vane2","#0f8a78",0.42,0.3,55)
+# one long feather to a ray, its inner eyes lying on it; the edge is made of single barbs
+def hw(r,w,z) = w*(0.10+0.62*clamp((z-0.10)/(r-0.10),0,1)**0.75)
+def core(r,w) = loft([[(-hw(r,w,z)*0.8,c_(z)+0.003,z),(0,c_(z)-0.004,z),(hw(r,w,z)*0.8,c_(z)+0.003,z)] for z in (0.10,0.60,1.20,r)])
+def brb(r,w,z,s) = loft([[(s*hw(r,w,z)*0.55,c_(z-0.034)+0.002,z-0.034),(s*hw(r,w,z)*0.30,c_(z)-0.005,z),(s*hw(r,w,z)*0.55,c_(z+0.034)+0.002,z+0.034)],[(s*(hw(r,w,z)*1.12+0.018),c_(z+0.075)-0.002,z+0.075)]])
+def quill_(r,w) = join([core(r,w)]+[brb(r,w,0.74+(r-0.90)*k/13,s) for k in range(14) for s in (-1,1)])
+t_van = sk(rb([on_ray(quill_(r,w*1.12),i) for (i,r,w) in _eyes if r>2]),"pc_vane","#5c9a2c",0.42,0.35)
+t_van2 = sk(rb([on_ray(quill_(r,w*1.18),i) for (i,r,w) in _eyes if i%2 and r>1.8]),"pc_vane2","#0f8a78",0.42,0.3)
 # loose barbs round the outer eyes, and between them the forked edge feathers without an eye
 def barb(r,w,a,L) = loft([[(sin(radians(a))*w*0.8+0.012*cos(radians(a))*s,c_(r)+0.002+h,r+cos(radians(a))*w*0.9-0.012*sin(radians(a))*s) for (s,h) in ((-1,0),(1,0),(0,0.004))],[(sin(radians(a))*(w+L),c_(r+cos(radians(a))*(w+L)*0.7),r+cos(radians(a))*(w*1.1+L)+0.02)]])
 t_brb = sk(rb([on_ray(join([barb(r,w,a,0.085) for a in (-118,-90,-62,-36,-12,12,36,62,90,118)]),i) for (i,r,w) in _eyes if r>1.8]),"pc_barb","#a6b83a",0.4,0.4)
 def fork(L) = [loft([[(s*x,c_(z)+0.002,z),(s*(x+0.7*d),c_(z)-0.003,z),(s*(x+d),c_(z)+0.002,z-0.3*d)] for (x,z,d) in ((0.0,L-0.34,0.012),(0.0,L-0.14,0.045),(0.030,L-0.02,0.060),(0.085,L+0.06,0.035),(0.125,L+0.085,0.004))]) for s in (-1,1)]
-t_frk = sk(rb([on_ray(join([vane(2.02,0.05)]+fork(2.10)),i) for i in _edge]),"pc_vane","#5c9a2c",0.42,0.35,55)
-t_sha = sk(rb([on_ray(loft([[(-k,c_(z)+0.004,z),(k,c_(z)+0.004,z),(0,c_(z)-k,z)] for (z,k) in ((0.55,0.011),(1.1,0.010),(1.6,0.0085),(r-w,0.007))]),i) for (i,r,w) in _eyes if r>1.8]),"pc_shaft","#f0e2b0",0.5,0)
+t_frk = sk(rb([on_ray(join(fork(2.10)),i) for i in _edge]),"pc_vane","#5c9a2c",0.42,0.35,55)
+t_sha = sk(rb([on_ray(loft([[(-k,c_(z)+0.004,z),(k,c_(z)+0.004,z),(0,c_(z)-k,z)] for (z,k) in ((0.55,0.011),(1.2,0.010),(r-w,0.007))]),i) for (i,r,w) in _eyes if r>1.8]),"pc_shaft","#f0e2b0",0.5,0)
 def rg(m,n,c,e,g) = m | smooth(180) | mat(n,color=c,emissive=e,emission=g,roughness=0.28,metallic=0.25)
-ring4 = rg(rb([on_ray(dome(r,w,1.0,14 if r>1.3 else 10,0.007),i) for (i,r,w) in _eyes]),"pc_ring4","#b7c93a","#7d8f10",0.22)
+ring4 = rg(rb([on_ray(dome(r,w,1.0,12 if r>1.3 else 10,0.007),i) for (i,r,w) in _eyes]),"pc_ring4","#b7c93a","#7d8f10",0.22)
 ring3 = rg(rb([on_ray(disc(r,w,0.78,11 if r>1.3 else 10,0.0085),i) for (i,r,w) in _eyes]),"pc_ring3","#c0641f","#8a3a08",0.25)
 ring2 = rg(rb([on_ray(disc(r,w,0.56,11 if r>1.3 else 9,0.0115),i) for (i,r,w) in _eyes]),"pc_ring2","#19c8dc","#0fa8c8",0.45)
 ring1 = rg(rb([on_ray(loft([heart(r,w,9 if r>1.3 else 8,-0.0145),heart(r,w,9 if r>1.3 else 8,0.0145)]),i) for (i,r,w) in _eyes]),"pc_ring1","#2a1a8c","#2a14a0",0.35)

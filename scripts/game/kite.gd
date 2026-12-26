@@ -133,7 +133,7 @@ func mount(i: int) -> void:
 	var foot := pl.position
 	var l: Array[Vector3] = [foot, foot + Vector3.UP * 7.0 + _ahead(f) * 0.6, _perch(i) + _ahead(f) * 3.2 + Vector3.UP * 3.0, _perch(i) + _ahead(f) * 7.0 + Vector3.UP * 6.5]
 	ride = {"node": _kites[i], "tower": i, "mode": "lift", "way": smooth(l, false), "t": 0.0, "time": 2.3, "a": f, "p": 0.2, "w": 0.0, "v": 8.0, "bank": 0.0, "hand": 0.0, "help": 1.0, "road": -1, "roll": 0.0,
-		"cam": pl.cam_yaw, "cam_p": pl.cam_pitch, "fov": 62.0, "from": f, "brush": 0.0}
+		"cam": pl.cam_yaw, "cam_p": pl.cam_pitch, "fov": 62.0, "from": f, "brush": 0.0, "along": 0.0}
 	pl.aboard = true
 	pl.velocity = Vector3.ZERO
 	pl.act("cast", 0.4)
@@ -144,7 +144,7 @@ func mount(i: int) -> void:
 		_wind.play()
 	Game.sfx(city.have("kite_catch", "wing_flap"))
 	Game.music("kiteflight" if ResourceLoader.exists("res://assets/audio/music/kiteflight.ogg") else "flight", city.K.amb)
-	city.message.emit("Look where you want to go. In the bright roads the wind holds you" if Game.touch else "Look where you want to go. In the bright roads the wind holds you.   Jump: higher   Dodge: lower", 4.5)
+	city.message.emit("Look where you want to go.\nIn the bright roads the wind holds you.\nStick: turn, dive and rise" if Game.touch else "Look where you want to go. In the bright roads\nthe wind holds you.\nForward: dive   Back: rise   Jump: higher   Dodge: lower", 4.5)
 
 ## The nearest road that is open: [which, how far along, how far away].
 func nearest(p: Vector3) -> Array:
@@ -155,7 +155,15 @@ func nearest(p: Vector3) -> Array:
 			continue
 		var c: Curve3D = roads[i].curve
 		var u := c.get_closest_offset(p)
-		var d := c.sample_baked(u).distance_to(p) - (2.5 if i == mine else 0.0)      # he stays on his road where two cross
+		if i == mine:                          # he stays where he is on it, also where it crosses itself
+			var best := INF
+			for k in 24:
+				var v := fposmod(float(ride.along) - 4.0 + k * 1.5, roads[i].long)
+				var e := c.sample_baked(v).distance_squared_to(p)
+				if e < best:
+					best = e
+					u = v
+		var d := c.sample_baked(u).distance_to(p) - (0.0 if i != mine else 2.5 if float(ride.hand) > 0.0 else 6.0)      # and where another one crosses
 		if d < float(out[2]):
 			out = [i, u, d]
 	return out
@@ -242,9 +250,10 @@ func _steer(dt: float) -> void:
 		city.message.emit(roads[near[0]].name, 1.8)
 		Game.sfx(city.have("kite_catch", "wing_flap"), -8.0)
 	r.road = near[0] if inside else (-1 if float(near[2]) > IN + 5.0 else r.road)
+	r.along = near[1]
 	var road: Dictionary = roads[near[0]]
 	var c: Curve3D = road.curve
-	var on := c.sample_baked(fposmod(float(near[1]) + 9.0 + float(r.v) * 0.42, road.long))
+	var on := c.sample_baked(fposmod(float(near[1]) + 7.0 + float(r.v) * 0.30, road.long))
 	var to := on - n.position
 	var lost := n.position.x * n.position.x / (105.0 * 105.0) + n.position.z * n.position.z / (195.0 * 195.0) > 1.0
 	var tangent := (on - c.sample_baked(near[1])).normalized()
@@ -261,10 +270,10 @@ func _steer(dt: float) -> void:
 		p = maxf(p, remap(clampf(n.position.y, LOW, LOW + 8.0), LOW + 8.0, LOW, -0.5, 0.6))
 	if n.position.y > HIGH - 12.0:
 		p = minf(p, remap(clampf(n.position.y, HIGH - 12.0, HIGH), HIGH - 12.0, HIGH, 0.5, -0.4))
-	r.w = lerpf(r.w, clampf(angle_difference(float(r.a), a) * 2.9, -1.9, 1.9), 1.0 - exp(-6.0 * dt))
+	r.w = lerpf(r.w, clampf(angle_difference(float(r.a), a) * 3.2, -2.3, 2.3), 1.0 - exp(-7.0 * dt))
 	r.a = float(r.a) + float(r.w) * dt
-	r.p = lerpf(r.p, p, 1.0 - exp(-3.6 * dt))
-	r.bank = lerpf(r.bank, clampf(-float(r.w) * 0.62, -1.0, 1.0), 1.0 - exp(-5.0 * dt))
+	r.p = lerpf(r.p, p, 1.0 - exp(-4.6 * dt))
+	r.bank = lerpf(r.bank, clampf(-float(r.w) * 0.52, -1.0, 1.0), 1.0 - exp(-5.0 * dt))
 	if inside:
 		r.v = lerpf(r.v, 27.0 - push.y * 5.0 - sin(float(r.p)) * 6.0, 1.0 - exp(-1.3 * dt))
 	else:                                    # a glide: what one gives in height one gets in speed
@@ -272,6 +281,8 @@ func _steer(dt: float) -> void:
 	r.v = clampf(r.v, 9.0, 38.0)
 	var old := n.position
 	var q := old + _ahead(r.a, r.p) * float(r.v) * dt
+	if not lost and float(near[2]) < IN + 5.0:      # and draws him gently toward its middle
+		q += (c.sample_baked(near[1]) - old) * (1.0 - exp(-1.6 * dt)) * float(r.help)
 	q.y += ((7.0 if Input.is_action_pressed("jump") else 0.0) - (7.0 if Input.is_action_pressed("dodge") else 0.0) - (1.6 if not inside else 0.0)) * dt
 	q.y = clampf(q.y, minf(LOW, old.y + 16.0 * dt), HIGH)
 	var safe := around(q, old)
@@ -313,7 +324,7 @@ func around(p: Vector3, old: Vector3) -> Vector3:
 			if d < root:
 				f = m + out * root
 	var q := city.on(f)
-	var hole := q.x < float(city.K.gap[0]) - 2.5 and q.x > float(city.K.gap[1]) + 2.5 and not city.linked[1]
+	var hole: bool = q.x < float(city.K.gap[0]) - 2.5 and q.x > float(city.K.gap[1]) + 2.5 and not city.linked[1]
 	if q.x < 133.0 and q.x > -123.0 and absf(q.y) < city._half(q.x) + 0.8 and not hole and p.y < 3.0 and p.y > -5.6:
 		p.y = -5.6 if under else 3.0
 	if p.y < -4.0:
@@ -400,7 +411,7 @@ func _alight() -> void:
 var ride_home := {}              ## the ways home of kites that nobody stands on
 
 func hint() -> String:
-	if ride.mode != "fly":
+	if ride.get("mode", "") != "fly":
 		return ""
 	return "%s[F]  Down to %s" % [("Ring %d of %d     %.1f\n" % [int(_run.next), _rings.size(), float(_run.t)]) if not _run.is_empty() else "", city.K.landings[below((ride.node as Node3D).position)][3]]
 
@@ -419,6 +430,13 @@ func _hang_rings() -> void:
 	_pale = Fx.glow(Color("#ff9a90"), 0.8, 0.75)
 	for i in 14:
 		var u := fposmod(from + float(road.long) * i / 14.8, road.long)
+		var bent := INF                        # where the road is straightest hereabouts
+		for k in 13:
+			var v := fposmod(from + float(road.long) * i / 14.8 + (k - 6) * 2.5, road.long)
+			var b := (c.sample_baked(fposmod(v - 14.0, road.long)) + c.sample_baked(fposmod(v + 14.0, road.long)) - c.sample_baked(v) * 2.0).length()
+			if b < bent:
+				bent = b
+				u = v
 		var p := c.sample_baked(u)
 		var d := (c.sample_baked(fposmod(u + 1.5, road.long)) - p).normalized()
 		var n := Fx.mesh(self, tm, _gold if i == 0 else _pale, p)
@@ -437,7 +455,7 @@ func _through_rings(dt: float) -> void:
 	var k: int = _run.get("next", 0)
 	var g: Dictionary = _rings[k]
 	var side := (p - (g.at as Vector3)).dot(g.dir)
-	if side >= 0.0 and float(g.side) < 0.0 and float(g.side) > -4.0 and p.distance_to(g.at) < 5.4:
+	if side >= 0.0 and float(g.side) < 0.0 and float(g.side) > -4.0 and p.distance_to(g.at) < 6.0:
 		Fx.burst(city, g.at, Color("#ffd878"), 26, 9.0, 0.7)
 		Game.sfx("ring_hit", -3.0)
 		if not (Game.kingdom.rings as Array).has(k):
@@ -528,7 +546,7 @@ func _draw_trail(n: Node3D) -> void:
 		for i in _old.size():
 			var u := float(i) / _old.size()
 			im.surface_set_color(Color(c, 0.85 * (1.0 - u)))
-			var o: Vector3 = (_old[i][2] as Vector3) * 0.14 * (1.0 - u * 0.6)
+			var o: Vector3 = (_old[i][2] as Vector3) * 0.09 * (1.0 - u * 0.6)
 			var p: Vector3 = (_old[i][k] as Vector3) + (_old[i][2] as Vector3) * sin(u * 14.0 - Time.get_ticks_msec() * 0.012) * 0.22 * u
 			im.surface_add_vertex(p - o)
 			im.surface_add_vertex(p + o)
