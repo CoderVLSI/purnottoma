@@ -33,7 +33,9 @@ func buttons() -> Dictionary:
 		out["attack"] = [Vector2(s.x - 112, s.y - 136), 78.0, "Draw"]
 	else:
 		out["forms_menu"] = [Vector2(s.x - 138, 128), 32.0, "Forms"]
-	if Game.unlocked.size() > 0 and not hud.world.combat:
+	if not hud.world.combat and not hud.world.player.beast.is_empty():
+		out["power"] = [Vector2(s.x - 276, s.y - 98), 56.0, "Show"]
+	if Game.unlocked.size() + Game.ages.size() > 0 and not hud.world.combat:
 		out["form_prev"] = [Vector2(56, 156), 32.0, "<"]
 		out["form_next"] = [Vector2(136, 156), 32.0, ">"]
 	return out

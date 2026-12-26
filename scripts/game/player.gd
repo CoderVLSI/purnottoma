@@ -25,9 +25,16 @@ var invulnerable := 0.0
 var haste := 1.0
 var ward := 0.0                 ## seconds of the adamant mirror left
 var control := true
-var aboard := false             ## he stands in a boat, which moves him
+var aboard := false:            ## he stands in a boat, which moves him; for that he needs hands
+	set(v):
+		aboard = v
+		if v and not beast.is_empty():
+			set_form("", true)
 var autopilot := false          ## for the automatic test
 var shake := 0.0
+var beast := {}                 ## how he moves when he has come as an animal (data/ages.json)
+var aloft := -1.0               ## how high a flyer is held, below 0 when she is not
+var showing := false            ## the animal stands and lets itself be seen
 
 var _model: Node3D
 var _ap: AnimationPlayer
@@ -85,6 +92,9 @@ func set_form(id: String, quiet := false) -> void:
 	form = Game.form(id)
 	arms.take(form.id)
 	big = 3.0 if id == "vishvarupa" else 1.0
+	beast = form.get("beast", {})
+	aloft = -1.0
+	showing = false
 	if _model:
 		_model.queue_free()
 	var hidden: bool = world.veiled and id == ""
@@ -108,7 +118,7 @@ func set_form(id: String, quiet := false) -> void:
 func cycle_form(step: int) -> void:
 	if world.combat:                # one battle, one form
 		return
-	var ids: Array = [""] + Game.unlocked
+	var ids: Array = [""] + Game.unlocked + (Game.ages if not aboard else [])
 	if ids.size() > 1:
 		set_form(ids[posmod(ids.find(Game.form_id) + step, ids.size())])
 
@@ -162,7 +172,7 @@ func _process(dt: float) -> void:
 		if autopilot:
 			wish = _auto()
 		if Input.is_action_just_pressed("jump") and position.y <= world.ground(position) + 0.02:
-			velocity.y = 9.5
+			velocity.y = beast.get("jump", 9.5)
 			Game.sfx("jump", -6.0)
 		if Input.is_action_just_pressed("dodge") and _dodge_t <= 0.0:
 			_dodge_t = 0.55
@@ -176,19 +186,27 @@ func _process(dt: float) -> void:
 			attack()
 		if Input.is_action_just_pressed("power") and world.combat:
 			use_power()
+		elif Input.is_action_just_pressed("power") and not beast.is_empty() and not aboard:
+			show_himself()
 	if not control and arms.charge >= 0.0:
 		arms._unnock()
 		_act_t = 0.0
-	var speed := SPEED * haste * (0.45 if _act_t > 0.0 and _dodge_t <= 0.0 else 1.0)
+	if wish.length() > 0.3:
+		showing = false
+	var speed: float = beast.get("speed", SPEED) * haste * (0.45 if _act_t > 0.0 and _dodge_t <= 0.0 else 1.0)
+	var grip: float = beast.get("grip", 14.0)
+	var turn: float = beast.get("turn", 12.0)
 	var flat := wish * speed
 	if _dodge_t > 0.25:
 		flat = _dodge_dir * 17.0
-	velocity.x = lerpf(velocity.x, flat.x, 1.0 - exp(-14.0 * dt))
-	velocity.z = lerpf(velocity.z, flat.z, 1.0 - exp(-14.0 * dt))
+	velocity.x = lerpf(velocity.x, flat.x, 1.0 - exp(-grip * dt))
+	velocity.z = lerpf(velocity.z, flat.z, 1.0 - exp(-grip * dt))
 	var floor_y := world.ground(position)
 	var was_air := position.y > floor_y + 0.3
 	var on_it := position.y <= floor_y + 0.02 and velocity.y <= 0.0
-	velocity.y -= GRAVITY * dt
+	velocity.y -= GRAVITY * float(beast.get("fall", 1.0)) * dt
+	if aloft >= 0.0:
+		velocity.y = 0.0
 	var p := position + velocity * dt
 	var settled := world.settle(p, 0.5)
 	floor_y = world.ground(settled)
@@ -197,29 +215,44 @@ func _process(dt: float) -> void:
 		if was_air and velocity.y < -4.0:
 			Game.sfx("land", -8.0)
 		velocity.y = 0.0
+	if aloft >= 0.0:
+		settled.y = lerpf(position.y, aloft, 1.0 - exp(-3.0 * dt))
 	position = settled
+	var turned := yaw
 	if wish.length() > 0.1 and _act_t <= 0.0:
-		yaw = lerp_angle(yaw, atan2(wish.x, wish.z), 1.0 - exp(-12.0 * dt))
+		yaw = lerp_angle(yaw, atan2(wish.x, wish.z), 1.0 - exp(-turn * dt))
+	if not beast.is_empty():        # wings lean into a turn
+		_model.rotation.z = lerpf(_model.rotation.z, clampf(-angle_difference(turned, yaw) / maxf(dt, 0.001) * 0.35, -0.7, 0.7) * float(beast.bank), 1.0 - exp(-5.0 * dt))
 	_model.rotation.y = yaw
-	_model.rotation.x = lerpf(_model.rotation.x, 0.35 if _dodge_t > 0.25 else 0.0, 1.0 - exp(-18.0 * dt))
+	_model.rotation.x = lerpf(_model.rotation.x, (0.35 if beast.is_empty() else 0.12) if _dodge_t > 0.25 else 0.0, 1.0 - exp(-18.0 * dt))
 	_model.visible = invulnerable <= 0.0 or ward > 0.0 or _dodge_t > 0.0 or fmod(invulnerable, 0.16) < 0.1
 	if _act_t <= 0.0:
 		var v2 := Vector2(velocity.x, velocity.z).length()
 		if v2 > 1.0:
 			_play("run", clampf(v2 / 6.0, 0.7, 1.7))
 		else:
-			_play("idle")
+			_play("bless" if showing else "idle", 1.0, 0.4 if showing else 0.12)
 	_camera(dt)
+
+## Where nobody fights, an animal may simply be looked at: the fan opens, the bear sits down.
+func show_himself() -> void:
+	if showing:
+		showing = false
+		return
+	aim()
+	act("cast", 1.2)
+	showing = true
+	Fx.burst(world, chest(), color(), 24, 3.0, 1.4, 0.1, 0.4)
 
 func _camera(dt: float) -> void:
 	shake = maxf(0.0, shake - dt * 1.8)
 	var b := Basis(Vector3.UP, cam_yaw) * Basis(Vector3.RIGHT, cam_pitch)
 	var near := clampf(arms.charge * 2.5, 0.0, 1.0)          # over the shoulder while the bow is drawn
 	_cam.fov = lerpf(_cam.fov, 62.0 - 14.0 * near, 1.0 - exp(-10.0 * dt))
-	var target := position + Vector3.UP * 1.75 * (big * 0.8 if big > 1.0 else 1.0)
+	var target := position + Vector3.UP * float(beast.get("eye", 1.75)) * (big * 0.8 if big > 1.0 else 1.0)
 	if aboard:
 		target.y += 0.9
-	var want := target + b * Vector3(0.55 + 0.45 * near, 0.35, (5.6 - 2.2 * near + (4.4 if aboard else 0.0)) * (big * 0.8 if big > 1.0 else 1.0))
+	var want := target + b * Vector3(0.55 + 0.45 * near, 0.35, (float(beast.get("back", 5.6)) - 2.2 * near + (4.4 if aboard else 0.0)) * (big * 0.8 if big > 1.0 else 1.0))
 	if big > 1.0:                   # the form of all forms is so large that he would hide his foe: look past his shoulder
 		want += Basis(Vector3.UP, cam_yaw) * Vector3(2.6, 1.6, 1.5)
 	want = world.in_sight(target, want)
@@ -254,6 +287,8 @@ func aim() -> void:
 
 func attack() -> void:
 	if _attack_t > 0.0 or _dodge_t > 0.25:
+		return
+	if world.beast_blow():
 		return
 	if not arms.arm.is_empty():
 		arms.strike()
@@ -363,7 +398,7 @@ func _throw_ring(c: Color) -> void:
 		r.queue_free())
 
 func use_power() -> void:
-	if cooldown > 0.0 or _dodge_t > 0.25:
+	if cooldown > 0.0 or _dodge_t > 0.25 or world.beast_power():
 		return
 	aim()
 	cooldown = cooldown_max
@@ -393,6 +428,9 @@ func heal(v: float) -> void:
 	hp = minf(MAX_HP, hp + v)
 
 func _auto() -> Vector3:
+	var own: Variant = world.auto()
+	if own is Vector3:
+		return own
 	var e := world.nearest(position)
 	var held := world.bound()
 	if not held.is_empty() and (e == null or e.position.distance_to(position) > 7.0):

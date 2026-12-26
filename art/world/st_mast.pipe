@@ -1,0 +1,9 @@
+# A ribbon mast, 9 m: a leaning quill with a crook of wind; five long ribbons stream toward +x (objects st_ribbon..), tied at heights 8.6, 7.8, 7.0, 6.2, 5.4
+#include st
+stone_ = stone(join([loft([(-0.4,ring8(0.55,8)),(0.25,ring8(0.55,8)),(0.40,ring8(0.40,8)),(0.9,ring8(0.22,8))])]+[blade([(0.45,0.0),(0.42,0.6),(0.20,1.5)],[0.05,0.30,0.05],[0.1,0.14,0.05]) | rot(0,0,90*k+45) for k in range(4)]))
+birch_ = birch(join([tube([(0,0,0.5),(0.03,0,3),(-0.02,0,6),(-0.10,0,8.6)],[0.13,0.11,0.085,0.05],segs=6),bar((-0.42,0,7.4),(0.42,0,7.4),0.03,4)]))
+storm_ = storm(join([blade([(-0.10,8.4),(-0.06,8.75),(0.12,9.0),(0.34,8.95),(0.42,8.75),(0.30,8.62)],[0.10,0.12,0.12,0.10,0.07,0.02],[0.08,0.08,0.07,0.06,0.05,0.02])]+[torus(0.12,0.03,segs=8,rings=4) | move(-0.01-0.03*k,0,5.4+0.8*k) for k in range(5)]))
+def rb(k,l,b) = ribbon(l,b,0.06,0.12+0.03*k,13,k+1) | rot(0,0,-14+9*k) | move(-0.02*k,0,8.6-0.8*k)
+st_ribbon = saffron(join([rb(0,4.6,0.26),rb(3,3.4,0.22)]))
+st_ribbon2 = rose(join([rb(1,4.2,0.26),rb(4,3.0,0.22)]))
+st_ribbon3 = cream(rb(2,3.8,0.24))

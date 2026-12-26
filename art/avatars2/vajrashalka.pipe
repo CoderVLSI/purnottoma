@@ -1,0 +1,90 @@
+# Vajrashalka, the Diamond-Scaled: a great pangolin, 0.95 m high, 2.4 m long. Bronze scales, a line of diamonds down the back, long claws for digging.
+# The bones lie close under the back, so that in "cast" he closes into a ball round the root bone, and the ball rolls.
+#include sc
+clips(idle=4, run=0.6, attack=0.8, cast=1.2, bless=4, once=["attack","cast"])
+_R = 0.37
+# joints of the back (y, z): from the middle to the nose and from the middle to the tip of the tail
+_F = [(0,0.79),(-0.20,0.79),(-0.40,0.75),(-0.58,0.70),(-0.75,0.67),(-1.10,0.50)]
+_B = [(0,0.79),(0.20,0.76),(0.39,0.67),(0.56,0.55),(0.74,0.43),(0.92,0.33),(1.10,0.25),(1.30,0.18)]
+rig = skeleton([("root",(0,0,0.79-_R),(0,0,0.79),0)]+[("f"+str(i),(0,_F[i][0],_F[i][1]),(0,_F[i+1][0],_F[i+1][1]),"f"+str(i-1) if i else "root") for i in range(4)]+[("head",(0,-0.75,0.67),(0,-1.10,0.50),"f3")]
+ +[("b"+str(i),(0,_B[i][0],_B[i][1]),(0,_B[i+1][0],_B[i+1][1]),"b"+str(i-1) if i else "root") for i in range(7)]
+ +[("arm_l",(0.17,-0.40,0.52),(0.21,-0.36,0.30),"f1"),("fore_l",(0.21,-0.36,0.30),(0.21,-0.47,0.08),"arm_l"),("hand_l",(0.21,-0.47,0.08),(0.21,-0.60,0.03),"fore_l"),
+  ("thigh_l",(0.17,0.28,0.48),(0.23,0.20,0.27),"b1"),("shin_l",(0.23,0.20,0.27),(0.23,0.31,0.08),"thigh_l"),("foot_l",(0.23,0.31,0.08),(0.23,0.18,0.03),"shin_l")])
+# --- the ball: every bone's slope down in the circle, less its slope at rest
+def fall(P,i) = degrees(atan2(P[i][1]-P[i+1][1],abs(P[i+1][0]-P[i][0])))
+def len_(P,i) = sqrt((P[i][0]-P[i+1][0])**2+(P[i][1]-P[i+1][1])**2)
+def aim(P,i) = degrees((sum([len_(P,j) for j in range(i)])+len_(P,i)/2)/_R)
+_df = [aim(_F,i)-fall(_F,i) for i in range(5)]
+_db = [aim(_B,i)-fall(_B,i) for i in range(7)]
+_fn = ["f0","f1","f2","f3","head"]
+def ball(k) = [(_fn[i],((_df[i]-(_df[i-1] if i else 0))*k*(0.86 if i==4 else 1),0,0)) for i in range(5)]+[("b"+str(i),(-(_db[i]-(_db[i-1] if i else 0))*k*(0.95 if i>4 else 1),0,0)) for i in range(7)]+[("arm_l",(38*k,24*k,0)),("arm_r",(38*k,-24*k,0)),("fore_l",(-105*k,20*k,0)),("fore_r",(-105*k,-20*k,0)),("hand_l",(60*k,0,30*k)),("hand_r",(60*k,0,-30*k)),("thigh_l",(-40*k,0,0)),("thigh_r",(-40*k,0,0)),("shin_l",(-50*k,0,0)),("shin_r",(-50*k,0,0)),("foot_l",(-40*k,0,0)),("foot_r",(-40*k,0,0))]
+_w = 2*pi*t/4
+_r = 2*pi*t/0.6
+# --- four feet on the ground: shifts (y, z) of the left and the right forefoot and hind foot
+def four(q,al,ar,hl,hr,ta=0) = reach(reach(reach(reach(q,"hand_l",(0.21,-0.47+al[0],0.08+al[1]),bend=(0,1,0),turn=(ta-160*al[1],0,0)),"hand_r",(-0.21,-0.47+ar[0],0.08+ar[1]),bend=(0,1,0),turn=(ta-160*ar[1],0,0)),"foot_l",(0.23,0.31+hl[0],0.08+hl[1]),bend=(0,-1,0),turn=(150*hl[1],0,0)),"foot_r",(-0.23,0.31+hr[0],0.08+hr[1]),bend=(0,-1,0),turn=(150*hr[1],0,0))
+_z = (0,0)
+_idle = four(pose(rig,[("f0",(1.5*sin(_w),0,0)),("f2",(2*sin(_w-0.5),0,5*sin(_w))),("f3",(2*sin(_w-0.8),0,7*sin(_w-0.3))),("head",(3*sin(2*_w-0.6),0,9*sin(_w-0.6))),("b1",(-1.5*sin(_w),0,0)),("b3",(0,0,5*sin(_w-0.5))),("b4",(0,0,7*sin(_w-0.9))),("b5",(0,0,9*sin(_w-1.3))),("b6",(2,0,11*sin(_w-1.7)))],move=(0,0,0.012*sin(_w))),_z,_z,_z,_z)
+def u_(k) = t/0.6+k
+_run = four(pose(rig,[("root",(3*sin(2*_r),0,0)),("f0",(4+4*sin(_r),0,4*sin(_r))),("f1",(-4*sin(_r),0,3*sin(_r))),("f3",(-6,0,-5*sin(_r))),("head",(-8+4*sin(2*_r),0,-3*sin(_r))),("b1",(4*sin(_r),0,-3*sin(_r))),("b2",(6,0,4*sin(_r-0.4))),("b3",(4,0,8*sin(_r-0.9))),("b4",(2,0,10*sin(_r-1.4))),("b5",(-2,0,12*sin(_r-1.9))),("b6",(0,0,12*sin(_r-2.4)))],move=(0,0,0.02+0.03*sin(2*_r+0.5))),
+ stp(u_(0),0.42,0.12),stp(u_(0.5),0.42,0.12),stp(u_(0.55),0.42,0.10),stp(u_(0.05),0.42,0.10))
+# --- upright on the hind legs, the tail laid flat behind as a third foot: k = how far
+def rise(k,arm,fore,hand,hd) = reach(reach(pose(rig,[("root",(-58*k,0,0)),("f0",(-6*k,0,0)),("f1",(16*k,0,0)),("f2",(20*k,0,0)),("f3",(20*k,0,0)),("head",(20*k+hd,0,0)),("b0",(4*k,0,0)),("b1",(22*k,0,0)),("b2",(26*k,0,0)),("b3",(20*k,0,0)),("b4",(6*k,0,0)),("b5",(-2*k,0,0)),("b6",(-4*k,0,0))]+[e for (n,v) in (("arm",arm),("fore",fore),("hand",hand)) for e in ((n+"_l",v),(n+"_r",(v[0],-v[1],-v[2])))],move=(0,0.02*k,0.20*k)),
+ "foot_l",(0.23,0.31-0.10*k,0.08),bend=(0,-1,0),turn=(0,0,0)),"foot_r",(-0.23,0.31-0.10*k,0.08),bend=(0,-1,0),turn=(0,0,0))
+_up0 = rise(1,(-72,-6,0),(-46,0,0),(40,0,0),-22)
+_dn0 = four(pose(rig,[("root",(5,0,0)),("f0",(6,0,0)),("f1",(8,0,0)),("f2",(4,0,0)),("f3",(-8,0,0)),("head",(-14,0,0)),("b1",(-4,0,0)),("b2",(8,0,0)),("b3",(12,0,0)),("b4",(8,0,0))],move=(0,-0.10,-0.05)),(-0.17,0.02),(-0.17,0.02),_z,_z,18)
+_att = keys(t,[(0,_idle),(0.20,_up0,"out"),(0.32,_dn0,"in"),(0.50,_dn0),(0.8,_idle)])
+_bl = rise(1+0.02*sin(_w),(50,6,0),(-64+3*sin(_w),0,-32),(14,0,-10),-4+7*sin(_w))
+_k = keys(t,[(0,0),(0.26,1,"in"),(0.96,1),(1.2,0,"out")])
+_turn = 720*keys(t,[(0,0),(0.14,0),(0.45,0.36,"in"),(0.80,0.86,"linear"),(1.02,1,"out"),(1.2,1)])
+_jump = 0.17*max(0,sin(pi*clamp((t-0.10)/0.30,0,1)))
+_zc = 0.42+0.145*_k+_jump
+def tuck(q,n,s,a) = reach(q,n,(s*(a[0]+(0.15-a[0])*_k),a[1]*(1-_k),a[2]+(_zc-a[2])*_k),bend=(s,0,0))
+_castb = tuck(tuck(tuck(tuck(pose(rig,ball(_k)+[("root",(_turn,0,0))],move=(0,0,0.145*_k+_jump)),"hand_l",1,(0.21,-0.47,0.08)),"hand_r",-1,(0.21,-0.47,0.08)),"foot_l",1,(0.23,0.31,0.08)),"foot_r",-1,(0.23,0.31,0.08))
+_cast = four(rig,_z,_z,_z,_z) if t<0.001 else _castb
+p = _cast if clip=="cast" else (_att if clip=="attack" else (_run if clip=="run" else (_bl if clip=="bless" else _idle)))
+
+# --- the body
+_st = [(-1.19,0.405,0.030,0.028),(-1.08,0.445,0.058,0.055),(-0.95,0.515,0.092,0.095),(-0.80,0.580,0.120,0.130),(-0.66,0.605,0.140,0.155),(-0.50,0.615,0.205,0.215),(-0.28,0.625,0.275,0.275),(0,0.615,0.310,0.300),(0.24,0.575,0.295,0.275),(0.46,0.485,0.250,0.220),(0.68,0.375,0.220,0.155),(0.90,0.275,0.180,0.105),(1.10,0.200,0.125,0.068),(1.28,0.150,0.050,0.030),(1.33,0.140,0.012,0.010)]
+_c2 = spline([(q[0],q[1]) for q in _st],5)
+_d2 = spline([(q[2],q[3]) for q in _st],5)
+_C = [(a[0],a[1],b[0],b[1]) for (a,b) in zip(_c2,_d2)]
+def both(m) = m | mirror(x)
+def skin(m) = m | smooth(70) | mat("vs_skin",color=(0.74,0.55,0.43),roughness=0.85)
+def br1(m) = m | smooth(12) | mat("vs_bronze",color=(0.47,0.275,0.135),metallic=0.25,roughness=0.45)
+def br2(m) = m | smooth(12) | mat("vs_amber",color=(0.68,0.42,0.18),metallic=0.25,roughness=0.42)
+def br3(m) = m | smooth(12) | mat("vs_dark",color=(0.31,0.18,0.115),metallic=0.2,roughness=0.5)
+def claw(m) = m | smooth(60) | mat("vs_claw",color=(0.93,0.85,0.68),roughness=0.4)
+def dia(m) = m | mat("vs_diamond",color=(0.80,0.92,1.0),metallic=0.1,roughness=0.08,emissive=(0.55,0.75,1.0),emission=0.45)
+_leg = join([tube([(0.13,-0.40,0.56),(0.205,-0.36,0.30),(0.21,-0.46,0.10),(0.21,-0.53,0.055)],[0.125,0.095,0.080,0.075],segs=9),tube([(0.12,0.26,0.50),(0.225,0.20,0.28),(0.23,0.30,0.11),(0.23,0.22,0.055)],[0.165,0.120,0.090,0.082],segs=9)])
+body = skin(join([loft([ringat(_C,i) for i in range(0,71,3)]),both(_leg)]) | remesh(0.052)) | bind(p)
+# rows of scales, small on the brow, large on the back, small again on the tail
+def dir_(i) = i
+_rows = [14.5+1.72*k for k in range(32)]
+def nn(i) = 9 if i<20 else 11
+def span_(i) = keys(i,[(12,70),(20,92),(26,112),(45,112),(52,135),(70,150)],ease="linear")
+_sc = [(i,k,(k-(nn(i)-1)/2+(0.5 if r%2 else 0))*2*span_(i)/nn(i),r) for (r,i) in zip(range(40),_rows) for k in range(nn(i))]
+def scl(e) = kite(_C,e[0],e[2],keys(e[0],[(12,0.11),(20,0.15),(30,0.25),(45,0.25),(60,0.19),(68,0.12)],ease="linear"),1.22*span_(e[0])/nn(e[0]),keys(e[0],[(12,0.018),(25,0.042),(50,0.042),(70,0.018)],ease="linear"))
+def tone(e) = int(3*rand(e[3]*17+e[1]*5,4))
+_bn = _fn+["b"+str(i) for i in range(7)]
+scales1 = br1(join([scl(e) for e in _sc if tone(e)==0])) | bind(p,_bn)
+scales2 = br2(join([scl(e) for e in _sc if tone(e)==1])) | bind(p,_bn)
+scales3 = br3(join([scl(e) for e in _sc if tone(e)==2])) | bind(p,_bn)
+# scales on the outer side of the legs
+def lsc(P,n,a,l,w) = loft([[(P[0]+n*0.0,P[1]-w*0.0,P[2]+l*0.5),(P[0]+0.006,P[1]+w,P[2]+l*0.15),(P[0]+0.02,P[1]+w*0.6,P[2]-l*0.3),(P[0]+0.035,P[1],P[2]-l*0.55),(P[0]+0.02,P[1]-w*0.6,P[2]-l*0.3),(P[0]+0.006,P[1]-w,P[2]+l*0.15)],[(P[0]+0.045,P[1],P[2])]])
+legsc = br1(both(join([lsc((0.255+0.012*k,-0.40+0.10*j-0.02*k,0.52-0.13*k),0,0,0.20,0.075) for k in range(3) for j in ((-0.5,0.5) if k%2 else (-1,0,1)) if k<2 or abs(j)<1]+[lsc((0.275+0.012*k,0.24+0.12*j+0.02*k,0.50-0.13*k),0,0,0.22,0.085) for k in range(3) for j in ((-0.5,0.5) if k%2 else (-1,0,1))]))) | bind(p,["arm_l","fore_l","arm_r","fore_r","thigh_l","shin_l","thigh_r","shin_r"])
+claws = claw(both(join([tube([(0.145+0.065*k,-0.54,0.085),(0.14+0.070*k,-0.64-0.03*(k==1),0.075),(0.14+0.070*k,-0.70-0.05*(k==1),0.012)],[0.034,0.030,0.004],segs=6) for k in (0,1,2)]))) | bind(p,["hand_l","hand_r"])
+toes = claw(both(join([tube([(0.165+0.050*k,0.17,0.06),(0.16+0.055*k,0.10,0.045),(0.16+0.055*k,0.06,0.008)],[0.028,0.023,0.004],segs=5) for k in (0,1,2)]))) | bind(p,["foot_l","foot_r"])
+# --- diamonds down the back, each in an indigo scale
+_di = [32.5+4.3*k for k in range(8)]
+def gem(i,s) = _gm(srf(_C,i,0,0.045),_tn(_C,i),s)
+def _gm(q,n,s) = loft([[(0,-s*1.25,0),(s*0.8,0,0),(0,s*1.55,0),(-s*0.8,0,0)],[(0,-s*0.6,s*0.45),(s*0.4,0,s*0.45),(0,s*0.75,s*0.45),(-s*0.4,0,s*0.45)]]) | rot(degrees(atan2(n[1],n[0])),0,0) | move(q[0],q[1],q[2])
+gems = dia(join([gem(i,0.076-0.0045*abs(k-1)) for (k,i) in zip(range(12),_di)])) | bind(p,_bn)
+bed = indigo(join([kite(_C,i-2.6,0,0.27-0.013*abs(k-1),23,0.050) for (k,i) in zip(range(12),_di)]),14) | bind(p,_bn)
+# --- the face
+eyes = eye(both(sphere(0.026,segs=10,rings=7) | move(0.098,-0.915,0.545))) | bind(p,"head")
+sparks = spark(both(icosphere(0.007,1) | move(0.117,-0.930,0.558))) | bind(p,"head")
+lids = br3(both(sphere(0.034,segs=8,rings=5) | scale(0.7,1.25,0.45) | rot(-18,18,0) | move(0.100,-0.905,0.572))) | bind(p,"head")
+nose = eye(join([sphere(0.031,segs=8,rings=6) | scale(1,0.7,0.85) | move(0,-1.195,0.412)])) | bind(p,"head")
+ears = skin(both(tube([(0.115,-0.77,0.575),(0.150,-0.755,0.585),(0.165,-0.74,0.56)],[0.022,0.036,0.012],segs=6))) | bind(p,"head")
+mark = dawnm(dawn(0.13) | rot(-66,0,0) | move(0,-0.925,0.632)) | bind(p,"head")
+band = gold(join([tube([srf(_C,24.5,q,0.055) for q in range(-100,101,10)],0.013,segs=6)])) | bind(p,["f1","f2","f3"])

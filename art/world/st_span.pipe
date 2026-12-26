@@ -1,0 +1,7 @@
+# One stone of ice of a new span: 2.2 x 2.2 m, 0.4 thick, top at 0; frost feathers grow in it
+#include st
+_o = [(1.08,-0.70),(1.10,0.62),(0.78,1.08),(-0.58,1.10),(-1.08,0.80),(-1.10,-0.55),(-0.80,-1.10),(0.62,-1.08)]
+ice_ = ice(loft([(-0.40,[(x*0.70,y*0.70) for (x,y) in _o]),(-0.22,[(x*0.96,y*0.96) for (x,y) in _o]),(-0.05,_o),(0.0,[(x*0.94,y*0.94) for (x,y) in _o])]),20)
+# frost: a long quill with barbs, just in the surface
+def bq(a,b,w) = extrude2d([(a[0],a[1]),(a[0]*0.4+b[0]*0.6+w*(b[1]-a[1]),a[1]*0.4+b[1]*0.6-w*(b[0]-a[0])),(b[0],b[1]),(a[0]*0.4+b[0]*0.6-w*(b[1]-a[1]),a[1]*0.4+b[1]*0.6+w*(b[0]-a[0]))],0.006)
+frost_ = pale(join([bq((-0.85,-0.80),(0.80,0.80),0.03)]+[bq((-0.62+0.30*i,-0.58+0.30*i),(-0.62+0.30*i+dx,-0.58+0.30*i+dy),0.10) for i in range(4) for (dx,dy) in ((0.62-0.06*i,0.08),(0.08,0.62-0.06*i))]) | move(0,0,-0.002))

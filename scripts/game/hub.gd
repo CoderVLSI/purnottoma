@@ -6,6 +6,7 @@ signal gate_used
 signal lamp_used
 signal teller_used(life: Dictionary)
 signal consort_used
+signal pool_used
 
 var _shrines: Array = []        # [Vector3 stand point, form]
 var _near := -1
@@ -16,6 +17,7 @@ var _teller := {}              # the life whose teller stands beside him
 var _gate := Vector3(0, 0, 24.0)
 var _consort := Vector3(5.4, 0, -16.2)
 var _said := 0
+const POOL := Vector3(-8.5, 0, 4.5)     ## the Pool of Ages
 
 ## What Anapaya says between two journeys, by the number of places that are free.
 const HERS := [
@@ -62,6 +64,10 @@ func _ready() -> void:
 	_freed_people()
 	Scenery.put(self, "deva_flame", _lamp, 0.0, 0.8)
 	obstacles.append([_lamp, 1.1])
+	var pool := AgePool.new()
+	pool.position = POOL
+	add_child(pool)
+	obstacles.append([POOL, 3.4])
 	spawn_player(Vector3(0, 0, 9.0))
 	player.yaw = PI
 
@@ -157,6 +163,9 @@ func _process(_dt: float) -> void:
 	elif player.position.distance_to(_lamp) < 2.8:
 		_near = 97
 		text = "The lamp of remembering. What was said on the road is kept here.\n" + ("[F]  Listen again" if Game.battles > 0 else "It is waiting for the first question.")
+	elif player.position.distance_to(POOL) < 4.9:
+		_near = 95
+		text = "The Pool of Ages. Fourteen times, in other ages, he came as an animal.\n[F]  Look into the water"
 	else:
 		for q: Array in _people:
 			if player.position.distance_to(q[0]) < 1.9:
@@ -190,6 +199,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 	elif _near == 99:
 		Game.sfx("gate_open")
 		gate_used.emit()
+	elif _near == 95:
+		pool_used.emit()
 	elif _near == 96:
 		if Game.met:
 			_said += 1

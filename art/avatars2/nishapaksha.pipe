@@ -1,0 +1,92 @@
+# Nishapaksha, Wings of the Night: a great owl whose flight cannot be heard. Midnight blue and silver, the face a pale double moon. Flies at 1.3 m, span 3.2 m; in "bless" it stands upright on the ground, wings folded.
+clips(idle=3,run=1.2,attack=0.8,cast=1.2,bless=5,once=["attack","cast"])
+#include wg
+Z = 1.3
+_S = (0.155,-0.150,Z+0.085)
+_E = (0.500,-0.030,Z+0.100)
+_W = (0.900,-0.170,Z+0.100)
+_H = (1.150,-0.080,Z+0.095)
+_fe = [(mx(_S,_E,0.35+0.30*k),97-3*k,0.42+0.02*k,0) for k in range(3)]+[(mx(_E,_W,0.04+0.155*k),92-3*k,0.49+0.004*k,1) for k in range(7)]+[(mx(_W,_H,0.04+0.135*k),70-8.5*k,0.52+0.012*k-0.007*max(0,k-3)**2,2) for k in range(8)]
+_ad = [([0.20,0.96,-0.10],[0.85,0,0.5]),([-0.02,-0.97,-0.25],[0.95,0,0.3]),([-0.08,0.98,0.02],[1,0,0.2])]
+def ff(i) = fr([-0.17-0.010*i,1,0.03-0.010*i],[1,0.12,1.05-0.11*i]) if i<10 else fr([-0.26+0.008*(i-10),1,0.05-0.008*(i-10)],[1,0.15,0.12])
+_st = [(0.42,Z+0.020,0.050,0.030),(0.33,Z+0.005,0.130,0.090),(0.18,Z-0.010,0.192,0.170),(0.02,Z-0.015,0.218,0.208),(-0.12,Z-0.005,0.215,0.210),(-0.24,Z+0.020,0.198,0.198),(-0.33,Z+0.045,0.185,0.185),(-0.41,Z+0.060,0.190,0.185),(-0.49,Z+0.065,0.190,0.178),(-0.555,Z+0.062,0.165,0.150),(-0.595,Z+0.058,0.110,0.100),(-0.610,Z+0.056,0.050,0.045)]
+#include bird
+rig = skeleton([("body",(0,0.02,Z),(0,-0.22,Z+0.01),0),("head",(0,-0.30,Z+0.04),(0,-0.62,Z+0.05),"body"),("tail",(0,0.33,Z+0.01),(0,0.75,Z+0.02),"body"),
+ ("shin_l",(0.095,0.08,Z-0.12),(0.110,0.02,Z-0.33),"body"),("tars_l",(0.110,0.02,Z-0.33),(0.110,0.06,Z-0.53),"shin_l"),("toe_l",(0.110,0.06,Z-0.53),(0.110,-0.07,Z-0.55),"tars_l")]+_wingbones)
+# in the air: long slow beats, a glide between them; the feet under the tail
+_tuck = lr("shin",(72,0,0))+lr("tars",(22,0,0))+lr("toe",(50,0,0))
+def air(w,A,up) = pose(rig,beat(w,A,up)+_tuck,head=(3+2*A*sin(w-2.6),0,0),tail=(-3+4*A*sin(w-1),0,0),move=(0,0,-0.04*A*sin(w-0.5)))
+_w3 = 2*pi*t/3
+_wr = 2*pi*t/1.2
+_w5 = 2*pi*t/5
+def p_idle(k) = pose(air(_w3,0.55,7),head=(0,10*sin(_w3),26*sin(_w3-0.4)))
+def p_run(k) = air(_wr,1.0,5)
+# attack: the wings thrown up and back, the talons swing forward and close
+_h = keys(t,[(0,0),(0.14,0.15),(0.32,1),(0.46,0.9),(0.8,0)])
+_u = keys(t,[(0,6),(0.18,20),(0.34,52),(0.5,30),(0.8,6)])
+def lk(a,b,k) = (a[0]+(b[0]-a[0])*k,0,0)
+def p_att(k) = pose(pose(rig,beat(pi*(1-_h),0.55*(1-_h)+0.15,_u,-16*_h)+lr("shin",(72-150*_h,0,0))+lr("tars",(22-30*_h,0,0))+lr("toe",(50-66*_h,0,0))),body=(-40*_h,0,0),head=(48*_h,0,0),tail=(14*_h,0,0),move=(0,-0.30*_h,0.10*_h))
+# cast: he rises, the wings open to their widest and close in front of him like nightfall
+_g = keys(t,[(0,0),(0.35,1),(0.62,-1),(0.95,-0.8),(1.2,0)])
+def p_cast(k) = pose(pose(rig,lr("wing",(0,-6-34*max(0,_g)-6*min(0,_g),-6+62*min(0,_g)))+lr("fore",(0,3-6*_g,34*min(0,_g)))+lr("hand",(0,2-10*_g,26*min(0,_g)))+feathers(-5,-0.6)+lr("shin",(72-50*abs(_g),0,0))+lr("tars",(22-20*abs(_g),0,0))+lr("toe",(50-40*abs(_g),0,0))),body=(-52*abs(_g),0,0),head=(50*abs(_g),0,0),move=(0,0,keys(t,[(0,0),(0.35,0.30),(0.95,0.25),(1.2,0)])))
+# bless: upright, wings folded; the head turns far round, tilts, and bows
+_n = keys(t,[(0,0),(0.9,48),(1.9,48),(2.9,-48),(3.8,-48),(5,0)])
+_tz = keys(t,[(0,0),(1.0,14),(1.9,14),(2.9,-14),(3.8,-14),(5,0)])
+def hdt(m) = eul(mm(rx(54),m))
+def p_bless(k) = reach(reach(pose(pose(rig,_fold),body=(-54+0.8*sin(2*_w5),0,0),head=hdt(mm(rz(_n),ry(_tz))),tail=(6,0,0),move=(0,0.03,0.60-Z+0.004*sin(2*_w5))),"toe_l",(0.110,-0.02,0.030),bend=(0,1,0),turn=(0,0,0)),"toe_r",(-0.110,-0.02,0.030),bend=(0,1,0),turn=(0,0,0))
+p = p_run(1) if clip=="run" else (p_att(1) if clip=="attack" else (p_cast(1) if clip=="cast" else (p_bless(1) if clip=="bless" else p_idle(1))))
+# ---- the body: midnight above, silver below with small dark bars
+def night(m) = col(m,"np_night","#1f2a5c")
+def dusk(m) = col(m,"np_dusk","#3f4c86")
+def silver(m) = col(m,"np_silver","#aeb9d6")
+def pale(m) = col(m,"np_moon","#eceaf4")
+def sp(m) = join(m) | bind(p,["body","tail"])
+_k = 1/66
+body = dusk(sp([skin_(16,0,35*_k)]))
+head = dusk(join([skin_(16,31*_k,1)]) | bind(p,"head"))
+_rw = [(37-2.8*k,-90+24*j+12*(k%2),k) for k in range(12) for j in range(15)]
+def up_(a) = a>8 and a<172
+def fs(q,L=6.0,w=14.5) = sp([scl(x,a,L,w,0.002,0.008) for (x,a,k) in q])
+s1 = night(fs([q for q in _rw if up_(q[1]) and q[2]%2==0]))
+s2 = dusk(fs([q for q in _rw if up_(q[1]) and q[2]%2]))
+s3 = pale(fs([q for q in _rw if not up_(q[1]) and q[2]%2==0]))
+s4 = silver(fs([q for q in _rw if not up_(q[1]) and q[2]%2]))
+hs = night(join([scl(54-3.4*k,-54+24*j+12*(k%2),6.4,14.5,0.001,0.007) for k in range(5) for j in range(13)]) | bind(p,"head"))
+stars = pale(join([sphere(0.0085,segs=6,rings=4) | scale(1,1,0.6) | move(on(x-L_,a,0.012)[0],on(x-L_,a,0.012)[1],on(x-L_,a,0.012)[2]) for (x,a,k) in _rw if up_(a) and k%2==0 and k>0 and k<9 for L_ in (4.6,)]) | bind(p,"body"))
+# ---- the face: two pale round discs with a dark rim, great golden eyes, a small beak, two soft tufts
+def hd(m) = m | bind(p,"head")
+def eyeat(m) = m | rot(0,0,17) | rot(3,0,0) | move(0.083,-0.585,Z+0.078)
+def dish(R,y0,y1,n=22) = loft([[(0,y0+0.012,0)],[(R*0.55*cos(2*pi*j/n),y0+0.004,R*0.55*sin(2*pi*j/n)) for j in range(n)],[(R*cos(2*pi*j/n),y0-0.010,R*sin(2*pi*j/n)) for j in range(n)],[(R*1.03*cos(2*pi*j/n),y0+0.02,R*1.03*sin(2*pi*j/n)) for j in range(n)],[(R*0.9*cos(2*pi*j/n),y1,R*0.9*sin(2*pi*j/n)) for j in range(n)]])
+face_ = pale(hd(eyeat(dish(0.098,0,0.10)) | mirror(x)))
+rim = night(hd(eyeat(tube([(0.103*cos(radians(a)),-0.006,0.103*sin(radians(a))) for a in range(-105,196,15)],[0.004+0.011*sin(pi*k/20) for k in range(21)],segs=6)) | mirror(x)))
+rays = silver(hd(eyeat(join([loft([[(0.052*cos(radians(a-7)),-0.001,0.052*sin(radians(a-7))),(0.052*cos(radians(a)),-0.006,0.052*sin(radians(a))),(0.052*cos(radians(a+7)),-0.001,0.052*sin(radians(a+7)))],[(0.090*cos(radians(a)),-0.010,0.090*sin(radians(a)))]]) for a in range(0,360,24)])) | mirror(x)))
+lid = night(hd(eyeat(torus(0.043,0.007,segs=20,rings=6) | rot(90,0,0) | move(0,-0.002,0)) | mirror(x)))
+eyes = hd(eyeat(sphere(0.042,segs=16,rings=10) | scale(1,0.62,1) | move(0,-0.002,0)) | mirror(x)) | smooth(180) | mat("np_eye",color="#ffb52e",emissive="#ff9d1e",emission=0.55,roughness=0.12)
+pup = col(hd(eyeat(sphere(0.022,segs=12,rings=8) | scale(1,0.55,1) | move(0,-0.0185,0)) | mirror(x)),"np_pupil","#0a0814",0.08)
+glint = hd(eyeat(sphere(0.0055,segs=6,rings=4) | move(0.010,-0.031,0.011)) | mirror(x)) | mat("np_glint",color="#ffffff",emissive="#ffffff",emission=0.8)
+beak = col(hd(loft([[(0,-0.590,Z+0.085)]]+[[(w*cos(2*pi*j/8),y+h*sin(2*pi*j/8)*0.5,z+h*sin(2*pi*j/8)*0.8) for j in range(8)] for (y,z,w,h) in ((-0.612,Z+0.066,0.016,0.018),(-0.634,Z+0.040,0.015,0.018),(-0.640,Z+0.014,0.009,0.012))]+[[(0,-0.634,Z-0.010)]])),"np_beak","#2b2a3c",0.35)
+def tuft(L,W) = loft([[(-W*k,0,L*u),(0,-0.012*k-0.004,L*u),(W*k,0,L*u),(0,0.010*k+0.002,L*u)] for (u,k) in ((0,0.7),(0.35,1),(0.75,0.6),(1,0.06))])
+tufts = night(hd(join([tuft(0.150-0.02*j,0.024) | rot(-34-9*j,0,0) | rot(0,24+13*j,0) | move(0.088+0.022*j,-0.500+0.018*j,Z+0.205-0.012*j) for j in range(3)]) | mirror(x)))
+chin = pale(hd(join([scl(57,-90+a,8,20,0.002,0.012) for a in (-34,0,34)])))
+mark = gold(hd(join([tube([(0.030*cos(radians(b)),-0.555-0.012*sin(radians(b))-0.008*0,Z+0.205+0.030*sin(radians(b))) for b in range(195,346,15)],[0.0015+0.0055*sin(pi*k/10) for k in range(11)],segs=6)])))
+flame = dawn(hd(loft([[(0,-0.556,Z+0.185)],[(-0.009,-0.552,Z+0.200),(0,-0.560,Z+0.200),(0.009,-0.552,Z+0.200),(0,-0.540,Z+0.200)],[(-0.005,-0.540,Z+0.222),(0,-0.546,Z+0.222),(0.005,-0.540,Z+0.222),(0,-0.530,Z+0.222)],[(0,-0.528,Z+0.246)]])))
+# ---- the wings: broad, round, barred, with a soft pale fringe that swallows every sound
+def bar(i,W,u0,u1) = loft([[(L_*u,W/2*0.98,-0.05*L_*u*u-0.10*W+0.003),(L_*u,0,-0.05*L_*u*u+0.012),(L_*u,-W/2*0.98,-0.05*L_*u*u-0.10*W+0.003),(L_*u,0,-0.05*L_*u*u-0.009)] for L_ in (_fe[i][2],) for u in (u0,u1)])
+w_pri = night(wb([fset(plume(_fe[i][2],0.155),i,-0.0015*i,0.02) for i in range(_nf)]))
+w_bar = silver(wb([fset(bar(i,0.150,u,u+0.055),i,-0.0015*i,0.02) for i in range(_nf) for u in (0.62,0.80)]))
+w_c1 = dusk(wb([fset(cov(_fe[i][2]*0.60,0.150),i,0.013,0.02) for i in range(_nf)]))
+w_c2 = night(wb([fset(cov(_fe[i][2]*0.42,0.135),i,0.023,0.035) for i in range(_nf)]))
+w_c3 = silver(wb([fset(cov(_fe[i][2]*0.25,0.120),i,0.032,0.060) for i in range(_nf)]))
+arm1 = dusk(limb(_S,_E,0.062,0.040) | bind(p,["wing_l","wing_r"]))
+arm2 = dusk(limb(_E,_W,0.040,0.030) | bind(p,["fore_l","fore_r"]))
+arm3 = dusk(limb(_W,_H,0.030,0.014) | bind(p,["hand_l","hand_r"]))
+def lay(L,W,x,y,z,az,el) = plume(L,W) | rot(0,-el,0) | rot(0,0,az) | move(x,y,z)
+tail1 = night(join([lay(0.34-0.008*abs(k)**1.5,0.110,0.022*k,0.33,Z+0.020-0.005*abs(k),90-8*k,0) for k in range(-4,5)]) | bind(p,"tail"))
+tail2 = dusk(join([lay(0.22,0.115,0.034*k,0.27,Z+0.060-0.007*k*k,90-9*k,-3) for k in range(-2,3)]) | bind(p,["tail","body"]))
+# ---- the legs, feathered to the toes, and the talons
+leg0 = pale(tube([(0.090,0.09,Z-0.10),(0.104,0.05,Z-0.23),(0.110,0.02,Z-0.35)],[0.080,0.070,0.042],segs=10) | mirror(x) | bind(p,["shin_l","shin_r"]))
+leg1 = pale(tube([(0.110,0.012,Z-0.300),(0.110,0.02,Z-0.34),(0.110,0.04,Z-0.44),(0.110,0.06,Z-0.525)],[0.024,0.042,0.034,0.030],segs=10) | mirror(x) | bind(p,["tars_l","tars_r"]))
+_to = [(12,0.105),(-22,0.105),(42,0.085),(180,0.070)]
+def tp(a,r,z) = (0.110+r*sin(radians(a)),0.06-r*cos(radians(a)),Z-0.53+z)
+toes = silver(join([sphere(0.032,segs=9,rings=6) | move(0.110,0.06,Z-0.53)]+[tube([tp(a,0.01,0),tp(a,L*0.6,0.006),tp(a,L,-0.008)],[0.022,0.019,0.014],segs=7) for (a,L) in _to]) | mirror(x) | bind(p,["toe_l","toe_r"]))
+claws = col(join([tube([tp(a,L-0.006,-0.004),tp(a,L+0.024,-0.008),tp(a,L+0.040,-0.028)],[0.011,0.008,0.001],segs=6) for (a,L) in _to]) | mirror(x) | bind(p,["toe_l","toe_r"]),"np_beak","#2b2a3c",0.35)

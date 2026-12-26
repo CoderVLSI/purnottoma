@@ -1,0 +1,58 @@
+# A messenger of Setupura: young and lean, a short teal coat buttoned at the side, a white cap with wings, a satchel full of letters, wound leg wraps, a scarf that is always a little behind him.
+skin_c = "#d8a57e"
+blush_c = "#d99c76"
+cloth_c = "#2f7f86"
+sash_c = "#e0762c"
+hair_c = "#5a3a22"
+lip_c = "#b9685a"
+eye_c = "#4a6f8c"
+crown_n = 0
+hair_len = 0
+_w = 2
+_fem = 0
+_eye = 1.05
+_round = 0.98
+_jaw = 0.97
+_nw = 0.92
+bulk = 0.90
+#--- parts
+#include se
+skin_body = mbody()
+_G = [(0.660,0.226,0.180,0.004),(0.74,0.216,0.168,0.002),(0.86,0.200,0.146,0),(0.95,0.184,0.130,0),(1.04,0.152,0.112,0),(1.14,0.152,0.111,0),(1.30,0.178,0.128,-0.004),(1.41,0.176,0.124,0),(1.475,0.124,0.096,0.007),(1.520,0.074,0.070,0.010)]
+coat = pleated(_G,0.0060,8,48,3) | bind(p, _all) | cloth(cloth_c)
+sleeve = longs([0.026,0.058,0.069,0.070,0.067,0.064,0.061,0.058,0.054,0.050,0.048]) | cloth(cloth_c)
+cuff_ = turnup(0.0560) | wool(_snow)
+cuff_b = few(both(tube([(0.499,-0.006,1.141),(0.507,-0.0075,1.130)],[0.0580,0.0580],segs=16)), nil()) | bind(p, ["forearm_l","forearm_r"]) | cloth(sash_c)
+hem = band(_G,0.660,0.700,0.010) | bind(p, _low) | wool(_snow)
+# the edge of the coat, from the neck to the side, with its buttons
+_ed = _curve([on(_G,1.490,-0.15,0.008),on(_G,1.420,0.25,0.010),on(_G,1.340,0.52,0.011),on(_G,1.22,0.58,0.011),on(_G,1.09,0.60,0.011)],3)
+_ed2 = [on(_G,z,0.58+0.10*(1.0-z),0.011) for z in few((1.02,0.92,0.84,0.76,0.70),(1.02,0.70))]
+edge = join(strip(_ed,0.013,(0.75,0.1,0.65),0.010), strip(_ed2,0.013,(1,0.45,0),0.010)) | bind(p, _all) | wool(_snow)
+buttons = few(join([sphere(0.0105,segs=10,rings=8,at=on(_G,z,a,0.013)) for z,a in ((1.40,0.17),(1.31,0.42),(1.22,0.46),(1.13,0.47))]), nil()) | bind(p, _top) | brass()
+collar = tube([_cp(0.18,2*pi*i/few(28,10)) for i in range(few(30,12))],few(0.0165,0.021),segs=few(9,4)) | bind(p, "chest") | wool(_snow)
+garment = trews(0.86) | wool("#3d4a5c")
+wraps = legwraps(0.44) | wool("#e8dfcd")
+wraps_b = few(both(torus(0.0845,0.0105,segs=20,rings=7,at=(0.1045,0,0.438))), nil()) | bind(p, ["thigh_l","shin_l","thigh_r","shin_r"]) | cloth(sash_c)
+skin_feet = low_shoes("#6b3f2a",0.19)
+girdle = band([(0.96,0.182,0.130,0),(1.04,0.156,0.117,0),(1.11,0.154,0.115,0)],1.008,1.062,0.016) | bind(p, ["hips","spine"]) | leather("#6b3f2a")
+buckle = few(tube([on(_G,1.056,-0.13,0.034),on(_G,1.056,0.13,0.034),on(_G,1.014,0.13,0.034),on(_G,1.014,-0.13,0.034),on(_G,1.056,-0.13,0.034)],0.0050,segs=6), nil()) | bind(p, ["hips","spine"]) | brass()
+# the satchel on his left hip, letters looking out of it
+def _hs(m) = m | rot(0,0,118) | rot(0,-4,0) | move(0.196,0.166,0.850) | bind(p, "hips")
+strap = strap_(_G,0.017,0.020) | bind(p, _top) | leather("#8a5630")
+bag = satchel() | _hs() | leather("#a06a3c")
+bag_f = satchel_flap() | _hs() | leather("#7a4826")
+bag_b = few(join([_slab(0.010,0.034,0.016,0.004) | move(x,-0.045,0.004) for x in (-0.050,0.050)]), nil()) | _hs() | brass()
+bag_l = few(join([letter_() | rot(0,r,0) | move(x,y,0.088) for x,y,r in ((-0.022,0.018,-14),(0.030,0.004,9),(0.004,0.030,3))]), letter_() | move(0,0.010,0.095)) | _hs() | paper()
+seal = few(cyl(0.011,0.006,axis=y,segs=12) | move(0.030,-0.001,0.094) | rot(0,9,0), nil()) | _hs() | mat("wax", color="#c23a2a", roughness=0.4)
+# the scarf: once round the neck, two ends flying behind
+scarf_ = cowl(0.022,1.545) | cloth(sash_c)
+_s1 = _curve([(0.030,0.080,1.545),(0.050,0.150,1.500),(0.075,0.205,1.390),(0.070,0.235,1.270),(0.095,0.285,1.160)],3)
+_s2 = _curve([(-0.010,0.085,1.545),(-0.020,0.160,1.490),(-0.045,0.225,1.360),(-0.030,0.270,1.220),(-0.055,0.330,1.090)],3)
+scarf_b = join(stream(_s1,[0.018+0.024*min(1,3*i/len(_s1)) for i in range(len(_s1))],(1,0,0.10)), stream(_s2,[0.018+0.026*min(1,3*i/len(_s2)) for i in range(len(_s2))],(1,0,-0.12))) | bind(p, "chest") | cloth(sash_c)
+hair = join(cap(0.112), few(join([both(tube(spline([(0.072+0.006*i,-0.050+0.022*i,1.800),(0.094,-0.034+0.026*i,1.755),(0.0985,-0.034+0.032*i,1.700-0.012*i)],3),[0.009,0.012,0.012,0.011,0.009,0.006,0.002],segs=7)) for i in range(3)]+[tube(spline([(0.010*i,0.104,1.720),(0.017*i,0.118,1.670),(0.020*i,0.112,1.625)],3),[0.013,0.018,0.018,0.016,0.012,0.007,0.002],segs=7) for i in (-4,-2,0,2,4)]), sphere(0.050,segs=8,rings=5) | scale(1.6,0.7,1) | move(0,0.085,1.680))) | hairy()
+brows = hairy(_brw(0.002,1.0,0))
+wcap = windcap() | hd() | wool(_snow)
+wcap_b = windband() | hd() | cloth(cloth_c)
+wings_ = both(wing(few([0.200,0.160,0.118],[0.190,0.130]),0.024,38,20)) | hd() | wool("#dfe9f2")
+wings_b = few(both(wing([0.120,0.092],0.018,42,22) | move(0.006,-0.006,-0.002)), nil()) | hd() | cloth(cloth_c)
+badge = few(join(_slab(0.022,0.014,0.006,0.003), tube([(-0.021,-0.005,0.013),(0,-0.006,-0.002),(0.021,-0.005,0.013)],0.0022,segs=5)) | move(0,-0.1175,1.811), nil()) | hd() | brass()

@@ -1,0 +1,76 @@
+# Ghatapala, Keeper of the Ford: a gharial, 5 m long and 0.8 m high; the long thin snout with its knob, gold eyes, a crested tail. "bless": he lies on the bank like a log.
+#include sc
+clips(idle=4, run=0.8, attack=0.8, cast=1.2, bless=5, once=["attack","cast"])
+_T = [(0.80,0.50),(1.05,0.45),(1.30,0.39),(1.55,0.33),(1.80,0.27),(2.05,0.21),(2.28,0.16),(2.52,0.12)]
+rig = skeleton([("root",(0,0,0.50),(0,0,0.75),0),("s1",(0,0,0.52),(0,-0.45,0.53),"root"),("s2",(0,-0.45,0.53),(0,-0.88,0.52),"s1"),("neck",(0,-0.88,0.52),(0,-1.20,0.54),"s2"),("head",(0,-1.20,0.54),(0,-2.48,0.48),"neck"),("jaw",(0,-1.22,0.47),(0,-2.44,0.42),"head"),
+ ("h1",(0,0,0.52),(0,0.42,0.52),"root"),("h2",(0,0.42,0.52),(0,0.80,0.50),"h1")]+[("t"+str(i),(0,_T[i][0],_T[i][1]),(0,_T[i+1][0],_T[i+1][1]),"t"+str(i-1) if i else "h2") for i in range(7)]
+ +[("arm_l",(0.23,-0.72,0.46),(0.41,-0.60,0.30),"s2"),("fore_l",(0.41,-0.60,0.30),(0.42,-0.72,0.08),"arm_l"),("hand_l",(0.42,-0.72,0.08),(0.44,-0.90,0.03),"fore_l"),
+  ("thigh_l",(0.22,0.66,0.46),(0.43,0.50,0.32),"h2"),("shin_l",(0.43,0.50,0.32),(0.42,0.74,0.09),"thigh_l"),("foot_l",(0.42,0.74,0.09),(0.45,0.52,0.03),"shin_l")])
+_w = 2*pi*t/4
+_b = 2*pi*t/5
+_r = 2*pi*t/0.8
+def side(a,q,d,g=1) = [("t"+str(i),(0,0,a*g**i*sin(q-d*i))) for i in range(7)]
+def four(q,al,ar,hl,hr,o=0) = reach(reach(reach(reach(q,"hand_l",(0.42+o,-0.72+al[0],0.08+al[1]),bend=(0.7,1,0.4),turn=(-130*al[1],0,0)),"hand_r",(-0.42-o,-0.72+ar[0],0.08+ar[1]),bend=(-0.7,1,0.4),turn=(-130*ar[1],0,0)),"foot_l",(0.42+o,0.74+hl[0],0.09+hl[1]),bend=(0.7,-1,0.4),turn=(130*hl[1],0,0)),"foot_r",(-0.42-o,0.74+hr[0],0.09+hr[1]),bend=(-0.7,-1,0.4),turn=(130*hr[1],0,0))
+_z = (0,0)
+_idle = four(pose(rig,side(6,_w-0.4,0.55,1.12)+[("s1",(1.2*sin(_w),0,2*sin(_w))),("neck",(-3+2*sin(_w-0.5),0,4*sin(_w-0.3))),("head",(1+2.5*sin(_w-0.9),0,6*sin(_w-0.6))),("jaw",(3+3*max(0,sin(_w))**3,0,0))],move=(0,0,0.012*sin(_w))),_z,_z,_z,_z)
+def u_(k) = t/0.8+k
+_run = four(pose(rig,side(13,_r-1.2,0.75,1.06)+[("s1",(-2,3*sin(_r),-9*sin(_r))),("s2",(-2,0,-6*sin(_r))),("neck",(-3,0,7*sin(_r+0.2))),("head",(-1+2*sin(2*_r),0,7*sin(_r+0.3))),("jaw",(5,0,0)),("h1",(0,0,-8*sin(_r))),("h2",(0,0,-7*sin(_r-0.4)))],move=(0,0,0.05+0.02*sin(2*_r))),
+ stp(u_(0.25),0.55,0.13),stp(u_(0.75),0.55,0.13),stp(u_(0.80),0.55,0.13),stp(u_(0.30),0.55,0.13))
+# the bite: the head swings far out and sweeps across, the jaws close at 0.32 s
+def bite(z,j,lift,y) = four(pose(rig,[("t"+str(i),(0,0,-0.30*z)) for i in range(7)]+[("s1",(lift*0.3,0,0.35*z)),("s2",(lift*0.3,0,0.35*z)),("neck",(lift*0.4,0,0.5*z)),("head",(-lift*0.6,0,0.7*z)),("jaw",(j,0,0)),("h1",(0,0,-0.15*z))],move=(0,y,0.02)),_z,_z,_z,_z)
+_att = keys(t,[(0,_idle),(0.17,bite(30,26,-9,0.06),"out"),(0.27,bite(-2,24,-3,-0.20),"in"),(0.33,bite(-20,0,0,-0.26),"out"),(0.48,bite(-22,0,0,-0.22)),(0.8,_idle)])
+# the great power: he heaves himself up, the tail high, and comes down on the ford like a log: at 0.55 s
+_hi = four(pose(rig,[("s1",(-9,0,0)),("s2",(-8,0,0)),("neck",(-12,0,0)),("head",(-6,0,0)),("jaw",(24,0,0)),("h1",(-5,0,0)),("h2",(6,0,0))]+[("t"+str(i),(9-1.0*i,0,0)) for i in range(7)],move=(0,0.05,0.22)),_z,_z,_z,_z)
+_lo = four(pose(rig,[("s1",(3,0,0)),("s2",(2,0,0)),("neck",(2,0,0)),("head",(-3,0,0)),("jaw",(1,0,0)),("t0",(4.5,0,0)),("t3",(2,0,0))],move=(0,-0.08,-0.23)),(-0.02,-0.02),(-0.02,-0.02),(-0.02,-0.02),(-0.02,-0.02),0.10)
+_cast = keys(t,[(0,_idle),(0.34,_hi,"out"),(0.44,_hi),(0.55,_lo,"in"),(0.80,_lo),(1.2,_idle)])
+_bl = four(pose(rig,side(5,_b,0.5,1.15)+[("s1",(1+1.0*sin(_b),0,0)),("neck",(-2+1.5*sin(_b-0.6),0,3*sin(_b))),("head",(3.5-2*sin(_b-0.8),0,4*sin(_b-0.4))),("jaw",(1,0,0)),("t0",(4,0,5*sin(_b))),("t3",(2,0,4*sin(_b-1.5))),("t4",(0,0,4*sin(_b-2)))],move=(0,0,-0.215+0.012*sin(_b))),(-0.02,-0.02),(-0.02,-0.02),(-0.02,-0.02),(-0.02,-0.02),0.10)
+p = _cast if clip=="cast" else (_att if clip=="attack" else (_run if clip=="run" else (_bl if clip=="bless" else _idle)))
+
+_st = [(-1.24,0.545,0.150,0.120),(-1.08,0.520,0.175,0.150),(-0.88,0.510,0.215,0.185),(-0.60,0.505,0.300,0.235),(-0.25,0.500,0.365,0.265),(0.12,0.500,0.375,0.270),(0.45,0.500,0.330,0.255),(0.75,0.490,0.255,0.225),(1.05,0.445,0.190,0.195),(1.35,0.375,0.145,0.165),(1.70,0.295,0.100,0.135),(2.05,0.215,0.062,0.100),(2.35,0.150,0.035,0.060),(2.52,0.115,0.012,0.022)]
+_c2 = spline([(q[0],q[1]) for q in _st],5)
+_d2 = spline([(q[2],q[3]) for q in _st],5)
+_C = [(a[0],a[1],b[0],b[1]) for (a,b) in zip(_c2,_d2)]
+_sp = ["s1","s2","neck","h1","h2"]+["t"+str(i) for i in range(7)]
+def both(m) = m | mirror(x)
+def hide(m,a=60) = m | smooth(a) | mat("gh_hide",color=(0.46,0.49,0.27),roughness=0.7)
+def dark(m,a=20) = m | smooth(a) | mat("gh_dark",color=(0.24,0.31,0.19),roughness=0.6)
+def mid(m,a=20) = m | smooth(a) | mat("gh_mid",color=(0.53,0.52,0.27),roughness=0.6)
+def pale(m,a=60) = m | smooth(a) | mat("gh_pale",color=(0.93,0.87,0.66),roughness=0.75)
+_legs = join([tube([(0.18,-0.74,0.47),(0.40,-0.60,0.31),(0.42,-0.71,0.12),(0.43,-0.80,0.06)],[0.115,0.085,0.062,0.062],segs=9),tube([(0.16,0.70,0.47),(0.42,0.50,0.33),(0.42,0.72,0.13),(0.43,0.62,0.06)],[0.155,0.115,0.070,0.066],segs=9)])
+body = hide(join([loft([ringat(_C,i,18) for i in range(0,66,2)]),both(_legs)]) | remesh(0.058)) | bind(p)
+belly = pale(sheet(rows=[[srf(_C,i,180+a,0.004) for a in range(-62,63,31)] for i in range(0,61,3)],t=0.012)) | bind(p,_sp)
+def toes_(x,y,n,l) = join([tube([(x+(k-(n-1)/2)*0.045,y,0.055),(x+(k-(n-1)/2)*0.075,y-l*0.6,0.040),(x+(k-(n-1)/2)*0.085,y-l,0.012)],[0.032,0.026,0.006],segs=6) for k in range(n)]+[sheet(rows=[[(x+(k-(n-1)/2)*0.045*(1+0.8*v),y-l*0.75*v,0.040-0.022*v) for k in range(n)] for v in (0,0.5,1)],t=0.012)])
+toes = hide(both(join([toes_(0.43,-0.80,4,0.17)]))) | bind(p,["hand_l","hand_r"])
+toes2 = hide(both(join([toes_(0.43,0.60,4,0.19)]))) | bind(p,["foot_l","foot_r"])
+# --- the back: keeled shields in bands of dark and gold-green, then a double crest that becomes one on the tail
+def shield(i,a,L,da,h) = loft([[srf(_C,i-L*0.5,a-da*0.8,-0.015),srf(_C,i-L*0.55,a,-0.015),srf(_C,i-L*0.5,a+da*0.8,-0.015),srf(_C,i+L*0.42,a+da,-0.015),srf(_C,i+L*0.55,a,-0.015),srf(_C,i+L*0.42,a-da,-0.015)],[srf(_C,i-L*0.36,a-da*0.62,h*0.45),srf(_C,i-L*0.40,a,h*0.6),srf(_C,i-L*0.36,a+da*0.62,h*0.45),srf(_C,i+L*0.30,a+da*0.72,h*0.5),srf(_C,i+L*0.45,a,h*1.3),srf(_C,i+L*0.30,a-da*0.72,h*0.5)]])
+_rw = [6.5+1.72*k for k in range(17)]
+_sh = [(k,i,a) for (k,i) in zip(range(20),_rw) for a in (-51,-31,-11,11,31,51)]
+def shl(e) = shield(e[1],e[2],1.75,9.6,0.036 if abs(e[2])<40 else 0.028)
+sh1 = dark(join([shl(e) for e in _sh if (e[0]%4==0 or (e[0]%4==1 and abs(e[2])<40))])) | bind(p,_sp)
+sh2 = mid(join([shl(e) for e in _sh if not (e[0]%4==0 or (e[0]%4==1 and abs(e[2])<40))])) | bind(p,_sp)
+_nk = mid(join([shield(i,a,1.5,12,0.04) for i in (2.6,4.4) for a in (-36,-12,12,36)])) | bind(p,_sp)
+def fin(i,a,h,L) = loft([[srf(_C,i-L*0.6,a,-0.015),srf(_C,i,a+(13 if i<48 else 26),-0.015),srf(_C,i+L*0.6,a,-0.015),srf(_C,i,a-(13 if i<48 else 26),-0.015)],[srf(_C,i+L*0.55,a*1.15,h)]])
+_fi = [(36+1.25*k,sg) for k in range(12) for sg in (-1,1)]
+_f2 = [51.5+1.15*k for k in range(11)]
+fin1 = dark(join([fin(i,sg*(24-1.0*(i-36)),0.10+0.004*(i-36),1.35) for (i,sg) in _fi]+[fin(i,0,0.15-0.0085*(i-51),1.35) for i in _f2])) | bind(p,_sp)
+# dark bands round the flanks and the tail
+bands = dark(join([sheet(rows=[[srf(_C,i+(1.05*v+0.5*q)*(1-0.55*max(0,q)),sg*(62+(58-9*abs(v))*(q+1)/2),0.004) for q in (-1,-0.4,0.2,0.75)] for v in (-1,0,1)],t=0.012) for i in (12.5,19.4,26.3,33.2,39.5,45,50,54.5,58.5) for sg in (-1,1)]),60) | bind(p,_sp)
+# --- the head: a broad brow, a snout like a reed, and the knob at its end
+def sec(y,w,z,hu,hd) = [(w*x,y,z+(hu if q>0 else hd)*q) for (x,q) in ((0.62,-1),(1,-0.55),(1,0.15),(0.72,0.80),(0.28,1),(-0.28,1),(-0.72,0.80),(-1,0.15),(-1,-0.55),(-0.62,-1))]
+upper = hide(join([loft([sec(-1.14,0.150,0.55,0.115,0.09),sec(-1.27,0.190,0.55,0.125,0.07),sec(-1.42,0.180,0.545,0.115,0.05),sec(-1.55,0.125,0.535,0.075,0.04),sec(-1.68,0.082,0.525,0.050,0.034),sec(-2.00,0.064,0.510,0.040,0.030),sec(-2.28,0.062,0.497,0.038,0.030),sec(-2.38,0.090,0.493,0.044,0.034),sec(-2.47,0.080,0.488,0.040,0.034),sec(-2.52,0.045,0.485,0.026,0.024)])]),50) | bind(p,"head")
+knob = mid(join([sphere(1,segs=14,rings=9) | scale(0.072,0.075,0.062) | rot(14,0,0) | move(0,-2.415,0.560),both(sphere(1,segs=8,rings=6) | scale(0.030,0.034,0.026) | move(0.040,-2.375,0.612))]),70) | bind(p,"head")
+brow = dark(both(loft([[(0.085,-1.26,0.634),(0.172,-1.26,0.606),(0.200,-1.41,0.632),(0.100,-1.46,0.622)],[(0.095,-1.28,0.690),(0.155,-1.28,0.672),(0.160,-1.40,0.660),(0.110,-1.43,0.675)]])),50) | bind(p,"head")
+jaw = pale(join([loft([sec(-1.16,0.140,0.455,0.045,0.055),sec(-1.30,0.172,0.460,0.040,0.060),sec(-1.46,0.140,0.468,0.030,0.050),sec(-1.62,0.082,0.468,0.024,0.040),sec(-2.00,0.056,0.455,0.024,0.032),sec(-2.30,0.055,0.442,0.024,0.030),sec(-2.42,0.074,0.438,0.024,0.030),sec(-2.50,0.040,0.438,0.018,0.020)])]),50) | bind(p,"jaw")
+_ty = [-1.56-0.082*k for k in range(12)]
+def tw(y) = keys(-y,[(1.5,0.125),(1.68,0.078),(2.28,0.060),(2.40,0.084),(2.5,0.055)],ease="linear")
+teeth = mat(both(join([cone(0.014,0.002,0.065,segs=4) | rot(180,12,0) | move(tw(y),y,0.480+0.045*(y+2.5)*0.6) for y in _ty])) | smooth(20),"gh_tooth",color=(0.98,0.96,0.86),roughness=0.4) | bind(p,"head")
+teeth2 = mat(both(join([cone(0.013,0.002,0.060,segs=4) | rot(0,14,0) | move(tw(y+0.04)*0.96,y+0.04,0.480+0.02*(y+2.5)) for y in _ty])) | smooth(20),"gh_tooth",color=(0.98,0.96,0.86),roughness=0.4) | bind(p,"jaw")
+nostr = eye(both(sphere(0.012,segs=6,rings=5) | move(0.022,-2.485,0.520))) | bind(p,"head")
+iris = mat(both(sphere(0.043,segs=12,rings=8) | scale(1,1,0.85) | move(0.148,-1.352,0.626)) | smooth(80),"gh_iris",color=(1.0,0.72,0.16),roughness=0.15,emissive=(1.0,0.6,0.1),emission=0.25) | bind(p,"head")
+pupil = eye(both(sphere(1,segs=8,rings=6) | scale(0.012,0.014,0.033) | move(0.184,-1.366,0.634))) | bind(p,"head")
+glint = spark(both(icosphere(0.008,1) | move(0.188,-1.380,0.650))) | bind(p,"head")
+mark = dawnm(dawn(0.13) | rot(-72,0,0) | move(0,-1.44,0.672)) | bind(p,"head")
+# --- one ornament: a collar of gold with drops of indigo, as on the steps of a ford
+collar = gold(join([tube([srf(_C,4.9,a,0.030) for a in range(0,360,15)]+[srf(_C,4.9,0,0.030)],0.018,segs=6),tube([srf(_C,5.5,a,0.030) for a in range(0,360,15)]+[srf(_C,5.5,0,0.030)],0.010,segs=5)])) | bind(p,["s2","neck"])
+drops = indigo(join([icosphere(0.024,1) | scale(1,1.3,1.0) | move(srf(_C,5.9,a,0.022)[0],srf(_C,5.9,a,0.022)[1],srf(_C,5.9,a,0.022)[2]) for a in range(-105,106,30)])) | bind(p,["s2","neck"])

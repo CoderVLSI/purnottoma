@@ -1,0 +1,82 @@
+# Vayuna, the Warden of the Way: a tall deva woman of Setupura with a wind-burnt face and a white streak in her hair, a blue-grey coat full of pockets with letters, the left sleeve empty and pinned up. (Show her a little larger than the others.)
+skin_c = "#a8684a"
+blush_c = "#a65c42"
+cloth_c = "#6d8299"
+sash_c = "#c8643c"
+gold_c = "#dcb264"
+hair_c = "#2b2a33"
+lip_c = "#9c4c40"
+eye_c = "#7fb0c4"
+crown_n = 0
+hair_len = 0
+_w = 2
+_fem = 1
+_eye = 0.99
+_round = 0.92
+_jaw = 1.0
+_nw = 1.0
+bulk = 0.90
+extra_pose = [("chest",-2),("head",1)]
+#--- parts
+#include se
+# a long face with high cheekbones and a straight high nose
+_f2 = join(sphere(0.108,segs=36,rings=24) | scale(0.82,0.95,1.10) | move(0,0,1.737), sphere(0.072,segs=28,rings=18) | scale(0.92,0.97,1.06) | move(0,-0.024,1.668), sphere(0.0215,segs=16,rings=10) | scale(1.15,0.85,0.85) | move(0,-0.0730,1.6090),
+  both(sphere(0.0270,segs=16,rings=12) | scale(1.15,0.74,0.80) | move(0.0470,-0.0620,1.7060)), tube([(0,-0.0990,1.754),(0,-0.1110,1.730),(0,-0.1185,1.7090),(0,-0.1115,1.7005)],[0.0078,0.0086,0.0104,0.0082],segs=12), both(sphere(0.0080,segs=10,rings=8,at=(0.0098,-0.1055,1.7015))), both(sphere(0.026,segs=14,rings=10) | scale(0.36,0.75,1.25) | move(0.089,0.006,1.714)))
+face = _f2 | remesh(0.0125) | subsurf(1) | hd() | _glow()
+_f3 = _f2 | remesh(0.0090)
+cheeks = both(burnt(_f3,(0.056,-0.075,1.7010),0.0225,1.30,0.72,-16,0.004)) | hd() | mat("skin_red", color="#a7614a", roughness=0.6)
+cheeks_b = both(burnt(_f3,(0.056,-0.075,1.7015),0.0150,1.30,0.72,-16,0.007)) | hd() | mat("skin_red2", color="#a85c46", roughness=0.6)
+nose_ = burnt(_f3,(0,-0.115,1.7110),0.0100,0.95,1.05,0,0.005) | hd() | mat("skin_red", color="#a7614a", roughness=0.6)
+hoods = _ez(sphere(0.0200,segs=22,rings=14) | scale(1.28,0.58,0.72) | rot(0,-9,0) | move(0.037,-0.0928,1.7325) | cut(box(0.08,0.08,0.06) | rot(0,-6,0) | move(0.037,-0.095,1.7105))) | hd() | _glow()
+folds = nil() | hd() | _glow()
+lids = join(_ez(tube(_curve([(0.0135,-0.1012,1.7345),(0.0240,-0.1062,1.7400),(0.0370,-0.1066,1.7418),(0.0500,-0.1000,1.7405),(0.0640,-0.0860,1.7365)],3),[0.0010,0.0018,0.0024,0.0028,0.0030,0.0030,0.0030,0.0028,0.0026,0.0022,0.0018,0.0014,0.0006],segs=8)), _ez(tube(spline([(0.0160,-0.1010,1.7265),(0.0370,-0.1025,1.7208),(0.0600,-0.0870,1.7300)],4),0.0009,segs=6))) | hd() | mat("lash", color="#1c161a", roughness=0.5)
+brows = both(tube(spline([(0.0150,-0.1050,1.7655),(0.0300,-0.1035,1.7735),(0.0480,-0.0950,1.7790),(0.0700,-0.0770,1.7690)],3),[0.0020,0.0032,0.0040,0.0043,0.0043,0.0040,0.0034,0.0026,0.0017,0.0007],segs=8)) | hairy()
+lines = fold(join(crow(3), laugh(0.8), bags(0.8)), "#7e4a34")
+lips = join(tube(spline([(-0.0245,-0.0930,1.6765),(-0.0120,-0.1000,1.6782),(-0.0050,-0.1030,1.6788),(0,-0.1028,1.6775),(0.0050,-0.1030,1.6788),(0.0120,-0.1000,1.6782),(0.0245,-0.0930,1.6775)],2),[0.0007,0.0016,0.0022,0.0027,0.0030,0.0028,0.0026,0.0028,0.0030,0.0027,0.0022,0.0016,0.0007],segs=9), tube(spline([(-0.0220,-0.0935,1.6757),(-0.0120,-0.1005,1.6727),(0,-0.1030,1.6712),(0.0120,-0.1005,1.6727),(0.0220,-0.0935,1.6765)],2),[0.0006,0.0020,0.0032,0.0038,0.0040,0.0038,0.0032,0.0020,0.0006],segs=9)) | hd() | mat("lips", color=lip_c, roughness=0.45)
+mark_ = drop_("#cfeaff")
+# hair combed back by the wind, a white streak in it, one thick braid over the right shoulder
+def _lk(k, z0, y0) = spline([(0.010+0.004*k,-0.078+y0+0.022*k,1.828+0.010*k+z0),(0.052,-0.070+y0+0.022*k,1.826+0.008*k+z0),(0.090,-0.026+0.022*k+y0,1.788+0.008*k),(0.100,0.036+0.012*k,1.725+0.006*k),(0.072,0.088,1.678+0.008*k)],3)
+_lr = [0.009,0.013,0.015,0.0155,0.0155,0.0155,0.0155,0.015,0.0145,0.014,0.013,0.011,0.007]
+_bd = _curve([(-0.010,0.112,1.700),(-0.034,0.124,1.640),(-0.080,0.105,1.570),(-0.116,0.030,1.545),(-0.122,-0.070,1.505),(-0.108,-0.150,1.410),(-0.096,-0.172,1.300),(-0.092,-0.172,1.190),(-0.094,-0.166,1.090)],4)
+hair = join([cap(0.1115,1.04), sphere(1,segs=14,rings=10) | scale(0.026,0.040,0.024) | move(0,-0.058,1.836),both(join([tube(_lk(k,0,0),_lr,segs=8) for k in range(5)])), _pl0(_bd,0.0290), sphere(0.040,segs=14,rings=10) | scale(1.2,0.8,1) | move(0,0.092,1.705)]+[tube(spline(q,3),[0.0040,0.0048,0.0046,0.0040,0.0032,0.0022,0.0008],segs=6) for q in ([(0.060,-0.070,1.822),(0.098,-0.052,1.800),(0.122,-0.010,1.812)],[(0.082,-0.050,1.800),(0.108,-0.020,1.760),(0.136,0.024,1.758)],[(0.090,0.030,1.840),(0.112,0.070,1.850),(0.126,0.120,1.874)])]) | bind(p, ["head","neck","chest"]) | mat("hair", color=hair_c, roughness=0.55)
+hair_w = tube([(-q[0],q[1]-0.002,q[2]+0.002) for q in _lk(1,0,0)],[r*1.05 for r in _lr],segs=8) | hd() | mat("hair_grey", color="#d9dde2", roughness=0.6)
+ties = join(torus(0.0190,0.0085,segs=16,rings=7) | move(-0.094,-0.166,1.092), tassel((-0.094,-0.166,1.080),0.070,0.018)) | bind(p, "chest") | cloth(sash_c)
+circlet = fillet_(0.0045,1.806) | hd() | gilt()
+jewels = both(join(torus(0.0120,0.0030,segs=18,rings=7) | rot(90,0,70) | move(0.0950,-0.010,1.674), sphere(1,segs=10,rings=8) | scale(0.0050,0.0050,0.0110) | move(0.0965,-0.010,1.650))) | hd() | gilt()
+# the skin that shows: neck, one wrist, one hand
+skin_body = _torso | scale(0.93,0.90,1) | cut(box(1,1,1.4,at=(0,0,0.72))) | bind(p) | _glow()
+skin_wrist = tube([(-0.470,-0.002,1.180),(-0.525,-0.010,1.106),(-0.578,-0.0185,1.036),(-0.602,-0.025,1.000)],[0.0330,0.0290,0.0235,0.0215],segs=14) | bind(p, ["forearm_r","hand_r"]) | _glow()
+skin_hands = both(_palm) | cut(box(0.8,1.2,1.2,at=(0.62,0,1.0))) | bind(p, ["hand_r","fingers_r"]) | mat("skin", color=skin_c, roughness=0.5)
+# the coat
+_G = [(0.170,0.272,0.232,0.010),(0.30,0.254,0.212,0.007),(0.45,0.240,0.194,0.004),(0.62,0.228,0.177,0.002),(0.80,0.214,0.156,0),(0.93,0.196,0.137,0),(1.05,0.156,0.118,0),(1.16,0.152,0.116,-0.002),(1.30,0.176,0.133,-0.009),(1.40,0.180,0.128,-0.001),(1.475,0.132,0.100,0.006),(1.520,0.084,0.078,0.010)]
+coat = pleated(_G,0.0070,11,64,2.2) | bind(p, _all) | cloth(cloth_c)
+sleeve = tube([(-_al[i][0],_al[i][1],_al[i][2]) for i in range(11)],[0.027,0.060,0.073,0.074,0.071,0.068,0.066,0.064,0.062,0.062,0.063],segs=16) | bind(p, ["chest","arm_r","forearm_r"]) | cloth(cloth_c)
+cuff_ = tube([(-0.488,-0.004,1.156),(-0.536,-0.0118,1.092)],[0.0690,0.0720],segs=16) | bind(p, "forearm_r") | wool(_slate)
+# the empty sleeve: folded up at the elbow and pinned
+sleeve_e = tube([_al[i] for i in range(7)]+[(0.392,0.006,1.280)],[0.027,0.060,0.073,0.074,0.070,0.066,0.062,0.057],segs=16) | bind(p, ["chest","arm_l"]) | cloth(cloth_c)
+def _sf(u, v) = (0.392-0.110*v+0.077*(0.066+0.012*v)/0.077*cos(1.25*u)*0.77,0.006-(0.068+0.008*v)*sin(1.25*u),1.280+0.094*v+(0.066+0.012*v)*0.64*cos(1.25*u))
+sleeve_f = join(sheet(rows=[[_sf(u,v) for u in (-1,-0.6,-0.2,0.2,0.6,1)] for v in (0,0.3,0.6,0.85,1)],t=0.014), sphere(1,segs=16,rings=10) | scale(0.066,0.064,0.022) | rot(0,-40,0) | move(0.394,0.006,1.277)) | bind(p, "arm_l") | cloth(cloth_c)
+sleeve_g = sheet(rows=[[_sf(u,v) for u in (-1,-0.6,-0.2,0.2,0.6,1)] for v in (0.86,1.02)],t=0.021) | bind(p, "arm_l") | wool(_slate)
+pin = ripple(0.024,0.0042,2) | rot(0,0,90) | rot(0,-40,0) | move(0.374,0.006,1.402) | bind(p, "arm_l") | brass()
+# collar standing against the wind, the front edge, buttons
+collar = sheet(rows=[[((0.082+0.024*v)*sin(radians(a)),0.012-(0.080+0.022*v)*cos(radians(a)),1.500+0.075*v) for a in range(28,333,16)] for v in (0,0.4,0.8,1)],t=0.013) | bind(p, "chest") | wool(_slate)
+scarf_ = cowl(0.017,1.522) | cloth(sash_c)
+front = sheet(rows=[[on(_G,z,x*0.095+0.02,0.013) for x in (-1,0,1)] for z in (1.485,1.40,1.30,1.16,1.05)],t=0.010) | bind(p, _top) | wool("#7f94aa")
+buttons = both(join([sphere(0.0110,segs=10,rings=8,at=on(_G,z,0.17,0.010)) for z in (1.40,1.30,1.20,1.12)])) | bind(p, _top) | brass()
+hem = band(_G,0.170,0.215,0.010,64) | bind(p, _low) | wool(_slate)
+garment = both(tube([(0.085,0,0.90),(0.100,0,0.55),(0.100,0.004,0.20)],[0.095,0.085,0.070],segs=12)) | bind(p, _low) | wool(_slate)
+skin_feet = boots("#4d3a30",0.26)
+sole = soles()
+girdle = band([(0.94,0.196,0.139,0),(1.03,0.166,0.124,0),(1.11,0.158,0.120,0)],0.996,1.066,0.016) | bind(p, ["hips","spine"]) | leather("#5a3f2e")
+buckle = tube([on(_G,1.062,-0.17,0.032),on(_G,1.062,0.17,0.032),on(_G,1.004,0.17,0.032),on(_G,1.004,-0.17,0.032),on(_G,1.062,-0.17,0.032)],0.0060,segs=7) | bind(p, ["hips","spine"]) | brass()
+# pockets everywhere, and letters in every one of them
+_pk = [(1.305,-0.68,0.27,0.036),(1.305,0.70,0.25,0.036),(0.870,-0.60,0.24,0.052),(0.870,0.60,0.24,0.052),(0.860,-1.32,0.24,0.050),(0.860,1.32,0.24,0.050),(0.670,-0.42,0.20,0.050),(0.660,0.44,0.20,0.050),(0.655,-1.02,0.22,0.052),(0.660,1.04,0.22,0.052),(0.470,-0.72,0.20,0.046),(0.460,0.74,0.20,0.046),(0.700,2.30,0.24,0.052),(0.690,-2.34,0.24,0.052)]
+pockets = join([pocket_(_G,q[0],q[1],q[2],q[3],0.022,0.011) for q in _pk]) | bind(p, _all) | wool("#7f94aa")
+pockets_b = join([tube([on(_G,q[0]+q[3],q[1]+q[2]*u/3,0.029) for u in range(-3,4)],0.0062,segs=6) for q in _pk]) | bind(p, _all) | wool(_slate)
+_po = [(q[0]+q[3]*0.95,q[1]+(0.02 if i%2 else -0.03),q[2]*0.74,0.030+0.010*((i*3)%4)/3,0.010*(1-2*(i%2))) for i,q in zip(range(14),_pk)]
+letters = join([post(_G,q[0]+0.012,q[1],q[2],q[3],q[4],0.019) for q in _po]) | bind(p, _all) | paper()
+letters_b = join([post(_G,q[0]+0.018,q[1]-0.05,q[2]*0.8,q[3],-1.3*q[4],0.013) for i,q in zip(range(14),_po) if i%3!=1]) | bind(p, _all) | paper("#f3d9b8")
+seals = join([sphere(0.0085,segs=10,rings=7,at=on(_G,q[0]+0.026,q[1],0.022)) for i,q in zip(range(14),_po) if i%3==0]) | bind(p, _all) | mat("wax", color="#b8322a", roughness=0.4)
+# the whistle that calls the messengers
+cord_ = both(tube(spline([(0.066,-0.070,1.520),(0.056,-0.128,1.420),(0.020,-0.158,1.320),(0,-0.164,1.262)],3),0.0036,segs=6)) | bind(p, "chest") | leather("#5a3f2e")
+whistle = join(cyl(0.0085,0.056,segs=12) | move(0,-0.166,1.230), sphere(0.0120,segs=12,rings=8,at=(0,-0.166,1.200))) | bind(p, "chest") | brass()

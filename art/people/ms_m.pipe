@@ -1,0 +1,55 @@
+# A mason of cloud from Setupura, the City Between: a heavy felt apron over a slate tunic, sleeves rolled up, a head scarf, chisels at the belt, and on everything the dust of light that falls from cut cloud.
+skin_c = "#6e4530"
+blush_c = "#72462f"
+cloth_c = "#4a6686"
+sash_c = "#e0762c"
+hair_c = "#4b4643"
+lip_c = "#7c4236"
+eye_c = "#33210f"
+crown_n = 0
+hair_len = 0
+_w = 2
+_fem = 0
+_eye = 0.96
+_round = 1.04
+_jaw = 1.10
+_nw = 1.25
+bulk = 1.14
+#--- parts
+#include se
+skin_body = body_()
+_G = [(0.560,0.244,0.192,0.002),(0.66,0.238,0.184,0),(0.80,0.228,0.166,0),(0.95,0.212,0.150,0),(1.04,0.186,0.138,0),(1.14,0.186,0.138,-0.002),(1.30,0.210,0.150,-0.005),(1.41,0.204,0.140,0),(1.475,0.138,0.104,0.007),(1.515,0.086,0.078,0.010)]
+tunic = pleated(_G,0.0050,9,48,2.4) | bind(p, _all) | cloth(cloth_c)
+sleeve = sleeve_([0.030,0.070,0.083,0.084,0.081,0.078,0.076]) | bind(p, ["chest","arm_l","arm_r"]) | cloth(cloth_c)
+sleeve_b = both(tube([(0.318,0.0035,1.350),(0.350,0.0045,1.321),(0.374,0.0055,1.299)],[0.082,0.088,0.082],segs=few(16,9))) | bind(p, ["arm_l","arm_r"]) | wool(_st)
+hem = band(_G,0.560,0.600,0.010) | bind(p, _low) | wool(_st)
+garment = trews(1.02) | wool("#4d4238")
+skin_feet = boots("#6b513c",0.30)
+sole = soles()
+boot_r = boot_rim(0.300,0.064) | wool(_st)
+# the apron: one sheet from the breast to the knee, a border, a pocket for the irons
+_Z = few([1.375,1.30,1.22,1.14,1.09,1.04,0.95,0.80,0.66,0.545],[1.375,1.14,1.04,0.80,0.545])
+apron = apron_(_G,_Z,0.60,0.86) | bind(p, _all) | wool("#e3dccd")
+apron_e = few(join([tube([on(_G,z,s*lerp(0.60,0.86,(1.375-z)/0.83),0.021) for z in _Z],0.0075,segs=6) for s in (-1,1)]+[tube([on(_G,z,w*x/4,0.021) for x in range(-4,5)],0.0075,segs=6) for z,w in ((1.375,0.60),(0.545,0.86))]), nil()) | bind(p, _all) | wool(_slate)
+apron_s = both(tube([on(_G,1.375,0.56,0.018),(0.118,-0.108,1.450),(0.096,-0.020,1.545),(0.050,0.076,1.545)],0.0105,segs=few(7,3))) | bind(p, "chest") | wool(_slate)
+pocket = pocket_(_G,0.895,0,0.62,0.060) | bind(p, _low) | leather("#8a5a36")
+pocket_b = few(join([tube([on(_G,z,a,0.036) for z in (0.838,0.895,0.952)],0.0030,segs=5) for a in (-0.30,-0.06,0.20)]), nil()) | bind(p, _low) | leather("#5f3d25")
+_ch = [(-0.44,0.11,-8),(-0.18,0.085,4),(0.07,0.12,-3),(0.40,0.095,9)]
+irons = join([chisel(on(_G,0.935,a,0.030),l,r) for a,l,r in few(_ch,[_ch[0],_ch[1],_ch[2]])]) | bind(p, _low) | timber("#b98a52")
+irons_b = few(join([ferrule(on(_G,0.945,a,0.030),l,r) for a,l,r in _ch]), nil()) | bind(p, _low) | steel()
+girdle = band([(0.96,0.226,0.166,0),(1.04,0.204,0.156,0),(1.11,0.202,0.154,0)],1.000,1.062,0.014) | bind(p, ["hips","spine"]) | cloth(sash_c)
+knot = few(join([sphere(0.026,segs=12,rings=9) | scale(0.8,0.7,1) | move(on(_G,1.030,2.75,0.040))]+[stream([on(_G,1.030-0.20*v,2.75+0.13*s*v,0.040+0.012*sin(3*v)) for v in (0,0.33,0.66,1)],[0.014,0.022,0.024,0.024],(1,0.2,0.2*s),0.009) for s in (-1,1)]), nil()) | bind(p, "hips") | cloth(sash_c)
+# the mallet at his side
+_mq = on(_G,0.90,-1.75,0.040)
+mallet = join(cyl(0.040,0.115,axis=y,segs=few(16,7)) | move(0,0,0.085), cyl(0.0125,0.22,segs=few(8,4)) | move(0,0,-0.030)) | rot(0,-6,0) | move(_mq) | bind(p, "hips") | timber("#7a5636")
+mallet_b = few(join([torus(0.0405,0.0045,segs=18,rings=6) | rot(90,0,0) | move(0,s*0.043,0.085) for s in (-1,1)]) | rot(0,-6,0) | move(_mq), nil()) | bind(p, "hips") | brass()
+dust_ = dust(_G,28,0.60,1.33,-0.60,0.60,0.026) | bind(p, _all) | lit()
+dust_s = few(both(join([icosphere(0.0045,1) | move(0.17+0.10*rand(i+60),-0.035+0.06*rand(i+70),1.525-0.055*rand(i+60)-0.006) for i in range(6)])), nil()) | bind(p, ["chest","arm_l","arm_r"]) | lit()
+hair = cap(0.112) | hairy()
+beard = join(bearded(0.066,0.80,0.005), moust(1.15)) | mat("hair_grey", color="#6a625c", roughness=0.8) | bind(p, "head")
+brows = hairy(_brw(0.000,1.35,0))
+lines = few(fold(join(crow(3), frown(1,1.790)), "#4c2d1f"), nil() | hd() | wool(_st))
+scarf_ = scarf_cap() | hd() | wool("#efe3cf")
+scarf_b = scarf_tails(0.17) | hd() | wool("#efe3cf")
+scarf_c = few(torus(0.106,0.0150,segs=34,rings=8) | scale(0.93,1.03,0.45) | rot(-15,0,0) | move(0,0.014,1.826), nil()) | hd() | cloth(sash_c)
+neck_c = cowl(0.020,1.525) | wool("#c8553a")

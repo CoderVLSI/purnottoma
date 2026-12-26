@@ -2178,6 +2178,774 @@ def amb_dhvani(m, v):    # wind that comes over the ridge in gusts, yaks grazing
     m.add("far", y, 9.6, .085, -.35)
     m.add("far", y, 14.4, .034, .6)
 
+# ------------------------------------------------------------------ the City Between and the Fourteen Ages
+RATIO.update({"w": 16/9, "e": 27/16, "q": 10/9})        # a lower ni, a higher Dha, a lower Re: for pure fifths under slow chords
+CH.update({"wVII": "w, R m", "vw": "P w R'", "iie": "R m e", "IIe": "R M e", "VIb": "d, S g", "IVq": "m D S'", "Is": "S R P", "i9": "S g P R'"})
+Mix.BUS.update(rain=(hp(200, 1), 1, .12), glass=(FLAT, 1, .85), breath=(FLAT, 1, .25), vina=(FLAT, 1, .38), vox=(mul(lp(3000, 1), lp(5200, 2), hp(100, 1)), 1, .6))
+
+def turns(v, notes, base, beat, scale, attack=.06, vib=15, dip=.30, rel=.24, arch=.22):
+    """A tune with ornaments -> [(start s, f0[], amp[], [(onset s, slurred), ...]), ...]. Marks before a note:
+    ^ touch of the note above, _ touch of the note below, / long slide into it, ~ slow rocking, * quick turn round it."""
+    phrases, cur, pos = [], [], 0.0
+    for w in notes.replace("|", " ").split():
+        n, b = w.split(":")
+        k = len(n) - len(n.lstrip("^_/~*"))
+        if n[k:] == "-":
+            if cur: phrases.append(cur)
+            cur = []
+        else:
+            cur.append((pos * beat, float(b) * beat, np.log2(pitch(n[k:]) * base), n[:k]))
+        pos += float(b)
+    if cur: phrases.append(cur)
+    lb = [x + np.log2(base) for x in scale]
+    out = []
+    for ph in phrases:
+        t0 = ph[0][0]
+        L = ph[-1][0] + ph[-1][1] - t0
+        t = tt(L + rel * .75)
+        lf, amp, dep = np.full(len(t), ph[0][2]), np.ones(len(t)), np.zeros(len(t))
+        for i, (s, d, x, mk) in enumerate(ph):
+            s -= t0
+            if i:
+                w = min(.42, ph[i - 1][1] * .6, d * .7) if "/" in mk else min(.055 * v.rng.uniform(.8, 1.3), d * .5)
+                lf += (x - ph[i - 1][2]) * smooth((t - s + w * .62) / w)
+                amp *= 1 - dip * (.25 if "/" in mk else 1) * np.exp(-((t - s) / .020) ** 2)
+            up, dn = min(q for q in lb if q > x + .01), max(q for q in lb if q < x - .01)
+            hump = lambda a, l: smooth((t - s - a + .012) / .024) * (1 - smooth((t - s - a - l + .012) / .024))
+            if "^" in mk: lf += (up - x) * hump(-.015, .065)
+            if "_" in mk: lf += (dn - x) * hump(-.015, .065)
+            if "*" in mk: lf += (up - x) * hump(-.01, .07) + (dn - x) * hump(.13, .065)
+            if "~" in mk:                               # leans up toward the next note and comes back, three times in two seconds
+                lf += 45 / 1200 * np.sin(np.pi * 1.7 * np.maximum(t - s - .12, 0)) ** 2 * smooth((s + d - t) / .15) * (t > s)
+            else:
+                dep += smooth((t - s - .24) / .5) * smooth((s + d - t) / .10) * vib * min(1, d / 1.3)
+            if d > .5:                                  # a long note opens and closes
+                u = np.clip((t - s) / d, 0, 1)
+                amp *= 1 + .20 * np.sin(np.pi * u ** .8) - .12 * u * smooth((s + d - t) / .08)
+        lf += dep / 1200 * np.sin(TAU * np.cumsum(5.0 + .3 * np.sin(TAU * .17 * t + v.rng.uniform(0, 6))) / SR)
+        amp *= (1 - arch + arch * np.sin(np.pi * np.clip(t / L, 0, 1) ** .85)) * smooth(t / attack) * smooth((L + rel * .75 - t) / rel)
+        out.append((t0, 2 ** lf, amp, [(s - t0, "/" in mk) for s, _, _, mk in ph]))
+    return out
+
+def bansuri(v, f0, amp):
+    """Bamboo flute, close to the ear: more breath than `flute`, and the tone opens with the loudness."""
+    n = len(f0)
+    t = np.arange(n) / SR
+    f = f0 * 2 ** (-.030 * np.exp(-t / .035) + .0014 * white(v.rng, n, lp(6, 1)))
+    ph = TAU * np.cumsum(f) / SR
+    hi = 1 / (1 + (f0 / 900) ** 3)
+    y = np.sin(ph) + (.12 + .34 * amp * hi) * np.sin(2 * ph + .4) + .20 * amp ** 2 * hi * np.sin(3 * ph + 1) + .08 * amp ** 3 * hi * np.sin(4 * ph) + .035 * amp ** 3 * hi * np.sin(5 * ph + 2)
+    chiff = 1 + 3.5 * np.exp(-t / .045)
+    a, b = white(v.rng, n, lp(230, 1)), white(v.rng, n, lp(480, 1))
+    air = white(v.rng, n, bp(1300, 4300, 1))
+    return ((y + (.060 * a * np.sin(ph) + .055 * b * np.sin(2 * ph + .7) + .020 * air) * chiff) * amp).astype(F)
+
+def vina(v, f0, ons, ring=1.6, bright=3000):
+    """One long plucked string: the left hand slides, the right hand plucks at the onsets that are not slurred."""
+    n = len(f0) + int(ring * SR)
+    t = np.arange(n) / SR
+    f = np.concatenate([f0, np.full(n - len(f0), f0[-1])])
+    ph = TAU * np.cumsum(f) / SR
+    hits = [max(0, s) for s, sl in ons if not sl or s <= 0]
+    last = t - np.array(hits)[np.searchsorted(hits, t, side="right") - 1]
+    nxt = np.append(hits[1:], 1e9)[np.searchsorted(hits, t, side="right") - 1] - t
+    gate = smooth(last / .002) * smooth(nxt / .004)
+    y = 0
+    for k in range(1, 26):
+        if k * f.min() > 9000: break
+        a = k ** -.85 * abs(np.sin(k * np.pi * .095)) * 2.1 / (1 + (k * f / bright) ** 2)
+        y = y + a * np.exp(-last * (1 + .10 * k) / 1.35) * (.45 + .55 * smooth(last / (.010 * k))) * np.sin(k * np.sqrt(1 + 2e-5 * k * k) * ph + 1.3 * k)
+    pick = white(v.rng, n, bp(700, 3800)) * np.exp(-last / .006) * .12
+    return (edges((y + pick) * gate, .001, .5)).astype(F)
+
+def hand(v, stroke, f):
+    """The pair of hand drums, richer than `tabla`. Right: na (rim, sings), tin (soft, sings), tun (open), te (closed). Left: ge (bends up), gu (bends far), go (low, still), ke (closed)."""
+    def make():
+        r = v.rng
+        if stroke in ("ge", "gu", "go"):
+            t = tt(1.0)
+            a, w, d = dict(ge=(30, .20, .28), gu=(62, .30, .34), go=(4, .2, .30))[stroke]
+            fr = 74 + a * smooth((t - .03) / w) + 55 * np.exp(-t / .011)
+            ph = TAU * np.cumsum(fr) / SR
+            y = np.sin(ph) * np.exp(-t / d) + .34 * np.sin(2 * ph + .6) * np.exp(-t / .13) + .12 * np.sin(3.02 * ph) * np.exp(-t / .07)
+            return edges(1.05 * y + .10 * white(r, len(t), bp(150, 900)) * np.exp(-t / .010), .0012, .2)
+        if stroke in ("ke", "te"):
+            t = tt(.16)
+            lo, hi, b, tau = (240, 1700, 150, .016) if stroke == "ke" else (500, 3400, f * 1.02, .010)
+            return edges(.42 * white(r, len(t), bp(lo, hi)) * np.exp(-t / tau) + .35 * np.sin(TAU * b * t) * np.exp(-t / .022), .0008, .04)
+        a, d = dict(na=([.10, .50, .80, .34, .20, .10], [.05, .26, .24, .15, .10, .07]), tin=([.80, .50, .22, .12, .05, .02], [.40, .30, .18, .12, .08, .05]),
+                    tun=([1.0, .16, .09, .04, .02, .01], [.55, .20, .12, .1, .08, .05]))[stroke]
+        y = v.partials(f * 2 ** (r.normal(0, 3) / 1200), 1.4, a, d, [1, 2.0, 3.005, 4.01, 5.02, 6.03], attack=.0008)
+        n = int(.012 * SR)
+        y[:n] += (.34 if stroke == "na" else .16) * white(r, n, bp(900, 5200)) * np.linspace(1, 0, n) ** 2
+        return .8 * y
+    return v._c(("hand", stroke, round(f, 1)), make)
+
+BOLS = {"dha": "na ge", "dhin": "tin ge", "dhun": "tun gu", "dhu": "tun go", "na": "na", "tin": "tin", "tun": "tun", "te": "te", "ke": "ke", "ge": "ge", "gu": "gu", "go": "go", "kte": "ke te", "nak": "na ke"}
+def theka(s, bar, pat, step=.25, gain=.2, f=None, swing=0.0, grow=None):
+    """Hand drums. '!' louder, '`' softer; the words run on from bar to bar. grow: (first, last) loudness."""
+    f = f or s.sa * (2 if s.sa < 180 else 1)
+    w = pat.replace("|", " ").split()
+    for j, q in enumerate(w):
+        g = gain * (1.35 if "!" in q else .55 if "`" in q else 1) * s.rng.uniform(.86, 1.06)
+        if grow: g *= grow[0] + (grow[1] - grow[0]) * j / len(w)
+        q = q.strip("!`")
+        if q == ".": continue
+        for st in BOLS[q].split():
+            left = st in ("ge", "gu", "go", "ke")
+            s.m.add("tabla", hand(s.v, st, f), s.at(bar, j * step + (swing * step if j % 2 else 0)) + s.hum(.003), g * (.95 if left else .8), -.22 if left else .2)
+
+def tune(s, bar, notes, inst="bansuri", oct=1, gain=.25, pan=0.0, bus=None, late=0.0, **k):
+    """A tune with the ornaments of `turns`, on bansuri, vina or any blown or bowed voice."""
+    for t0, f0, a, ons in turns(s.v, notes, s.sa * 2.0 ** oct, s.beat, s.scale, **k):
+        y = vina(s.v, f0, ons) if inst == "vina" else bansuri(s.v, f0, a) if inst == "bansuri" else getattr(s.v, inst)(f0, a)
+        s.m.add(bus or ("vina" if inst == "vina" else "flute"), np.asarray(y, F), s.at(bar) + t0 + late, gain, pan)
+
+def pads(s, bar, names, bus="strings", gain=.03, oct=0, bass=None, **k):
+    """Chords, one word a bar; 'IV/IVm' changes in the middle of the bar."""
+    for i, c in enumerate(names.split()):
+        c = c.split("/")
+        s.chords(bar + i, " ".join(c), bus, gain, oct, 1 / len(c), bass, **k)
+
+def broken(s, bar, names, pat, step=.5, inst="harp", gain=.08, oct=1, wide=.6, grow=None):
+    names = names.split()
+    for i, c in enumerate(names):
+        c, n = c.split("/"), int(round(s.per / step))
+        for j in range(n):
+            p = pat[(i * n + j) % len(pat)]
+            if p is None: continue
+            tones = [pitch(x) for x in CH[c[j * len(c) // n]].split()]
+            g = gain * (1.12 if j % 2 == 0 else .82) * s.rng.uniform(.8, 1.08)
+            if grow: g *= grow[0] + (grow[1] - grow[0]) * (i + j / n) / len(names)
+            s.m.add("pluck", getattr(s.v, inst)(tones[p % len(tones)] * 2.0 ** (p // len(tones)) * s.sa * 2.0 ** oct), s.at(bar + i, j * step) + s.hum(), g, wide * np.sin(j * 1.7 + i))
+
+def curve(m, pts):
+    """A slow loudness curve over the whole loop: [(share of the length, value), ...]; the ends must agree."""
+    return env(np.arange(m.N) / m.N, pts).astype(F)
+
+def rainfall(m, shape, gain=.03, per_s=260):
+    """Rain: a soft hiss far off, and thousands of single drops near by, on leaves and on a pool."""
+    loop_noise(m, bp(900, 6500, 1), (shape, shape), "rain", gain * .55)
+    loop_noise(m, bp(260, 900, 1), (shape, shape), "rain", gain * .30)
+    b = m.b["rain"]
+    for lo, hi, n, g in ((1400, 3400, per_s, 1.0), (3000, 8000, per_s * 2, .7), (600, 1500, per_s // 4, 1.2)):
+        for c in (0, 1):
+            imp = np.zeros(m.N, F)
+            k = int(n * m.N / SR)
+            at = m.rng.integers(0, m.N, k)
+            imp[at] = (m.rng.standard_normal(k) * m.rng.exponential(1, k)).astype(F)
+            y = filt(imp * shape, bp(lo, hi, 2))
+            b[c] += (gain * g * y / (y.std() + 1e-9)).astype(F)
+
+def drip(v, f):
+    """One drop into still water; it speaks a note."""
+    def make():
+        t = tt(.42)
+        y = np.sin(TAU * np.cumsum(f * (1 - .10 * np.exp(-t / .006))) / SR) * np.exp(-t / .075) + .22 * np.sin(TAU * 2.42 * f * t) * np.exp(-t / .018)
+        return edges(y, .0015, .1)
+    return v._c(("drip", round(f, 1)), make)
+
+def drops(s, a, b, notes, n, gain=.03, oct=2):
+    """n drops between bars a and b, on the notes given."""
+    ns = [pitch(q) * s.sa * 2.0 ** oct for q in notes.split()]
+    for t in np.sort(s.rng.uniform(s.at(a), s.at(b), n)):
+        s.m.add("glass", drip(s.v, ns[int(s.rng.integers(len(ns)))]), t, gain * s.rng.uniform(.25, 1), s.rng.uniform(-.9, .9))
+
+def far_thunder(s, bar, beat, gain=.1, dur=5.0):
+    t = tt(dur)
+    y = white(s.rng, len(t), bp(30, 170)) * (.5 + .5 * np.abs(white(s.rng, len(t), lp(3)))) * smooth(t / .5) * np.exp(-t / (dur * .28))
+    s.m.add("big", edges(y, .05, .8).astype(F), s.at(bar, beat), gain, s.rng.uniform(-.5, .5))
+
+def peacock():          # the dance in the rain: the peacock cries Sa, the note that is his; dark Malhar, then the fan opens and everything is major
+    s = Song("peacock", 164.81, 88, 28, 4, scale="SRgmPDN", rt=3.6)
+    A = """R:.5 m:.5 ^P:2.5 m:.5 | w:.5 D:.5 N:.5 /S':2.25 -:.25 | *R':.5 S':.5 w:.5 P:1.5 m:.5 P:.5 | m:.5 ~g:1.75 m:.25 R:1.25 -:.25 |
+           R:.5 m:.5 ^w:2 P:1 | S':.5 R':.5 ^g':1 R':.5 S':1.25 -:.25 | *w:.5 D:.5 /P:1.5 m:.5 R:1 | g:.5 m:.25 R:.25 _S:2 -:1"""
+    B = """P:1 /S':1 R':.5 ^G':1.5 | R':.5 G':.5 R':.5 /N:1.5 P:.75 -:.25 | D:1 N:.5 ^S':1.5 D:1 | P:.5 D:.5 P:.5 /G:2 -:.5 |
+           S':1 R':.5 ^G':1.5 /P':1 | m':1 *G':.5 R':1.5 e:.75 -:.25 | ^S':1.5 D:.5 S':1 /d:1 | ^S':1 R':1 /N:1.5 -:.5"""
+    lowB = "G:4 | G:2 N,:2 | m:3 D,:1 | S:3.5 -:.5 | S:2 G:2 | R:3 m:1 | m:2 m:1 g:1 | R:2 R:1.5 -:.5"
+    C = "|".join(A.split("|")[:6])
+    run = "P:.25 D:.25 N:.25 S':.25 g':.25 R':.25 S':.25 N:.25"
+    T = f"{run} /S':.75 -:.25 {run} /S':.75 -:.25 {run}"        # said three times; the third time it lands on the first beat of the loop
+    ca, cb = "i IV i bIII wVII IV vw i", "I iii IV I vi iie IV/IVm Vs/V"
+    cc = "i IV i bIII wVII IV"
+    s.drone("P, S S S,", 1, .060)
+    # rain: heavy at first, it draws back when the tune begins, and thins to light when the fan opens
+    rainfall(s.m, curve(s.m, [(0, 1.0), (.08, .80), (.17, .42), (.40, .36), (.46, .16), (.68, .16), (.74, .34), (.93, .55), (1, 1.0)]), .017)
+    drops(s, 0, 4, "S P R' S' g' P'", 46, .050)
+    drops(s, 4, 12, "S P S' g' P'", 34, .026)
+    drops(s, 12, 20, "S' G' P' S'' G''", 52, .026)
+    drops(s, 26, 28, "S P S' P'", 14, .040)
+    # 0 to 3: he calls; somewhere another answers
+    call = "m:.12 /S':.95 /P:.63 -:.3"
+    tune(s, 0, "/S':2.5 /w:.5 P:.75 -:.25", gain=.23)
+    tune(s, 1, "-:1 " + call, gain=.24, pan=.1)
+    tune(s, 1.95, "-:1 " + call, gain=.42, pan=.85, bus="far")
+    tune(s, 2.8, "R':.4 _S':.4 w:.4 /P:1.2 -:.2 m:.4 ~g:1.4 -:.4", gain=.22)
+    s.gliss(3, 2.5, "S R m P w S' R'", 1.0, "santoor", .06)
+    pads(s, 0, "S5 S5 bVI bIII", "ooh", .020, att=1.4, rel=1.6, bass=.030)
+    # 4 to 11: the steps
+    pads(s, 4, ca, "strings", .015, att=.7, rel=1.0, bass=.042)
+    pads(s, 8, "wVII IV vw i/wVII", "ooh", .020, att=.8, rel=1.2)
+    broken(s, 4, ca, (0, 2, 3, 4, 3, 5, 4, 2), gain=.075, oct=0)
+    tune(s, 4, A, gain=.27)
+    tune(s, 8, "|".join(A.split("|")[4:]), "vina", 0, .10, -.3)
+    k1 = "dhin` . . na` ge` . na . ke . tin` . na . te` te`"
+    k2 = "dhin . . na` ge . na . ke . tin na` . dhin` na` te`"
+    theka(s, 2, ". " * 24 + "te` te` ge` . na` . ge ge", gain=.17)
+    theka(s, 4, " ".join([k1, k1, k1, "dhin . . na` ge . na . ke tin . na ge` ge na te", k2, k2, k2, "dha . . . dhu . . te` ke te` ge ge na na dhin! ."]), gain=.17)
+    s.gliss(11, 2.0, "S G P S' R' G' P' S'' G''", 1.6, "harp", .085)
+    s.swell(12, 2.6, .055)
+    # 12 to 19: the fan opens
+    pads(s, 12, cb, "strings", .027, att=.35, rel=1.0, bass=.060)
+    pads(s, 12, cb, "strings", .011, oct=1, att=.6, rel=1.2)
+    pads(s, 12, cb, "ooh", .036, att=.5, rel=1.2)
+    broken(s, 12, cb, (0, 2, 3, 5, 4, 6, 5, 3), gain=.080, oct=0)
+    broken(s, 12, cb, (6, 5, 3, 4, 5, 3, 2, 3, 4, 5, 6, 8, 7, 5, 4, 3), .25, "santoor", .026, 1, .9)
+    tune(s, 12, B, gain=.28)
+    tune(s, 12, B, "vina", 0, .13, -.25)
+    s.sing(12, lowB, "aah", 5, 1, .070, .03)
+    f1 = "dha . . na ge . na te ke . tin na . dhin na te"
+    f2 = "dha . te na ge na dhin . ke te tin na ge ge na te"
+    theka(s, 12, " ".join([f1, f1, f2, "dha . . na ge . tun . ke . te te ge na dhin! .", f1, f2, f2, "dhun . . . dhu . . . na ge na ge dha! te dha! te"]), gain=.18)
+    s.m.add("big", s.v.dhol(52, 1.9, .2), s.at(12), .30, 0)
+    s.m.add("big", s.v.dhol(52, 1.9, .2), s.at(16), .20, 0)
+    # 20 to 27: the dance
+    pads(s, 20, cc + " wVII/iv vw/V", "strings", .038, att=.20, rel=.7, bass=.082)
+    pads(s, 20, cc + " wVII/iv vw/V", "aah", .036, att=.35, rel=.9)
+    broken(s, 20, cc, (0, 2, 3, 4, 3, 5, 4, 2, 3, 5, 6, 5, 4, 3, 2, 3), .25, "santoor", .040, 0, .8)
+    tune(s, 20, C, gain=.30)
+    tune(s, 20, C, oct=2, gain=.10, pan=.3)
+    tune(s, 20, C, "vina", 1, .15, -.25)
+    s.melody(20, C.replace("*", "").replace("/", "").replace("~", "^"), "lead", 1, .13)
+    tune(s, 26, T, gain=.27, pan=.05, dip=.4)
+    tune(s, 26, T.replace("/", ""), "vina", 1, .19, -.25)
+    s.pick(26, T.replace("/", ""), "santoor", 1, .10, .35)
+    d1 = "dha! te ge na dhin na ge te na te ke na tin na dhin na"
+    d2 = "dha! te te dha te te dha na ge na dhin na ke te tin na"
+    d3 = "dha! ge na te ke na dha ge na te dha . tun! te ge ge"
+    tih = "dha te ge na te te ke te dha! . . ."
+    theka(s, 20, " ".join([d1, d1, d2, d1, d2, d3, tih, tih, "dha te ge na te te ke te"]), gain=.235)
+    theka(s, 0, "dhun! . . . . . . . . . . . . . . .", gain=.24)
+    s.m.add("big", s.v.dhol(50, 2.0, .25), s.at(0), .42, 0)
+    s.m.add("big", s.v.swell(3.0, False).astype(F), s.at(0), .06, .2)
+    for b in range(12, 28):                             # the bells on his feet
+        for q, g in ((0, 1), (1.5, .5), (2, .8), (3, .7), (3.5, .45)):
+            if b == 19 and q > 1 or b >= 26 and q in (1.5, 3.5): continue
+            s.m.add("tabla", s.v.jingle(), s.at(b, q) + s.hum(.006), (.040 if b < 20 else .062) * g, .45 * (-1) ** int(q))
+    far_thunder(s, 0, .3, .10)
+    far_thunder(s, 9, 2, .045)
+    for b, n, g in ((4, "S", .05), (8, "P", .04), (12, "S'", .085), (12.03, "G'", .05), (16, "G'", .055), (19.5, "N", .035), (20, "S'", .055), (24, "P", .045), (0, "S'", .06)):
+        s.bell(b, 0, n, g, 1, (-.4, .4)[int(b) // 4 % 2], 6)
+    return s.done(big=.9)
+
+MUSIC.update(peacock=peacock)
+
+def windpipe(s, bar, note, beats, gain=.05, pan=0.0, oct=1):
+    """A pipe in the parapet that only the wind blows: it wakes, wavers, and is gone."""
+    L = beats * s.beat
+    t = tt(L)
+    e = np.sin(np.pi * t / L) ** 1.6 * (1 + .30 * white(s.rng, len(t), lp(3.5, 1)) * .5)
+    f = pitch(note) * s.sa * 2.0 ** oct * 2 ** (.006 * np.sin(TAU * .6 * t + s.rng.uniform(0, 6)) - .012 * (1 - e.clip(0, 1)))
+    s.m.add("glass", s.v.clay(f, e.clip(0, 1.4)), s.at(bar), gain, pan)
+
+def gusts(s, k, lo=.12, gain=.03):
+    """Wind through the whole piece, k gusts to the loop, moving from ear to ear."""
+    x = np.arange(s.m.N) / s.m.N * TAU
+    g = lambda p: np.clip(.45 + .32 * np.sin(k * x + p) + .2 * np.sin((2 * k + 1) * x + 2 * p) + .08 * np.sin((5 * k + 2) * x), lo, None) ** 1.4
+    loop_noise(s.m, bp(300, 1500, 1), (g(0), g(.9)), gain=gain)
+    loop_noise(s.m, bp(1900, 6000, 1), (g(1.3), g(2.2)), gain=gain * .55)
+
+def setu():             # Setupura by day: a street above the clouds. Ten quick steps, three, two, three and two: there is always one step too few, so everybody hurries
+    s = Song("setu", 174.61, 300, 36, 10, scale="SRGmPDN", rt=2.6)
+    A = """G:2 P:1 ^N:2 S':2 N:1 P:2 | R':2 S':1 ^N:5 P:2 | S':2 N:1 S':2 P:2 G:1 P:2 | ^N:5 P:3 G:2 |
+           S':2 N:1 S':2 R':2 S':1 D:2 | P:3 S':2 ^G':4 -:1 | R':2 S':1 R':2 D:2 P:1 m:2 | ^R:5 P:3 -:2"""
+    Z = "|".join(A.split("|")[:7]) + "| N:2 R':1 ^S':5 -:2"
+    lowA = "S:5 G:5 | R:5 N,:5 | S:5 G:5 | N,:5 G:5 | m:5 m:5 | G:5 S:4 -:1 | R:5 m:5 | R:5 R:3 -:2"
+    B = """^S':5 D:5 | ^R':5 P:3 R':2 | /G':5 N:4 -:1 | S':3 G':2 ^S':5 | D:3 S':2 ^m':5 | *m':3 g':2 S':3 d:2 | ^P:5 S':3 G':2 | R':5 S':3 -:2"""
+    lowB = "m:5 m:5 | P:5 R:5 | N,:5 G:4 -:1 | G:5 G:5 | m:5 D:5 | d:5 S:5 | S:5 G:5 | P:5 m:3 -:2"
+    ca, cz, cb = "I V vi iii IV I iie Vs/V", "I V vi iii IV I iie V/I", "IV V iii vi IV IVm I Vs"
+    al = "I I " + ca + " " + cz + " " + cb + " " + cz + " I I"
+    s.drone("P, S S S,", 2.5, .034)
+    gusts(s, 5, gain=.016)
+    pads(s, 0, al, "strings", .030, att=.25, rel=.6, bass=.052)
+    pads(s, 18, cb, "ooh", .050, att=.6, rel=1.1)
+    pads(s, 26, cz, "aah", .020, att=.3, rel=.7)
+    # the running strings under everything: the wind-wheels
+    broken(s, 0, al, (0, 2, 3, 4, 2, 3, 5, 4, 3, 2), 1, "lute", .062, 0, .6)
+    broken(s, 2, ca + " " + cz, (None, None, 5, None, 4, None, None, 6, None, 5), 1, "santoor", .040, 0, .8)
+    broken(s, 18, cb, (0, 1, 2, 3, 4, 5, 4, 3, 2, 1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3), .5, "harp", .055, 0, .8)
+    broken(s, 26, cz, (5, 4, 3, 5, 4, 6, 5, 4, 3, 4), 1, "santoor", .050, 0, .8)
+    s.bass(2, " ".join(c.split("/")[0] for c in al.split()[2:34]), "lute", (0, 5), .090)
+    # the tune: a plucked string has it first, then a flute, then the street
+    tune(s, 2, A, "vina", 1, .19, -.15, dip=.4)
+    s.pick(2, A.replace("*", ""), "santoor", 1, .05, .3)
+    tune(s, 10, Z, gain=.27, pan=.1, attack=.035, dip=.4, vib=11)
+    tune(s, 10, Z, "vina", 0, .13, -.3)
+    tune(s, 18, B, gain=.27, pan=.1, attack=.05)
+    s.sing(18, lowB, "aah", 5, 1, .085, .03)
+    tune(s, 26, Z, "vina", 1, .17, -.25, dip=.4)
+    tune(s, 26, Z, gain=.24, pan=.15, attack=.035, dip=.4, vib=11)
+    tune(s, 26, Z, oct=2, gain=.07, pan=-.3, attack=.035, dip=.4, vib=9)
+    s.sing(26, Z, "aah", 6, 1, .15, .015)
+    s.sing(26, lowA, "ooh", 4, 1, .11, .02)
+    # light hands
+    r1 = "dhin . te` ke` na . tin . te` te` dha . te` ke` na . tin . na te`"
+    r2 = "dhin . te` ke` na . ge . te` te` dha . na te` ke` na tin . ge ge"
+    r3 = "dhin . . . na . tin . . . ge . . . na . tin . te` te`"
+    fill = "dha . te` ke` na te` ge . na te` dha na te` ge na te` dhin! . dhin ."
+    theka(s, 1, ". . . . . . . . . . ge` . te` te` na` . ge . ge na`", .5, .15)
+    for b in (2, 10, 26):
+        theka(s, b, " ".join([r1, r1, r1, r2, r1, r1, r2, fill]), .5, .150 if b == 2 else .175 if b == 10 else .20)
+    theka(s, 18, " ".join([r3] * 7 + ["dhin . . . ge . na . ge . dha te` ge na te` ge dha! . dha! ."]), .5, .15)
+    theka(s, 34, " ".join([r1, r3]), .5, .13)
+    lib = {"s": (s.v.shaker, .5, -.5), "k": (lambda: s.v.wood(s.sa * 3), .30, .6), "K": (lambda: s.v.wood(s.sa * 4), .30, -.6), "D": (lambda: s.v.frame("dum"), 1.2, 0), "j": (s.v.jingle, .4, .5)}
+    s.knock(0, 36, "k . . K . . k . K .", lib, 1, .15)        # one wind-wheel that knocks
+    s.knock(2, 16, "s s` s s s` s s s` s s".replace("`", ""), lib, 1, .15)
+    s.knock(26, 8, "s s s s s s s s s s", lib, 1, .19)
+    s.knock(10, 24, "D . . . . D . . . .", lib, 1, .20)
+    s.knock(26, 8, "j . . j . j . . j .", lib, 1, .20)
+    for i, (b, n, q, p, o) in enumerate(((0, "P", 14, -.6, 1), (.7, "S'", 14, .6, 1), (8.4, "R'", 13, .7, 1), (17, "G'", 14, -.7, 1), (19, "P'", 16, .5, 1), (21.5, "N", 14, -.6, 1), (24.4, "R'", 14, .7, 1),
+                                         (33.6, "S'", 16, -.7, 1), (34.6, "G'", 18, .6, 1), (35.2, "P", 12, 0, 1))):
+        windpipe(s, b, n, q, .070, p, o)
+    s.gliss(1, 5, "P, S R G P N S' R'", .9, "santoor", .07)
+    s.gliss(17, 7, "S G P D S' G' P' S''", .6, "harp", .10)
+    s.gliss(25, 7, "R G P N R' G' P' N'", .6, "santoor", .06)
+    for b, n in ((0, "S'"), (2, "G"), (10, "S'"), (18, "D"), (22, "S'"), (26, "S'"), (30, "D"), (34, "S'")):
+        s.bell(b, 0, n, .045, 1, .4, 4)
+    return s.done()
+
+def kiteflight():       # on the wind roads: long notes over a gallop of threes; then down under the bridge, where the drums drop away, and the updraft that throws one out into the light
+    s = Song("kiteflight", 146.83, 400, 40, 12, scale="SRGMPDN", rt=3.6)
+    A = """S:3 ^P:9 | P:3 M:3 ^e:6 | ^S':9 D:3 | P:6 G:5 -:1 | D:3 /G':9 | ^R':9 e:3 | S':3 D:3 ^m':6 | G':3 R':7 -:2"""
+    Z = "|".join(A.split("|")[:6]) + "| S':3 ^m':6 G':3 | R':3 N:3 ^S':5 -:1"
+    lowA = "G:12 | R:12 | m:9 m:3 | G:6 S:5 -:1 | S:12 | M:9 M:3 | m:6 D:6 | P:3 P:7 -:2"
+    D = """g':3 R':3 S':3 w:3 | ^P:10 -:2 | S':3 w:3 d:3 P:3 | ^g:10 -:2 | d:3 P:3 m:3 g:3 | ^m:10 -:2 | m:3 w:3 R':3 m':3 | /R':10 -:2"""
+    lowD = "g:12 | g:10 -:2 | d,:12 | S:10 -:2 | d,:12 | S:10 -:2 | R:12 | P:10 -:2"
+    ca, cz, cd = "I IIe IV I vi IIe IV Vs/V", "I IIe IV I vi IIe IV V/I", "i i bVI bVI IVm IVm wVII Vs"
+    up = "Vs Vs V V"
+    al = " ".join(["I I IV I", ca, cz, cd, up, cz])
+    gusts(s, 4, gain=.030)
+    x = np.arange(s.m.N) / s.m.N * 40
+    rush = curve(s.m, [(0, .5), (.12, .15), (.49, .15), (.56, .9), (.68, .5), (.79, 1.3), (.83, .5), (1, .5)])
+    loop_noise(s.m, bp(500, 2600, 1), (rush * (.6 + .4 * np.sin(TAU * x / 5)), rush * (.6 - .4 * np.sin(TAU * x / 5))), gain=.030)
+    pads(s, 0, al, "strings", .030, att=.25, rel=.7, bass=.085)
+    pads(s, 12, cz, "aah", .040, att=.4, rel=.8)
+    pads(s, 20, cd + " " + up, "ooh", .040, att=.5, rel=.9)
+    pads(s, 32, cz, "aah", .044, att=.3, rel=.8)
+    pads(s, 32, cz, "strings", .014, oct=1, att=.3, rel=.8)
+    # the gallop of threes: strings of the kite
+    broken(s, 0, "I I IV I " + ca + " " + cz, (0, 2, 3, 4, 3, 2, 3, 4, 5, 4, 3, 2), 1, "lute", .060, 0, .5)
+    broken(s, 0, "I I IV I " + ca + " " + cz, (3, None, 5, 6, None, 5), 1, "harp", .070, 0, .8)
+    broken(s, 20, cd, (5, 4, 3, 4, 3, 2, 3, 2, 1, 2, 1, 0), 1, "harp", .080, 0, .8)
+    broken(s, 28, up, (0, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7), 1, "santoor", .075, 0, .8, (.5, 1.4))
+    broken(s, 28, up, (0, 2, 1, 3, 2, 4), .5, "lute", .050, 0, .6, (.3, 1.4))
+    broken(s, 32, cz, (0, 2, 3, 4, 3, 2, 3, 4, 5, 4, 3, 2), 1, "lute", .066, 0, .5)
+    broken(s, 32, cz, (3, 4, 5, 6, 7, 8, 7, 6, 5, 6, 5, 4), 1, "santoor", .050, 0, .8)
+    # the tune
+    lips = {**LIPS, "attack": .09}
+    s.play(0, "S:3 ^P:12 -:9 | S:3 P:3 ^S':14 -:4", "horn", "horn", 1, .105, -.3, **lips)
+    s.play(1, "-:3 S:3 ^P:9 -:9", "horn", "far", 1, .16, .8, **lips)
+    s.melody(4, A.replace("/", "^"), "lead", 1, .20)
+    tune(s, 4, A, "hair", 1, .16, -.1, "hair", attack=.09)
+    tune(s, 8, "|".join(A.split("|")[4:]), gain=.20, pan=.2)
+    s.melody(12, Z.replace("/", "^"), "lead", 1, .18)
+    tune(s, 12, Z, gain=.26, pan=.15)
+    s.play(12, lowA, "horn", "horn", 1, .060, -.3, **lips)
+    s.sing(12, Z.replace("/", ""), "aah", 5, 1, .16, .02)
+    tune(s, 20, D, gain=.27, pan=.1, attack=.08)
+    s.play(20, lowD, "hair", "hair", 0, .12, -.2, attack=.12)
+    s.sing(20, lowD, "ooh", 4, 1, .12, .03)
+    for i in range(4):                                  # rising calls out of the deep
+        s.play(28 + i, ("P,:3 S:3 ^R:6", "S:3 R:3 ^P:6", "R:3 P:3 ^N:6", "P:3 N:3 ^R':6")[i], "horn", "horn", 1, .060 + .018 * i, (-.4, .4)[i % 2], **lips)
+    s.sing(28, "R:12 | R:12 | P:12 | N:12", "aah", 5, 1, .15, .02, attack=.6)
+    s.sing(32, Z.replace("/", ""), "aah", 8, 1, .27, .02)
+    s.sing(32, lowA, "ooh", 5, 1, .16, .02)
+    s.melody(32, Z.replace("/", "^"), "lead", 1, .23)
+    s.play(32, Z.replace("/", ""), "horn", "horn", 1, .070, -.3, **lips)
+    tune(s, 32, Z, oct=2, gain=.15, pan=-.2)
+    tune(s, 32, Z, gain=.17, pan=.2)
+    lib = {"D": (lambda: s.v.dhol(54, 1.6, .5), 1.5, 0), "d": (lambda: s.v.dhol(82, .8, .6), .8, -.3), "t": (lambda: s.v.frame("tek"), .7, .35), "F": (lambda: s.v.frame("dum"), 1.2, 0),
+           "j": (s.v.jingle, .5, .5), "s": (s.v.shaker, .6, -.5)}
+    s.knock(2, 2, "F . . F . t F . t F t t", lib, 1, .20)
+    s.knock(4, 8, "F . t t . t F . t t . t", lib, 1, .24)
+    s.knock(4, 16, "D . . . . . . . . d . d | D . . . . . d . . d . .", lib, 1, .17)
+    s.knock(12, 8, "F . t t . t F . t t t t", lib, 1, .27)
+    s.knock(12, 8, "s . s s . s", lib, 1, .16)
+    s.knock(20, 8, "D . . . . . . . . . . . | . . . . . . . . . . . .", lib, 1, .18)
+    for i in range(48):                                 # the roll in the updraft
+        s.m.add("big", s.v.dhol(82, .8, .6), s.at(28, i) + s.hum(.003), .025 + .16 * (i / 48) ** 1.6, .3 * np.sin(i))
+    s.knock(32, 8, "D . t d . t D . t d t t", lib, 1, .24)
+    s.knock(32, 8, "F . t t . t F . t t . t", lib, 1, .24)
+    s.knock(32, 8, "j . . j . j", lib, 1, .24)
+    s.swell(4, 2.4, .05); s.swell(12, 2.4, .07); s.swell(32, 3.4, .13)
+    s.gliss(11, 6, "S R G P D S' R' G' P'", .9, "harp", .10)
+    s.gliss(19, 6, "g' R' S' w P g S w,", .9, "harp", .10)
+    s.gliss(31, 0, "P, R P N R' P' N' R'' P''", 1.8, "harp", .12)
+    s.gliss(39, 6, "S'' P' G' S' P G S", .9, "harp", .07)
+    for b, n in ((0, "S'"), (4, "S'"), (12, "S'"), (16, "D"), (20, "g'"), (32, "S'"), (36, "D")):
+        s.bell(b, 0, n, .05, 1, .4, 4)
+    return s.done()
+
+MUSIC.update(setu=setu, kiteflight=kiteflight)
+
+def glassy(v, f, dur=5.0, att=.012):
+    """The rim of a glass, touched."""
+    def make():
+        return v.partials(f, dur, [1, .30, .20, .07, .03], np.array([1.5, 1.2, .5, .22, .1]) * (600 / f) ** .3, [1, 1.0025, 2.32, 4.25, 6.6], attack=att)
+    return v._c(("gla", round(f, 1), dur, att), make)
+
+def rubbed(s, bar, note, beats, gain=.03, oct=2, pan=0.0):
+    """A wet finger going round the rim: one long note that swells."""
+    L = beats * s.beat
+    t = tt(L)
+    f = pitch(note) * s.sa * 2.0 ** oct
+    e = np.sin(np.pi * t / L) ** 1.3 * (1 + .10 * np.sin(TAU * s.rng.uniform(2.5, 4) * t))
+    s.m.add("glass", ((np.sin(TAU * f * t) + .5 * np.sin(TAU * f * 1.0018 * t + 1) + .10 * np.sin(TAU * 2 * f * t) * e) * e).astype(F), s.at(bar), gain, pan)
+
+def letters():          # the Night of Letters: one string that is almost a voice; for each letter a glass is lit; then all of them rise, and the wind takes them at once
+    s = Song("letters", 146.83, 56, 18, 4, scale="SRgmPdw", rt=5.0)
+    A = """S:1 R:.5 ^g:2.5 | R:1 S:.5 /P,:2.25 -:.25 | S:1 R:.5 g:1 /P:1.5 | m:.5 g:.5 ^R:2.75 -:.25 | g:1 m:.5 ^P:1.5 /S':1 | w:1 d:.5 /P:2 -:.5"""
+    B = """S':1.5 /R':2.5 | G':1 R':.5 /S':2.25 -:.25 | D:1 S':.5 ^R':1 /m':1.5 | G':1 /P':2.75 -:.25 | D':1 P':.5 G':1 R':1.5 | S':1 R':.5 /S':2.25 -:.25"""
+    C = "/S':3.5 -:.5 | /R':3.5 -:.5 | S':.5 /G':3 -:.5"
+    lowB = "P,:2 R:2 | S:2 G:2 | m:4 | G:3 -:1 | S:2 D,:2 | m:3 -:1"
+    ca, cb = "i vw i wVII bIII vw", "Vs I IV I vi IV"
+    k = dict(attack=.16, vib=20, dip=.22, rel=.34)
+    s.drone("P, S S S,", 1, .040)
+    # every glass is a letter: few at first, then more and more
+    for i, (b, n, p) in enumerate(((0, "S'", -.5), (.55, "g'", .6), (1.05, "P", -.1), (1.6, "R'", .4), (2.9, "P'", -.7), (4.4, "g'", .7), (5.9, "R'", -.4), (6.75, "P'", .3), (7.6, "R'", -.6), (17.0, "P", .2), (17.5, "S'", -.3))):
+        s.m.add("glass", glassy(s.v, pitch(n) * s.sa * 2), s.at(b), .070, p)
+    broken(s, 8, cb, (None, 5, None, 7, 6, None, 8, None), gain=.030, inst="bell", oct=0, grow=(.4, 1.2))
+    for i, c in enumerate(cb.split()):
+        for j in range(3 + i):
+            q = CH[c].split()[j % 3]
+            s.m.add("glass", glassy(s.v, pitch(q) * s.sa * (4 if j % 2 else 2)), s.at(8 + i, 4 * j / (3 + i)) + s.hum(.02), .030 + .004 * i, .8 * np.sin(2.1 * j + i))
+    for b, n, p in ((0, "S", -.4), (1, "P", .5), (6, "g", -.5), (7, "R", .5), (8, "R", -.5), (10, "S'", .5), (12, "G", -.4), (14, "S'", .5), (15, "R'", -.5), (16, "G'", 0), (16.6, "S'", .4)):
+        rubbed(s, b, n, 8, .024, 2, p)
+    broken(s, 8, cb + " VIb wVII I", (0, 1, 2, 4, 5, 4, 3, 2), gain=.080, oct=0, grow=(.7, 1.4))
+    pads(s, 2, ca, "strings", .009, att=1.2, rel=1.6, bass=.030)
+    pads(s, 5, "wVII bIII vw", "ooh", .020, att=1.4, rel=1.8)
+    pads(s, 8, cb, "ooh", .040, att=1.2, rel=1.7, bass=.045)
+    pads(s, 11, "I vi IV", "aah", .024, att=1.3, rel=1.7)
+    pads(s, 14, "VIb wVII I", "aah", .050, att=.9, rel=2.0, bass=.075)
+    pads(s, 14, "VIb wVII I", "ooh", .050, att=.9, rel=2.6)
+    pads(s, 8, cb + " VIb wVII I", "strings", .016, att=1.0, rel=1.8)
+    pads(s, 14, "VIb wVII I", "strings", .022, oct=1, att=1.1, rel=2.2)
+    s.sing(8, lowB, "ooh", 5, 1, .10, .04, attack=.3)
+    s.sing(14, "d:4 | w:4 | G:3.5 -:.5", "aah", 6, 1, .13, .04, attack=.5)
+    # the string that sings
+    tune(s, 2, A, "hair", 1, .165, -.05, "vox", **k)
+    tune(s, 8, B, "hair", 1, .205, -.05, "vox", **k)
+    tune(s, 14, C, "hair", 1, .26, -.05, "vox", **k)
+    tune(s, 11, "-:2 G:2 | D:2 /G:2 | m:3 -:1 | g:4 | /m:4 | /P:3 -:1", "hair", 1, .085, .45, "vox", **k)
+    # up
+    for b, ns, d in ((14, "d, S g d S' g' d' S''", 3.2), (15, "w, R m w R' m' w' R''", 3.0), (16, "S G P S' G' P' S'' G'' P'' S'''", 3.6)):
+        s.gliss(b, 0, ns, d, "harp", .075 if b < 16 else .10, 1)
+        for i, n in enumerate(ns.split()[:8]):
+            s.m.add("glass", glassy(s.v, pitch(n) * s.sa * 2), s.at(b) + .2 + d * i / 8, .035, .7 * np.sin(1.9 * i))
+    s.m.add("big", s.v.dhol(48, 2.0, .1), s.at(14), .22, 0)
+    s.m.add("big", s.v.dhol(48, 2.0, .1), s.at(16), .36, 0)
+    s.swell(16, 3.6, .050)
+    w = curve(s.m, [(0, .25), (.12, .10), (.42, .10), (.75, .35), (.90, 1.0), (.95, .8), (1, .25)])
+    loop_noise(s.m, bp(300, 1400, 1), (w, np.roll(w, 12000)), gain=.026)
+    loop_noise(s.m, bp(1800, 5500, 1), (np.roll(w, 8000), w), gain=.014)
+    for b, n in ((8, "S'"), (14, "S'"), (16, "G'")):
+        s.bell(b, 0, n, .045, 1, .3, 7)
+    return s.done()
+
+def huff(v, dur, out=True):
+    """The breath of something large: in, narrow and high; out, wide and warm."""
+    t = tt(dur)
+    u = t / dur
+    e = (smooth(u / .16) * smooth((1 - u) / .75) if out else smooth(u / .7) * smooth((1 - u) / .14)) ** 1.3
+    lo, hi = (620 - 260 * u, 1500 - 500 * u) if out else (520 + 420 * u, 1500 + 900 * u)
+    y = noise_band(v.rng, len(t), lo, 340) + .5 * noise_band(v.rng, len(t), hi, 620) + (.7 if out else .1) * noise_band(v.rng, len(t), 190, 160) * (1 + .5 * np.sin(TAU * 27 * t))
+    return edges(y * e * .6, .01, .05).astype(F)
+
+def beast():            # the battle as an animal: it stands and breathes; it runs; it leaps; it stands again; then nothing holds it
+    s = Song("beast", 103.83, 112, 36, 4, scale="SrgmPdn", rt=2.2)
+    T = """S:1.5 r:.5 g:1 S:1 | ^P:3 d:.5 P:.5 | m:1.5 g:.5 ^r:2 | S:3 -:1 | S:1.5 r:.5 g:1 P:1 | ^d:3 n:1 | S':1 n:.5 d:.5 P:1 m:1 | ^P:3 -:1"""
+    B = """^S':2 ^r':2 | n:2 d:1 P:1 | m:1 P:1 d:1 n:1 | ^S':3 -:1"""
+    ct, cb = "S5 S5 bII S5 i VIb IVm S5", "S5/bII bIII/VIb IVm S5"
+    al = "S5 S5 bII S5 " + ct + " " + ct + " S5 S5 bII S5 " + cb + " " + ct
+    s.drone("S, S, P, S,", 1, .055)
+    # low strings that gallop: long, short, short
+    for b, c in enumerate(al.split()):
+        if b < 4 or 20 <= b < 24: continue
+        full = b >= 12
+        for j, x in enumerate((1, None, 1, 1, 2, None, 1, 1, 1, None, 1, 1.5, 2, None, 1.5, 1)):
+            if x is None: continue
+            h = c.split("/")[j // 8 if "/" in c else 0]
+            r = pitch(CH[h].split()[0])
+            while r >= 1.3: r /= 2
+            t = tt(.15)
+            y = s.v.bowed(np.full(len(t), x * r * s.sa), edges(np.exp(-t / .085), .004, .05), 4)
+            s.m.add("hair", y, s.at(b, j * .25) + s.hum(.003), (.21 if j % 4 == 0 else .14) * (1.15 if full else 1), .45 * (-1) ** j)
+    pads(s, 0, al, "low", .055, oct=0, att=.10, rel=.3, voices=4)
+    pads(s, 0, "S5 S5 bII S5", "ooh", .040, att=.8, rel=1.0)
+    pads(s, 20, "S5 S5 bII S5", "ooh", .055, att=.8, rel=1.0)
+    pads(s, 12, ct, "strings", .036, att=.10, rel=.35)
+    pads(s, 24, cb + " " + ct, "strings", .042, att=.10, rel=.35)
+    pads(s, 24, cb + " " + ct, "aah", .050, oct=1, att=.12, rel=.4)
+    lips = {**LIPS, "attack": .06}
+    # the tune: from the belly, then from the horns, then from everyone
+    k = dict(attack=.05, vib=14, dip=.4)
+    tune(s, 4, T, "hair", 1, .27, 0, "hair", **k)
+    tune(s, 4, T, "hair", 0, .19, 0, "hair", **k)
+    s.play(12, T, "horn", "horn", 1, .150, -.25, **lips)
+    s.melody(12, T, "lead", 2, .13)
+    tune(s, 12, T, "hair", 1, .16, .2, "hair", **k)
+    s.sing(16, "S':4 | d:4 | S':2 m:2 | P:3 -:1", "aah", 6, 1, .17, .02)
+    s.play(20, "-:1 S:1 ^P:5 -:1", "horn", "far", 1, .30, .6, **lips)
+    s.play(22, "-:1 S:1 ^d:4 P:1 -:1", "horn", "far", 1, .30, -.6, **lips)
+    s.play(24, B, "horn", "horn", 1, .130, -.25, **lips)
+    s.sing(24, B, "aah", 8, 1, .30, .02)
+    s.melody(24, B, "lead", 2, .14)
+    s.play(28, T, "horn", "horn", 1, .150, -.25, **lips)
+    s.sing(28, T, "aah", 8, 1, .28, .02)
+    s.melody(28, T, "lead", 2, .17)
+    tune(s, 28, T, "hair", 1, .20, .2, "hair", **k)
+    # breath
+    for b in (0, 1, 2, 3, 20, 21, 22, 23):
+        s.m.add("breath", huff(s.v, 1.0, False), s.at(b, .1), .17, -.2)
+        s.m.add("breath", huff(s.v, 1.15), s.at(b, 2), .30, .15)
+    for b in list(range(4, 20)) + list(range(24, 36)):
+        s.m.add("breath", huff(s.v, .40), s.at(b, (.5, 2.5)[b % 2]), .20, .35 * (-1) ** b)
+    # drums: a heart, then feet
+    v = s.v
+    lib = {"H": (lambda: v.dhol(48, 1.6, .25), 1.5, 0), "h": (lambda: v.dhol(52, 1.0, .15), .9, 0), "D": (lambda: v.dhol(54, 1.6, .9), 1.7, 0), "d": (lambda: v.dhol(80, .9, .9), 1.1, -.35),
+           "t": (lambda: v.dhol(118, .5, .8), .9, .4), "k": (v.rim, .7, .5), "F": (lambda: v.frame("dum"), 1.0, .1), "s": (v.shells, .5, -.5)}
+    for b in (0, 20):
+        s.knock(b, 3, "H . h . . . . . H . h . . . . .", lib, .25, .24)
+        s.knock(b + 3, 1, "H . h . . . . . D . d t D d t t" if b else "H . h . . . . . d . . d . d t t", lib, .25, .26)
+    s.knock(4, 8, "D . . t d . . t D . D t d . t . | D . . t d . t . D . D . d t d t", lib, .25, .22)
+    s.knock(12, 8, "D . t t d . t t D . D t d . t t | D . t t d . D . D . D t d d t t", lib, .25, .26)
+    s.knock(24, 12, "D . t t d . t D . D D t d t t t | D . t t d . D t D . D t d+D t d+D t", lib, .25, .28)
+    s.knock(4, 16, "s . s s", lib, .25, .17)
+    s.knock(24, 12, "s . s s", lib, .25, .20)
+    s.knock(12, 8, ". . k . . . k . . . k . . k k .", lib, .25, .16)
+    s.knock(24, 12, ". . k . . k . . . . k . . k k .", lib, .25, .18)
+    for b in (4, 12, 24, 28):
+        s.swell(b, 1.7, .10)
+        s.m.add("big", v.dhol(44, 2.0, .6), s.at(b), .55, 0)
+    for b, n in ((0, "S"), (2, "r"), (12, "S"), (20, "S"), (22, "r"), (24, "S"), (28, "S")):
+        s.bell(b, 0, n, .06, 0, .3, 6)
+    return s.done(big=.8)
+
+def ages():             # the pool of the ages: fourteen strokes on a great bell, one for each; water, stone, a clay flute that remembers
+    s = Song("ages", 98.0, 56, 14, 4, scale="SRgmPdw", rt=6.0)
+    al = "S5 S5 wVII S5 bIII wVII i S5 VIb wVII i IVm wVII S5"
+    s.drone("S, P, S S,", 2, .075)
+    pads(s, 0, al, "low", .050, att=1.2, rel=1.8, voices=4)
+    pads(s, 0, al, "ooh", .050, att=1.5, rel=2.0)
+    pads(s, 4, "bIII wVII i S5 VIb wVII i IVm", "strings", .010, oct=1, att=1.6, rel=2.0)
+    v = s.v
+    for b, n in enumerate("S S w, S g w, S P d, w, S m w, S".split()):      # the fourteen
+        s.m.add("bell", v.bell(pitch(n) * s.sa, 9), s.at(b), .15, (-.25, .25)[b % 2])
+        s.m.add("bell", v.bell(pitch(n) * s.sa * 2, 7), s.at(b), .040, (.25, -.25)[b % 2])
+        s.m.add("big", v.dhol(46, 2.0, .12), s.at(b), .30, 0)
+        s.m.add("drum", v.frame("dum"), s.at(b, 2.5) + s.hum(.01), .16, .2)
+        if b % 2: s.m.add("drum", v.frame("dum"), s.at(b, 3.5) + s.hum(.01), .10, -.2)
+    T = """m:1 /R:2.5 -:.5 | -:4 | g:1 /P:2.5 -:.5 | m:.5 ^g:.5 /R:2.5 -:.5 | -:4 | S:.5 g:.5 /P:3 | /S':3 -:1 |
+           w:1 P:.5 /m:2 -:.5 | g:1 P:1 /g:1.5 -:.5 | S':1 d:1 /m:1.5 -:.5 | R:1 m:1 /R:1.5 -:.5 | ~S:3 -:1"""
+    k = dict(attack=.18, vib=12, dip=.2, rel=.4)
+    tune(s, 2, T, "clay", 2, .20, -.15, **k)
+    tune(s, 2.5, T, "clay", 2, .13, .8, "far", **k)
+    s.sing(0, "S:4 | S:3 w,:1 | w,:4 | S:4 | g:4 | R:4 | S:4 | P,:4 | S:4 | R:4 | g:3 R:1 | S:4 | w,:4 | S:3.5 -:.5", "ooh", 5, 1, .16, .06, attack=.5, glide=.3)
+    s.sing(4, "S:4 | w,:4 | S:4 | P,:4 | d,:4 | w,:4 | S:4 | m,:4 | w,:4 | S:3.5 -:.5", "ooh", 4, 0, .13, .06, attack=.5, glide=.3)
+    broken(s, 0, al, (0, None, None, 1, None, 2, None, None), inst="lute", gain=.050, oct=0)
+    drops(s, 0, 14, "S g P S' g' P'", 40, .055, 2)
+    drops(s, 0, 14, "S' P' S''", 22, .035, 2)
+    x = np.arange(s.m.N) / s.m.N * TAU
+    loop_noise(s.m, bp(60, 260, 1), (.6 + .3 * np.sin(3 * x), .6 + .3 * np.sin(3 * x + 1)), gain=.030)
+    for b, n, p in ((3, "P", .6), (6, "g", -.6), (10, "S'", .6), (13, "P", -.6)):
+        rubbed(s, b, n, 6, .018, 2, p)
+    return s.done()
+
+MUSIC.update(letters=letters, ages=ages, beast=beast)
+
+@amb(-27)
+def amb_setu(m, v):      # wind along the bridge, ribbons that snap in it, wind-wheels, bells far down under the arches
+    r, x = m.rng, np.arange(m.N) / m.N * TAU
+    gust = lambda p: np.clip(.46 + .30 * np.sin(2 * x + p) + .18 * np.sin(5 * x + 2 * p + 1) + .09 * np.sin(11 * x + p), .08, None) ** 1.4
+    loop_noise(m, bp(90, 420, 1), (gust(0), gust(.5)), gain=.040)
+    loop_noise(m, bp(1000, 4200, 1), (gust(.2), gust(.9)), gain=.013)
+    for k, (fc, p) in enumerate(((523, .3), (784, 2.2), (1175, 4.4))):      # the parapet sings its fifth and its ninth
+        ph = TAU * np.cumsum(fc * 2 ** (.05 * np.sin((2 + k) * x + p) + .02 * np.sin(9 * x + p))) / SR
+        ph = ph * (round(ph[-1] / TAU) * TAU / ph[-1])
+        for c in (0, 1):
+            n1, n2 = (filt(r.standard_normal(m.N).astype(F), lp(30, 2)) for _ in range(2))
+            m.b["drum"][c] += (.55 / (1 + k * .5) * gust(.4 * k + .1) * (n1 * np.cos(ph) - n2 * np.sin(ph))).astype(F)
+    for pan, hz, p, g in ((-.8, 9.5, .2, 1), (.7, 12.2, 1.1, .8), (.1, 7.3, 2.0, .6)):       # ribbons: each snap a little puff of cloth
+        t = r.uniform(0, .1)
+        while t < 19.9:
+            w = gust(p)[int(t * SR) % m.N]
+            if w > .22:
+                y = tt(.055)
+                m.add("drum", edges(white(r, len(y), bp(350, 2100, 2)) * np.exp(-y / .012), .003, .02).astype(F), t, .020 * g * w * r.uniform(.3, 1), pan)
+            t += r.uniform(.7, 1.3) / (hz * (.6 + .6 * w))
+    for i in range(34):                                 # a wheel that ticks round, faster in the gusts
+        t = 20 * (i / 34 + .012 * np.sin(TAU * 2 * i / 34))
+        m.add("pluck", v.wood((523, 587)[i % 2]), t, .012 + .010 * gust(.3)[int(t * SR) % m.N], .5)
+    far = lambda n, d: filt(np.pad(v.bell(pitch(n) * 261.6, d), (0, SR)), lp(1700, 1)).astype(F)
+    for t, n, p, g in ((1.6, "S'", -.6, .030), (2.5, "P", -.5, .024), (3.1, "R'", -.6, .018), (9.8, "G'", .6, .026), (10.6, "S'", .6, .022), (15.9, "P", .1, .024), (17.0, "R'", .2, .016)):
+        m.add("bell", far(n, 6), t, g, p)
+
+# --- voices of the animals and things of the bridge
+def throat(s, f0, amp, forms, tilt=.8, rough=0.0, rate=60, breath=.15, sub=0.0):
+    """A voice from a source and a mouth. f0, amp: arrays; forms: [(Hz, or an array for a mouth that moves, width, loudness), ...]; rough: how much the folds rattle; sub: every second beat weaker."""
+    n = len(f0)
+    f = f0 * (1 + .012 * white(s.rng, n, lp(25, 1)))
+    ph = TAU * np.cumsum(f) / SR
+    mouth = lambda hz: sum(g / (1 + ((hz - c) / (w / 2)) ** 2) for c, w, g in forms) + .015
+    y = 0
+    for k in range(1, int(min(110, 9000 / f0.max() + 1)) + 1):
+        y = y + k ** -tilt * mouth(k * f) * np.sin(k * ph + 2.4 * k * k)
+        if sub: y = y + sub * k ** -tilt * mouth((k - .5) * f) * np.sin((k - .5) * ph + k)
+    air = sum(g * noise_band(s.rng, n, c, w * 1.3) for c, w, g in forms)
+    y = y / (np.std(y) + 1e-9) + breath * air / (np.std(air) + 1e-9)
+    if rough: y = y * np.clip(1 + rough * white(s.rng, n, lp(rate, 1)), .05, 3)
+    return edges(y * amp * .3, .004, .03)
+
+@fx(2.0, wet=.4, rt=1.8)
+def transform(s):        # he becomes the animal: everything is drawn in, two beats of a heart, and it stands there
+    x = tt(.62)
+    s.add(edges(white(s.rng, len(x), bp(300, 3200, 1)) * (x / .62) ** 3, .01, .02), 0, .30); s.whoosh(0, .62, 260, 2600, .9, peak=.92)
+    s.tone(0, .62, 73.4, 146.8, .30, None, (1, .6, .4, .2), att=.3)
+    s.boom(.60, 50, 1.4, 1.5); s.boom(.86, 58, 1.0, .8); s.burst(.60, .2, 200, 2600, .8, .04)
+    x = tt(1.0); f = env(x, [(0, 92), (.15, 118), (1.0, 70)])
+    s.add(throat(s, f, env(x, [(0, 0), (.08, 1), (.5, .5), (1.0, 0)]), [(330, 200, 1), (760, 300, .5), (1500, 600, .15)], .9, .35, 40, .5), .62, .9)
+    s.choir(.60, .55, (SA / 2, SA * .75, SA, SA * 1.5, SA * 2), .65, .05, .8); s.bell(.60, SA * 2, .40, 3); s.bell(.86, SA * 3, .28, 3)
+    s.spark(.62, .9, 26, "S P S' R' P' S''", SA * 2, .55, .8, True); s.whoosh(.62, .8, 2400, 400, .5, peak=.08)
+
+def hoot(s, t, d, f, g):
+    x = tt(d)
+    hz = f * (1 + .05 * np.sin(np.pi * np.clip(x / d, 0, 1)) - .03 * x / d) * (1 + .006 * np.sin(TAU * 6 * x))
+    ph = TAU * np.cumsum(hz) / SR
+    e = smooth(x / .06) * smooth((d - x) / (.45 * d))
+    s.add(((np.sin(ph) + .16 * e * np.sin(2 * ph) + .05 * np.sin(3 * ph)) * e + noise_band(s.rng, len(x), hz * 1.02, 90) * e * .10), t, g)
+@fx(2.6, wet=.6, rt=2.4, tone=3200)
+def owl(s):
+    hoot(s, 0, .42, 292, .85); hoot(s, .72, .14, 280, .55); hoot(s, .92, .14, 284, .6); hoot(s, 1.12, .75, 300, 1)
+
+@fx(2.1, wet=.35, rt=1.6, drive=1.5)
+def trumpet(s):          # an elephant
+    d = 1.75; x = tt(d)
+    f = env(x, [(0, 250), (.10, 380), (.35, 560), (.80, 610), (1.25, 520), (d, 300)]) * (1 + .035 * np.sin(TAU * 11 * x) * smooth((x - .3) / .3))
+    a = env(x, [(0, 0), (.05, .7), (.30, 1), (1.1, .9), (d, 0)])
+    s.add(throat(s, f, a, [(env(x, [(0, 700), (.4, 1250), (d, 900)]), 500, 1), (2300, 800, .7), (3600, 1000, .3)], .35, .45, 90, .35, .25))
+    s.add(throat(s, f * .5, a * .5, [(420, 260, 1), (900, 400, .4)], .8, .5, 45, .3), .02); s.burst(0, .15, 200, 1200, .8, .05)
+    s.add(throat(s, np.full(int(.35 * SR), 62.), env(tt(.35), [(0, 0), (.05, .8), (.35, 0)]), [(300, 200, 1), (700, 300, .4)], .8, .8, 30, .5), 1.65, .5)
+
+@fx(1.9, wet=.14, rt=.8)
+def gallop(s):           # three and a half strides: three feet, a fourth, and for a moment none
+    for k, t0 in enumerate((0, .50, 1.0, 1.5)):
+        for j, dt in enumerate((0, .095, .185, .265)):
+            if k == 3 and j > 1: break
+            g = (.65, .8, .9, 1)[j] * (.7, 1, .95, .7)[k] * s.rng.uniform(.85, 1.1); t = max(0, t0 + dt + s.rng.normal(0, .004))
+            s.boom(t, (84, 96, 78, 90)[j], .22, .75 * g); s.burst(t, .07, 260, 1500, 1.2 * g, .014); s.burst(t + .012, .12, 700, 3800, .30 * g, .03)
+            s.tone(t, .06, (620, 540, 700, 580)[j], 300, .22 * g, .012)
+
+@fx(2.2, wet=.28, rt=1.4)
+def neigh(s):            # a horse: high, shaking, coming down in steps, and the nostrils at the end
+    d = 1.55; x = tt(d)
+    shake = np.sin(TAU * np.cumsum(env(x, [(0, 9), (.6, 11.5), (d, 9)])) / SR)
+    f = env(x, [(0, 560), (.12, 980), (.45, 900), (1.0, 640), (d, 380)]) * (1 + .11 * shake * smooth((x - .12) / .3))
+    a = env(x, [(0, 0), (.05, .8), (.3, 1), (1.0, .75), (d, 0)]) * (1 + .45 * shake * smooth((x - .15) / .3))
+    s.add(throat(s, f, a, [(env(x, [(0, 1100), (.3, 1700), (d, 900)]), 700, 1), (2900, 900, .55), (700, 400, .5)], .5, .22, 70, .22, .18))
+    for t, g in ((1.55, 1), (1.72, .7), (1.86, .5)): s.whoosh(t, .16, 420, 900, .55 * g, peak=.3, f2=380)
+
+@fx(1.9, wet=.3, rt=1.4, drive=1.8)
+def bear(s):
+    d = 1.6; x = tt(d)
+    f = env(x, [(0, 78), (.25, 128), (.8, 112), (d, 62)])
+    s.add(throat(s, f, env(x, [(0, 0), (.10, .8), (.35, 1), (1.0, .75), (d, 0)]), [(env(x, [(0, 320), (.3, 620), (d, 340)]), 260, 1), (env(x, [(0, 800), (.3, 1250), (d, 800)]), 420, .6), (2500, 900, .2)], .45, .75, 48, .7, .5))
+    s.whoosh(1.35, .5, 700, 350, .35, peak=.3); s.boom(.05, 50, .9, .35)
+
+@fx(2.9, wet=.55, rt=2.4)
+def peacock_call(s):     # may-AW: up, open, and down; once near, once from the other side of the garden
+    for t, g, m in ((0, 1, 1.0), (1.15, .5, 1.04)):
+        d = .92; x = tt(d)
+        f = m * env(x, [(0, 560), (.11, 900), (.22, 1040), (.48, 960), (d, 610)])
+        a = env(x, [(0, 0), (.04, .55), (.20, 1), (.50, .9), (d, 0)])
+        s.add(throat(s, f, a, [(env(x, [(0, 1300), (.14, 2300), (.30, 1500), (d, 1050)]), 620, 1), (env(x, [(0, 2600), (.2, 3300), (d, 2500)]), 800, .45), (900, 400, .5)], .55, .12, 80, .10), t, g)
+
+def bee_hum():           # a loop of six seconds: seventeen bees and the heart they fly round
+    rng = np.random.default_rng(seed_of("bee_hum"))
+    n = sf.next_fast_len(6 * SR)
+    x = np.arange(n) / n * TAU
+    y = np.zeros(n)
+    for i in range(17):
+        a, b, c = rng.integers(1, 4), rng.integers(4, 9), rng.integers(10, 17)
+        p = rng.uniform(0, TAU, 5)
+        f = rng.choice([146.8, 174.6, 196, 220, 233]) * (1 + .030 * np.sin(a * x + p[0]) + .014 * np.sin(b * x + p[1]) + .006 * np.sin(c * x + p[2]))
+        ph = TAU * np.cumsum(f) / SR
+        ph = ph * (round(ph[-1] / TAU) * TAU / ph[-1]) + p[4]
+        near = (.35 + .65 * (.5 + .5 * np.sin(rng.integers(1, 4) * x + p[3])) ** 2) * (1 + .15 * np.sin(c * 6 * x + p[1]))
+        y += near * sum(k ** -.9 * (.25 + 1 / (1 + ((k * 200 - 480) / 200) ** 2) + .35 / (1 + ((k * 200 - 1500) / 500) ** 2)) * np.sin(k * ph + k * k) for k in range(1, 16))
+    for f, g in ((SA / 2, 1.6), (SA * .75, .9), (SA, .7)):       # the heart: a warm fifth under the wings
+        k = round(f * n / SR)
+        y += g * np.sin(k * x) * (1 + .25 * np.sin(2 * x + f))
+    y = filt(y, mul(lp(3800, 1), hp(70, 1)))
+    return master(np.atleast_2d(y / np.abs(y).max()), -24, True, .6)
+SFX["bee_hum"] = bee_hum
+
+@fx(1.5, wet=.5, rt=1.8)
+def thread(s):           # a line of light drawn out of nothing, and made fast
+    x = tt(.8)
+    f = SA * 4 * 2 ** (env(x, [(0, -.6), (.6, .58), (.8, .585)]))
+    ph = TAU * np.cumsum(f) / SR
+    e = smooth(x / .12) * smooth((.8 - x) / .3) * (.7 + .3 * np.sin(TAU * 23 * x))
+    s.add((np.sin(ph) + .35 * np.sin(2.004 * ph) + .15 * np.sin(3.01 * ph)) * e, 0, .32); s.whoosh(0, .7, 1500, 5200, .28, peak=.75)
+    s.add(s.v.harp(SA * 6), .62, .8); s.add(s.v.santoor(SA * 4), .62, .5); s.bell(.64, SA * 6, .18, 2); s.spark(.1, .9, 12, "P S' G' P'", SA * 2, .28, 1, True)
+
+@fx(2.2, wet=.35, rt=1.6)
+def bull(s):             # not angry: it only says that it is here
+    d = 1.8; x = tt(d)
+    f = env(x, [(0, 96), (.30, 112), (.75, 158), (1.25, 140), (d, 88)])
+    s.add(throat(s, f, env(x, [(0, 0), (.12, .55), (.6, 1), (1.2, .9), (d, 0)]), [(env(x, [(0, 240), (.5, 560), (1.3, 480), (d, 260)]), 180, 1), (env(x, [(0, 800), (.5, 1050), (d, 800)]), 300, .45), (2300, 700, .10)], .75, .16, 40, .14))
+
+@fx(.95, wet=.2, rt=.9)
+def dog(s):              # two short barks, friendly
+    for t, g, m in ((0, 1, 1), (.36, .85, 1.08)):
+        x = tt(.21)
+        f = m * env(x, [(0, 240), (.045, 430), (.10, 380), (.21, 205)])
+        s.add(throat(s, f, env(x, [(0, 0), (.018, 1), (.09, .8), (.21, 0)]), [(env(x, [(0, 520), (.05, 900), (.21, 560)]), 330, 1), (1700, 500, .55), (2900, 900, .22)], .5, .40, 95, .32), t, g); s.boom(t, 105, .25, .25 * g)
+
+@fx(1.1, wet=.22, rt=1.0)
+def kite_catch(s):       # cloth takes the wind, the line goes tight
+    s.burst(0, .16, 260, 3200, 1.3, .030); s.boom(0, 88, .3, .7); s.burst(.07, .10, 300, 2600, .7, .02); s.whoosh(.02, .9, 320, 1900, .9, peak=.35, f2=800)
+    for i in range(7): s.burst(.16 + .075 * i, .05, 350, 2200, .45 * .8 ** i, .012)
+    s.tone(.04, .5, 196, 293.7, .22, .20, (1, .5, .35, .2)); s.add(s.v.lute(SA), .05, .45); s.add(s.v.santoor(SA * 1.5), .14, .35); s.add(s.v.santoor(SA * 2), .22, .35)
+
+@fx(1.9, wet=.5, rt=2.0)
+def ice_grow(s):         # a breath, then crystals run ahead; deep down the ice sings as it takes the weight
+    s.whoosh(0, .8, 900, 2600, .55, peak=.25, f2=1500)
+    def tick(r, u):
+        x = tt(r.uniform(.006, .02)); f = r.uniform(1800, 5200)
+        return edges((np.sin(TAU * f * x) + .6 * white(r, len(x), bp(1500, 6500))) * np.exp(-x / .004), .0004, .002) * .5
+    s.grains(.05, 1.3, 120, tick, .9, 1.4); s.spark(.10, 1.2, 22, "S R P S' R' G' P' S''", SA * 2, .55, 1, True)
+    for t, f in ((.30, 900), (.85, 1150)): s.tone(t, .35, f * 2.2, f * .45, .16, .09, (1, .3), curve=.45)
+    s.boom(.30, 74, .8, .45); s.bell(1.15, SA * 3, .35, 3); s.bell(1.15, SA * 4.5, .18, 2)
+
+@fx(.95, wet=.28, rt=1.2)
+def letter(s):           # paper, unfolded twice; two small notes
+    for t, d, g in ((0, .13, 1), (.17, .16, .8)):
+        def fold(r, u):
+            x = tt(r.uniform(.003, .012))
+            return edges(white(r, len(x), bp(1100, 6500)) * np.exp(-x / .003), .0004, .002) * .5
+        s.grains(t, d, 34, fold, g); s.whoosh(t, d, 1500, 3600, .5 * g, peak=.4)
+    s.add(s.v.harp(SA * 3), .22, .34); s.add(s.v.harp(SA * 4), .34, .38); s.bell(.34, SA * 4, .06, 2)
+
+@fx(4.2, wet=.3, rt=1.8)
+def rain_begin(s):       # one drop, three, and then all of them; far off the sky turns over
+    ns = [pitch(q) * SA * 2 for q in "S P R' S' P' S''".split()]
+    for i, t in enumerate((0, .42, .70, .98, 1.16, 1.33, 1.46, 1.58, 1.70, 1.80, 1.92, 2.05, 2.2, 2.4, 2.6)):
+        s.add(drip(s.v, ns[int(s.rng.integers(6))]), t, (.42, .32)[i > 0] * s.rng.uniform(.6, 1)); s.burst(t, .03, 1200, 5000, .25, .004)
+    x = tt(4.2); e = env(x, [(0, 0), (.9, .02), (2.3, 1), (3.0, .85), (4.2, 0)])
+    imp = np.zeros(len(x)); k = 9000; at = s.rng.integers(0, len(x), k); imp[at] = s.rng.standard_normal(k) * s.rng.exponential(1, k)
+    y = filt(imp, bp(1200, 5200, 1)); s.add(np.tanh(.5 * y / y.std()) * e + .35 * white(s.rng, len(x), bp(600, 4000, 1)) * e, 0, .24)
+    x = tt(2.6); y = white(s.rng, len(x), bp(35, 180)) * (.5 + .5 * np.abs(white(s.rng, len(x), lp(3)))) * smooth(x / .35) * np.exp(-x / .8); s.add(edges(y, .02, .5), 1.25, .26)
+
 # ------------------------------------------------------------------ files
 def encode(x, path, q=4.0, limit_bytes=1_200_000):
     x = np.atleast_2d(x)

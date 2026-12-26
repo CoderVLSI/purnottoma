@@ -13,6 +13,9 @@ var teachings: Array = []
 var lives: Array = []           ## the three forms that were also lived as human lives, each with its chapters
 var heard: Array = []           ## ids of the chapters already told
 var freed: Array = []           ## ids of the people already freed
+var age_data: Array = []        ## the Fourteen Ages, in which he came as an animal; never counted among the twenty-four
+var vibhuti: Array = []         ## what is told at the pool about splendour, and about the breath in which he enters someone
+var ages: Array = []            ## ids of the animals that have come
 var touch := OS.has_feature("mobile")
 var unlocked: Array = []        ## ids of awakened forms, in order
 var battles := 0                ## battles won in order, three in each place
@@ -66,6 +69,9 @@ func _ready() -> void:
 	legends = _json("res://data/legends.json")
 	towns = [_json("res://data/kingdom.json"), _json("res://data/river.json"), _json("res://data/fields.json"), _json("res://data/heaven.json"), _json("res://data/mountain.json")]
 	deeds = _all_new()
+	var ag: Dictionary = _json("res://data/ages.json")
+	age_data = ag.ages
+	vibhuti = ag.vibhuti
 	var a: Dictionary = _json("res://data/arms.json")
 	arms = a.arms
 	mortals = a.mortals
@@ -158,7 +164,7 @@ func form(id: String) -> Dictionary:
 			return f
 	if id == uncounted.id:
 		return uncounted
-	for f: Dictionary in mortals:
+	for f: Dictionary in mortals + age_data:
 		if f.id == id:
 			return f
 	return {"id": "purushottama", "name": "Purushottama", "meaning": "Whom Few Behold", "stage": 0, "index": 0,
@@ -199,7 +205,7 @@ func save_game() -> void:
 		return
 	var f := FileAccess.open(SAVE, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"unlocked": unlocked, "freed": freed, "heard": heard, "battles": battles, "beheld": beheld, "veil": veil, "met": met, "kingdom": deeds[0], "river": deeds[1], "fields": deeds[2], "heaven": deeds[3], "mountain": deeds[4], "opening": seen_opening, "sens": sensitivity}))
+		f.store_string(JSON.stringify({"unlocked": unlocked, "ages": ages, "freed": freed, "heard": heard, "battles": battles, "beheld": beheld, "veil": veil, "met": met, "kingdom": deeds[0], "river": deeds[1], "fields": deeds[2], "heaven": deeds[3], "mountain": deeds[4], "opening": seen_opening, "sens": sensitivity}))
 
 func load_game() -> void:
 	if not FileAccess.file_exists(SAVE):
@@ -211,6 +217,7 @@ func load_game() -> void:
 ## Takes up a saved journey, also one from an older version.
 func restore(d: Dictionary) -> void:
 	unlocked = (d.get("unlocked", []) as Array).filter(func(i: Variant) -> bool: return i == uncounted.id or forms.any(func(f: Dictionary) -> bool: return f.id == i))
+	ages = (d.get("ages", []) as Array).filter(func(i: Variant) -> bool: return age_data.any(func(e: Dictionary) -> bool: return e.id == i))
 	freed = (d.get("freed", []) as Array).filter(func(i: Variant) -> bool: return people.any(func(p: Dictionary) -> bool: return p.id == i))
 	heard = (d.get("heard", []) as Array).filter(func(i: Variant) -> bool: return lives.any(func(l: Dictionary) -> bool: return l.chapters.any(func(c: Dictionary) -> bool: return c.id == i)))
 	battles = clampi(int(d.get("battles", int(d.get("cleared", 0)) * 3)), 0, legends.size())      # older saves counted places
@@ -252,11 +259,16 @@ func place_of(w := town) -> int:
 func kingdom_done() -> bool:
 	return town_level() == 3 and (kingdom_data.deeds as Array).all(func(t: Dictionary) -> bool: return (kingdom[t.id] as Array).size() >= int(t.total))
 
+## All ages are open from the beginning. Only the last waits until five others are done.
+func age_open(n: int) -> bool:
+	return n < 14 or ages.filter(func(i: String) -> bool: return i != age_data[13].id).size() >= 5
+
 func has_progress() -> bool:
 	return seen_opening or battles > 0 or not unlocked.is_empty()
 
 func reset() -> void:
 	unlocked = []
+	ages = []
 	freed = []
 	heard = []
 	battles = 0

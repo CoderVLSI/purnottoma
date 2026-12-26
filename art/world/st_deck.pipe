@@ -1,0 +1,20 @@
+# The edge of the bridge, 12 m long (x), to be repeated: kerb, a parapet of folded wings, brackets and roots of cloud-stone below. Top at 0. The origin is the middle of the outer edge: parapet at y 0..0.35, body inward to y = 3, brackets out to y = -0.6
+#include st
+def in_(m) = m | move(0,0.42,0)
+stone_ = stone(in_(join([box(12,3.05,0.50,z0=-0.50) | move(0,1.10,0),
+ prof(rev([(-0.42,-0.5),(-0.10,-1.05),(0.75,-1.6),(2.6,-1.6),(2.6,-0.5)],1),12),
+ # brackets: folded wings under the kerb
+ put(prof(rev([(0.35,-0.42),(-0.95,-0.42),(-1.02,-0.52),(-0.72,-0.66),(-0.58,-0.86),(-0.38,-0.96),(-0.26,-1.22),(-0.02,-1.36),(0.10,-1.72),(0.45,-2.2),(0.8,-1.6)],1),0.42),[(-4.5+3*i,0,0) for i in range(4)])])))
+pale_ = pale(in_(join([box(12,0.62,0.12,z0=-0.42) | move(0,-0.62,0),
+ # parapet: twelve feathers, each rising toward +x, under one rail
+ put(flat([(-0.47,0),(0.47,0),(0.49,0.44),(0.40,0.62),(0.10,0.55),(-0.22,0.38),(-0.46,0.16)],0.16) | move(0,-0.16,0),[(-5.5+i,0,0) for i in range(12)]),
+ box(12,0.30,0.12,z0=0.78) | move(0,-0.24,0),put(box(0.30,0.36,0.90,z0=0) | move(0,-0.24,0),[(-4.5+3*i,0,0) for i in range(4)])])))
+storm_ = storm(in_(join([box(12,0.10,0.07,z0=0.66) | move(0,-0.24,0),box(12,0.34,0.08,z0=0) | move(0,-0.24,0),
+ # quills on the outer wall
+ put(prof(rev([(-0.40,-0.52),(-0.52,-0.56),(-0.20,-1.10),(0.72,-1.66),(0.75,-1.55)],1),0.12),[(-5.5+1.5*i+j*0.5,0,0) for i in range(8) for j in (0,1) if not (i%2==0 and j==1)])])))
+# roots of cloud-stone
+_R = [(-5.2,1.3,2.0,0.42),(-3.6,0.7,1.2,0.28),(-2.7,1.7,3.1,0.55),(-1.2,0.9,1.5,0.34),(0.2,1.6,2.4,0.46),(1.6,0.8,1.0,0.27),(2.5,1.8,3.6,0.58),(3.9,1.1,1.7,0.36),(5.2,1.7,2.2,0.44)]
+root_ = pale(in_(join([loft([[(x+dx+r*cos(2*pi*j/6+k*0.5),y+r*sin(2*pi*j/6+k*0.5),-1.5-l*v) for j in range(6)] for (k,v,r,dx) in ((0,0,q,0),(1,0.3,q*0.72,0.05),(2,0.65,q*0.36,-0.06*l),(3,1,0.02,0.05*l))]) for (x,y,l,q) in _R])),75)
+ice_ = ice(in_(put(flat([(-0.13,0),(0,-0.2),(0.13,0),(0,0.2)],0.03) | move(0,-0.42,0.45),[(-4.5+3*i,0,0) for i in range(4)])))
+rib1_ = rose(in_(join([streamer(1.5,0.16,0.07,6,1) | move(-4.35,-0.50,0.72),streamer(1.1,0.13,0.09,5,4) | move(1.7,-0.50,0.72)])))
+rib2_ = cream(in_(join([streamer(1.2,0.14,0.08,5,2) | move(-4.62,-0.50,0.70),streamer(1.7,0.15,0.06,6,3) | move(4.6,-0.50,0.72)])))

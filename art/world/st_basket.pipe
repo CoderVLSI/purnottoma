@@ -1,0 +1,16 @@
+# The hanging basket of a cloud-mason, 2 m across, with block, mallet, chisels and a bucket of cloud-dust. Origin: the point on the rope; the floor at -3.0
+#include st
+def pc(r,a,z) = (r*cos(radians(a)),r*sin(radians(a)),z)
+birch_ = birch(join([cyl(0.98,0.08,segs=12,z0=-3.08)]+[torus(r,q,segs=12,rings=4) | move(0,0,z) for (r,q,z) in ((1.02,0.045,-3.02),(1.10,0.035,-2.68),(1.12,0.05,-2.30))]
+ +[loft([[pc(1.03,a-4.5,-3.0),pc(1.03,a+4.5,-3.0),pc(1.00,a+4.5,-3.0),pc(1.00,a-4.5,-3.0)],[pc(1.14,a+3,-2.32),pc(1.14,a+12,-2.32),pc(1.10,a+12,-2.32),pc(1.10,a+3,-2.32)]]) for a in [18*i for i in range(20)]]
+ +[tube([pc(0.72,90,-1.55),pc(0.72,-90,-1.55)],0.035,segs=5)]))
+rope_ = cream(join([wire([pc(1.12,a,-2.3),pc(0.06,a,-0.55)],0.020) for a in (45,135,225,315)]+[torus(0.10,0.03,segs=8,rings=4) | rot(90,0,0) | move(0,0,-0.46)]))
+hook_ = storm(join([tube([(0,0,-0.36),(0.10,0,-0.22),(0.10,0,0.02),(0,0,0.10),(-0.09,0,0.03)],[0.03,0.04,0.045,0.04,0.02],segs=5)]+[cyl(0.07,0.10,segs=8,axis="x") | move(0,0,0.0)]
+ # mallet and chisels
+ +[cyl(0.10,0.26,segs=8,axis="x") | rot(0,0,30) | move(-0.42,-0.42,-2.88)]+[bar((0.10+0.10*i,-0.70,-2.98),(0.13+0.10*i,-0.98,-2.18),0.018,4) for i in range(3)]))
+stone_ = pale(box(0.62,0.50,0.42,z0=-3.0) | bevel(vertical,0.06) | rot(0,0,18) | move(0.25,0.30,0),30)
+stone2_ = stone(join([box(0.36,0.30,0.26,z0=-2.58) | rot(0,0,40) | move(0.22,0.32,0),lathe([(0,-3.0),(0.15,-3.0),(0.20,-2.70),(0.17,-2.70),(0,-2.78)],8) | move(-0.45,0.35,0)]),30)
+dust_ = pale(icosphere(0.17,1) | scale(1,1,0.5) | move(-0.45,0.35,-2.72),180)
+handle_ = birch(join([bar((-0.44,-0.38,-2.88),(-0.28,-0.02,-2.94),0.022,4)]))
+sail_ = rose(join([cloth(pc(0.95,135,-1.62),pc(0.95,45,-1.62),pc(0.95,-45,-1.62),pc(0.95,-135,-1.62),(0,0,0.42),4,4)]))
+st_ribbon = saffron(join([streamer(0.9,0.12,0.08,5,k) | move(pc(1.16,a,0)[0],pc(1.16,a,0)[1],-2.35) for (k,a) in ((1,20),(4,200))]))

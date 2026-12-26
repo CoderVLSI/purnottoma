@@ -1,0 +1,51 @@
+# A kite woman of Setupura: a violet bodice coat, layered ribbons of dawn colours over wide white trousers, hair wound high with ribbons, a spool of line on the back.
+skin_c = "#b37449"
+blush_c = "#b67149"
+cloth_c = "#7a5aa8"
+sash_c = "#f0a030"
+hair_c = "#2a1712"
+lip_c = "#a94c46"
+eye_c = "#5a3b18"
+crown_n = 0
+hair_len = 0
+_w = 2
+_fem = 1
+_eye = 1.05
+_round = 1.08
+_jaw = 1.0
+_nw = 1.0
+bulk = 0.90
+#--- parts
+#include se
+skin_body = mbody()
+_G = [(0.780,0.232,0.178,0.003),(0.86,0.214,0.158,0),(0.93,0.196,0.138,0),(1.05,0.152,0.114,0),(1.16,0.148,0.113,-0.002),(1.30,0.172,0.132,-0.010),(1.40,0.176,0.126,-0.002),(1.470,0.128,0.098,0.006),(1.518,0.077,0.072,0.010)]
+coat = pleated(_G,0.0060,9,48,3) | bind(p, _all) | cloth(cloth_c)
+sleeve = longs([0.027,0.059,0.071,0.073,0.071,0.069,0.068,0.068,0.070,0.074]) | cloth(cloth_c)
+cuff_ = both(tube([(0.500,-0.0065,1.140),(0.533,-0.0115,1.096)],[0.0770,0.0800],segs=few(16,8))) | bind(p, ["forearm_l","forearm_r"]) | wool("#f6c4b4")
+cuff_b = few(both(tube([(0.488,-0.004,1.156),(0.498,-0.006,1.143)],[0.0755,0.0770],segs=16)), nil()) | bind(p, ["forearm_l","forearm_r"]) | wool("#f0a030")
+yoke_ = usekh(0.10,1.55,0.014) | wool("#f6c4b4")
+yoke_b = few(tube([_cp(1.55,2*pi*i/36) for i in range(38)],0.0060,segs=6), nil()) | bind(p, "chest") | wool("#f0a030")
+beads = few(join([sphere(0.0095,segs=10,rings=8,at=(0.104*sin(radians(a)),-0.044-0.103*cos(radians(a)),1.488-0.065*max(0,cos(radians(a))))) for a in range(-72,73,12)]), nil()) | bind(p, "chest") | mat("coral", color="#3f9a94", roughness=0.4)
+_R = [(0.36,0.270,0.222,0.004),(0.56,0.256,0.204,0.002),(0.80,0.240,0.186,0),(0.93,0.206,0.150,0),(1.04,0.166,0.127,0),(1.12,0.164,0.126,0)]
+ribs_a = ribs(_R,few(10,6),1.02,0.46,0.00,few(0.110,0.17),0.012) | bind(p, _low) | wool("#e8747c")
+ribs_b = ribs(_R,few(10,6),1.02,0.54,0.21,few(0.110,0.17),0.017) | bind(p, _low) | wool("#f0a030")
+ribs_c = few(ribs(_R,10,1.02,0.62,0.42,0.095,0.022), ribs(_R,3,1.02,0.62,0.50,0.14,0.022)) | bind(p, _low) | wool("#58a8c8")
+ribs_d = few(ribs(_R,5,1.02,0.42,0.10,0.055,0.026,0.08), nil()) | bind(p, _low) | wool("#f6ecdc")
+girdle = band([(0.96,0.200,0.146,0),(1.04,0.168,0.130,0),(1.11,0.163,0.126,0)],0.990,1.075,0.022) | bind(p, ["hips","spine"]) | cloth(sash_c)
+bow = few(join([sphere(0.024,segs=12,rings=9) | scale(1,0.7,1) | move(on(_G,1.032,0.62,0.052))]+[sheet(rows=[[(on(_G,1.032,0.62,0.052)[0]+s*0.075*v+0.0*x,on(_G,1.032,0.62,0.052)[1]+0.012*v+0.010*x*x,1.032+0.022*v+x*0.030*sin(pi*(0.12+0.78*v))) for x in (-1,-0.5,0,0.5,1)] for v in (0,0.25,0.5,0.75,1)],t=0.009) for s in (-1,1)]), nil()) | bind(p, "hips") | cloth(sash_c)
+garment = wide_trews(1.02) | wool("#f6ecdc")
+ties = ankle_tie() | wool("#e8747c")
+skin_feet = low_shoes("#5a3a4a",0.17)
+_sc = (0,0.250,1.280)
+straps = both(sheet(rows=[[(q[0]+0.015*u,q[1],q[2]) for u in (-1,1)] for q in [out(_G,q,0.022) for q in _curve([(0.104,0.220,1.445),(0.106,0.130,1.505),(0.108,0.010,1.545),(0.110,-0.080,1.495),(0.112,-0.110,1.380),(0.122,-0.090,1.220),(0.146,0.020,1.120),(0.116,0.190,1.100)],3)]], t=0.009)) | bind(p, "chest") | leather("#8a5a3a")
+spool_e = spool_ends(_sc,0.104,0.18) | bind(p, "chest") | wool("#e8747c")
+spool_l = spool_line(_sc,0.076,0.18) | bind(p, "chest") | wool("#cfe6ee")
+spool_f = spool_frame(_sc,0.18) | bind(p, "chest") | timber("#a87442")
+spool_r = few(both(join([torus(0.104,0.0065,segs=30,rings=6), torus(0.055,0.0050,segs=22,rings=6) | move(0,0,0.009)]) | rot(0,90,0) | move(0.090,_sc[1],_sc[2])), nil()) | bind(p, "chest") | wool("#f0a030")
+# hair wound high, ribbons through it
+hair = join(cap(0.112), few(_cb0(4), nil()), few(join([torus(0.040-0.007*k,0.022-0.002*k,segs=20,rings=9) | rot(6*(1-2*(k%2)),0,0) | move(0,0.040,1.858+0.027*k) for k in (0,1,2)]+[sphere(0.022,segs=10,rings=8,at=(0,0.040,1.922))]), sphere(0.056,segs=9,rings=6) | scale(1,1,0.95) | move(0,0.040,1.885)), both(tube(_curve([(0.074,-0.068,1.800),(0.097,-0.040,1.745),(0.100,-0.026,1.680),(0.090,-0.044,1.620)],3),shape([0.007,0.0095,0.0095,0.009,0.0085,0.008,0.007,0.0055,0.0035,0.0015],3),segs=few(7,3)))) | hairy()
+hair_r = join(torus(0.050,0.0095,segs=few(24,10),rings=few(7,3)) | move(0,0.040,1.846), few(torus(0.036,0.0070,segs=20,rings=6) | rot(8,0,0) | move(0,0.040,1.899), nil())) | hd() | wool("#e8747c")
+hair_s = join([fly([(0.014*s,0.088,1.846),(0.045*s,0.145,1.835),(0.066*s,0.190,1.760),(0.060*s,0.215,1.670-0.02*s),(0.085*s,0.260,1.590-0.03*s)],0.011,0.020,(0.9,0,0.35*s)) for s in (-1,1)]) | hd() | wool("#f0a030")
+hair_t = few(fly([(0,0.088,1.846),(0.010,0.160,1.830),(-0.006,0.220,1.740),(0.012,0.250,1.640)],0.017,0.017), nil()) | hd() | wool("#58a8c8")
+brows = hairy(_brw(0.0050,0.9,0.001))
+jewels = few(both(join(torus(0.0145,0.0032,segs=20,rings=7) | rot(90,0,70) | move(0.0965,-0.010,1.671), sphere(0.0055,segs=9,rings=7,at=(0.098,-0.011,1.654)))), nil()) | hd() | brass()

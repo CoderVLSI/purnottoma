@@ -1,0 +1,50 @@
+# A woman of the masons of cloud: a rose tunic to the knee, a sea-green apron with a roll of tools, a wound head scarf with its knot above the brow, a coil of rope.
+skin_c = "#c48c64"
+blush_c = "#c4845f"
+cloth_c = "#b9605f"
+sash_c = "#3f9a94"
+hair_c = "#4a2c1c"
+lip_c = "#b0574a"
+eye_c = "#4d6b4a"
+crown_n = 0
+hair_len = 0
+_w = 2
+_fem = 1
+_eye = 1.02
+_round = 1.06
+_jaw = 1.06
+_nw = 1.02
+bulk = 0.98
+#--- parts
+#include se
+skin_body = body_()
+_G = [(0.480,0.244,0.196,0.004),(0.60,0.234,0.182,0.002),(0.80,0.216,0.156,0),(0.93,0.200,0.140,0),(1.05,0.160,0.120,0),(1.16,0.156,0.119,-0.002),(1.30,0.182,0.138,-0.010),(1.40,0.184,0.131,-0.002),(1.470,0.131,0.100,0.006),(1.515,0.082,0.075,0.010)]
+tunic = pleated(_G,0.0055,12,48,2.4) | bind(p, _all) | cloth(cloth_c)
+sleeve = sleeve_([0.028,0.064,0.075,0.077,0.075,0.073,0.072]) | bind(p, ["chest","arm_l","arm_r"]) | wool("#f0e4d4")
+sleeve_b = both(tube([(0.318,0.0035,1.350),(0.350,0.0045,1.321),(0.374,0.0055,1.299)],[0.077,0.082,0.077],segs=few(16,9))) | bind(p, ["arm_l","arm_r"]) | wool("#f0e4d4")
+hem = band(_G,0.480,0.520,0.010) | bind(p, _low) | wool("#f0c078")
+garment = trews(1.0) | wool("#5b6d80")
+skin_feet = boots("#7d5a42",0.28)
+sole = soles()
+boot_r = boot_rim(0.280,0.063) | wool("#f0c078")
+_Z = few([1.330,1.26,1.20,1.16,1.10,1.05,0.93,0.80,0.68,0.56],[1.330,1.16,1.05,0.80,0.56])
+apron = apron_(_G,_Z,0.50,1.00) | bind(p, _all) | cloth(sash_c)
+apron_e = few(join([tube([on(_G,z,s*lerp(0.50,1.00,(1.330-z)/0.77),0.021) for z in _Z],0.0070,segs=6) for s in (-1,1)]+[tube([on(_G,z,w*x/4,0.021) for x in range(-4,5)],0.0070,segs=6) for z,w in ((1.330,0.50),(0.56,1.00))]), nil()) | bind(p, _all) | wool("#f0e4d4")
+apron_s = both(tube([on(_G,1.330,0.46,0.018),(0.100,-0.128,1.420),(0.098,-0.030,1.532),(0.050,0.076,1.540)],0.0095,segs=few(7,3))) | bind(p, "chest") | wool("#f0e4d4")
+# the roll of tools: a flap of leather over the hip, irons of every length in it
+roll = pocket_(_G,0.830,0.50,0.42,0.075) | bind(p, _low) | leather("#9a663c")
+roll_b = few(join([tube([on(_G,z,a,0.036) for z in (0.758,0.83,0.903)],0.0028,segs=5) for a in (0.22,0.38,0.54,0.70)]+[tube([on(_G,0.905,0.50+0.42*u/3,0.034) for u in range(-3,4)],0.0055,segs=6)]), nil()) | bind(p, _low) | leather("#6a4226")
+_ch = [(0.15,0.090,-3),(0.30,0.110,3),(0.46,0.075,0),(0.62,0.100,6),(0.78,0.070,8)]
+irons = join([chisel(on(_G,0.885,a,0.028),l,r) for a,l,r in few(_ch,[_ch[0],_ch[2],_ch[4]])]) | bind(p, _low) | timber("#b98a52")
+irons_b = few(join([ferrule(on(_G,0.897,a,0.028),l,r) for a,l,r in _ch]), nil()) | bind(p, _low) | steel()
+girdle = band([(0.96,0.208,0.150,0),(1.04,0.178,0.140,0),(1.11,0.172,0.135,0)],1.004,1.066,0.014) | bind(p, ["hips","spine"]) | wool("#f0c078")
+# rope over the shoulder
+rope = few(join([sheet(rows=[[(q[0]+v*0.006,q[1],q[2]+v*0.006) for v in (-1,1)] for q in [out(_G,(q[0]*-1+0.013*k,q[1],q[2]-0.013*k),0.024+0.004*(k%2)) for q in spline(_sp,3)]],t=0.012) for k in (-1,0,1)]), strap_(_G,0.024,0.022,-1,0.018)) | bind(p, _top) | rope_()
+dust_ = dust(_G,26,0.60,1.27,-0.52,0.52,0.026,7) | bind(p, _all) | lit()
+hair = join(cap(0.112), few(_cb0(3), nil()), both(tube(_curve([(0.070,-0.072,1.800),(0.094,-0.040,1.745),(0.099,-0.026,1.690),(0.092,-0.040,1.645)],3),shape([0.008,0.010,0.010,0.009,0.0085,0.008,0.007,0.005,0.0035,0.0015],3),segs=few(7,3)))) | hairy()
+brows = hairy(_brw(0.0030,1.0,0.001))
+# the scarf, wound twice, its knot like two leaves above the brow
+scarf_ = scarf_cap() | hd() | wool("#f2c37a")
+scarf_b = few(join([torus(0.106,0.0145,segs=34,rings=8) | scale(0.93,1.03,0.75) | rot(-15+9*k,0,3*k) | move(0,0.014,1.822+0.013*k) for k in (0,1)]), nil()) | hd() | wool(_dawn)
+scarf_c = join(sphere(0.024,segs=few(12,6),rings=few(9,4)) | scale(1.05,0.8,0.9) | move(0.012,-0.104,1.858), both(sheet(rows=[[(0.012+0.070*v,-0.106+0.020*v+0.010*x*x,1.858+0.040*v+x*0.026*_tip(v)) for x in few((-1,-0.5,0,0.5,1),(-1,1))] for v in few((0.04,0.3,0.6,0.85,1),(0.05,0.6,1))],t=0.009)) | move(0,0,0)) | hd() | wool("#f2c37a")
+jewels = few(both(join(torus(0.0125,0.0032,segs=18,rings=7) | rot(90,0,70) | move(0.0965,-0.010,1.673))), nil()) | hd() | brass()

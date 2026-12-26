@@ -1,0 +1,1609 @@
+{
+ "ages": [
+  {
+   "n": 1,
+   "id": "nishapaksha",
+   "name": "Nishapaksha",
+   "meaning": "Wings of the Night",
+   "animal": "the owl",
+   "title": "The Lamp That Held Its Breath",
+   "realm": "earth",
+   "stage": 0,
+   "index": 101,
+   "skin": "#4a4fa3",
+   "cloth": "#f4ead2",
+   "sash": "#8f86c8",
+   "line": "Then I will come the way snow falls.",
+   "power": "The Stoop",
+   "kind": "dive",
+   "power_every": 9,
+   "beast": {
+    "speed": 8.2,
+    "turn": 7,
+    "grip": 5,
+    "eye": 2.0,
+    "back": 6.4,
+    "jump": 7,
+    "fall": 0.3,
+    "bank": 0.5
+   },
+   "blow": {
+    "name": "Talons",
+    "meaning": "the blow out of silence",
+    "text": "Only what he does not hear can touch him.",
+    "act": "cut",
+    "color": "#cfc6ff",
+    "hit": 22,
+    "reach": 3.0,
+    "wide": 2.0,
+    "every": 0.6,
+    "push": 3.0
+   },
+   "foe": {
+    "kind": "ag_shade",
+    "name": "Shabdabhuk, Who Eats Every Sound",
+    "tint": "#6a6fd0",
+    "size": 1.0
+   },
+   "boon": "Nothing that can be heard can touch him",
+   "heart": {
+    "name": "The watchman's girl",
+    "models": [
+     [
+      "mini",
+      0,
+      0,
+      0,
+      0.9
+     ]
+    ],
+    "she": "she"
+   },
+   "theme": {
+    "top": "#060a22",
+    "mid": "#1b2550",
+    "low": "#46507e",
+    "sun": "#9fb2ff",
+    "a": "#26382e",
+    "b": "#332f38",
+    "fog": "#26305a",
+    "far": [
+     [
+      "ea_tree",
+      40
+     ],
+     [
+      "ea_cliff",
+      7
+     ]
+    ],
+    "near": [
+     [
+      "ea_grass",
+      120
+     ],
+     [
+      "ea_flower",
+      20
+     ],
+     [
+      "ea_tree2",
+      6
+     ],
+     [
+      "ea_rock",
+      4
+     ]
+    ],
+    "amb": "amb_forest",
+    "stars": 1,
+    "pitch": -34
+   },
+   "telling": [
+    "In that age one came who had asked for a strange gift: nothing that can be heard shall ever harm me.",
+    "Every sword sings a little, and every arrow hums. He heard them all, and smiled, and the forest fell silent behind him.",
+    "Only the watchman's girl was still awake. She kept the last lamp, and hardly dared to breathe."
+   ],
+   "need": "“I must not cry,” she thought. “He would hear it. Can no one come without a sound?”",
+   "avesha": "The lamp rose in her hand, and the night stepped back.",
+   "how": [
+    "Glide, and do not strike: silence gathers round you. One blow out of silence reaches him.",
+    "Then he listens for you. Go away from him, and be quiet again."
+   ],
+   "hint": "Do not attack, dodge or jump for a moment. When the silence is full, strike once.",
+   "after": "Since that night no one hears an owl fly. Children who lie awake know: something kind is awake as well.",
+   "stays": "The girl grew old, and never told anyone what she had seen. She only left the window open.",
+   "teaching": "The ear does not hear it. It is that by which the ear hears.",
+   "source": "after the Kena Upanishad, first part",
+   "seen": [
+    "An owl, and by day! Shh. Let it think that we think it is asleep.",
+    "It looked at me as if it knew what I was going to say. So I did not say it."
+   ]
+  },
+  {
+   "n": 2,
+   "id": "meghadanta",
+   "name": "Meghadanta",
+   "meaning": "the Cloud-Tusked",
+   "animal": "the elephant",
+   "title": "The Man Who Was in the Way",
+   "realm": "earth",
+   "stage": 0,
+   "index": 102,
+   "skin": "#4a4fa3",
+   "cloth": "#f4ead2",
+   "sash": "#9aa8c8",
+   "line": "Then let there be no weapon, and no hand.",
+   "power": "The Great Charge",
+   "kind": "charge",
+   "power_every": 7,
+   "beast": {
+    "speed": 6.0,
+    "turn": 3.2,
+    "grip": 3.2,
+    "eye": 2.9,
+    "back": 8.6,
+    "jump": 6,
+    "fall": 1.0,
+    "bank": 0.0
+   },
+   "blow": {
+    "name": "Tusks",
+    "meaning": "the weight of a cloud",
+    "text": "Near a boulder or a dead tree: take it up, then throw it.",
+    "act": "cut",
+    "color": "#dfe8ff",
+    "hit": 26,
+    "reach": 4.4,
+    "wide": 2.2,
+    "every": 0.9,
+    "push": 7
+   },
+   "foe": {
+    "kind": "ag_titan",
+    "name": "Astrajit, Who Has Conquered Every Weapon",
+    "tint": "#c06a3a",
+    "size": 1.1
+   },
+   "boon": "No hand that holds a weapon can harm him",
+   "heart": {
+    "name": "The old farmer",
+    "models": [
+     [
+      "hariya",
+      0,
+      0,
+      0,
+      1
+     ]
+    ],
+    "she": "he"
+   },
+   "theme": {
+    "top": "#4d5c92",
+    "mid": "#c79a78",
+    "low": "#ffd08a",
+    "sun": "#ffc98a",
+    "a": "#7d7436",
+    "b": "#9a8240",
+    "fog": "#d8b488",
+    "far": [
+     [
+      "ea_hut",
+      5
+     ],
+     [
+      "ea_tree",
+      14
+     ]
+    ],
+    "near": [
+     [
+      "ea_crop",
+      90
+     ],
+     [
+      "ea_grass",
+      40
+     ]
+    ],
+    "amb": "amb_fields",
+    "pitch": -28
+   },
+   "telling": [
+    "He had looked long at everything that can wound. Then he asked: no hand that holds a weapon shall ever kill me.",
+    "The bravest went out with their spears, and came home without them. After that nobody went out at all.",
+    "He came to tread down the young rice. An old farmer stood in front of it. He had never owned anything but a hoe, and he had lent it to someone."
+   ],
+   "need": "“I have no weapon,” the old man said. “I am only in the way. I shall go on being in the way.”",
+   "avesha": "The old man lifted his empty hand, and it was enough.",
+   "how": [
+    "Go to a boulder and strike: the trunk takes it up. Strike again and it flies.",
+    "When he reels, charge."
+   ],
+   "hint": "Boulders and dead trees lie about. Take one up with a blow, and throw it at him.",
+   "after": "An elephant still tries the ground before each step. Whoever is so strong must know what is under his foot.",
+   "stays": "In that country they leave the last row of the rice standing. It is for the one who was in the way.",
+   "teaching": "This self in my heart is smaller than a grain of rice, and greater than the earth, and greater than the sky.",
+   "source": "after the Chandogya Upanishad 3.14.3",
+   "seen": [
+    "Make room, make room! No, he is making room for us.",
+    "My grandmother says that rain follows him. Bring in the washing. No, leave it."
+   ]
+  },
+  {
+   "n": 3,
+   "id": "sagarapaksha",
+   "name": "Sagarapaksha",
+   "meaning": "the Sea's Wing",
+   "animal": "the great ray",
+   "title": "The Fire on the Beach",
+   "realm": "earth",
+   "stage": 0,
+   "index": 103,
+   "skin": "#4a4fa3",
+   "cloth": "#f4ead2",
+   "sash": "#3f9fc0",
+   "line": "There is a little room between the two. I have always liked it there.",
+   "power": "The Lift",
+   "kind": "wave",
+   "power_every": 5,
+   "beast": {
+    "speed": 8.8,
+    "turn": 5,
+    "grip": 4,
+    "eye": 1.9,
+    "back": 7.2,
+    "jump": 8,
+    "fall": 0.35,
+    "bank": 0.6
+   },
+   "blow": {
+    "name": "Wings",
+    "meaning": "the edge of the wave",
+    "text": "While he hangs in the air, strike.",
+    "act": "cut",
+    "color": "#9fe8ff",
+    "hit": 20,
+    "reach": 3.6,
+    "wide": 2.8,
+    "every": 0.5,
+    "push": 3.0
+   },
+   "foe": {
+    "kind": "ag_digger",
+    "name": "Tatachara, Who Walks the Edge",
+    "tint": "#3a9a8a",
+    "size": 1.0
+   },
+   "boon": "Neither on the earth nor in the water can he be killed",
+   "heart": {
+    "name": "The fisherman",
+    "models": [
+     [
+      "dara",
+      0,
+      0,
+      0,
+      1
+     ]
+    ],
+    "she": "he"
+   },
+   "theme": {
+    "top": "#2a3f7c",
+    "mid": "#c78f8f",
+    "low": "#ffcf98",
+    "sun": "#ffd9a8",
+    "a": "#b89a66",
+    "b": "#8f7650",
+    "fog": "#c8b0a8",
+    "far": [
+     [
+      "ea_tree2",
+      14
+     ],
+     [
+      "ea_rock",
+      10
+     ]
+    ],
+    "near": [
+     [
+      "ea_grass",
+      24
+     ],
+     [
+      "ea_rock",
+      5
+     ]
+    ],
+    "amb": "amb_shore",
+    "sea": true,
+    "pitch": -22
+   },
+   "telling": [
+    "“Not on the earth,” he had asked, “and not in the water.” He thought that this was everything there is.",
+    "He lived on the strip where the wave runs out, and broke the boats when they came home.",
+    "A fisherman had kept a fire on the beach for three nights. His brothers were still out there. The driftwood was gone."
+   ],
+   "need": "“If it goes out, they have no shore,” he said, and he put his own oar into the flames.",
+   "avesha": "The fire stood up as high as a mast, and the oar did not burn.",
+   "how": [
+    "Sweep under him with your power, and he is lifted: neither earth nor water.",
+    "Strike while he hangs."
+   ],
+   "hint": "Use your power when he is in front of you. It carries you under him.",
+   "after": "Rays still leap out of the sea, and no one knows why. The fishermen say: he looks if someone is in between.",
+   "stays": "All the brothers came home. They made him a new oar, and each of them carved a wave on it.",
+   "teaching": "As a great fish goes along both banks of a river, the near and the far, so the one within goes between waking and dream.",
+   "source": "after the Brihadaranyaka Upanishad 4.3.18",
+   "seen": [
+    "It flies! Over the road! With no water at all!",
+    "Look at its shadow. It is like having a very polite cloud."
+   ]
+  },
+  {
+   "n": 4,
+   "id": "ghatapala",
+   "name": "Ghatapala",
+   "meaning": "Keeper of the Ford",
+   "animal": "the gharial",
+   "title": "The Log by the River",
+   "realm": "earth",
+   "stage": 0,
+   "index": 104,
+   "skin": "#4a4fa3",
+   "cloth": "#f4ead2",
+   "sash": "#7fa05a",
+   "line": "I shall lie here for a while. He looks tired. He will want to sit down.",
+   "power": "The Tail",
+   "kind": "slam",
+   "power_every": 8,
+   "beast": {
+    "speed": 5.6,
+    "turn": 3.4,
+    "grip": 4,
+    "eye": 1.5,
+    "back": 7.4,
+    "jump": 5,
+    "fall": 1.0,
+    "bank": 0.0
+   },
+   "blow": {
+    "name": "Jaws",
+    "meaning": "a very long patience",
+    "text": "Lie still at the edge of the water. When he comes, bite, and drag him in.",
+    "act": "cut",
+    "color": "#d8f0a0",
+    "hit": 20,
+    "reach": 4.2,
+    "wide": 1.6,
+    "every": 0.8,
+    "push": 2
+   },
+   "foe": {
+    "kind": "ag_digger",
+    "name": "Trishnaka, the Thirst at the Ford",
+    "tint": "#c08a2a",
+    "size": 1.0
+   },
+   "boon": "Only deep water can end him, and he will not go near it",
+   "heart": {
+    "name": "The old cow",
+    "models": [
+     [
+      "vn_cow",
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      "vn_cow",
+      1.5,
+      0,
+      0.9,
+      0.5
+     ]
+    ],
+    "she": "she"
+   },
+   "theme": {
+    "top": "#3f6a86",
+    "mid": "#a8b890",
+    "low": "#f0d8a0",
+    "sun": "#ffe8b8",
+    "a": "#6e6a3c",
+    "b": "#8a7648",
+    "fog": "#b8bc98",
+    "far": [
+     [
+      "ea_tree",
+      26
+     ],
+     [
+      "ea_tree2",
+      12
+     ]
+    ],
+    "near": [
+     [
+      "ea_grass",
+      130
+     ],
+     [
+      "nd_reed",
+      14
+     ],
+     [
+      "ea_rock",
+      3
+     ]
+    ],
+    "amb": "amb_forest",
+    "pitch": -40
+   },
+   "telling": [
+    "He knew the one thing that could end him: deep water. So he never went near it, and let nobody else go near it either.",
+    "The herds stood on the bank and thirsted, with the river in front of them.",
+    "One old cow walked on. She was too old to be afraid, and there was a calf behind her."
+   ],
+   "need": "She went one step, and rested, and went one step. The calf put its feet where hers had been.",
+   "avesha": "She lowered her head, and the ground shook under it as if a mountain had bowed.",
+   "how": [
+    "Lie still at the edge of the pool. He takes you for a log, and comes.",
+    "Then bite, and pull him into the deep."
+   ],
+   "hint": "Go to the pool and do not move. Wait until he stands beside you.",
+   "after": "The gharial still lies at the ford with his long mouth open, as if he smiled. The cows drink beside him.",
+   "stays": "The calf has had calves. All of them go to the water without looking round.",
+   "teaching": "Sitting still, he goes far. Lying down, he goes everywhere.",
+   "source": "after the Katha Upanishad 1.2.21",
+   "seen": [
+    "Don't be afraid of him. He is smiling. I think that he is smiling.",
+    "He waited for the ducks to cross. I saw it."
+   ]
+  },
+  {
+   "n": 5,
+   "id": "himahamsa",
+   "name": "Himahamsa",
+   "meaning": "Who Crosses the Summits",
+   "animal": "the bar-headed goose",
+   "title": "The Blanket",
+   "realm": "earth",
+   "stage": 0,
+   "index": 105,
+   "skin": "#4a4fa3",
+   "cloth": "#f4ead2",
+   "sash": "#a8c8e8",
+   "line": "Above the sky? I was going there anyway. Come.",
+   "power": "Wing Gale",
+   "kind": "tornado",
+   "power_every": 8,
+   "beast": {
+    "speed": 8.6,
+    "turn": 7,
+    "grip": 5,
+    "eye": 2.2,
+    "back": 7.0,
+    "jump": 7,
+    "fall": 0.3,
+    "bank": 0.5
+   },
+   "blow": {
+    "name": "Wings",
+    "meaning": "the beat that does not tire",
+    "text": "Beat him until he reels, then take hold of him.",
+    "act": "cut",
+    "color": "#e8f6ff",
+    "hit": 18,
+    "reach": 3.6,
+    "wide": 2.4,
+    "every": 0.5,
+    "push": 5
+   },
+   "foe": {
+    "kind": "ag_shade",
+    "name": "Taladhipa, Lord of Everything Below",
+    "tint": "#5a7ac0",
+    "size": 0.95
+   },
+   "boon": "He can die only above the sky",
+   "heart": {
+    "name": "The girl with the blanket",
+    "models": [
+     [
+      "chhoti",
+      0,
+      0,
+      0,
+      0.75
+     ]
+    ],
+    "she": "she"
+   },
+   "theme": {
+    "top": "#0b1238",
+    "mid": "#3a4a86",
+    "low": "#a07a9a",
+    "sun": "#c0ccff",
+    "a": "#b4bcd2",
+    "b": "#868ea8",
+    "fog": "#5a689a",
+    "far": [
+     [
+      "ea_cliff",
+      18
+     ]
+    ],
+    "near": [
+     [
+      "ea_rock",
+      6
+     ]
+    ],
+    "amb": "amb_wind",
+    "stars": 0.7,
+    "pitch": -26
+   },
+   "telling": [
+    "“Above the sky or nowhere,” he had answered, when he was asked where he would like to die. He knew that no one can go there.",
+    "He laid his shadow on the high passes. Whoever was on the way stayed on the way.",
+    "A small girl was carrying a blanket over the mountain to her grandmother. The snow was up to her knees."
+   ],
+   "need": "“It is not far,” she told the blanket. She had been telling it that since yesterday.",
+   "avesha": "The snow stood still in the air around her, every flake of it.",
+   "how": [
+    "Beat him with your wings until he reels, then strike once more to take hold of him.",
+    "Fly through the rings of light. They lead up, round and round, above the sky."
+   ],
+   "hint": "When he reels, go close and strike: you take hold of him. Then follow the rings.",
+   "after": "Each autumn the geese cross the highest mountains by night, and call, so that no one is left behind.",
+   "stays": "The blanket arrived. It was cold on one side, and on the other there was a feather.",
+   "teaching": "There is one swan in the middle of this world. He is the fire that has gone into the water. Who knows him goes beyond death.",
+   "source": "after the Shvetashvatara Upanishad 6.15",
+   "seen": [
+    "A goose from over the mountains! Ask her if it is cold up there.",
+    "She walked with me as far as the corner. I feel taller."
+   ]
+  },
+  {
+   "n": 6,
+   "id": "shashikesara",
+   "name": "Shashikesara",
+   "meaning": "the Moon-Maned",
+   "animal": "the white horse",
+   "title": "From Door to Door",
+   "realm": "svarga",
+   "stage": 0,
+   "index": 106,
+   "skin": "#4a4fa3",
+   "cloth": "#f4ead2",
+   "sash": "#e8e0ff",
+   "line": "He need not die. He only need not arrive.",
+   "power": "The Long Leap",
+   "kind": "dash",
+   "power_every": 6,
+   "beast": {
+    "speed": 9.5,
+    "turn": 4.2,
+    "grip": 4,
+    "eye": 2.5,
+    "back": 7.6,
+    "jump": 10,
+    "fall": 1.0,
+    "bank": 0.0
+   },
+   "blow": {
+    "name": "Hooves",
+    "meaning": "the wind has feet",
+    "text": "Run round and round, past the lamps, faster and faster.",
+    "act": "cut",
+    "color": "#f4f0ff",
+    "hit": 24,
+    "reach": 3.4,
+    "wide": 2.4,
+    "every": 0.6,
+    "push": 9
+   },
+   "foe": {
+    "kind": "ag_titan",
+    "name": "Nityajiva, Who Cannot End",
+    "tint": "#8a5ac0",
+    "size": 0.9
+   },
+   "boon": "He cannot die",
+   "heart": {
+    "name": "The child of the devas",
+    "models": [
+     [
+      "kshana",
+      0,
+      0,
+      0,
+      0.8
+     ]
+    ],
+    "she": "the child"
+   },
+   "theme": {
+    "top": "#1a2264",
+    "mid": "#6a74c8",
+    "low": "#e8b8e0",
+    "sun": "#ffe4f0",
+    "a": "#9aa3c4",
+    "b": "#8a7fc0",
+    "fog": "#a8a8dc",
+    "far": [
+     [
+      "sv_cloud",
+      26
+     ],
+     [
+      "sv_tower",
+      5
+     ]
+    ],
+    "near": [
+     [
+      "sv_cloud",
+      5
+     ]
+    ],
+    "amb": "amb_wind",
+    "stars": 0.6,
+    "pitch": -36
+   },
+   "telling": [
+    "He could not die. It had been given to him, and he had never asked what it was for.",
+    "He was on his way to the last bright city of the devas. He had time. He had nothing else.",
+    "A child ran ahead of him from door to door and knocked, until there was no breath left."
+   ],
+   "need": "“He is coming,” the child said at the last door. “I don't know what to do. I only know how to run.”",
+   "avesha": "The child stood up, and for a moment the wind waited to be told where to go.",
+   "how": [
+    "Let him climb upon you, and run: from lamp to lamp, round and round, faster and faster.",
+    "When the wind sings, throw him off."
+   ],
+   "hint": "Run in a great circle, past one lamp after the other. Do not stop between them.",
+   "after": "Sometimes a horse lifts its head at nothing. It hears him pass in the wind, still going round the world.",
+   "stays": "The child is grown now, and a messenger. Nobody has ever arrived so quickly with good news.",
+   "teaching": "The dawn is the head of the horse, the sun is its eye, the wind is its breath.",
+   "source": "after the Brihadaranyaka Upanishad 1.1.1",
+   "seen": [
+    "Did you hear hooves? I heard bells.",
+    "He put his nose in my hand, and there was nothing in it, and he did not mind."
+   ]
+  },
+  {
+   "n": 7,
+   "id": "vajrashalka",
+   "name": "Vajrashalka",
+   "meaning": "the Diamond-Scaled",
+   "animal": "the pangolin",
+   "title": "Seven Grains",
+   "realm": "earth",
+   "stage": 0,
+   "index": 107,
+   "skin": "#4a4fa3",
+   "cloth": "#f4ead2",
+   "sash": "#c89a5a",
+   "line": "Good. I have always wanted to see what is under things.",
+   "power": "The Ball",
+   "kind": "charge",
+   "power_every": 6,
+   "beast": {
+    "speed": 6.6,
+    "turn": 7,
+    "grip": 7,
+    "eye": 1.6,
+    "back": 6.2,
+    "jump": 7,
+    "fall": 1.0,
+    "bank": 0.0
+   },
+   "blow": {
+    "name": "Claws",
+    "meaning": "they open what is closed",
+    "text": "Dig where the ground moves.",
+    "act": "cut",
+    "color": "#ffdc9a",
+    "hit": 18,
+    "reach": 2.8,
+    "wide": 1.8,
+    "every": 0.5,
+    "push": 3.0
+   },
+   "foe": {
+    "kind": "ag_digger",
+    "name": "Bijachora, the Thief of Seed",
+    "tint": "#8a7a3a",
+    "size": 0.95
+   },
+   "boon": "Nothing that walks on the earth can touch him",
+   "heart": {
+    "name": "The old woman with the seed",
+    "models": [
+     [
+      "amma",
+      0,
+      0,
+      0,
+      1
+     ]
+    ],
+    "she": "she"
+   },
+   "theme": {
+    "top": "#56608c",
+    "mid": "#b89a80",
+    "low": "#e8c090",
+    "sun": "#ffdcae",
+    "a": "#8a6844",
+    "b": "#6e5236",
+    "fog": "#c0a488",
+    "far": [
+     [
+      "ea_hut",
+      6
+     ],
+     [
+      "ea_deadtree",
+      16
+     ]
+    ],
+    "near": [
+     [
+      "ea_deadtree",
+      3
+     ],
+     [
+      "ea_rock",
+      4
+     ],
+     [
+      "ea_grass",
+      16
+     ]
+    ],
+    "amb": "amb_wind",
+    "pitch": -44
+   },
+   "telling": [
+    "“Nothing that walks on the earth shall touch me,” he had asked, and then he went under it.",
+    "He took all the seed with him, every grain, and lay down upon it in the dark. That spring nothing came up.",
+    "An old woman had seven grains left, tied into the corner of her shawl. She was hungry, and did not eat them."
+   ],
+   "need": "“These are not mine,” she told her stomach. “These are the field. It is only asleep.”",
+   "avesha": "She set her foot on the ground, and far below somebody was afraid of it.",
+   "how": [
+    "Follow the moving ground. Dig there with a blow, or roll over it with your power.",
+    "When he is thrown out, strike, before he is under again."
+   ],
+   "hint": "The heap of earth that moves is he. Get close to it and strike.",
+   "after": "The pangolin digs by night, and rain finds the roots there. When it is afraid it rolls up, and is a seed.",
+   "stays": "She planted the seven grains. It was a small field, and everyone in the world has eaten from it since.",
+   "teaching": "“Break the seed. What do you see?” “Nothing at all.” “From that, which you do not see, this great tree stands.”",
+   "source": "after the Chandogya Upanishad 6.12",
+   "seen": [
+    "It has a coat like a pine cone. May I knock on it? I shall not knock on it.",
+    "It is so shy, and it came all the same."
+   ]
+  },
+  {
+   "n": 8,
+   "id": "himadvipin",
+   "name": "Himadvipin",
+   "meaning": "Ghost of the Snows",
+   "animal": "the snow leopard",
+   "title": "The Kid Inside the Coat",
+   "realm": "earth",
+   "stage": 0,
+   "index": 108,
+   "skin": "#4a4fa3",
+   "cloth": "#f4ead2",
+   "sash": "#c8d4e4",
+   "line": "There is always something higher. It is usually quiet.",
+   "power": "Ghost of the Snow",
+   "kind": "dive",
+   "power_every": 11,
+   "beast": {
+    "speed": 8.2,
+    "turn": 10,
+    "grip": 9,
+    "eye": 1.7,
+    "back": 6.6,
+    "jump": 11.5,
+    "fall": 1.0,
+    "bank": 0.0
+   },
+   "blow": {
+    "name": "The Leap",
+    "meaning": "out of the sky",
+    "text": "From a high rock, leap upon him.",
+    "act": "cut",
+    "color": "#eef6ff",
+    "hit": 20,
+    "reach": 3.0,
+    "wide": 2.0,
+    "every": 0.5,
+    "push": 3,
+    "claws": 1
+   },
+   "foe": {
+    "kind": "ag_digger",
+    "name": "Shikharin, Who Sits on the Summit",
+    "tint": "#7a8ab0",
+    "size": 1.0
+   },
+   "boon": "No one who comes from below can overcome him",
+   "heart": {
+    "name": "The goat boy",
+    "models": [
+     [
+      "bir",
+      0,
+      0,
+      0,
+      0.85
+     ]
+    ],
+    "she": "he"
+   },
+   "theme": {
+    "top": "#30406e",
+    "mid": "#8f9cc0",
+    "low": "#f0d0c0",
+    "sun": "#ffe8dc",
+    "a": "#c4cad8",
+    "b": "#98a0b4",
+    "fog": "#a8b2cc",
+    "far": [
+     [
+      "ea_cliff",
+      16
+     ],
+     [
+      "pk_pine",
+      14
+     ]
+    ],
+    "near": [
+     [
+      "ea_rock",
+      6
+     ]
+    ],
+    "amb": "amb_wind",
+    "pitch": -30
+   },
+   "telling": [
+    "He had asked that no one who comes from below should ever overcome him. Then he climbed to the highest place there is, and sat down.",
+    "From there he rolled stones at everything that lived. The goats went, and the pines, and at last the bells.",
+    "A boy had one kid left, and carried it inside his coat. It was very heavy for such a small goat."
+   ],
+   "need": "“We go up,” he told it. “I know that he is there. But the grass is there too, and you are hungry.”",
+   "avesha": "The boy looked up, and he who sat above everyone looked, for one breath, up at him.",
+   "how": [
+    "Jump onto one of the high rocks. Wait until he comes near.",
+    "Then strike: you fall upon him out of the sky. From below nothing reaches him."
+   ],
+   "hint": "Go to a high rock and press jump. From the top, strike when he is close.",
+   "after": "Hardly anyone ever sees a snow leopard. Those who did speak of it softly, and only to one person.",
+   "stays": "The kid ate for three days. Then the bells came back, one after the other.",
+   "teaching": "He is hidden in all beings, and does not show himself. They see him whose sight has become fine and still.",
+   "source": "after the Katha Upanishad 1.3.12",
+   "seen": [
+    "Snow, with eyes in it.",
+    "He yawned. I have never been so honoured."
+   ]
+  },
+  {
+   "n": 9,
+   "id": "urnanabha",
+   "name": "Urnanabha",
+   "meaning": "Who Spins the World",
+   "animal": "the golden spider",
+   "title": "When Something Breaks",
+   "realm": "svarga",
+   "stage": 0,
+   "index": 109,
+   "skin": "#4a4fa3",
+   "cloth": "#f4ead2",
+   "sash": "#ffcf6a",
+   "line": "Then no blow at all. Hold still, this will not hurt.",
+   "power": "The World-Web",
+   "kind": "roots",
+   "power_every": 10,
+   "beast": {
+    "speed": 8.0,
+    "turn": 9,
+    "grip": 9,
+    "eye": 1.8,
+    "back": 6.8,
+    "jump": 9,
+    "fall": 1.0,
+    "bank": 0.0
+   },
+   "blow": {
+    "name": "Thread",
+    "meaning": "what holds everything",
+    "text": "Walk all the way round him. Then tie the thread to a pillar.",
+    "act": "cut",
+    "color": "#ffe49a",
+    "hit": 14,
+    "reach": 3.4,
+    "wide": 2.4,
+    "every": 0.5,
+    "push": 1,
+    "hold": 1.2
+   },
+   "foe": {
+    "kind": "ag_digger",
+    "name": "Bhedaka, Who Takes Everything Apart",
+    "tint": "#a04a6a",
+    "size": 1.0
+   },
+   "boon": "No blow can harm him",
+   "heart": {
+    "name": "The weaver",
+    "models": [
+     [
+      "lata",
+      0,
+      0,
+      0,
+      1
+     ]
+    ],
+    "she": "she"
+   },
+   "theme": {
+    "top": "#3a4a9a",
+    "mid": "#a088c8",
+    "low": "#f4ccb0",
+    "sun": "#fff0dc",
+    "a": "#a29a90",
+    "b": "#a5854a",
+    "fog": "#d8c8e4",
+    "far": [
+     [
+      "sv_cloud",
+      16
+     ],
+     [
+      "sv_tower",
+      5
+     ]
+    ],
+    "near": [
+     [
+      "sv_tree",
+      7
+     ],
+     [
+      "ea_flower",
+      40
+     ]
+    ],
+    "amb": "amb_wind",
+    "pitch": -38
+   },
+   "telling": [
+    "“No blow shall end me,” he had asked, and no blow did. They sank into him as into wool.",
+    "Whatever he touched came apart: the cloth, the nests, the bridges, and people who had been friends.",
+    "A weaver sat at her loom in the torn garden. The thread broke, and she tied it, and it broke, and she tied it."
+   ],
+   "need": "“I know only this one thing,” she said. “When something breaks, you tie it.”",
+   "avesha": "She drew one thread between her hands, and all of heaven hung from it.",
+   "how": [
+    "Walk all the way round him: each round is a thread.",
+    "Then go to a pillar and strike, to tie it. Four threads will hold him."
+   ],
+   "hint": "Keep near him and go round him once. Then strike beside a pillar.",
+   "after": "After a damp night the webs are full of light. The weavers bid them good morning before they begin.",
+   "stays": "They mended the garden with her cloth. In the evening one can still see the seams, and they are the best of it.",
+   "teaching": "As a spider sends out its thread and draws it in again, so everything here comes out of the Imperishable.",
+   "source": "after the Mundaka Upanishad 1.1.7",
+   "seen": [
+    "Do not sweep there today. She is passing.",
+    "I asked her how she does it. She showed me. I am going to need a longer lifetime."
+   ]
+  },
+  {
+   "n": 10,
+   "id": "chatushpada",
+   "name": "Chatushpada",
+   "meaning": "Who Stands on Four Feet",
+   "animal": "the white bull",
+   "title": "A Hundred Days at the Gate",
+   "realm": "svarga",
+   "stage": 0,
+   "index": 110,
+   "skin": "#4a4fa3",
+   "cloth": "#f4ead2",
+   "sash": "#f0e2c0",
+   "line": "Go on. I am listening. I have four feet, and I am standing on all of them.",
+   "power": "Four Feet",
+   "kind": "shield",
+   "power_every": 11,
+   "beast": {
+    "speed": 5.8,
+    "turn": 4,
+    "grip": 5,
+    "eye": 2.4,
+    "back": 7.8,
+    "jump": 5,
+    "fall": 1.0,
+    "bank": 0.0
+   },
+   "blow": {
+    "name": "Horns",
+    "meaning": "only for the small ones",
+    "text": "Do not strike him. Stand still, look at him, and bear it.",
+    "act": "cut",
+    "color": "#fff0c8",
+    "hit": 24,
+    "reach": 3.6,
+    "wide": 2.0,
+    "every": 0.8,
+    "push": 8
+   },
+   "foe": {
+    "kind": "ag_titan",
+    "name": "Krodhabhuk, Who Feeds on Anger",
+    "tint": "#d03a2a",
+    "size": 1.2
+   },
+   "boon": "No one who is angry can kill him",
+   "heart": {
+    "name": "The gatekeeper",
+    "models": [
+     [
+      "dvara",
+      0,
+      0,
+      0,
+      1
+     ]
+    ],
+    "she": "he"
+   },
+   "theme": {
+    "top": "#35469a",
+    "mid": "#c89aa0",
+    "low": "#ffc890",
+    "sun": "#ffe0b8",
+    "a": "#b0a8b0",
+    "b": "#a5854a",
+    "fog": "#dcc0c0",
+    "far": [
+     [
+      "sv_cloud",
+      16
+     ],
+     [
+      "sv_tower",
+      7
+     ]
+    ],
+    "near": [
+     [
+      "sv_arch",
+      4
+     ],
+     [
+      "sv_pillar",
+      6
+     ]
+    ],
+    "amb": "amb_wind",
+    "pitch": -26
+   },
+   "telling": [
+    "“No one who is angry shall kill me,” he had asked, and he knew how to make everybody angry.",
+    "They came against him shouting, and he grew. They hated him, and he grew. He stood as high as the gates.",
+    "The gatekeeper had been insulted for a hundred days. He went on holding the gate open, for that was what he was there for."
+   ],
+   "need": "“You may be right about me,” he said on the last evening. “But people are still on their way home.”",
+   "avesha": "The gatekeeper smiled at him. That was the first thing that ever hurt him.",
+   "how": [
+    "Do not strike him. Stand still when he strikes, and bear it: each blow you bear makes him smaller.",
+    "Your power plants all four feet: then nothing moves you."
+   ],
+   "hint": "Stand still and let him strike you. If you strike him, he grows.",
+   "after": "A bull stands in the middle of the road, and the world goes round him. He is not stubborn. He is practising.",
+   "stays": "The gate is still open. Nobody remembers any more that it could be closed.",
+   "teaching": "Whose heart is not shaken in sorrow, from whom longing, fear and anger have gone: he is called still.",
+   "source": "after the Bhagavad Gita 2.56",
+   "seen": [
+    "Touch his shoulder, quickly, it is lucky. Oh. He stopped for it.",
+    "The whole street is walking slower. It is rather nice."
+   ]
+  },
+  {
+   "n": 11,
+   "id": "chandrariksha",
+   "name": "Chandrariksha",
+   "meaning": "Moon on Her Breast",
+   "animal": "the she-bear",
+   "title": "The Two Who Did Not Look",
+   "realm": "earth",
+   "stage": 0,
+   "index": 111,
+   "skin": "#4a4fa3",
+   "cloth": "#f4ead2",
+   "sash": "#6a5a8c",
+   "line": "Has no one told him about mothers?",
+   "power": "The Mother's Roar",
+   "kind": "slam",
+   "power_every": 10,
+   "beast": {
+    "speed": 7.0,
+    "turn": 6,
+    "grip": 6,
+    "eye": 2.0,
+    "back": 7.0,
+    "jump": 7,
+    "fall": 1.0,
+    "bank": 0.0
+   },
+   "blow": {
+    "name": "Paws",
+    "meaning": "they can also be gentle",
+    "text": "When he lifts his arm against the children, answer him.",
+    "act": "cut",
+    "color": "#e8d8ff",
+    "hit": 24,
+    "reach": 3.6,
+    "wide": 2.4,
+    "every": 0.7,
+    "push": 7
+   },
+   "foe": {
+    "kind": "ag_digger",
+    "name": "Baladrohin, the Enemy of the Small",
+    "tint": "#9a3a4a",
+    "size": 1.05
+   },
+   "boon": "No god, no man and no beast that is male can kill him",
+   "heart": {
+    "name": "The two children",
+    "models": [
+     [
+      "kanu",
+      -0.4,
+      0,
+      0.1,
+      0.78
+     ],
+     [
+      "mini",
+      0.4,
+      0,
+      0,
+      0.6
+     ]
+    ],
+    "she": "he"
+   },
+   "theme": {
+    "top": "#1c2450",
+    "mid": "#5a5a90",
+    "low": "#d09aa0",
+    "sun": "#d8d0ff",
+    "a": "#3e5238",
+    "b": "#54482f",
+    "fog": "#5c608c",
+    "far": [
+     [
+      "ea_tree",
+      40
+     ],
+     [
+      "ea_cliff",
+      7
+     ]
+    ],
+    "near": [
+     [
+      "ea_grass",
+      130
+     ],
+     [
+      "ea_flower",
+      30
+     ],
+     [
+      "ea_tree2",
+      5
+     ],
+     [
+      "ea_rock",
+      5
+     ]
+    ],
+    "amb": "amb_forest",
+    "stars": 0.6,
+    "pitch": -32
+   },
+   "telling": [
+    "“No god, no man, no beast that is male,” he had asked. It did not occur to him that there was anyone else.",
+    "He hunted the small ones, because they cannot run far.",
+    "A boy had his sister by the hand. They had no mother any more, and he had said that he would do it."
+   ],
+   "need": "“Don't look,” he told her, and stood in front of her. He came up to the monster's knee.",
+   "avesha": "The boy spread his arms, and there was a whole forest behind him.",
+   "how": [
+    "He wants the children. Stay between him and them.",
+    "When he lifts his arm against them, strike: that is the blow he cannot bear."
+   ],
+   "hint": "Stand near the children. Strike in the moment when he lifts his arm.",
+   "after": "The bear wears the new moon on her breast. Lost children say the night was dark, and warm, and breathed.",
+   "stays": "He still says that he did it alone. His sister lets him say it.",
+   "teaching": "You are woman, you are man, you are the boy and the girl. You are the old one who goes leaning on a staff.",
+   "source": "after the Shvetashvatara Upanishad 4.3",
+   "seen": [
+    "Mother, there is a bear, and she has a moon on.",
+    "The children are asleep in her shadow. All of them. At noon!"
+   ]
+  },
+  {
+   "n": 12,
+   "id": "madhusangha",
+   "name": "Madhusangha",
+   "meaning": "the Ten Thousand",
+   "animal": "the swarm of bees",
+   "title": "The Last Flower",
+   "realm": "earth",
+   "stage": 0,
+   "index": 112,
+   "skin": "#4a4fa3",
+   "cloth": "#f4ead2",
+   "sash": "#ffb83a",
+   "line": "Neither one nor two. We shall be there directly.",
+   "power": "One Hum",
+   "kind": "orbs",
+   "power_every": 10,
+   "beast": {
+    "speed": 10.0,
+    "turn": 12,
+    "grip": 8,
+    "eye": 1.7,
+    "back": 6.4,
+    "jump": 7,
+    "fall": 0.3,
+    "bank": 0.0
+   },
+   "blow": {
+    "name": "Darts",
+    "meaning": "ten thousand small ones",
+    "text": "Fly through his men: whoever you touch is free.",
+    "act": "cut",
+    "color": "#ffd86a",
+    "hit": 14,
+    "reach": 3.2,
+    "wide": 3.0,
+    "every": 0.35,
+    "push": 1
+   },
+   "foe": {
+    "kind": "ag_shade",
+    "name": "Ekakin, Who Is Alone",
+    "tint": "#8a8a9a",
+    "size": 1.05
+   },
+   "boon": "Neither he nor she, neither one nor two can harm him",
+   "heart": {
+    "name": "The old gardener",
+    "models": [
+     [
+      "devan",
+      0,
+      0,
+      0,
+      1
+     ]
+    ],
+    "she": "he"
+   },
+   "theme": {
+    "top": "#4a6ab0",
+    "mid": "#b0b0c8",
+    "low": "#f8dca0",
+    "sun": "#fff0c8",
+    "a": "#7a7a50",
+    "b": "#8c7a4c",
+    "fog": "#d4ccb0",
+    "far": [
+     [
+      "ea_tree",
+      22
+     ],
+     [
+      "ea_hut",
+      4
+     ]
+    ],
+    "near": [
+     [
+      "ea_flower",
+      60
+     ],
+     [
+      "ea_grass",
+      60
+     ],
+     [
+      "ea_tree2",
+      5
+     ]
+    ],
+    "amb": "amb_fields",
+    "pitch": -46
+   },
+   "telling": [
+    "“Neither a he nor a she,” he had asked, “neither one nor two.” He had counted everything, and felt safe.",
+    "He put out the gardens, for he could not bear it when things belong together. His men walked in rows, and each of them was alone.",
+    "An old gardener went to the last flower every morning and talked to it, so that it should not think it was the last."
+   ],
+   "need": "“Somebody will come,” he told it. “Somebody always comes. You only have to stay open.”",
+   "avesha": "The old man opened his hand, and there was a whole summer in it.",
+   "how": [
+    "Fly through his men. Each one you touch remembers that he belongs somewhere.",
+    "When he stands alone, cover him, and stay."
+   ],
+   "hint": "Fly right into them. When none are left, stay on him, and give way when he gathers his smoke.",
+   "after": "This is why bees hum. Each one says a small part of a word, and only all of them together can say it.",
+   "stays": "There are so many flowers in that garden now that he cannot talk to all of them. He tries.",
+   "teaching": "This earth is honey for all beings, and all beings are honey for this earth.",
+   "source": "after the Brihadaranyaka Upanishad 2.5.1",
+   "seen": [
+    "Listen! They are humming something. I know it. What is it?",
+    "They sat on my hat for a while. I have decided to keep the hat on."
+   ]
+  },
+  {
+   "n": 13,
+   "id": "nilakalapa",
+   "name": "Nilakalapa",
+   "meaning": "the Blue-Throated Fan",
+   "animal": "the peacock",
+   "title": "What Became of the Poison",
+   "realm": "earth",
+   "stage": 0,
+   "index": 113,
+   "skin": "#4a4fa3",
+   "cloth": "#f4ead2",
+   "sash": "#2f8fd8",
+   "line": "Give it to me. All of it. I know what can be made of that.",
+   "power": "The Fan",
+   "kind": "nova",
+   "power_every": 0.5,
+   "beast": {
+    "speed": 7.4,
+    "turn": 9,
+    "grip": 9,
+    "eye": 1.9,
+    "back": 7.4,
+    "jump": 8,
+    "fall": 0.6,
+    "bank": 0.0
+   },
+   "blow": {
+    "name": "The Dancing Step",
+    "meaning": "beak, spur and wing",
+    "text": "Open the fan in the stream of poison, and drink it.",
+    "act": "cut",
+    "color": "#7ff0e0",
+    "hit": 22,
+    "reach": 3.2,
+    "wide": 2.6,
+    "every": 0.5,
+    "push": 4
+   },
+   "foe": {
+    "kind": "ag_serpent",
+    "name": "Vishamegha, the Cloud of Poison",
+    "tint": "#8adf3a",
+    "size": 1.0
+   },
+   "boon": "No one can bear to look at him, neither god nor man",
+   "heart": {
+    "name": "The girl who waits for rain",
+    "models": [
+     [
+      "chhoti",
+      0,
+      0,
+      0,
+      0.75
+     ]
+    ],
+    "she": "she"
+   },
+   "theme": {
+    "top": "#2a2440",
+    "mid": "#6a6a4a",
+    "low": "#b8b060",
+    "sun": "#e8e0a0",
+    "a": "#7a6f4c",
+    "b": "#8f7a52",
+    "fog": "#8a8860",
+    "far": [
+     [
+      "ea_deadtree",
+      22
+     ],
+     [
+      "ea_cliff",
+      9
+     ]
+    ],
+    "near": [
+     [
+      "ea_grass",
+      70
+     ],
+     [
+      "ea_deadtree",
+      3
+     ],
+     [
+      "ea_rock",
+      4
+     ]
+    ],
+    "amb": "amb_wind",
+    "pitch": -34
+   },
+   "telling": [
+    "He was made of all that was ever swallowed and never said. He had asked that no one, god or man, should be able to bear the sight of him.",
+    "He lay down round the last lake and breathed. The rain stayed away. The leaves went grey, and one colour after the other left the world.",
+    "A small girl still climbed the hill each morning, to see if it would rain. She had painted a cloud on her hand, so that the sky would remember."
+   ],
+   "need": "“It is only late,” she said, and held up her hand. “It is a big sky. It has a long way to come.”",
+   "avesha": "She opened her eyes and looked at him, and it was he who had to look away.",
+   "how": [
+    "When he breathes poison, open your fan and stand in the stream. Each stream becomes a colour.",
+    "When the fan is full of colour, dance."
+   ],
+   "hint": "Open the fan with your power, and stand between him and the child.",
+   "after": "When the first rain comes, the peacock opens his fan and dances. He shows the sky what became of the poison.",
+   "stays": "The girl washed her hands in the rain, and the cloud came off. She did not mind. She had the real one.",
+   "teaching": "You are the dark blue bird, and the green one with red eyes. You are the cloud with the lightning in it, the seasons and the seas.",
+   "source": "after the Shvetashvatara Upanishad 4.4",
+   "seen": [
+    "Look! Look! Oh, please, open it. Only once.",
+    "It will rain. My feet want to dance already."
+   ]
+  },
+  {
+   "n": 14,
+   "id": "anugamin",
+   "name": "Anugamin",
+   "meaning": "Who Goes with You",
+   "animal": "the dog",
+   "title": "Somebody on the Road",
+   "realm": "earth",
+   "stage": 0,
+   "index": 114,
+   "skin": "#4a4fa3",
+   "cloth": "#f4ead2",
+   "sash": "#b88a5a",
+   "line": "I will not look for him, then. I will smell how sad he is.",
+   "power": "He Lies Down",
+   "kind": "hold",
+   "power_every": 1.5,
+   "beast": {
+    "speed": 7.6,
+    "turn": 10,
+    "grip": 9,
+    "eye": 1.4,
+    "back": 5.4,
+    "jump": 8,
+    "fall": 1.0,
+    "bank": 0.0
+   },
+   "blow": {
+    "name": "A Bark",
+    "meaning": "it means: I am here",
+    "text": "Barking drives away false things, and frightens true ones.",
+    "act": "cut",
+    "color": "#ffdca0",
+    "hit": 12,
+    "reach": 3.4,
+    "wide": 2.6,
+    "every": 0.6,
+    "push": 4
+   },
+   "foe": {
+    "kind": "ag_shade",
+    "name": "Timiraksha, the Eye of Darkness",
+    "tint": "#5a4a7a",
+    "size": 1.0
+   },
+   "boon": "Nothing seen here is true, and whoever hates him feeds him",
+   "heart": {
+    "name": "The old woman on the road",
+    "models": [
+     [
+      "sumati",
+      0,
+      0,
+      0,
+      1
+     ]
+    ],
+    "she": "she"
+   },
+   "theme": {
+    "top": "#0a0a1c",
+    "mid": "#1e1a38",
+    "low": "#3a2c50",
+    "sun": "#8a80b8",
+    "a": "#3a3440",
+    "b": "#4a3e3c",
+    "fog": "#1a1630",
+    "far": [
+     [
+      "ea_deadtree",
+      24
+     ],
+     [
+      "ea_cliff",
+      6
+     ]
+    ],
+    "near": [
+     [
+      "ea_grass",
+      60
+     ],
+     [
+      "ea_deadtree",
+      4
+     ],
+     [
+      "ea_rock",
+      4
+     ]
+    ],
+    "amb": "amb_wind",
+    "stars": 0.3,
+    "pitch": -30
+   },
+   "telling": [
+    "He had asked that nothing which is seen in his darkness should be true, and that whoever hates him should make him stronger.",
+    "So friends struck at friends, and heroes fought with their own shadows, and he grew fat on it.",
+    "An old woman was walking home through that dark. She had been walking for a year, and nobody had gone with her."
+   ],
+   "need": "“I cannot see the way,” she said into the dark. “But if someone is there, we could go together.”",
+   "avesha": "She held out her hand to the dark, and the dark did not know what to do with it.",
+   "how": [
+    "Do not trust what you see. Low lights near the ground are his scent. Follow them.",
+    "When you find him, do not strike. Lie down beside him."
+   ],
+   "hint": "Look for the small lights close to the ground, and go where they go.",
+   "after": "A dog does not ask who you are, or what you have done. He gets up, and goes with you.",
+   "stays": "They came home together, the old woman, the dog, and one small shadow who did not want to be alone.",
+   "teaching": "Whoever sees all beings in himself, and himself in all beings, turns away from no one.",
+   "source": "after the Isha Upanishad 6",
+   "seen": [
+    "Whose dog is that? Nobody's? Then he is everybody's.",
+    "He walked me home yesterday. I had not told him where I live."
+   ]
+  }
+ ],
+ "vibhuti": [
+  "The storyteller of this game believes this, and tells it to you as it was told to him.",
+  "The one light is in everyone, but it does not shine equally in all things. Wherever something is glorious, says the Lord of the Gita, know that it has sprung from a spark of my splendour (10.41).",
+  "A king who is just while nobody watches, a sage whose word stays true for a thousand years, a mother who goes back into the burning house: these are his splendours. They are called vibhuti.",
+  "And sometimes, for one breath and for one need, he enters a being, and it does what it could never have done. This is called avesha.",
+  "Then he is gone again. The girl with the lamp is a girl with a lamp, and rather tired, and entirely herself.",
+  "And sometimes he comes himself. Then he takes whatever body the need has, with fins or with wings or with four feet and a tail. He made them all, and all of them are his, and none of them is too small.",
+  "So be polite to animals. One never knows."
+ ]
+}

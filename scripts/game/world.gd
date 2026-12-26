@@ -71,6 +71,16 @@ func in_sight(from: Vector3, to: Vector3) -> Vector3:
 func struck(_mark: Dictionary, _shot: Shot) -> bool:
 	return false
 
+## In one of the Fourteen Ages the animal has its own use for the two buttons (true), and its own way to play by itself.
+func beast_blow() -> bool:
+	return false
+
+func beast_power() -> bool:
+	return false
+
+func auto() -> Variant:
+	return null
+
 func bound() -> Array[Soul]:
 	return souls.filter(func(s: Soul) -> bool: return not s.free)
 

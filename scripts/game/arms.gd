@@ -12,7 +12,7 @@ var _combo := 0
 var _nocked: Node3D
 
 func take(id: String) -> void:
-	arm = Game.arms.get(id, {})
+	arm = Game.arms.get(id, player.form.get("blow", {}))
 	_combo = 0
 	_unnock()
 

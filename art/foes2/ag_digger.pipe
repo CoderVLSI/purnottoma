@@ -1,0 +1,82 @@
+# The digger of the Ages: a low broad crab of cracked stone, 2.4 m to the spikes. Six pointed legs, two great shovel hands, a dome of plates over amber light, four small eyes in the dark below it.
+clips(idle=4, run=0.8, attack=1.3, once=["attack"])
+stone_c = "#403a48"
+pale_c = "#7a7082"
+smoke_c = "#1b1524"
+seam_c = "#ffa62e"
+_AZ = [64,100,138]
+def az_(i,r,z) = (r*sin(radians(_AZ[i])),0.05-r*cos(radians(_AZ[i])),z)
+def H_(i) = az_(i,0.66,1.12)
+def K_(i) = az_(i,1.26,1.72)
+def A_(i) = az_(i,1.52,0.62)
+def T_(i) = az_(i,1.72,0.0)
+_SH = (0.58,-0.52,1.22)
+_EL = (1.14,-0.86,1.56)
+_WR = (0.98,-1.46,0.98)
+_TP = (0.80,-1.95,0.55)
+rig = skeleton([("root",(0,0,1.15),(0,0,1.50),0),("head",(0,-0.62,1.08),(0,-1.02,1.00),"root"),("jaw_l",(0.12,-0.92,0.94),(0.10,-1.12,0.74),"head"),("ca_l",_SH,_EL,"root"),("cb_l",_EL,_WR,"ca_l"),("cc_l",_WR,_TP,"cb_l")]
+ +[e for i in range(3) for e in (("a"+str(i)+"_l",H_(i),K_(i),"root"),("b"+str(i)+"_l",K_(i),A_(i),"a"+str(i)+"_l"),("c"+str(i)+"_l",A_(i),T_(i),"b"+str(i)+"_l"))])
+_w = 2*pi*t/4
+_r = 2*pi*t/0.8
+# --- a step: share u of the circle, s long, lifted by h; the first half on the ground, front to back
+def stp(u,s,h) = st1(u-floor(u),s,h)
+def st1(u,s,h) = (s*(2*u-0.5),0) if u<0.5 else (s*(0.5-(1-cos(2*pi*(u-0.5)))/2),h*sin(2*pi*(u-0.5)))
+def lg(q,i,s,d) = reach(q,"c"+str(i)+("_l" if s>0 else "_r"),(s*(A_(i)[0]+d[0]),A_(i)[1]+d[1],A_(i)[2]+d[2]),bend=(s*0.35*A_(i)[0],0.35*A_(i)[1],1),turn=(0,0,0))
+def arm(q,s,d) = reach(q,"cc_l" if s>0 else "cc_r",(s*(_WR[0]+d[0]),_WR[1]+d[1],_WR[2]+d[2]),bend=(s,0.3,0.9),turn=(d[3],0,s*d[4]))
+def all_(q,L,R,CL,CR) = arm(arm(lg(lg(lg(lg(lg(lg(q,0,1,L[0]),1,1,L[1]),2,1,L[2]),0,-1,R[0]),1,-1,R[1]),2,-1,R[2]),1,CL),-1,CR)
+_0 = (0,0,0)
+_N = [_0,_0,_0]
+def jw(a) = [("jaw_l",(0,0,a)),("jaw_r",(0,0,-a))]
+_idle = all_(pose(rig,jw(10*sin(3*_w))+[("root",(1.5*sin(_w),1.5*sin(_w-1),0)),("head",(3*sin(_w-0.5),0,8*sin(_w)))],move=(0,0,0.03*sin(_w))),_N,_N,(0,-0.10*sin(_w),0.10*sin(_w),6*sin(_w),0),(0,0.10*sin(_w),-0.10*sin(_w),-6*sin(_w),0))
+def sp(k) = (0,stp(t/0.8+k,0.75,0.36)[0],stp(t/0.8+k,0.75,0.36)[1])
+def cl(k) = (-0.08,0.10+stp(t/0.8+k,0.80,0.45)[0],-0.10+1.25*stp(t/0.8+k,0.80,0.45)[1],10-60*stp(t/0.8+k,0.80,0.45)[1],0)
+_run = all_(pose(rig,jw(14*sin(2*_r))+[("root",(5,4*sin(_r),4*sin(_r))),("head",(-4,0,-6*sin(_r)))],move=(0,0,-0.05+0.04*sin(2*_r))),[sp(0),sp(0.5),sp(0)],[sp(0.5),sp(0),sp(0.5)],cl(0.5),cl(0))
+_up = all_(pose(rig,jw(26)+[("root",(-20,0,0)),("head",(6,0,0))],move=(0,0.22,0.12)),_N,_N,(-0.15,0.46,1.30,-78,0),(-0.15,0.46,1.30,-78,0))
+_dn = all_(pose(rig,jw(-6)+[("root",(15,0,0)),("head",(-10,0,0))],move=(0,-0.34,-0.22)),_N,_N,(-0.36,-0.36,-0.42,26,-10),(-0.36,-0.36,-0.42,26,-10))
+_att = keys(t,[(0,_idle),(0.48,_up,"out"),(0.68,_dn,"in"),(0.90,_dn),(1.3,_idle)])
+p = _att if clip=="attack" else (_run if clip=="run" else _idle)
+
+def both(m) = m | mirror(x)
+def stone(m) = m | smooth(18) | mat("stone",color=stone_c,roughness=0.9)
+def pale(m) = m | smooth(18) | mat("stone_pale",color=pale_c,roughness=0.85)
+def smoke(m) = m | smooth(60) | mat("smoke",color=smoke_c,roughness=1)
+def glow(m,e=1.9) = m | mat("seam",color=seam_c,emissive=seam_c,emission=e,roughness=0.6)
+def rock(c,s,r,n=1) = icosphere(1,n) | scale(s[0],s[1],s[2]) | rot(r[0],r[1],r[2]) | move(c[0],c[1],c[2])
+def mx(a,b,u) = (a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u)
+# --- the dome: f degrees down from the top, a round, o proud
+def dm(f,a,o=0) = ((1.02+o)*sin(radians(f))*sin(radians(a)),0.05-(0.92+o)*sin(radians(f))*cos(radians(a)),1.12+(0.66+o)*cos(radians(f))*(1 if f<=90 else 0.8))
+core = glow(loft([[dm(f,30*i,-0.045) for i in range(12)] for f in (6,28,50,72,95,112)])) | bind(p,"root")
+_fr = [17,42,66,88,108]
+_fn = [7,10,12,12]
+def cn(r,i) = 360*(i+(0.5 if r%2 else 0)+(0.26*(rand((i%_fn[r])*7+r*31,2)-0.5)))/_fn[r]
+def plt(f0,f1,a0,a1,h,g=0.93) = loft([[dm((f0+f1)/2+(f-(f0+f1)/2)*k,(a0+a1)/2+(a-(a0+a1)/2)*k,o) for (f,a) in ((f0,a0),(f0,(a0+a1)/2),(f0,a1),((f0+f1)/2,a1),(f1,a1),(f1,(a0+a1)/2),(f1,a0),((f0+f1)/2,a0))] for (k,o) in ((g,-0.09),(g,h*0.5),(g*0.74,h))])
+dome = stone(join([plt(_fr[r]+1.2,_fr[r+1]-1.2,cn(r,i),cn(r,i+1),0.05+0.10*rand(i*5+r*11,7)) for r in range(4) for i in range(_fn[r])]+[loft([[dm(15.5,45*i,o) for i in range(8)] if o<0.1 else [dm(9,45*i,o) for i in range(8)] for o in (-0.09,0.03,0.12)])])) | bind(p,"root")
+# spikes: a ridge along the middle and a crown at the sides
+def spike(f,a,h,w,b=0) = loft([[(dm(f,a,-0.02)[0]+w*cos(1.2566*i),dm(f,a,-0.02)[1]+w*sin(1.2566*i),dm(f,a,-0.02)[2]+0.02*(i%2)) for i in range(5)],[(dm(f,a,h*0.55)[0]+w*0.55*cos(1.2566*i),dm(f,a,h*0.55)[1]+0.08+w*0.55*sin(1.2566*i),dm(f,a,h*0.55)[2]) for i in range(5)],[(dm(f,a,h)[0],dm(f,a,h)[1]+0.20+b,dm(f,a,h)[2]+0.05)]])
+spikes = pale(join([spike(2,0,0.66,0.17),spike(30,180,0.60,0.15),spike(56,180,0.50,0.13),spike(27,-20,0.36,0.12),spike(27,22,0.40,0.12)]+[spike(f,sg*a,h,0.12) for (f,a,h) in ((44,100,0.50),(46,145,0.46),(48,55,0.34),(70,95,0.36),(70,135,0.36)) for sg in (-1,1)])) | bind(p,"root")
+under = smoke(loft([[dm(f,30*i,-0.06) for i in range(12)] for f in (96,125,150,172)])) | bind(p,"root")
+# --- the head in the shadow of the dome
+head = stone(join([rock((0,-0.82,1.04),(0.34,0.27,0.20),(8,0,0)),rock((0,-0.92,1.17),(0.30,0.18,0.09),(-14,0,0)),both(rock((0.24,-0.84,0.98),(0.13,0.18,0.15),(0,0,20)))])) | bind(p,"head")
+eyes = glow(both(join([sphere(0.050,segs=8,rings=6) | scale(1.3,0.6,0.8) | rot(0,14,0) | move(0.095,-1.075,1.060),sphere(0.034,segs=8,rings=6) | scale(1.2,0.6,0.9) | rot(0,14,0) | move(0.225,-1.010,1.050)])),5) | bind(p,"head")
+jaws = pale(both(join([tube([(0.17,-0.92,0.95),(0.22,-1.10,0.84),(0.13,-1.22,0.72),(0.03,-1.20,0.66)],[0.070,0.062,0.044,0.005],segs=6),tube([(0.08,-0.96,0.90),(0.10,-1.08,0.80),(0.05,-1.12,0.72)],[0.045,0.035,0.004],segs=5)]))) | bind(p,["jaw_l","jaw_r"])
+# --- legs: three pieces of stone each, light at the joints
+def seg(a,b,r0,r1,r2,u0=0.06,u1=0.94,n=6) = tube([mx(a,b,u0),mx(a,b,0.32),mx(a,b,u1)],[r0,r1,r2],segs=n)
+# thighs, shins and feet are bound apart, each lot only to its own bones, so that no joint is smeared
+def six(L,n) = both(join(L)) | bind(p,[n+str(i)+q for i in range(3) for q in ("_l","_r")])
+legs_a = stone(six([seg(H_(i),K_(i),0.12,0.165,0.10) for i in range(3)],"a"))
+legs_b = stone(six([seg(K_(i),A_(i),0.13,0.150,0.075) for i in range(3)],"b"))
+legs_c = stone(six([seg(A_(i),T_(i),0.085,0.085,0.010,0.07,1.0) for i in range(3)],"c"))
+joints_b = glow(six([icosphere(0.105,1) | move(K_(i)[0],K_(i)[1],K_(i)[2]) for i in range(3)],"b"))
+joints_c = glow(six([icosphere(0.070,1) | move(A_(i)[0],A_(i)[1],A_(i)[2]) for i in range(3)],"c"))
+knees = pale(six([loft([[(mx(K_(i),H_(i),0.20)[0]+0.10*cos(1.5708*j),mx(K_(i),H_(i),0.20)[1]+0.10*sin(1.5708*j),mx(K_(i),H_(i),0.20)[2]+0.05) for j in range(4)],[(K_(i)[0]*1.10,(K_(i)[1]-0.05)*1.10+0.05,K_(i)[2]+0.34)]]) for i in range(3)],"a"))
+# --- the shovel hands
+def two(m,n) = both(m) | bind(p,[n+"_l",n+"_r"])
+arms_a = stone(two(join([seg(_SH,_EL,0.17,0.21,0.14,0.0,0.92,7),rock((1.17,-0.86,1.66),(0.20,0.22,0.17),(0,20,0))]),"ca"))
+arms_b = stone(two(seg(_EL,_WR,0.17,0.25,0.19,0.08,0.92,7),"cb"))
+elbows = glow(two(icosphere(0.155,1) | move(_EL[0],_EL[1],_EL[2]),"cb"))
+wrists = glow(two(icosphere(0.165,1) | move(_WR[0],_WR[1],_WR[2]),"cc"))
+palms = stone(both(join([rock((0.945,-1.62,0.86),(0.31,0.27,0.17),(38,0,-14)),rock((1.02,-1.50,1.05),(0.20,0.20,0.12),(30,10,0))]))) | bind(p,["cc_l","cc_r"])
+claws = pale(both(join([tube([(0.71+0.150*k,-1.70+0.02*k,0.80),(0.60+0.175*k,-1.98-0.05*(k==1)-0.05*(k==2),0.66),(0.57+0.165*k,-2.20-0.06*(k==1)-0.05*(k==2),0.42),(0.60+0.140*k,-2.26-0.06*(k==1)-0.05*(k==2),0.18)],[0.110,0.105,0.080,0.006],segs=6) for k in range(4)]+[tube([(1.18,-1.52,0.90),(1.36,-1.66,0.80),(1.40,-1.80,0.62)],[0.085,0.070,0.006],segs=5)]))) | bind(p,["cc_l","cc_r"])
+# dust and smoke that falls from under the dome
+def wisp(P,r) = tube(spline(P,2),[r*(1-(i/(2*(len(P)-1)))**1.6)+0.004 for i in range(2*(len(P)-1)+1)],segs=6)
+wisps = smoke(join([wisp([(0.55*sin(a),0.05+0.50*cos(a),0.95),(0.62*sin(a+0.2),0.05+0.58*cos(a+0.2),0.70),(0.55*sin(a+0.5),0.08+0.55*cos(a+0.5),0.48),(0.72*sin(a+0.7),0.12+0.70*cos(a+0.7),0.22+0.15*rand(int(a*9)))],0.11) for a in (0.3,1.2,2.1,3.3,4.2,5.1,5.9)])) | bind(p,"root")

@@ -1,0 +1,98 @@
+# Shared pieces of Setupura, the City Between: blue-grey cloud-stone ribbed like wings, sea-green ice glass, rose and cream sails, orange hearth light, ribbons. Signs: the feather rib, the open letter, the wind spiral.
+# --- materials
+def stone(m,a=38) = m | smooth(a) | mat("st_stone",color=(0.50,0.595,0.71),roughness=0.85)
+def pale(m,a=38) = m | smooth(a) | mat("st_pale",color=(0.76,0.825,0.895),roughness=0.8)
+def storm(m,a=38) = m | smooth(a) | mat("st_storm",color=(0.225,0.30,0.42),roughness=0.85)
+def ice(m,a=30) = m | smooth(a) | mat("st_ice",color=(0.47,0.83,0.80),emissive=(0.16,0.44,0.42),emission=0.35,roughness=0.18)
+def rose(m,a=180) = m | smooth(a) | mat("st_rose",color=(0.94,0.47,0.50),roughness=0.95)
+def cream(m,a=180) = m | smooth(a) | mat("st_cream",color=(0.985,0.915,0.77),roughness=0.95)
+def coral(m,a=180) = m | smooth(a) | mat("st_coral",color=(0.80,0.20,0.20),roughness=0.9)
+def saffron(m,a=180) = m | smooth(a) | mat("st_saffron",color=(0.97,0.58,0.16),roughness=0.9)
+def sea(m,a=180) = m | smooth(a) | mat("st_sea",color=(0.10,0.50,0.50),roughness=0.9)
+def birch(m,a=45) = m | smooth(a) | mat("st_birch",color=(0.70,0.51,0.34),roughness=0.9)
+def paper(m,a=30) = m | smooth(a) | mat("st_paper",color=(0.98,0.95,0.87),roughness=1)
+def copper(m,a=180) = m | smooth(a) | mat("st_copper",color=(0.80,0.44,0.27),metallic=0.45,roughness=0.4)
+def dark(m) = m | mat("st_dark",color=(0.10,0.13,0.20),roughness=1)
+def ash(m) = m | smooth(40) | mat("st_ash",color=(0.16,0.13,0.14),roughness=1)
+def glow(m,a=40) = m | smooth(a) | mat("st_glow",color=(1,0.72,0.36),emissive=(1,0.50,0.17),emission=1.25)
+# --- places
+def rr(i,a,b,s=0) = a+(b-a)*rand(i,s)
+def rev(q,s=-1) = [q[i if s>0 else len(q)-1-i] for i in range(len(q))]
+def put(p,P) = join([p | move(q[0],q[1],q[2]) for q in P])
+def around(p,n,r=0,k=0) = join([p | move(0,-r,0) | rot(0,0,360*(i+k)/n) for i in range(n)])
+def twin(p) = join([p,p | scale(-1,1,1)])
+# a shape drawn in (x,z), front at y = -t; one drawn in (y,z) and t thick along x round x = 0
+def flat(q,t=0.04) = extrude2d(q,t) | rot(90,0,0)
+def prof(q,t) = extrude2d(q,t) | rot(90,0,0) | rot(0,0,90) | move(-t/2,0,0)
+def wire(P,r=0.03) = sweep([(r*sin(2*pi*k/3),-r*cos(2*pi*k/3)) for k in range(3)],P)
+def lathe(q,n=12) = revolve(q,segs=n)
+def bar(a,b,r=0.05,s=5) = tube([a,b],r,segs=s)
+# points of the curve through P, n steps between two of them
+def cur(P,n=3) = spline(P,n)
+# --- vectors
+def _d(a,b) = (b[0]-a[0],b[1]-a[1],b[2]-a[2])
+def _u(a) = (a[0]/max(0.000001,sqrt(a[0]**2+a[1]**2+a[2]**2)),a[1]/max(0.000001,sqrt(a[0]**2+a[1]**2+a[2]**2)),a[2]/max(0.000001,sqrt(a[0]**2+a[1]**2+a[2]**2)))
+def _x(a,b) = (a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0])
+def _p(p,a,h) = (p[0]+a[0]*h,p[1]+a[1]*h,p[2]+a[2]*h)
+def _t(P,i) = _u(_d(P[max(i-1,0)],P[min(i+1,len(P)-1)]))
+def _lk(L,k,f) = L[k]+(L[k+1]-L[k])*f
+# the value of the list L at u = 0..1
+def tw(L,u) = _lk(L,min(int(u*(len(L)-1)),len(L)-2),u*(len(L)-1)-min(int(u*(len(L)-1)),len(L)-2))
+# --- THE FEATHER RIB. blade: along P = [(x,z),...] in the plane y = 0, widths W (list), T thick (list): a diamond with a sharp quill
+def _bs(p,t,w,k) = [(p[0]-t[2]*w/2,0,p[2]+t[0]*w/2),(p[0],-k/2,p[2]),(p[0]+t[2]*w/2,0,p[2]-t[0]*w/2),(p[0],k/2,p[2])]
+def _bl(P,W,T) = loft([_bs(P[i],_t(P,i),tw(W,i/(len(P)-1)),tw(T,i/(len(P)-1))) for i in range(len(P))])
+def blade(P,W,T) = _bl([(p[0],0,p[1]) for p in P],W,T)
+# feather: on any path P in space, lying across the direction U, T proud (side of U x path). Three-cornered, for roofs
+def _fs(p,t,U,w,k) = [_p(p,U,-w/2),_p(p,U,w/2),_p(p,_u(_x(U,t)),k)]
+def feather(P,U,W,T=0.1) = loft([_fs(P[i],_t(P,i),U,tw(W,i/(len(P)-1)),T*min(1,tw(W,i/(len(P)-1))/max(W)+0.12)) for i in range(len(P))])
+# the same across a direction that changes: V one for each point
+def featherv(P,V,W,T=0.1) = loft([_fs(P[i],_t(P,i),V[i],tw(W,i/(len(P)-1)),T*min(1,tw(W,i/(len(P)-1))/max(W)+0.12)) for i in range(len(P))])
+FW = [0.80,1.0,1.0,0.92,0.72,0.10]
+# --- THE WIND SPIRAL on y = 0 round the origin: radius r, n turns, thick t, m steps
+def _sp(r,n,m) = [(r*(1-0.86*(i/m)**0.85)*cos(2*pi*n*i/m),0,r*(1-0.86*(i/m)**0.85)*sin(2*pi*n*i/m)) for i in range(m+1)]
+def spiral(r,t=0.04,n=1.9,m=18) = wire(_sp(r,n,m),t)
+# --- THE OPEN LETTER on y = 0, middle of its lower edge on the origin, w wide: sheet with open flap; its folds and seal
+def letter(w,t=0.03) = join([flat([(-w/2,0),(w/2,0),(w/2,w*0.60),(-w/2,w*0.60)],t),flat([(-w/2,w*0.60),(w/2,w*0.60),(0,w*0.98)],t*0.6)])
+def folds(w,t=0.03,r=0.02) = join([wire([(-w*0.49,-t,w*0.02),(0,-t,w*0.34),(w*0.49,-t,w*0.02)],r),wire([(-w*0.5,-t,w*0.60),(w*0.5,-t,w*0.60)],r),wire([(-w*0.5,-t*0.6,w*0.60),(0,-t*0.6,w*0.98),(w*0.5,-t*0.6,w*0.60)],r)])
+def seal(w,t=0.03) = cyl(w*0.075,0.04,segs=8,axis="y") | move(0,-t,w*0.34)
+# --- bodies with round corners: w x d, corner c
+def rq(w,d,c) = [(sx*(w/2-c)+c*cos(radians(a)),sy*(d/2-c)+c*sin(radians(a))) for (sx,sy,A) in ((1,1,(0,45,90)),(-1,1,(90,135,180)),(-1,-1,(180,225,270)),(1,-1,(270,315,360))) for a in A]
+def body(L) = loft([(z,rq(w,d,c)) for (z,w,d,c) in L])
+def ring8(r,n) = [(r*cos(2*pi*(i+0.5)/n),r*sin(2*pi*(i+0.5)/n)) for i in range(n)]
+# --- windows like a sail full of wind, foot on z = 0, on y = 0: s = 1 its tip to the right, -1 to the left
+def sq(w,h,s=1) = rev([(s*x*w,z*h) for (x,z) in ((-0.5,0),(0.5,0),(0.55,0.42),(0.52,0.74),(0.40,1.0),(0.08,0.93),(-0.24,0.76),(-0.44,0.50))],s)
+def pane(w,h,s=1,t=0.05) = flat(sq(w,h,s),t)
+def _gr(q,w,h,b) = [(p[0]*(1+2*b/w),(p[1]-h*0.45)*(1+2*b/h)+h*0.45) for p in q]
+def frame(w,h,s=1,b=0.11,t=0.13) = extrude2d(_gr(sq(w,h,s),w,h,b),t,holes=[sq(w,h,s)]) | rot(90,0,0)
+# the quills of the pane: one long, two short
+def bars(w,h,s=1,r=0.022,y=-0.06) = join([wire([(-s*0.30*w,y,0),(-s*0.02*w,y,h*0.42),(s*0.36*w,y,h*0.94)],r),wire([(-s*0.16*w,y,h*0.22),(s*0.50*w,y,h*0.34)],r),wire([(s*0.08*w,y,h*0.55),(s*0.52*w,y,h*0.66)],r)])
+# --- railing of leaning feathers along x, w wide, n of them
+def rail(w,h,n,q=0.12) = join([box(w,0.10,0.07,z0=h-0.07),box(w,0.07,0.05,z0=0.06)]+[loft([(z,[(x-r,-0.02),(x+r,-0.02),(x+r,0.02),(x-r,0.02)]) for (z,x,r) in ((0.06,0,0.05),(h*0.6,q*0.6,0.10),(h-0.05,q,0.03))]) | move(-w/2+0.12+(w-0.24-q)*i/(n-1),0,0) for i in range(n)])
+# a bracket like a folded wing under a balcony: from the wall at y = 0 out to y = -l, h down
+def brac(l,h,t=0.16) = prof(rev([(0.05,0),(-l,0),(-l*1.04,-h*0.10),(-l*0.80,-h*0.17),(-l*0.62,-h*0.30),(-l*0.52,-h*0.36),(-l*0.40,-h*0.52),(-l*0.28,-h*0.60),(-l*0.18,-h*0.86),(0.05,-h)]),t)
+def steps(w,n,h,run=0.34) = join([box(w,run*(n-k),h*(k+1)/(n+1),z0=0) | move(0,-run*(n-k)/2,0) for k in range(n)])
+# --- cloth between four corners a b (top), c d (below b, below a), blown by the vector B in its middle; only the part u0..u1 across
+def _qk(a,b,c,d,B,u,v,k) = (a[k]*(1-u)+b[k]*u)*(1-v)+(d[k]*(1-u)+c[k]*u)*v+B[k]*(sin(pi*u)*sin(pi*v)*0.7+0.3*sin(pi*v))
+def cloth(a,b,c,d,B=(0,0,0),nu=5,nv=5,u0=0,u1=1,t=0.02,v0=0,v1=1) = sheet(rows=[[(_qk(a,b,c,d,B,u0+(u1-u0)*i/nu,v0+(v1-v0)*j/nv,0),_qk(a,b,c,d,B,u0+(u1-u0)*i/nu,v0+(v1-v0)*j/nv,1),_qk(a,b,c,d,B,u0+(u1-u0)*i/nu,v0+(v1-v0)*j/nv,2)) for i in range(nu+1)] for j in range(nv+1)],t=t)
+# a ribbon that streams from the origin along +x: l long, b wide, a = how much it waves, dr = how far it sinks
+def ribbon(l,b=0.16,a=0.10,dr=0.15,n=9,sd=1,t=0.014) = sheet(rows=[[(l*i/n,a*l*sin(1.05*i+sd*1.7)*(0.15+i/n)+v*b*0.35*sin(0.8*i+sd),-dr*l*(i/n)**1.5+a*0.7*l*sin(0.8*i+sd)*(i/n)+v*b*(1-0.25*i/n)) for i in range(n+1)] for v in (-0.5,0.5)],t=t)
+# one that hangs: from the origin down
+def streamer(l,b=0.14,a=0.08,n=6,sd=1,t=0.014) = sheet(rows=[[(v*b+a*l*0.4*sin(0.9*i+sd),a*l*sin(1.2*i+sd*2.1)*(0.2+i/n),-l*i/n) for i in range(n+1)] for v in (-0.5,0.5)],t=t)
+# where a wind-wheel sits: an arm from the wall (y = 0) out to y = -l with a hub; the wheel's centre at (0,-l,0)
+def hub(l,r=0.07) = join([tube([(0,0.05,-l*0.8),(0,-l*0.45,-l*0.45),(0,-l*0.7,0)],[r*1.2,r,r],segs=5),cyl(r*1.5,l*0.35,segs=8,axis="y") | move(0,-l*0.80,0)])
+def leaf(m,a=60) = m | smooth(a) | mat("st_leaf",color=(0.33,0.58,0.47),roughness=0.9)
+# --- many windows: L = [(x,y,z,w,h,s,turn),...]; panes, frames, quills
+def pn(L) = join([pane(w,h,s) | rot(0,0,a) | move(x,y,z) for (x,y,z,w,h,s,a) in L])
+def fr(L,b=0.11,t=0.13) = join([frame(w,h,s,b,t) | rot(0,0,a) | move(x,y,z) for (x,y,z,w,h,s,a) in L])
+def qu(L,r=0.022) = join([bars(w,h,s,r) | rot(0,0,a) | move(x,y,z) for (x,y,z,w,h,s,a) in L])
+# --- under a house that hangs out over the abyss (its back, +y): beams, a hanging garden, a lantern. w wide, out to y = q
+def unb(w,q) = join([put(prof(rev([(0.5,-0.9),(q+0.25,-0.9),(q+0.35,-1.0),(q*0.75,-1.22),(q*0.55,-1.55),(0.9,-2.1),(0.5,-2.1)],1),0.24),[(-w*0.38,0,0),(0,0,0),(w*0.38,0,0)]),box(w*0.96,0.22,0.22,z0=-1.16) | move(0,q*0.72,0)])
+def unr(w,q) = join([wire([(x,q*0.72,-1.1),(x+dx,q*0.72+dy,-2.18)],0.012) for x in (-w*0.2,) for (dx,dy) in ((0.42,0),(-0.42,0.2),(-0.2,-0.4))]+[wire([(w*0.2,q*0.72,-1.1),(w*0.2,q*0.72,-1.95)],0.014)])
+def unw(w,q) = lathe([(0,-2.62),(0.22,-2.58),(0.46,-2.30),(0.52,-2.14),(0.42,-2.16),(0,-2.22)],9) | move(-w*0.2,q*0.72,0)
+def unl(w,q) = join([lathe([(0,-2.25),(0.44,-2.20),(0.40,-1.98),(0,-1.84)],7) | move(-w*0.2,q*0.72,0)]+[streamer(0.7+0.5*rand(i),0.13,0.10,4,i,0.02) | rot(0,0,75*i) | move(-w*0.2+0.48*cos(1.31*i),q*0.72+0.48*sin(1.31*i),-2.12) for i in range(5)])
+def ung(w,q) = lan(0.30) | move(w*0.2,q*0.72,-2.2)
+# a lantern of paper round the origin, r wide, and its cap and foot (dark)
+def lan(r) = lathe([(0,-r*0.95),(r*0.45,-r*0.95),(r*0.85,-r*0.35),(r*0.85,r*0.25),(r*0.45,r*0.85),(0,r*0.85)],8)
+def lanc(r) = join([lathe([(0,r*0.80),(r*0.55,r*0.80),(r*0.40,r*1.02),(0,r*1.15)],8),lathe([(0,-r*1.08),(r*0.35,-r*1.06),(r*0.55,-r*0.92),(0,-r*0.92)],8)])
+# --- a strip that follows P = [(y,z),...], h thick below it, t wide in x
+def strip(P,h,t) = prof(rev([P[i] for i in range(len(P))]+[(P[len(P)-1-i][0],P[len(P)-1-i][1]-h) for i in range(len(P))],1),t)

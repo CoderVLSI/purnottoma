@@ -1,0 +1,45 @@
+# ---- a flying bird, after #include wg. The script gives before: _S,_E,_W,_H the joints of the left wing; _fe the feathers (root, angle in the plane, length, bone 0..2);
+# _ad where the three arm bones look when folded (direction, face); ff(i) the frame of a folded feather; _st the stations of the body (y, z, half width, half height) from tail to brow
+_nf = len(_fe)
+_q = ["q"+str(i) for i in range(_nf)]
+_bn = ["wing","fore","hand"]
+_fo = [fr([cos(radians(f[1])),sin(radians(f[1])),0],_up) for f in _fe]
+# at rest every other feather hangs, so that each keeps to its own bone
+_nh = len([f for f in _fe if f[3]<2])
+def ex(i) = 58-17*(i-_nh) if i>=_nh else 0
+def tl(i) = 42 if i%2 else -42
+_fr = [mm(rz(ex(i)),mm(_fo[i],ry(tl(i)))) for i in range(_nf)]
+def ftip(i) = (_fe[i][0][0]+_fe[i][2]*_fr[i][0][0],_fe[i][0][1]+_fe[i][2]*_fr[i][1][0],_fe[i][0][2]+_fe[i][2]*_fr[i][2][0])
+_wingbones = [("wing_l",_S,_E,"body"),("fore_l",_E,_W,"wing_l"),("hand_l",_W,_H,"fore_l")]+[(_q[i]+"_l",_fe[i][0],ftip(i),_bn[_fe[i][3]]+"_l") for i in range(_nf)]
+_rd = [df(_S,_E),df(_E,_W),df(_W,_H)]
+_ag = [mm(fr(_ad[k][0],_ad[k][1]),tr(fr(_rd[k],_up))) for k in range(3)]
+_fold = lr("wing",eul(_ag[0]))+lr("fore",eul(mm(tr(_ag[0]),_ag[1])))+lr("hand",eul(mm(tr(_ag[1]),_ag[2])))+[e for i in range(_nf) for e in lr(_q[i],eul(mm(tr(_ag[_fe[i][3]]),mm(ff(i),tr(_fr[i])))))]
+def feathers(tw,sp=0) = [e for i in range(_nf) for e in lr(_q[i],eul(mm(rz(-sp*max(0,i-_nf+8)),mm(_fo[i],mm(rx(tw if _fe[i][3]==2 else tw*0.4),tr(_fr[i]))))))]
+# a beat of the wings: w the phase, A how wide it is (1: about 24 degrees each way), up how high the wings are held; the forearm and the hand come after
+def beat(w,A,up=0,sw=0) = lr("wing",(-7*A*cos(w),-up-24*A*sin(w),3+sw))+lr("fore",(0,3-15*A*sin(w-0.75),-9*A*max(0,cos(w-0.3))-sw*0.6))+lr("hand",(0,2-17*A*sin(w-1.35),-12*A*max(0,cos(w-0.5))-sw))+feathers(-5-9*A*cos(w-0.4),0.7*A*cos(w-0.5))
+# ---- the body
+_c = spline([(a,b,c) for (a,b,c,d) in _st],6)
+_d = spline([(a,b,d) for (a,b,c,d) in _st],6)
+_m = len(_c)
+def fi(x) = int(clamp(floor(x),0,_m-2))
+def at(L,x,j) = L[fi(x)][j]*(1-x+fi(x))+L[fi(x)+1][j]*(x-fi(x))
+def tn(x) = un([at(_c,min(x+1,_m-1),0)-at(_c,max(x-1,0),0),at(_c,min(x+1,_m-1),1)-at(_c,max(x-1,0),1),0.000001])
+def on_(x,a,o,q) = ((at(_c,x,2)+o)*cos(radians(a)),at(_c,x,0)+q[1]*(at(_d,x,2)+o)*sin(radians(a)),at(_c,x,1)-q[0]*(at(_d,x,2)+o)*sin(radians(a)))
+def on(x,a,o=0) = on_(x,a,o,tn(x))
+def skin_(n,k0=0,k1=1) = loft([[on(k0*(_m-1)+(k1-k0)*(_m-1)*k/n,360*j/20) for j in range(20)] for k in range(n+1)])
+# a body feather rooted at x, pointing to the tail, w half its width in degrees; and a coloured spot of the skin
+def scl(x,a,L,w,o=0.004,e=0.010) = loft([[on(x,a-w*0.55,o),on(x,a,o+0.004),on(x,a+w*0.55,o)],[on(x-L*0.55,a-w,o+e*0.3),on(x-L*0.55,a,o+e*0.8+0.004),on(x-L*0.55,a+w,o+e*0.3)],[on(x-L*0.88,a-w*0.6,o+e*0.7),on(x-L*0.88,a,o+e+0.003),on(x-L*0.88,a+w*0.6,o+e*0.7)],[on(x-L,a,o+e)]])
+def spot(x0,x1,a0,a1,h=0.0025,n=5) = loft([[on(x0+(x1-x0)*u,(a0+a1)/2+(a1-a0)/2*k*(2*c/(n-1)-1),-0.002 if c==0 or c==n-1 else h) for c in range(n)] for (u,k) in ((0,0.15),(0.08,0.55),(0.2,0.85),(0.35,1),(0.5,1),(0.65,1),(0.8,0.85),(0.92,0.55),(1,0.15))])
+# the crescent with the flame of dawn, at x on the breast, s its size in metres; kx, ka: metres to stations and degrees
+def br(x,kx,ka,u,v,o) = on(x+v*kx,-90+u*ka,o)
+def crescent(x,kx,ka,s) = tube([br(x,kx,ka,s*cos(radians(b)),s*sin(radians(b)),s*0.3) for b in range(195,346,15)],[s*(0.04+0.15*sin(pi*k/10)) for k in range(11)],segs=6)
+def flame_(x,kx,ka,s) = loft([[br(x,kx,ka,0,-0.5*s,0.25*s)],[br(x,kx,ka,-0.32*s,-0.14*s,0.29*s),br(x,kx,ka,0,-0.14*s,0.50*s),br(x,kx,ka,0.32*s,-0.14*s,0.29*s)],[br(x,kx,ka,-0.18*s,0.4*s,0.29*s),br(x,kx,ka,0,0.4*s,0.45*s),br(x,kx,ka,0.18*s,0.4*s,0.29*s)],[br(x,kx,ka,0,1.1*s,0.29*s)]])
+# ---- feathers along +x, face up, set on their bones
+def plume(L,W,b=0.05,t=0.008) = loft([[(L*u,W/2*w,-b*L*u*u-0.10*W*w),(L*u,0,-b*L*u*u+t),(L*u,-W/2*w,-b*L*u*u-0.10*W*w),(L*u,0,-b*L*u*u-t*0.6)] for (u,w) in ((0,0.3),(0.2,0.75),(0.6,1),(0.9,0.72),(1,0.06))])
+def cov(L,W,b=0.10,t=0.007) = loft([[(L*u,W/2*w,-b*L*u*u-0.10*W*w),(L*u,0,-b*L*u*u+t),(L*u,-W/2*w,-b*L*u*u-0.10*W*w)] for (u,w) in ((0,0.4),(0.35,1),(0.8,0.85),(1,0.1))])
+def fset(m,i,z=0,back=0) = m | move(-back,0,z) | rot(0,tl(i),0) | rot(0,0,_fe[i][1]+ex(i)) | move(_fe[i][0][0],_fe[i][0][1],_fe[i][0][2])
+def wb(m) = join(m) | mirror(x) | bind(p,[q+s for q in _q for s in ("_l","_r")])
+def limb(a,b,r0,r1) = tube([mx(a,b,-0.10),mx(a,b,0),mx(a,b,0.5),mx(a,b,1),mx(a,b,1.10)],[r0*0.5,r0,(r0+r1)*0.48,r1,r1*0.5],segs=8) | mirror(x)
+def col(m,n,c,r=0.6,k=0,a=180) = m | smooth(a) | mat(n,color=c,roughness=r,metallic=k)
+def gold(m) = m | smooth(60) | mat("av_gold",color="#f2b840",metallic=0.6,roughness=0.28)
+def dawn(m) = m | smooth(180) | mat("av_flame",color="#ffd27a",emissive="#ffb648",emission=1.2,roughness=0.3)

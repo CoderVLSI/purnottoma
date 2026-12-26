@@ -1,0 +1,7 @@
+# A round open street hearth, 1.8 m across: a broad warm rim to sit on, 0.5 high, round a bowl of coals; no fire (it goes to (0,0,0.45))
+#include st
+stone_ = stone(join([revolve([(0,0),(0.90,0),(0.90,0.08),(0.80,0.16),(0.78,0.36),(0.90,0.44),(0.90,0.50),(0.60,0.50),(0.50,0.34),(0,0.28)],segs=20)]))
+rib_ = pale(around(prof(rev([(0.12,0.05),(-0.03,0.05),(-0.02,0.25),(-0.12,0.44),(0.12,0.44)],1),0.13),10,0.80,0.5))
+seat_ = birch(join([loft([[(r*cos(radians(a)),r*sin(radians(a)),z) for (r,z) in ((0.66,0.485),(0.92,0.485),(0.92,0.53),(0.66,0.53))] for a in (36*k+3,36*k+18,36*k+33)]) for k in range(10)]))
+coal_ = ash(join([icosphere(rr(i,0.08,0.13),0) | scale(1,1,0.7) | move(0.32*sqrt((i+0.3)/11)*1.15*cos(2.4*i),0.32*sqrt((i+0.3)/11)*1.15*sin(2.4*i),0.35) for i in range(11)]+[bar((-0.30,-0.14,0.36),(0.26,0.16,0.46),0.045,5),bar((0.24,-0.22,0.36),(-0.18,0.24,0.47),0.045,5)]))
+mark_ = coral(around(spiral(0.085,0.012,1.6,9) | move(0,0,0.26),10,0.80))

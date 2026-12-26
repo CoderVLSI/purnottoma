@@ -1,0 +1,16 @@
+# The Great Hearth: two cupped hands of cloud-stone, 6 m high, round a bowl on three steps, 5 m across; open toward -y. The fire goes to (0,0,1.15)
+#include st
+stone_ = stone(revolve([(0,-0.3),(2.5,-0.3),(2.5,0.2),(2.15,0.2),(2.15,0.4),(1.8,0.4),(1.8,0.6),(0.62,0.6),(0.55,0.78),(1.05,1.02),(1.18,1.22),(1.02,1.24),(0.72,1.06),(0,1.0)],segs=24))
+# a finger: angle from +x, reach, height, width
+def fing(a,h,w,q=1) = blade(cur([(1.62,0.45),(2.15,1.5*q),(2.30,2.7*q),(1.85,h-1.6),(1.05,h-0.45),(0.55,h)],2),[w*0.95,w*1.15,w,w*0.85,w*0.62,0.10],[0.30,0.42,0.42,0.36,0.26,0.10]) | rot(0,0,a)
+# the hands lie across: the fingers are broad along the round, so each is turned on its quill
+def fin2(a,h,w,q=1) = featherv([(r*cos(radians(a)),r*sin(radians(a)),z) for (r,z) in cur([(1.70,0.45),(2.12,1.5*q),(2.22,2.7*q),(1.85,h-1.6),(1.10,h-0.45),(0.62,h)],2)],[(sin(radians(a)),-cos(radians(a)),0) for k in range(11)],[w*0.9,w*1.12,w*1.05,w*0.86,w*0.66,0.10],0.34)
+hand1_ = pale(twin(join([fin2(62,5.45,1.05),fin2(8,6.0,1.05)])),32)
+hand2_ = stone(twin(join([fin2(35,5.85,1.05),fin2(-18,5.6,1.0),fin2(-41,4.3,0.85,0.8)])),32)
+# quills of dark stone on the backs of the fingers, copper rim, spirals in the palms
+storm_ = storm(join([twin(join([fing(a,h+0.02,0.34) | scale(1.075,1.075,1.0) for (a,h) in ((62,5.45),(8,6.0),(35,5.85),(-18,5.6))])),torus(1.10,0.07,segs=24,rings=4) | move(0,0,1.23)]))
+copper_ = copper(twin(join([spiral(0.42,0.045,2.0,18) | rot(0,0,-82) | move(1.98,0.28,2.3)])))
+coal_ = ash(join([icosphere(rr(i,0.14,0.24),0) | scale(1,1,0.7) | move(0.72*sqrt((i+0.3)/15)*cos(2.4*i),0.72*sqrt((i+0.3)/15)*sin(2.4*i),1.12) for i in range(15)]+[bar((0.6*cos(a),0.6*sin(a),1.12),(-0.35*cos(a),-0.35*sin(a),1.42),0.075,5) for a in (0.4,1.7,2.9,4.1,5.3)]))
+glow_ = glow(join([lan(0.26) | move(s*1.95,-1.75,0.85) for s in (-1,1)]))
+cap_ = storm(join([lanc(0.26) | move(s*1.95,-1.75,0.85) for s in (-1,1)]))
+st_ribbon = saffron(twin(join([streamer(1.6,0.18,0.06,6,k) | move(2.42*cos(radians(a)),2.42*sin(radians(a)),2.9) for (k,a) in ((1,22),(3,-30))])))

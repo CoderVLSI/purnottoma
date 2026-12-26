@@ -35,6 +35,8 @@ func _ready() -> void:
 			var t := _make(1)
 			t._live = false
 			await _touch(t)
+		"ages":                                 # "ages 13": one of the Fourteen Ages from its telling to the way home; "ages menu"
+			await (_ages_menu() if a[1] == "menu" else _age(int(a[1])))
 		"stage":
 			await _stage(int(a[1]), int(a[2]) - 1 if a.size() > 2 else 0)
 		"again":                                # one battle, many times: "again 23 10"
@@ -1518,6 +1520,170 @@ func _press(action: String) -> void:
 	e.pressed = true
 	Input.parse_input_event(e)
 
+## One of the Fourteen Ages as the player meets it. The boon must hold before he changes, and whoever falls begins again at that step.
+func _age(n: int) -> void:
+	Game.ages = []
+	Game.met = false
+	Game.form_id = ""
+	if n == 14:
+		Game.ages = Game.age_data.slice(0, 5).map(func(d: Dictionary) -> String: return d.id)
+	var a: Dictionary = Game.age_data[n - 1]
+	_check(ResourceLoader.exists("res://assets/models/%s.glb" % a.id), "model of " + a.id)
+	_check(ResourceLoader.exists("res://assets/models/%s.glb" % a.foe.kind), "model of " + a.foe.kind)
+	for m: Array in a.heart.models:
+		_check(ResourceLoader.exists("res://assets/models/%s.glb" % m[0]), "model of " + m[0])
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	await _sleep(0.2)
+	main._chosen("age_%d" % n)
+	await _until("it is told", 10.0, func() -> bool: return main.world is AgeStage and main.hud.menu_open() and main.hud._fade.color.a < 0.1)
+	_check(not main.world._live, "and nobody fights yet")
+	main._chosen("age_go")
+	if not await _until("the battle", 10.0, func() -> bool: return main.world is AgeStage and main.world._live):
+		return
+	main.world.player.autopilot = true
+	_check(main.world.player.form.id == "purushottama", "he comes as himself")
+	if not await _until("the enemy comes", 150.0, func() -> bool: return main.world.wave == 1):
+		return
+	var s: AgeStage = main.world
+	var f := s.foe
+	await _until("blows meet the boon", 30.0, func() -> bool: return f.warded > 2)
+	_check(f.hp == f.max_hp, "the boon holds")
+	if not await _until("he becomes %s" % a.animal, 60.0, func() -> bool: return s.wave == 2 and s.playing()):
+		return
+	_check(s.player.form.id == a.id and s.player.model_id == a.id, "it is %s" % a.name)
+	f.hurt(50.0, Vector3.FORWARD)
+	if n not in [5]:
+		_check(f.hp == f.max_hp, "and the boon still holds against a plain blow")
+	s.player.invulnerable = 0.0
+	s.player.hurt(9999.0)
+	await _until("he falls", 40.0, func() -> bool:
+		_skip(main)
+		return main.hud.menu_open() and get_tree().paused)
+	main._chosen("retry")
+	if not await _until("and rises as the animal", 10.0, func() -> bool: return main.world is AgeStage and main.world != s and main.world.playing() and main.world.wave == 2):
+		return
+	s = main.world
+	s.player.autopilot = true
+	_check(s.player.form.id == a.id, "still %s" % a.name)
+	var falls := [0]
+	var clock := [0.0]
+	var won := await _until("%s is answered" % a.title, 420.0, func() -> bool:
+		clock[0] += 0.25
+		if main.hud.menu_open() and get_tree().paused:
+			falls[0] += 1
+			main._chosen("retry")
+		elif main.world is AgeStage and main.world.playing():
+			main.world.player.autopilot = true
+			if fmod(clock[0], 30.0) == 0.0:
+				print("    %3.0f s: foe %.2f, hp %.0f, heart %.0f, %s" % [clock[0], main.world.foe.hp / main.world.foe.max_hp, main.world.player.hp, main.world.heart_hp, main.world.state])
+		return Game.ages.has(a.id))
+	print("  AGE %d %s: %s, %.0f s with %d falls, hp %.0f, heart %.0f" % [n, a.id, "won" if won else "NOT won", clock[0], falls[0], main.world.player.hp, main.world.heart_hp])
+	if not won:
+		return
+	_check(main.hud.menu_open(), "what stayed is told")
+	main._chosen("age_home")
+	await _until("Vaikuntha", 10.0, func() -> bool: return main.world is Hub and main.hud._fade.color.a < 0.1)
+	_check(main.world.player.form.id == a.id and main.world.player.haste == 1.0, "he goes home as he is")
+	_check(Game.counted() == 24, "the twenty-four are still twenty-four")
+	await _sleep(0.5)
+	main.queue_free()
+	await _sleep(0.3)
+
+## The pool, its menus, the save file, and the animals among the forms and in the street.
+func _ages_menu() -> void:
+	_check(Game.age_data.size() == 14, "fourteen ages")
+	var said := 0
+	for a: Dictionary in Game.age_data:
+		said += (a.need as String).length() + (a.after as String).length()
+		_check(Powers.COOLDOWN.has(a.kind), "cooldown of " + a.kind)
+		_check((a.need as String).length() < 120 and (a.after as String).length() < 120, "short enough to speak: " + a.id)
+	_check(said < 3200, "%d letters to speak" % said)
+	Game.restore({"cleared": 3.0, "unlocked": ["girirupa"]})
+	_check(Game.ages.is_empty() and Game.unlocked == ["girirupa"], "a save from before the ages is taken up")
+	var ids: Array = Game.age_data.map(func(d: Dictionary) -> String: return d.id)
+	_check(range(1, 14).all(func(i: int) -> bool: return Game.age_open(i)) and not Game.age_open(14), "all are open but the last")
+	Game.ages = ids.slice(0, 5)
+	_check(Game.age_open(14), "and that one after five others")
+	var kept: Variant = JSON.parse_string(JSON.stringify({"ages": ids + ["nobody"], "unlocked": ["girirupa"]}))
+	Game.restore(kept)
+	_check(Game.ages == ids and Game.counted() == 1, "the ages are remembered and not counted")
+	Game.reset()
+	_check(Game.ages.is_empty(), "and a new journey begins without them")
+	Game.ages = ids.slice(0, 13)
+	Game.unlocked = ["girirupa"]
+	Game.veil = true
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	await _sleep(0.2)
+	main.hub()
+	await _until("Vaikuntha", 20.0, func() -> bool: return main.world is Hub and not main._busy and main.hud._fade.color.a < 0.1)
+	var h: Hub = main.world
+	h.player.position = h.settle(Hub.POOL + Vector3(1, 0, 1), 0.5)
+	await _sleep(0.5)
+	_check(main.hud._prompt.text.contains("Pool of Ages"), "he stands at the pool")
+	_press("interact")
+	await _sleep(0.3)
+	_check(main.hud.menu_open() and not h.player.control, "the water shows them")
+	_check(main.hud._menu.find_children("*", "Button", true, false).size() == 16, "fourteen, and two doors")
+	for id: String in ["vibhuti", "ages", "back", "gate", "ages", "back", "animals"]:
+		main._chosen(id)
+		await _sleep(0.2)
+		_check(main.hud.menu_open() == (id != "back"), "menu " + id)
+	for id: String in Game.ages:
+		main._chosen("form_" + id)
+		await _sleep(0.6)
+		_check(h.player.form.id == id and h.player.control, "he walks as " + id)
+		h.player.show_himself()
+		await _sleep(0.5)
+		_check(h.player.showing, "and is looked at")
+	h.player.cycle_form(1)
+	_check(Game.form_id == "", "and changes back")
+	main._chosen("form_nilakalapa")
+	Game.battles = 3
+	main._chosen("kingdom")
+	await _until("the forest kingdom", 30.0, func() -> bool: return main.world is Kingdom and main.hud._fade.color.a < 0.1)
+	_press("interact")
+	await _sleep(0.5)
+	var k: Kingdom = main.world
+	_check(k.player.form.id == "nilakalapa" and k.player.model_id == "nilakalapa", "a peacock in the street")
+	var glad := false
+	for f in k.crowd.folk.slice(0, 40):
+		k.player.position = f.at + Vector3(0.6, 0, 0.6)
+		await _sleep(0.15)
+		glad = glad or (k.player.form.seen as Array).any(func(l: String) -> bool: return main.hud._prompt.text.contains(l))
+	_check(glad, "and people are delighted")
+	k.player.aboard = true
+	_check(k.player.beast.is_empty(), "a boat is for one with hands")
+	k.player.aboard = false
+	# an ordinary battle as an animal
+	main.queue_free()
+	await _sleep(0.3)
+	var st := _make(1)
+	st._live = false
+	await _sleep(0.3)
+	for id: String in ids:
+		st.player.set_form(id, true)
+		st.player.position = Vector3(0, 0, 8)
+		st.player.cam_yaw = PI
+		st.player._attack_t = 0.0
+		st.player.cooldown = 0.0
+		var e := st.spawn("asura_brute")
+		e.position = Vector3(0, 0, 10.2)
+		e.held = 99.0
+		await _sleep(0.2)
+		st.player.attack()
+		await _sleep(1.2)
+		_check(e.hp < e.max_hp, "the blow of %s hits" % id)
+		st.player.use_power()
+		_check(st.player.cooldown > 0.0, "the power of %s starts" % id)
+		await _sleep(0.8)
+		if is_instance_valid(e):
+			st.enemies.erase(e)
+			e.free()
+	st.queue_free()
+	await _sleep(0.5)
+
 ## For recording with --write-movie: part of a cutscene, or the autopilot fighting as one form.
 func _reel(a: Array) -> void:
 	if a[0] == "cut":
@@ -1595,6 +1761,56 @@ func _snap(path: String) -> void:
 	get_viewport().get_texture().get_image().save_png(path)
 	print("  ", path)
 
+func _shoot_age(dir: String, name: String, n: int, step: int, hud: Hud) -> void:
+	var a: Dictionary = Game.age_data[n - 1]
+	Game.form_id = a.id if step >= 4 else ""
+	Game.met = false
+	var s := AgeStage.new()
+	s.age = a
+	add_child(s)
+	hud.watch(s)
+	var t := [0.0]
+	var over := [false]
+	s.won.connect(func() -> void: over[0] = true)
+	RenderingServer.render_loop_enabled = false         # only what is looked at is drawn
+	var pass_until := func(limit: float, test: Callable) -> void:
+		t[0] = 0.0
+		while t[0] < limit and not test.call():
+			await get_tree().process_frame
+			t[0] += s.get_process_delta_time()
+			s.player.hp = Player.MAX_HP
+			s.heart_hp = s.heart_max
+	if step == 0:
+		s.tell()
+		hud._play_ui.hide()
+		AgeBook.telling(hud, a)
+		await _sleep(14.0)
+	elif step < 4:
+		s.begin(1)
+		s.player.autopilot = true
+		await pass_until.call(40.0, func() -> bool: return s.foe.warded > 3)
+		if step >= 2:
+			s.avesha()
+			await _sleep(4.4 if step == 2 else 16.6)
+	else:
+		s.begin(2)
+		s.player.autopilot = true
+		await pass_until.call(3.0, func() -> bool: return false)
+		if step > 4:
+			await pass_until.call(300.0, func() -> bool: return s._over or step == 5 and s.foe.hp < s.foe.max_hp * 0.55)
+			if step > 5:
+				await pass_until.call(40.0, func() -> bool: return over[0] or step == 6 and not s.foe.alive)
+			if step == 7:
+				hud._play_ui.hide()
+				AgeBook.after(hud, a)
+				await _sleep(12.0)
+	RenderingServer.render_loop_enabled = true
+	await _sleep(0.3)
+	await _snap("%s/%s.png" % [dir, name.replace(":", "_")])
+	s.queue_free()
+	hud.queue_free()
+	await get_tree().process_frame
+
 func _shots(dir: String, which: Array) -> void:
 	for name: String in which:      # "3t": stage 3 with the touch controls; "hub:x:z": Vaikuntha from a place; "lamp", "page"
 		var id := name.trim_suffix("t") if name != "lamp" else name
@@ -1664,6 +1880,26 @@ func _shots(dir: String, which: Array) -> void:
 				w.player.position = Vector3(float(id.get_slice(":", 1)), 0, float(id.get_slice(":", 2)))
 				w.player.cam_yaw = atan2(w.player.position.x, w.player.position.z) + PI
 				w.player.yaw = w.player.cam_yaw + PI
+		elif id.begins_with("pool"):              # the Pool of Ages; "pool:menu", "pool:vibhuti", "pool:animals", "pool:<form>" for a walk as an animal
+			Game.ages = Game.age_data.map(func(d: Dictionary) -> String: return d.id)
+			w = Hub.new()
+			add_child(w)
+			w.player.position = Hub.POOL + Vector3(4.6, 0, 2.6)
+			w.player.cam_yaw = 1.05
+			w.player.yaw = 1.05 + PI
+			var what := id.get_slice(":", 1) if id.contains(":") else ""
+			if Game.ages.has(what):
+				w.player.set_form.call_deferred(what, true)
+				w.player.position = Vector3(0, 0, 4)
+				w.player.cam_yaw = PI + 0.5
+				w.player.yaw = 0.0
+				w.player.showing = true
+			elif what != "":
+				hud.watch(w)
+				{"menu": AgeBook.menu, "vibhuti": AgeBook.vibhuti, "animals": AgeBook.animals}[what].call_deferred(hud)
+		elif id.begins_with("age:"):              # "age:13:2": age, step (0 the telling, 1 the boon, 2 the avesha, 3 the change, 4 the animal, 5 half answered, 6 the end, 7 after)
+			await _shoot_age(dir, name, int(id.get_slice(":", 1)), int(id.get_slice(":", 2)), hud)
+			continue
 		elif id.begins_with("arm:"):
 			var who := id.get_slice(":", 1)
 			w = _make(8 if who == "vishvarupa" else (4 if who == "dipa_pass" else (3 if who == "nada" else int(Game.form(who).stage))), 2) if who not in ["dipa_pass", "nada"] else null

@@ -1,0 +1,57 @@
+# Patra, a child of the bridge. The game shows the child at two thirds of a grown height: a round face with freckles, wind-blown hair, a patched rose jacket and a paper kite on the back that is nearly as big as the child.
+skin_c = "#c48c60"
+blush_c = "#c4875c"
+cloth_c = "#d9776f"
+sash_c = "#3f9a94"
+hair_c = "#4a2a18"
+lip_c = "#b45a4c"
+eye_c = "#4f6a30"
+crown_n = 0
+hair_len = 0
+_w = 2
+_fem = 1
+_eye = 1.20
+_round = 1.16
+_jaw = 1.06
+_nw = 0.9
+bulk = 0.88
+#--- parts
+def hd(m) = bind(m | move(0,0.004,-1.605) | scale(1.29) | move(0,0,1.578), p, "head")
+#include se
+face = few(join([sphere(0.108,segs=36,rings=24) | scale(0.86,0.95,1.06) | move(0,0,1.737), sphere(0.078,segs=28,rings=18) | scale(1.10,0.95,0.90) | move(0,-0.024,1.685), sphere(0.022,segs=16,rings=10) | scale(1.2,0.8,0.7) | move(0,-0.074,1.632),
+  both(sphere(0.041,segs=18,rings=12) | scale(1.05,0.76,1.0) | move(0.045,-0.052,1.683)), tube([(0,-0.0990,1.735),(0,-0.1085,1.7135),(0,-0.1060,1.7065)],[0.0060,0.0096,0.0078],segs=12), both(sphere(0.026,segs=14,rings=10) | scale(0.42,0.80,1.25) | move(0.092,0.006,1.714))]) | remesh(0.0140) | subsurf(1), join(_fx) | remesh(0.0235)) | hd() | _glow()
+cheeks = both(sphere(1,segs=few(20,7),rings=few(12,4)) | scale(0.0190,0.0050,0.0140) | rot(6,0,32) | move(0.0530,-0.0780,1.6850)) | hd() | mat("blush", color=blush_c, roughness=0.55, subsurface=0.3)
+freckles = few(both(join([sphere(1,segs=6,rings=4) | scale(0.0019,0.0012,0.0016) | move(x,y,z) for x,y,z in ((0.022,-0.0965,1.7075),(0.029,-0.0955,1.7000),(0.034,-0.0935,1.7080),(0.041,-0.0905,1.7025),(0.026,-0.0960,1.6930))])), nil()) | hd() | mat("skin_fold", color="#9a6238", roughness=0.7)
+lips = few(join(_lipu(0.85),_lipl(0.9)) | scale(0.90,1,1) | move(0,-0.0020,0.0015), sphere(1,segs=8,rings=4) | scale(0.019,0.006,0.007) | move(0,-0.0995,1.6775)) | hd() | mat("lips", color=lip_c, roughness=0.35)
+lids = few(_lash(0.75,0.000), _lash(0.9,0)) | hd() | mat("lash", color="#1c1210", roughness=0.5)
+brows = hairy(_brw(0.0060,0.85,0.0045))
+skin_body = mbody()
+_G = [(0.620,0.256,0.206,0.002),(0.70,0.246,0.192,0.001),(0.85,0.226,0.166,0),(1.00,0.196,0.144,0),(1.15,0.182,0.136,-0.002),(1.30,0.186,0.136,-0.004),(1.40,0.180,0.128,0),(1.470,0.128,0.098,0.006),(1.512,0.080,0.075,0.010)]
+coat = pleated(_G,0.0060,9,48,2.2) | bind(p, _all) | cloth(cloth_c)
+sleeve = longs([0.028,0.062,0.074,0.077,0.076,0.075,0.074,0.073,0.072,0.071,0.070]) | cloth(cloth_c)
+cuff_ = turnup(0.0760,0.500) | wool("#f3e3c8")
+hem = band(_G,0.620,0.668,0.010) | bind(p, _low) | wool("#f3e3c8")
+patch = few(join(pocket_(_G,0.78,0.62,0.22,0.048,0.012,0.009),pocket_(_G,1.25,-0.55,0.17,0.036,0.011,0.009)), nil()) | bind(p, _all) | wool("#58a8c8")
+patch_b = few(pocket_(_G,0.76,-0.66,0.18,0.042,0.012,0.009), nil()) | bind(p, _low) | wool("#f0b83a")
+buttons = few(join([sphere(0.0150,segs=12,rings=8) | scale(1,0.6,1) | move(0,on(_G,z,0,0.004)[1],z) for z in (1.36,1.25,1.14,0.92,0.80)]), nil()) | bind(p, _all) | mat("wood", color="#f3e3c8", roughness=0.6)
+girdle = band([(0.96,0.212,0.156,0),(1.04,0.196,0.146,0),(1.10,0.191,0.143,0)],0.995,1.055,0.014) | bind(p, ["hips","spine"]) | cloth(sash_c)
+sash_ends = join([rib(_G,1.01,0.76+0.05*k,-0.62-0.17*k,0.10,0.030,0.03) for k in (0,1)]) | bind(p, _low) | cloth(sash_c)
+garment = both(tube([(0.088,0,0.86),(0.106,-0.004,0.70),(0.110,-0.006,0.54),(0.110,-0.002,0.400)],[0.095,0.106,0.106,0.104],segs=few(18,8))) | bind(p, _low) | wool("#5b6d80")
+socks = both(tube([(0.107,-0.002,0.46),(0.103,0.006,0.30),(0.100,0.007,0.15)],[0.068,0.064,0.056],segs=few(14,7))) | bind(p, _low) | wool("#f0b83a")
+socks_b = few(both(join([torus(r,0.0085,segs=18,rings=6,at=(x,0.004,z)) for x,z,r in ((0.1045,0.36,0.064),(0.103,0.30,0.062),(0.102,0.24,0.060))])), nil()) | bind(p, _low) | wool("#d9776f")
+skin_feet = shoes("#7a4a34",0.17,0.012)
+scarf_ = cowl(0.024,1.520) | cloth(sash_c)
+# hair that the wind combs: tufts all round
+hair = join([cap(0.1145,1.05)]+few([tube(spline([(0.014*sin(h),0.030+0.014*cos(h),1.866),(0.070*sin(h+0.3),0.020+0.074*cos(h+0.3),1.862-0.006*(i%3)),(0.106*sin(h+0.6),0.014+0.112*cos(h+0.6),1.822),(0.121*sin(h+0.75),0.014+0.128*cos(h+0.75),1.778+0.028*rand(i))],3),[0.010,0.017,0.021,0.024,0.024,0.022,0.018,0.013,0.007,0.002],segs=7) for i,h in [(i,2*pi*i/15) for i in range(15)] if cos(h+0.75)>-0.62]+[tube(spline([(0.090*sin(h),0.012+0.094*cos(h),1.800),(0.106*sin(h+0.1),0.014+0.112*cos(h+0.1),1.735),(0.116*sin(h+0.25),0.016+0.124*cos(h+0.25),1.668+0.02*rand(i+30))],3),[0.018,0.023,0.024,0.021,0.016,0.009,0.002],segs=7) for i,h in [(i,radians(-104+208*i/9)) for i in range(10)]]+[tube(spline([(-0.030+0.022*k,-0.074,1.842),(-0.022+0.028*k,-0.108,1.822),(-0.006+0.030*k,-0.112,1.790-0.004*k)],3),[0.014,0.018,0.018,0.015,0.011,0.007,0.002],segs=7) for k in range(-1,4)], [sphere(1,segs=9,rings=5) | scale(0.112,0.118,0.045) | move(0,0.012,1.838), torus(1,0.24,segs=11,rings=4) | scale(0.096,0.104,0.13) | cut(box(0.5,0.13,0.5,at=(0,-0.110,0))) | move(0,0.018,1.720)])) | hairy()
+# the kite, slung on the back by two cords
+def _kt(m) = m | rot(7,0,0) | rot(0,9,0) | move(0.004,0.236,1.190) | bind(p, "chest")
+_kw = 0.270
+kite = kite_a(_kw,0.270,0.360) | _kt() | paper("#fbf3e0")
+kite_2 = kite_b(_kw,0.270,0.360) | _kt() | paper("#e0503e")
+kite_s = kite_c(_kw,0.270,0.360) | _kt() | timber("#b98a52")
+kite_e = few(join([_slab(0.034,0.034,0.004,0.010) | rot(0,45,0) | move(x,0.0065,z) for x,z in ((0.085,0.075),(-0.085,-0.095))]), nil()) | _kt() | wool("#f0b83a")
+kite_e2 = few(join([_slab(0.034,0.034,0.004,0.010) | rot(0,45,0) | move(x,0.0065,z) for x,z in ((-0.085,0.075),(0.085,-0.095))]), nil()) | _kt() | wool("#3f9a94")
+_tl = _curve([(0,0.004,-0.355),(0.050,0.020,-0.400),(0.110,0.030,-0.380),(0.170,0.030,-0.300),(0.230,0.034,-0.330)],few(4,1))
+kite_t = tube(_tl,0.0045,segs=few(5,3)) | _kt() | rope_()
+kite_u = join([both(sheet(rows=[[(0.030*v,0,x*0.016*v) for x in (-1,1)] for v in (0.1,1)],t=0.005)) | rot(0,-35+40*k,0) | move(_tl[min(len(_tl)-1,few(4,1)*(k+1))]) for k in few((0,1,2),(1,))]) | _kt() | wool("#58a8c8")
+straps = few(both(tube(_curve([(0.100,0.220,1.330),(0.108,0.120,1.485),(0.112,0.010,1.540),(0.114,-0.080,1.500),(0.120,-0.140,1.370),(0.160,-0.120,1.190),(0.205,0.010,1.120),(0.150,0.200,1.080)],3),0.0080,segs=6)), both(tube([(0.108,0.120,1.485),(0.112,0.010,1.545),(0.116,-0.100,1.480),(0.150,-0.140,1.250),(0.195,-0.020,1.130)],0.012,segs=3))) | bind(p, "chest") | rope_()

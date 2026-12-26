@@ -1,0 +1,74 @@
+# Shared pieces of the great beasts: a rig with three-part legs, feet planted by reach(), gaits with the true order of the legs, eyes with lids, locks of hair.
+# Turns: (+x,0,0) = nose down, a leg swings back. Legs are lists of five joints of the LEFT side: front [shoulder,elbow,wrist,fetlock,toe], hind [hip,knee,hock,fetlock,toe].
+def ez(u) = clamp(u,0,1)*clamp(u,0,1)*(3-2*clamp(u,0,1))
+def fr(u) = u-floor(u)
+def mx(a,b,u) = (a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u)
+def nz(v) = [q/sqrt(v[0]**2+v[1]**2+v[2]**2) for q in v]
+def both(m) = m | mirror(x)
+def lbones(F,H) = [(n+"_l",a,b,p) for (n,a,b,p) in (("arm",F[0],F[1],"chest"),("fore",F[1],F[2],"arm_l"),("fcan",F[2],F[3],"fore_l"),("fpaw",F[3],F[4],"fcan_l"),("thigh",H[0],H[1],"hips"),("shin",H[1],H[2],"thigh_l"),("hcan",H[2],H[3],"shin_l"),("hpaw",H[3],H[4],"hcan_l"))]
+def chain(n,P,par) = [(n+str(i),P[i],P[i+1],par if i==0 else n+str(i-1)) for i in range(len(P)-1)]
+# B = [hips, spine, chest, neck, neck2, poll, nose], J = the jaw from hinge to chin, E = the ear from root to tip, Y = the eye (left ones)
+def bsk(B,F,H,J,E,Y,more=[]) = skeleton([(n,B[i],B[i+1],0 if i==0 else ("hips","spine","chest","n1","n2")[i-1]) for (i,n) in zip(range(6),("hips","spine","chest","n1","n2","head"))]+[("jaw",J[0],J[1],"head"),("ear_l",E[0],E[1],"head"),("lid_l",Y,(Y[0],Y[1],Y[2]+0.05),"head")]+lbones(F,H)+more)
+# ---- where a foot is: q = (outward, back, up, pitch of the foot, heel up +) measured from its place at rest; the toe is the pivot
+def toe(J,s,q) = (s*(J[3][0]+q[0]),J[4][1]+q[1]+(J[3][1]-J[4][1])*cos(radians(q[3]))-(J[3][2]-J[4][2])*sin(radians(q[3])),J[4][2]+q[2]+(J[3][1]-J[4][1])*sin(radians(q[3]))+(J[3][2]-J[4][2])*cos(radians(q[3])))
+def one_(p,b,J,s,q,k) = reach(p,b,toe(J,s,q),bend=(0,k,0),turn=(q[3],0,0))
+# Q = the four feet: front left, front right, hind left, hind right
+def plant(p,F,H,Q,kf=-1) = one_(one_(one_(one_(p,"fpaw_l",F,1,Q[0],kf),"fpaw_r",F,-1,Q[1],kf),"hpaw_l",H,1,Q[2],1),"hpaw_r",H,-1,Q[3],1)
+# the turns of shoulders and thighs that go with those feet: a, h degrees for each metre back, af, hf for each metre up
+def swing(Q,a=28,af=60,h=32,hf=55) = [(n,(a*q[1]-af*max(0,q[2]),0,0)) for (n,q) in (("arm_l",Q[0]),("arm_r",Q[1]))]+[(n,(h*q[1]-hf*max(0,q[2]),0,0)) for (n,q) in (("thigh_l",Q[2]),("thigh_r",Q[3]))]
+# ---- one foot of a gait: u its own time (0 = it touches the ground), d the part of the time on the ground, S the way it goes back there, h the lift
+def sw_(u,d) = max(0,(fr(u)-d)/(1-d))
+def gait(u,d,S,h,roll=30,fold=60,sh=0) = (0,sh+S*(fr(u)/d-0.5 if fr(u)<d else 0.5-ez(sw_(u,d))),h*sin(pi*sw_(u,d)**0.8),roll*max(0,fr(u)/d-0.7)/0.3 if fr(u)<d else roll*(1-ez(sw_(u,d)*1.6))+fold*sin(pi*min(1,sw_(u,d)/0.9))**2)
+# walk: hind left, front left, hind right, front right, always two or three feet on the ground
+def walk4(w,S,hf,hh,d=0.64,fold=60,roll=30) = [gait(w-o,d,S,h,roll,fold) for (o,h) in ((0.25,hf),(0.75,hf),(0.0,hh),(0.5,hh))]
+# gallop: hind left, hind right, front left, front right, then all four in the air (rot = 1: front right before front left, as cats, dogs and bears do)
+def gallop4(w,S,hf,hh,d=0.26,rot=0,fold=75,roll=40,S2=0) = [gait(w-o,d,s,h,roll,fold,b) for (o,h,s,b) in ((0.50 if rot else 0.38,hf,S,0),(0.38 if rot else 0.50,hf,S,0),(0.0,hh,S2 or S,0),(0.12,hh,S2 or S,0))]
+# pitch the body th degrees about its middle, D in front of the hip joint: what the root must move
+def bmove(th,D,z=0,y=0) = (0,y,z+D*sin(radians(th)))
+def sum2(A,B,k=1) = [(a[0]+k*b[0],a[1]+k*b[1],a[2]+k*b[2],a[3]+k*b[3]) for (a,b) in zip(A,B)]
+def blendq(A,B,u) = [tuple4(a,b,u) for (a,b) in zip(A,B)]
+def tuple4(a,b,u) = (a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u,a[3]+(b[3]-a[3])*u)
+_Z4 = (0,0,0,0)
+# ---- flesh: a skin over stations (x,y,z, half width, half depth, egg) along a path in the plane of y and z; egg > 0 is wider on the back (front of a leg)
+def flesh(P,n=4,m=16) = fl_(spline([(q[0],q[1],q[2]) for q in P],n),spline([(q[3],q[4],q[5] if len(q)>5 else 0) for q in P],n),m)
+def fl_(C,R,m) = loft([[pt_(C[i],R[i],tn_(C,i),2*pi*j/m) for j in range(m)] for i in range(len(C))])
+def tn_(C,i) = nz((0,C[min(len(C)-1,i+1)][1]-C[max(0,i-1)][1],C[min(len(C)-1,i+1)][2]-C[max(0,i-1)][2]))
+def pt_(c,r,T,a) = (c[0]+r[0]*cos(a)*(1+r[2]*sin(a)),c[1]+T[2]*r[1]*sin(a),c[2]-T[1]*r[1]*sin(a))
+def ball(x,y,z,a,b,c,rx=0,ry=0,rz=0,s=14) = sphere(1,segs=s,rings=max(6,int(s*0.7))) | scale(a,b,c) | rot(rx,ry,rz) | move(x,y,z)
+# a lock of hair along points, w wide across W, th thick
+def lock(P,W,w,th=0.02,n=3) = lk_(spline(P,n),nz(W),w,th)
+def lk_(C,W,w,th) = loft([[(C[i][0]+W[0]*w*k*a+N[0]*th*k*b,C[i][1]+W[1]*w*k*a+N[1]*th*k*b,C[i][2]+W[2]*w*k*a+N[2]*th*k*b) for (a,b) in ((0.5,0),(0,0.5),(-0.5,0),(0,-0.5))] for i in range(len(C)) for u in [i/(len(C)-1)] for k in [max(0.05,min(0.55+1.6*u,1)*(1-u**3))] for N in [nz(cr_(W,df_(C,i)))]])
+def df_(C,i) = [C[min(len(C)-1,i+1)][k]-C[max(0,i-1)][k]+0.00001 for k in (0,1,2)]
+def cr_(a,b) = (a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0])
+# ---- eyes: Y the place, r the size, b = 0 looks to the front, 90 to the side; up = degrees upward
+def gz_(b,up,k,Y) = (Y[0]+k*sin(radians(b))*cos(radians(up)),Y[1]-k*cos(radians(b))*cos(radians(up)),Y[2]+k*sin(radians(up)))
+def eball(Y,r) = both(sphere(r,segs=14,rings=10,at=Y))
+def eiris(Y,r,b,up=0,k=0.74) = both(sphere(r*k,segs=14,rings=10,at=gz_(b,up,r*(1.05-k),Y)))
+def epupil(Y,r,b,up=0,k=0.46,kx=1) = both(sphere(r*k,segs=12,rings=8) | scale(kx,1,1) | rot(0,0,b) | move(gz_(b,up,r*(1.09-k),Y)[0],gz_(b,up,r*(1.09-k),Y)[1],gz_(b,up,r*(1.09-k),Y)[2]))
+def eglint(Y,r,b,up=0) = both(sphere(r*0.17,segs=6,rings=5,at=gz_(b-20,up+27,r*0.99,Y)))
+# the upper lid, turned open degrees back at rest, and a still lower one
+def elid(Y,r,b,open=22,tilt=0) = both(dome_(r*1.13) | rot(-open,tilt,0) | rot(0,0,b) | move(Y[0],Y[1],Y[2]))
+def elow(Y,r,b,open=40,tilt=0) = both(dome_(r*1.10) | rot(180+open,tilt,0) | rot(0,0,b) | move(Y[0],Y[1],Y[2]))
+def dome_(r) = revolve([(0,0),(r,0),(r*0.94,r*0.34),(r*0.77,r*0.64),(r*0.5,r*0.866),(r*0.2,r*0.98),(0,r)],segs=14)
+def blink(c,b) = [("lid_l",(c*cos(radians(b)),c*sin(radians(b)),0)),("lid_r",(c*cos(radians(b)),-c*sin(radians(b)),0))]
+# 0..1..0 round the time c, for blinks and twitches
+def bump(t,c,w=0.12) = max(0,1-abs(t-c)/w)
+def irism(m,c) = m | smooth(180) | mat("eye_iris",color=c,roughness=0.25)
+def black(m) = m | smooth(180) | mat("eye_dark",color=(0.025,0.018,0.022),roughness=0.12)
+def glint(m) = m | smooth(180) | mat("eye_glint",color=(1,1,1),emissive=(1,1,1),emission=0.9)
+# ---- the sign of the dawn: a crescent and a flame, drawn in the plane y = 0, 1 high
+def dmark() = join([loft([[(0.15*k*cos(2*pi*j/8),0.05*sin(2*pi*j/8)*k,z) for j in range(8)] for (z,k) in ((-0.18,0.1),(-0.05,0.85),(0.06,1),(0.25,0.62),(0.5,0.05))]),tube([(0.42*sin(radians(a)),0,0.10-0.42*cos(radians(a))) for a in range(-80,81,20)],[0.01+0.055*cos(radians(a*1.1)) for a in range(-80,81,20)],segs=6)])
+def dawn(m) = m | smooth(180) | mat("dawn",color=(1.0,0.66,0.18),emissive=(1.0,0.50,0.12),emission=0.6,roughness=0.35)
+def bgold(m,a=60) = m | smooth(a) | mat("beast_gold",color=(1.0,0.74,0.28),metallic=0.55,roughness=0.3)
+def indigo(m,a=60) = m | smooth(a) | mat("beast_indigo",color=(0.17,0.16,0.46),roughness=0.75)
+_legs = [n+s for n in ("arm","fore","fcan","fpaw","thigh","shin","hcan","hpaw") for s in ("_l","_r")]
+_trunk = ["hips","spine","chest","n1","n2"]
+_feet = ["fpaw_l","fpaw_r","hpaw_l","hpaw_r"]
+# ---- places on a trunk made by flesh(): S = srf(stations); a = degrees from the top, o = outward
+def srf(P,n=6) = [spline([(q[1],q[2],q[3]) for q in P],n),spline([(q[1],q[2],q[4]) for q in P],n)]
+def ons(S,y,a,o=0) = on1_(S,min(len(S[0])-1,len([1 for c in S[0] if c[0]>y])),y,a,o)
+def on1_(S,i,y,a,o) = ((S[0][i][2]+o)*sin(radians(a)),y,S[0][i][1]+(S[1][i][2]+o)*cos(radians(a)))
+# a long egg that stands on the skin at a point, to cut a spot of size r out of it
+def egg(q,a,r,L=0.08,s=8) = ball(q[0],q[1],q[2],r,r,L,0,a,0,s)
+# a lock of fur on the flank, lying back and down along the skin
+def tuft(S,y,a,L,w,o=0.02,th=0.02,back=0.6) = lock([ons(S,y,a,-0.02),ons(S,y+back*L*0.45,a+0.30*L*57/S[0][20][2]*(1-back),o),ons(S,y+back*L,a+0.75*L*57/S[0][20][2]*(1-back),o*0.7)],(sin(radians(a))*0.2,1-back,-0.6) if abs(back)<0.3 else (cos(radians(a)),0.25,-sin(radians(a))),w,th,2)

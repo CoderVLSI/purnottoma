@@ -1,0 +1,71 @@
+# Setuka, who sweeps the unfinished end of the bridge where it leads to nothing, every day for a hundred years: very old, small and bent, a dark kind face full of lines, white hair in a loose knot, a patched dress of washed colours, a broom on her back, one deep blue bead at her neck.
+skin_c = "#6a432e"
+blush_c = "#70452f"
+cloth_c = "#a9909a"
+sash_c = "#7fa79f"
+hair_c = "#f1eee9"
+lip_c = "#8a4a40"
+eye_c = "#5b4632"
+crown_n = 0
+hair_len = 0
+_w = 2
+_fem = 1
+_eye = 1.0
+_round = 1.0
+_jaw = 0.95
+_nw = 1.15
+bulk = 0.76
+extra_pose = [("spine",7),("chest",8),("head",-12)]
+#--- parts
+#include se
+# a small face: round cheekbones, sunken cheeks and mouth, a soft wide nose
+_f2 = join(sphere(0.108,segs=36,rings=24) | scale(0.83,0.95,1.08) | move(0,0,1.736), sphere(0.070,segs=28,rings=18) | scale(0.90,0.96,0.98) | move(0,-0.024,1.674), sphere(0.0215,segs=16,rings=10) | scale(1.15,0.95,0.85) | move(0,-0.0760,1.620),
+  both(sphere(0.0275,segs=16,rings=12) | scale(1.10,0.76,0.84) | move(0.0465,-0.0640,1.7030)), tube([(0,-0.0990,1.748),(0,-0.1095,1.726),(0,-0.1180,1.7080),(0,-0.1115,1.7000)],[0.0074,0.0088,0.0128,0.0095],segs=12), both(sphere(0.0092,segs=10,rings=8,at=(0.0120,-0.1050,1.7015))), both(sphere(0.029,segs=14,rings=10) | scale(0.38,0.78,1.35) | move(0.090,0.006,1.708)))
+face = few(_f2 | remesh(0.0125) | subsurf(1), _f2 | remesh(0.0235)) | hd() | _glow()
+cheeks = few(both(burnt(_f2 | remesh(0.0090),(0.055,-0.078,1.7020),0.0180,1.2,0.80,-16,0.005)), nil()) | hd() | mat("skin_red", color="#71452f", roughness=0.6)
+hoods = few(_ez(join(sphere(0.0202,segs=22,rings=14) | scale(1.28,0.60,0.72) | rot(0,3,0) | move(0.037,-0.0928,1.7325) | cut(box(0.08,0.08,0.06) | rot(0,9,0) | move(0.037,-0.095,1.7082)), sphere(0.0200,segs=22,rings=14) | scale(1.28,0.58,0.70) | move(0.037,-0.0925,1.7325) | cut(box(0.08,0.08,0.06) | rot(0,-4,0) | move(0.037,-0.095,1.7570)))), nil()) | hd() | _glow()
+folds = nil() | hd() | _glow()
+lids = few(_ez(tube(_curve([(0.0135,-0.1012,1.7352),(0.0240,-0.1062,1.7396),(0.0370,-0.1066,1.7402),(0.0500,-0.1000,1.7374),(0.0640,-0.0860,1.7300)],3),[0.0008,0.0014,0.0018,0.0020,0.0021,0.0021,0.0021,0.0020,0.0018,0.0016,0.0013,0.0010,0.0005],segs=8)), _lash(0.8,0)) | hd() | mat("lash", color="#2c1c16", roughness=0.5)
+brows = both(tube(few(spline([(0.0160,-0.1045,1.7730),(0.0320,-0.1025,1.7800),(0.0490,-0.0940,1.7780),(0.0670,-0.0785,1.7665)],3),[(0.016,-0.1055,1.773),(0.040,-0.1015,1.780),(0.066,-0.0815,1.767)]),few([0.0016,0.0026,0.0032,0.0034,0.0034,0.0032,0.0028,0.0022,0.0015,0.0006],[0.003,0.0045,0.002]),segs=few(8,4))) | hairy()
+lines = few(fold(join(crow(4), frown(3,1.7900), laugh(1.0), bags(1.2), both(tube([(0.0420,-0.0920,1.6880),(0.0500,-0.0830,1.6720),(0.0480,-0.0770,1.6560)],[0.0005,0.0011,0.0005],segs=5))), "#4f2f1f"), nil() | hd() | wool(_snow))
+lips = few(join(tube(spline([(-0.0240,-0.0925,1.6800),(-0.0120,-0.0990,1.6762),(0,-0.1010,1.6750),(0.0120,-0.0990,1.6762),(0.0240,-0.0925,1.6800)],3),[0.0006,0.0014,0.0020,0.0024,0.0026,0.0027,0.0027,0.0027,0.0026,0.0024,0.0020,0.0014,0.0006],segs=8), tube(spline([(-0.0190,-0.0945,1.6765),(0,-0.1010,1.6700),(0.0190,-0.0945,1.6765)],4),[0.0006,0.0018,0.0026,0.0030,0.0031,0.0030,0.0026,0.0018,0.0006],segs=8)), sphere(1,segs=8,rings=4) | scale(0.022,0.006,0.0065) | move(0,-0.0990,1.6740)) | hd() | mat("lips", color=lip_c, roughness=0.5)
+# white hair, thin, wound into a loose knot; wisps
+hair = join([cap(0.1115,1.03), few(_cb0(4,1.810,0.0125), nil()), sphere(0.042,segs=few(18,9),rings=few(12,5)) | scale(1.15,0.95,0.95) | move(0,0.098,1.800)]+few([torus(0.030,0.0125,segs=18,rings=7) | rot(66+12*k,0,20*k) | move(0,0.104+0.006*k,1.800) for k in (-1,0,1)]+[tube(spline(q,3),[0.0034,0.0042,0.0040,0.0034,0.0027,0.0018,0.0006],segs=6) for q in ([(0.074,-0.064,1.790),(0.102,-0.046,1.750),(0.108,-0.040,1.690)],[(-0.070,-0.068,1.794),(-0.100,-0.052,1.760),(-0.112,-0.050,1.700)],[(0.030,0.120,1.830),(0.050,0.140,1.852),(0.078,0.146,1.850)],[(-0.020,0.090,1.700),(-0.034,0.116,1.670),(-0.030,0.120,1.630)],[(0.016,0.094,1.700),(0.030,0.112,1.660),(0.044,0.110,1.625)],[(0.004,-0.060,1.856),(0.020,-0.080,1.876),(0.046,-0.086,1.874)])],[])) | hairy()
+pin = few(join(tube([(-0.078,0.092,1.826),(0.082,0.112,1.780)],0.0046,segs=8), sphere(0.0085,segs=10,rings=8,at=(0.082,0.112,1.780))), nil()) | hd() | timber("#7a4f30")
+skin_body = mbody()
+# the dress: long, washed out, mended for a hundred years
+_G = [(0.095,0.242,0.206,0.004),(0.20,0.230,0.192,0.003),(0.35,0.220,0.178,0.001),(0.55,0.208,0.162,0),(0.80,0.194,0.143,0),(0.93,0.178,0.127,0),(1.05,0.144,0.110,0),(1.16,0.140,0.109,-0.002),(1.30,0.154,0.121,-0.009),(1.40,0.156,0.115,-0.001),(1.475,0.114,0.090,0.006),(1.518,0.070,0.067,0.010)]
+dress = pleated(_G,0.0068,13,56,2.4) | bind(p, _all) | cloth(cloth_c)
+hem = band(_G,0.095,0.150,0.010,56) | bind(p, _low) | wool("#7d8d9c")
+garment = both(tube([(0.085,0,0.90),(0.100,0,0.55),(0.100,0.004,0.20)],[0.080,0.070,0.060],segs=few(12,7))) | bind(p, _low) | wool("#c9bfae")
+sleeve = longs([0.025,0.056,0.068,0.070,0.068,0.066,0.064,0.062,0.060,0.058]) | wool("#d8cdbb")
+cuff_ = turnup(0.0600,0.498) | wool("#7fa79f")
+def _pt4(L, c) = few(join([pocket_(_G,z,a,w,h,0.013,0.009) for z,a,w,h in L]), nil()) | bind(p, _low) | wool(c)
+pats = _pt4([(0.300,0.62,0.22,0.052),(0.560,-1.10,0.20,0.050),(0.420,2.60,0.24,0.060)],"#d9a08a")
+pats_b = _pt4([(0.235,-0.72,0.18,0.044),(0.720,1.20,0.20,0.048),(0.300,-2.40,0.20,0.046)],"#8fb0c0")
+pats_c = _pt4([(0.470,1.05,0.15,0.036),(0.640,-2.60,0.22,0.050)],"#dcc48c")
+stitch = few(join([tube([on(_G,z+s*h,a+w*(2*k+0.4)/6,0.024),on(_G,z+s*h*1.0,a+w*(2*k+1.4)/6,0.024)],0.0022,segs=4) for z,a,w,h in ((0.300,0.62,0.22,0.046),(0.235,-0.72,0.18,0.038),(0.470,1.05,0.15,0.030)) for s in (-1,1) for k in (-3,-2,-1,0,1,2)]), nil()) | bind(p, _low) | wool("#f4ecdc")
+_Z = few([1.02,0.93,0.80,0.68,0.55,0.42],[1.02,0.80,0.42])
+apron = apron_(_G,_Z,0.62,0.74) | bind(p, _low) | wool("#e2d8c6")
+apron_e = few(join([tube([on(_G,z,s*lerp(0.62,0.74,(1.02-z)/0.60),0.021) for z in _Z],0.0060,segs=6) for s in (-1,1)]+[tube([on(_G,0.42,0.74*x/4,0.021) for x in range(-4,5)],0.0060,segs=6)]), nil()) | bind(p, _low) | wool("#7fa79f")
+apron_p = few(join(pocket_(_G,0.560,-0.36,0.18,0.050,0.021,0.008),pocket_(_G,0.800,0.34,0.20,0.046,0.021,0.008)), nil()) | bind(p, _low) | wool("#b3a0bd")
+girdle = band([(0.96,0.174,0.126,0),(1.04,0.150,0.114,0),(1.11,0.146,0.112,0)],1.000,1.058,0.018) | bind(p, ["hips","spine"]) | cloth(sash_c)
+cloth_ = few(sheet(rows=[[on(_G,lerp(1.02,0.80,v),-0.98+0.15*x+0.03*sin(6*v),0.028+0.010*v+0.006*x*x) for x in (-1,-0.5,0,0.5,1)] for v in (0,0.25,0.5,0.75,1)],t=0.012), nil()) | bind(p, _low) | wool("#efe8da")
+skin_feet = shoes("#8a7050",0.13,0.004)
+strawb = few(both(join([torus(0.0500,0.0050,segs=18,rings=6,at=(0.100,0.004,z)) for z in (0.115,0.130)])), nil()) | bind(p, ["shin_l","shin_r"]) | rope_()
+# the shawl, sea-green gone pale, with a border the colour of dawn
+_E = few([0,0.30,0.52,0.60,0.68],[0,0.40,0.58,0.68])
+shawl = wrap_(_E) | cloth(sash_c)
+shawl_b = wrap_(_E,few((3,),(2,))) | wool("#dba69c")
+shawl_c = few(wrap_(_E,(1,)), nil() | bind(p, "chest")) | wool("#93b8b0")
+knot = few(join([sphere(0.021,segs=12,rings=9) | scale(1.15,0.75,1) | move(0,-0.164,1.420)]+[stream([(0.008*s,-0.168,1.415),(0.022*s,-0.186,1.365),(0.026*s,-0.186,1.310-0.015*s)],[0.010,0.018,0.020],(1,0,0.25*s),0.009) for s in (-1,1)]), nil()) | bind(p, "chest") | wool("#dba69c")
+# the one bead: deep blue, with a glimmer in it
+cord_ = few(both(tube(_curve([(0.058,-0.056,1.545),(0.050,-0.100,1.505),(0.020,-0.134,1.475),(0,-0.142,1.466)],3),0.0028,segs=5)), nil()) | bind(p, "chest") | rope_("#8a6a4a")
+bead = sphere(few(0.0125,0.014),segs=few(16,6),rings=few(12,4)) | move(0,-0.152,1.458) | bind(p, "chest") | mat("bead", color="#2b3f9e", emissive="#2f55c8", emission=0.45, roughness=0.12)
+# the broom across her back, its twigs above the left shoulder
+def _bm(m) = m | rot(0,27,0) | move(0.020,0.214,1.300) | bind(p, "chest")
+broom = cyl(few(0.0115,0.014),0.860,segs=few(9,4)) | move(0,0,-0.055) | _bm() | timber("#8a6a48")
+broom_t = few(join([tube([(0.010*cos(2.4*i)*sqrt(i/26),0.008*sin(2.4*i)*sqrt(i/26),0.350),(0.030*cos(2.4*i)*sqrt(i/26),0.018*sin(2.4*i)*sqrt(i/26),0.450),(0.078*cos(2.4*i)*sqrt(i/26)+0.006*sin(5*i),0.036*sin(2.4*i)*sqrt(i/26),0.640+0.030*rand(i))],[0.0075,0.0085,0.0045],segs=5) for i in range(27)]), loft([[(r*cos(2*pi*i/8)*(1+0.12*(i%2)*k),0.55*r*sin(2*pi*i/8),z+0.02*(i%2)*k) for i in range(8)] for z,r,k in ((0.350,0.018,0),(0.450,0.040,0),(0.640,0.086,1))])) | _bm() | mat("wicker", color="#c79b56", roughness=0.95)
+broom_b = join([torus(1,0.16,segs=few(16,8),rings=few(6,3)) | scale(r,r*0.70,0.05) | move(0,0,z) for z,r in few(((0.385,0.026),(0.405,0.031),(0.425,0.036)),((0.405,0.034),))]) | _bm() | wool("#b5584e")
+neck_c = cowl(0.015,1.515) | wool("#e2d8c6")
+broom_s = few(strap_(_G,0.0075,0.012,-1), nil()) | bind(p, _top) | rope_()

@@ -1,0 +1,10 @@
+# A heap of undelivered letters, 1.6 m across, 0.7 high; one of them stands open on top
+#include st
+def lt(i,t) = box(rr(i,0.34,0.47),rr(i+90,0.22,0.31),0.022) | rot(rr(i+30,-16,16),rr(i+50,18,40),degrees(2.4*i)+rr(i+70,-35,35)) | move(t*0.66*cos(2.4*i),t*0.66*sin(2.4*i),0.06+0.42*(1-t*t))
+def some(k) = join([lt(i*8+m,sqrt((i*8+m+0.4)/40)) for i in range(5) for m in k])
+mound_ = join([icosphere(0.62,1) | scale(1.0,1.0,0.68)]) - box(3,3,2,z0=-2) | smooth(30) | mat("st_shade",color=(0.78,0.73,0.66),roughness=1)
+paper_ = paper(join([some((0,1,3,5,6)),letter(0.36,0.02) | rot(-14,8,18) | move(0.02,0.0,0.44)]))
+rose_ = rose(some((2,)),30)
+sea_ = sea(some((4,)),30)
+cream_ = saffron(some((7,)),30)
+seal_ = coral(join([folds(0.36,0.02,0.007) | rot(-14,8,18) | move(0.02,0,0.44),seal(0.36,0.02) | rot(-14,8,18) | move(0.02,0,0.44)]))

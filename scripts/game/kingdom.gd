@@ -653,6 +653,8 @@ func _process(dt: float) -> void:
 		elif f != _bark_who:
 			_bark_who = f
 			var l: Array = _chatter()
+			if not player.beast.is_empty() and f.slot % 3 != 0:      # an animal in the street delights everyone
+				l = player.form.seen
 			_bark = l[(f.slot * 7 + f.dye * 3 + hash(f.kind)) % l.size()]
 		if f:
 			text = "“%s”" % _words(_bark)

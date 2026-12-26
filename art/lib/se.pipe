@@ -1,0 +1,78 @@
+# The people of Setupura, the City Between: cloud-stone blue, sea-green, rose dawn and orange hearths; ribbons, satchels, chisels, spools of line.
+# In the head of a form, besides the names of mt: _jaw = how broad the jaw is, _nw = how broad the nose is.
+#include mt
+_fx = [sphere(0.108,segs=36,rings=24) | scale(0.84,0.95,1.08) | move(0,0,1.735),
+  sphere(0.074,segs=28,rings=18) | scale((0.92 if _fem else 1.0)*_jaw,0.96,0.98) | move(0,-0.024,1.673),
+  sphere(0.024,segs=16,rings=10) | scale((1.0 if _fem else 1.45)*_jaw,0.85,0.80) | move(0,-0.0700,1.615),
+  both(sphere(0.036*_round,segs=16,rings=10) | scale(1.05,0.72,0.95) | move(0.041,-0.0560,1.698)),
+  tube([(0,-0.0990,1.752),(0,-0.1085,1.728),(0,-0.1165,1.7095),(0,-0.1110,1.7015)],[0.0070,0.0080,0.0106*_nw,0.0085*_nw],segs=12),
+  both(sphere(0.0084,segs=10,rings=8,at=(0.0100*_nw,-0.1045,1.7025))),
+  both(sphere(0.026,segs=14,rings=10) | scale(0.36,0.75,1.25) | move(0.090,0.006,1.714))]
+face = few(join(_fx) | remesh(0.0140) | subsurf(1), join(_fx) | remesh(0.0235)) | hd() | _glow()
+# colours of the city
+_st = "#8fa3b8"
+_sea = "#3f9a94"
+_dawn = "#e39a9c"
+_fire = "#e0762c"
+_snow = "#eef1f3"
+_slate = "#43566b"
+def steel(m) = mat(m, "silver", color="#c3ccd4", metallic=0.65, roughness=0.3)
+def timber(m, c="#7d5836") = mat(m, "wood", color=c, roughness=0.8)
+def paper(m, c="#fbf3e0") = mat(m, "paper", color=c, roughness=0.9)
+def lit(m, c="#d5efff") = mat(m, "light", color=c, emissive=c, emission=1.3, roughness=0.3)
+# a garment whose underside is hollow, so that nothing hangs out between the legs
+def pleated(P, w, k=12, n=few(48,24), d=3) = loft([[(0,0,P[0][0]+0.030)]]+[hoop(P,q[0],0,n,w*clamp((P[len(P)-1][0]-q[0])*d,0,1),k) for q in P])
+# lines of age
+def fold(m, c) = m | hd() | mat("skin_fold", color=c, roughness=0.7)
+def crow(n=3) = both(join([tube([(0.0680,-0.0790,1.7325+0.0025*k),(0.0755,-0.0690,1.7340+0.0080*k),(0.0805,-0.0580,1.7345+0.0120*k)],[0.0006,0.0013,0.0006],segs=5) for k in range(-1,n-1)]))
+def frown(n=2, z=1.7880) = join([tube([(x*(0.040-0.004*k),-0.0985-0.0045*(1-x*x)+0.0035*k,z+0.0105*k) for x in (-1,-0.5,0,0.5,1)],[0.0005,0.0012,0.0013,0.0012,0.0005],segs=5) for k in range(n)])
+# the red that wind leaves on a face f: a thin layer over it, inside an egg at q
+def burnt(f, q, r, sx, sz, a=0, o=0.005) = f | scale(1+o,1+o,1) | intersect(sphere(r,segs=20,rings=14) | scale(sx,3,sz) | rot(0,a,0) | move(q))
+def laugh(k=1.0) = both(tube(spline([(0.0190,-0.1035,1.7005),(0.0325,-0.1000,1.6870),(0.0385,-0.0940,1.6700)],3),[0.0006*k,0.0011*k,0.0015*k,0.0016*k,0.0014*k,0.0010*k,0.0005],segs=5))
+def bags(k=1.0) = both(tube([(0.0200,-0.0995,1.7205),(0.032,-0.1000,1.7150),(0.046,-0.0945,1.7160)],[0.0005,0.0012*k,0.0005],segs=5))
+# a letter looking out of a pocket
+def post(P, z, a, w, h, r=0.0, o=0.016) = sheet(rows=[[on(P,z+h*v+r*u,a+w*u,o) for u in few((-1,0,1),(-1,1))] for v in (-1,1)], t=0.005)
+# a ribbon hanging on a garment: from z1 to z0 at the angle a (0 in front, pi behind), w wide in radians, with a swallow's tail
+def rib(P, z1, z0, a, w, o=0.014, s=0.05) = sheet(rows=[[on(P,lerp(z1,z0,v)+(0.030*(1-abs(x)) if v>0.99 else 0),a+x*w+s*sin(5*v+7*a)*v,o+0.010*v+0.006*sin(9*v+3*a)*v) for x in (-1,0,1)] for v in few([i/7 for i in range(8)],[0,0.5,1])], t=0.007)
+def ribs(P, n, z1, z0, a0, w, o=0.014, h=0.05, s=0.05) = join([rib(P,z1,z0+h*((i*7)%5)/4,a0+2*pi*i/n,w,o,s) for i in range(n)])
+# a free ribbon along a path; d is the way across
+def stream(path, w, d=(1,0,0), t=0.007) = sheet(rows=[[(q[0]+x*r*d[0],q[1]+x*r*d[1],q[2]+x*r*d[2]) for x in few((-1,0,1),(-1,1))] for q,r in zip(path,w)], t=t)
+# a ribbon that flies: from w0 wide at the knot to w1
+def fly(L, w0, w1, d=(1,0,0), n=3) = _fly(_curve(L,n),w0,w1,d)
+def _fly(q, w0, w1, d) = stream(q,[lerp(w0,w1,min(1,2.5*i/(len(q)-1))) for i in range(len(q))],d)
+# an apron with a bib
+def apron_(P, Z, w0, w1, o=0.016, t=0.010) = sheet(rows=[[on(P,z,x*lerp(w0,w1,(Z[0]-z)/(Z[0]-Z[len(Z)-1])),o) for x in few([-1,-0.75,-0.5,-0.25,0,0.25,0.5,0.75,1],[-1,-0.33,0.33,1])] for z in Z], t=t)
+def pocket_(P, z, a, w, h, o=0.022, t=0.012) = sheet(rows=[[on(P,z+h*v,a+w*u,o+0.004*(1-u*u)) for u in few((-1,-0.5,0,0.5,1),(-1,0,1))] for v in few((-1,0,1),(-1,1))], t=t)
+# dust of light, as it falls from cut cloud
+def dust(P, n, z0, z1, a0, a1, o=0.024, k=0) = join([icosphere(few(0.0042,0.0075)*(0.7+0.8*rand(i+k)),few(1,0)) | move(on(P,lerp(z0,z1,rand(i*3+k+1)),lerp(a0,a1,rand(i*5+k+2)),o)) for i in range(few(n,max(2,n//4)))])
+# a chisel or a small tool, standing at q, its handle up
+def chisel(q, l=0.10, a=0, k=0) = join(cyl(0.0125,l,segs=few(10,5)) | move(0,0,l*0.5), few(sphere(0.0165,segs=10,rings=8,at=(0,0,l)),nil() | move(0,0,-1.2+l*0.5))) | rot(-6,a,0) | move(q)
+def ferrule(q, l=0.10, a=0) = cyl(0.0140,0.018,segs=few(10,5)) | move(0,0,0.016) | rot(-6,a,0) | move(q)
+# the head scarf: over the hair, rolled at the brow
+def scarf_cap(z=1.560) = join(sphere(0.120,segs=few(30,12),rings=few(20,8)) | scale(0.915,1.00,1.06) | move(0,0.022,1.752) | cut(box(0.5,0.30,0.5,at=(0,-0.152,z))) | cut(box(0.5,0.6,0.4,at=(0,0,1.495))), torus(0.106,0.0135,segs=few(34,12),rings=few(8,3)) | scale(0.95,1.05,1.35) | rot(-15,0,0) | move(0,0.014,1.808))
+def scarf_tails(l=0.20, w=0.024) = join(sphere(0.026,segs=few(14,6),rings=few(10,4)) | scale(1.2,0.8,0.9) | move(0,0.139,1.752), join([stream([(0.010*s,0.140,1.752),(0.034*s,0.168,1.752-0.35*l),(0.046*s,0.176,1.752-0.7*l),(0.058*s,0.168,1.752-l*(1.0+0.12*s))],[0.013,w,w,w*0.9],(0.95,0,0.3*s),0.008) for s in (-1,1)]))
+# the strap over one shoulder and under the other arm: from the right shoulder to the left hip (k = 1), or the other way round (k = -1)
+_sp = [(-0.120,0.020,1.522),(-0.114,-0.066,1.500),(-0.080,-0.120,1.400),(0.000,-0.120,1.270),(0.110,-0.110,1.130),(0.180,-0.045,1.030),(0.180,0.060,1.030),(0.080,0.110,1.150),(-0.020,0.125,1.290),(-0.094,0.110,1.440),(-0.120,0.020,1.522)]
+def strap_(P, w=0.020, o=0.018, k=1, t=0.009) = sheet(rows=[[((q[0]+v*w*0.66)*k,q[1],q[2]+v*w*0.72) for v in (-1,1)] for q in [out(P,q,o) for q in few(spline(_sp,3),_sp)]], t=t)
+# a messenger's satchel, its back to the body, looking toward -y before it is hung
+def _slab(w, h, d, r=0.016) = extrude2d([(w-r,-h),(w,-h+r),(w,h),(-w,h),(-w,-h+r),(-w+r,-h)], d) | move(0,0,-d/2) | rot(90,0,0)
+def satchel(w=0.095, h=0.075) = _slab(w,h,0.070)
+def satchel_flap(w=0.095, h=0.075) = join(_slab(w*1.05,h*0.52,0.012) | move(0,-0.042,h*0.52), box(w*2.1,0.092,0.012,at=(0,0.000,h*1.02)))
+def letter_(w=0.050, h=0.034) = box(w*2,0.007,h*2)
+# a wind cap: close to the head, with a peak in front and a band; feathers go with wing()
+def windcap() = join(helm(0.121,0.96), sheet(rows=[[((0.104+0.050*v*cos(radians(a)))*sin(radians(a)),0.012-(0.114+0.050*v*cos(radians(a)))*cos(radians(a)),1.806-0.020*v) for a in few((-62,-40,-20,0,20,40,62),(-62,0,62))] for v in few((0,0.5,1),(0,1))], t=0.010)) | rot(-0,0,0)
+def windband(w=0.0125) = torus(1,w/0.1,segs=few(36,14),rings=few(8,3)) | scale(0.108,0.119,0.13) | move(0,0.012,1.810)
+# a spool of line on the back: its axis lies across; c = its middle
+def spool_ends(c, r=0.110, l=0.19) = both(cyl(r,0.018,axis=x,segs=few(28,10)) | move(l/2,0,0)) | move(c)
+def spool_line(c, r=0.080, l=0.19) = few(join([torus(r,0.0115,segs=24,rings=6) | rot(0,90,0) | move(-l/2+0.018+0.0175*i,0,0) for i in range(int((l-0.026)/0.0175)+0)]+[cyl(r,l-0.01,axis=x,segs=24)]), cyl(r+0.008,l,axis=x,segs=9)) | move(c)
+def spool_frame(c, l=0.19) = both(join(tube([(l/2+0.022,-0.020,-0.20),(l/2+0.022,-0.020,0.17)],0.011,segs=few(8,4)), sphere(0.022,segs=few(12,6),rings=few(8,4)) | move(l/2+0.018,0,0))) | move(c)
+# wide trousers, gathered above the ankle
+def wide_trews(r=1.0) = both(tube([(0.088,0,0.90),(0.108,-0.004,0.74),(0.114,-0.006,0.56),(0.114,-0.002,0.38),(0.108,0.006,0.27),(0.102,0.008,0.215)],[0.100,0.118*r,0.128*r,0.136*r,0.112*r,0.060],segs=few(20,9))) | bind(p, _low)
+def ankle_tie() = both(torus(0.062,0.012,segs=few(20,8),rings=few(7,3),at=(0.102,0.008,0.222))) | bind(p, ["shin_l","shin_r"])
+def low_shoes(c, up=0.20) = shoes(c,up,0.008)
+# a paper kite, flat, looking toward -y, its middle at the origin: four fields, a cross of sticks, a border
+def _kc(a, b, c) = extrude2d([a,b,c],0.006) | rot(90,0,0)
+def kite_a(w, u, d) = join(_kc((0,0),(w,0),(0,u)), _kc((0,0),(-w,0),(0,-d)))
+def kite_b(w, u, d) = join(_kc((0,0),(0,u),(-w,0)), _kc((0,0),(0,-d),(w,0)))
+def kite_c(w, u, d) = join(tube([(0,0.006,u),(0,0.006,-d)],0.0055,segs=few(6,3)), tube([(-w,0.006,0),(w,0.006,0)],0.0055,segs=few(6,3)), few(tube([(0,0,u),(w,0,0),(0,0,-d),(-w,0,0),(0,0,u)],0.0050,segs=5), nil() | move(0,0,-1.2)))
+skin_wrist = both(tube([(0.555,-0.0145,1.068),(0.578,-0.0185,1.036),(0.602,-0.0250,1.000)],[0.0290*b,0.0255*b,0.0235*b],segs=few(12,6))) | bind(p, ["forearm_l","hand_l","forearm_r","hand_r"]) | _glow()

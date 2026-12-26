@@ -1,0 +1,81 @@
+# The armoured titan of the Ages: a walking fortress, 3.6 m to the helm. A closed helm with bull's horns, tower shoulders, a cracked tower shield, a great axe; red embers inside the armour.
+# Modelled at 1.85 m and scaled by S.
+clips(idle=4, run=0.75, attack=1.4, once=["attack"])
+S = 1.95
+plate_c = "#38344a"
+pale_c = "#77708c"
+smoke_c = "#1a1428"
+seam_c = "#ff4a52"
+rig = skeleton("biped", 1.85*S, names="humanoid", root=true, hips=(0,0.02*S,0.93*S), spine=(0,0.02*S,1.05*S), chest=(0,0.01*S,1.24*S), neck=(0,0,1.54*S), head=(0,-0.01*S,1.60*S),
+  shoulder_l=(0.10*S,0,1.50*S), arm_l=(0.30*S,0,1.45*S), forearm_l=(0.42*S,0,1.16*S), hand_l=(0.50*S,-0.03*S,0.90*S), fingers_l=(0.52*S,-0.05*S,0.80*S),
+  thigh_l=(0.14*S,0.01*S,0.92*S), shin_l=(0.17*S,-0.015*S,0.50*S), foot_l=(0.18*S,0.03*S,0.09*S), toes_l=(0.19*S,-0.11*S,0.03*S),
+  add=[("cape",(0,0.16*S,1.44*S),(0,0.26*S,1.00*S),"chest"),("cape2",0,(0,0.34*S,0.56*S),"cape"),("cape3",0,(0,0.42*S,0.16*S),"cape2"),("weapon_r",(-0.51*S,-0.045*S,0.845*S),(-0.51*S,-0.30*S,0.845*S),"hand_r","socket")])
+_w = sin(pi*t/2)
+_w2 = sin(pi*t/2-1)
+_r2 = sin(4*pi*t/0.75)
+def feet_(q,a,b) = reach(reach(q,"foot_l",(0.23*S,(0.02+a)*S,0.09*S),bend=(0.2,-1,0),turn=(0,0,14)),"foot_r",(-0.23*S,(0.06+b)*S,0.09*S),bend=(-0.2,-1,0),turn=(0,0,-14))
+_idle = feet_(pose(rig,chest=(2+1.2*_w,0,0),head=(2,0,7*_w2),arm_l=(-4,-3-1.5*_w,0),forearm_l=(-6,0,0),arm_r=(-10,8+1.5*_w,0),forearm_r=(-34,0,0),hand_r=(-44,0,0),cape=(2*_w,0,0),cape2=(3*_w2,2*_w,0),cape3=(4*_w2,3*_w,0),move=(0,0,(-0.02+0.004*_w)*S)),0,0)
+_run = pose(cycle(rig,"run",0.0+t/0.75,style=0.6),spine=(8,0,0),chest=(8,0,0),head=(-14,0,0),arm_l=(-10,-4,0),forearm_l=(-10,0,0),arm_r=(-4,8,0),forearm_r=(-20,0,0),hand_r=(-30,0,0),cape=(6+3*_r2,0,0),cape2=(8+6*_r2,0,0),cape3=(6+9*_r2,0,0))
+_up = feet_(pose(rig,hips=(0,0,-16),spine=(-8,0,-10),chest=(-12,0,-12),head=(10,0,30),arm_r=(-152,-14,0),forearm_r=(-48,0,0),hand_r=(-16,0,0),arm_l=(-42,-28,0),forearm_l=(-34,0,0),cape=(8,0,0),cape2=(10,0,0),cape3=(10,0,0),move=(0,0.06*S,-0.03*S)),0,0.04)
+_dn = feet_(pose(rig,hips=(0,0,12),spine=(24,0,10),chest=(26,0,14),head=(-26,0,-20),arm_r=(-84,-22,0),forearm_r=(-10,0,0),hand_r=(24,0,0),arm_l=(18,-26,0),forearm_l=(-24,0,0),cape=(-12,0,0),cape2=(-4,0,0),cape3=(6,0,0),move=(0,-0.16*S,-0.11*S)),-0.30,0.16)
+_att = keys(t,[(0,_idle),(0.54,_up,"out"),(0.76,_dn,"in"),(1.00,_dn),(1.4,_idle)])
+p = _att if clip=="attack" else (_run if clip=="run" else _idle)
+
+def both(m) = m | mirror(x)
+def bd(m,b) = m | scale(S) | bind(p,b)
+def plate(m) = m | smooth(20) | mat("stone",color=plate_c,metallic=0.45,roughness=0.5)
+def pale(m) = m | smooth(20) | mat("stone_pale",color=pale_c,metallic=0.45,roughness=0.45)
+def smoke(m) = m | smooth(60) | mat("smoke",color=smoke_c,roughness=1)
+def glow(m,e=2.2) = m | mat("seam",color=seam_c,emissive=seam_c,emission=e,roughness=0.6)
+def slab(c,a,b,w) = box(1.4,1.4,w) | rot(a,b,0) | move(c[0],c[1],c[2])
+def oct_(z,rx,ry,y=0,n=12) = [(rx*cos(2*pi*(i+0.5)/n),y+ry*sin(2*pi*(i+0.5)/n),z) for i in range(n)]
+def bk(sx,sy,sz,b=0.02) = box(sx,sy,sz) | bevel(all,b)
+_t = [(0.88,0.200,0.150,0.02),(1.02,0.185,0.140,0.02),(1.14,0.215,0.160,0.015),(1.30,0.290,0.195,0.01),(1.45,0.300,0.190,0.01),(1.55,0.200,0.145,0.01),(1.61,0.105,0.100,0)]
+trunk = plate(bd(loft([oct_(q[0],q[1],q[2],q[3]) for q in _t]) | cut(slab((0,0,1.08),6,6,0.018)) | cut(slab((0,0,1.20),-8,-9,0.016)) | cut(slab((0.10,0,1.36),4,62,0.015)) | cut(slab((-0.10,0,1.40),-6,-58,0.015)),["hips","spine","chest"]))
+core = glow(bd(loft([oct_(q[0],q[1]*0.90,q[2]*0.90,q[3]) for q in _t]),["hips","spine","chest"]))
+# the furnace in the breast behind a grate
+grate = pale(bd(join([torus(0.098,0.022,segs=16,rings=6) | rot(90,0,0) | move(0,-0.188,1.355),[box(0.016,0.022,0.18) | move(x,-0.202,1.355) for x in (-0.045,0,0.045)],bk(0.18,0.05,0.07,0.015) | rot(14,0,0) | move(0,-0.165,1.50)]),"chest"))
+fire = glow(bd(join([cyl(0.092,0.03,axis=y,segs=14) | move(0,-0.186,1.355)]),"chest"),3.4)
+# hanging plates round the hips
+def tas(a,w,l,r0,r1) = loft([[(x*w,-r,z) for (x,r) in ((-1,rr-0.03),(1,rr-0.03),(1,rr),(0,rr+0.02),(-1,rr))] for (z,rr) in ((1.02,r0),(1.02-l*0.5,(r0+r1)/2+0.015),(1.02-l,r1))]) | scale(1,0.80,1) | rot(0,0,a)
+tassets = plate(bd(join([tas(a,0.068 if abs(a)<30 else 0.082,l,0.20,0.30) for (a,l) in ((0,0.44),(38,0.36),(76,0.33),(114,0.34),(152,0.40),(190,0.40),(246,0.34),(284,0.33),(322,0.36))]),["hips","thigh_l","thigh_r"]))
+belt = pale(bd(join([loft([oct_(1.055,0.205,0.158,0.02),oct_(0.985,0.215,0.165,0.02)]),bk(0.12,0.05,0.10,0.02) | move(0,-0.150,1.02)]),"hips"))
+_lp = [(0.13,0.01,0.92),(0.16,-0.005,0.72),(0.17,-0.012,0.50),(0.18,0.01,0.30),(0.18,0.03,0.08)]
+legs = plate(bd(both(tube(_lp,[0.125,0.112,0.082,0.102,0.080],segs=8)),["hips","thigh_l","shin_l","foot_l","thigh_r","shin_r","foot_r"]))
+boots = plate(bd(both(join([bk(0.19,0.33,0.105,0.035) | move(0.187,-0.055,0.055),bk(0.15,0.10,0.07,0.025) | move(0.190,-0.235,0.040)])),["foot_l","foot_r"]))
+guards = pale(bd(both(join([loft([[(0.09+0.0,-0.09,0.44),(0.17,-0.150,0.42),(0.25,-0.09,0.44),(0.17,-0.05,0.44)],[(0.10,-0.095,0.54),(0.17,-0.170,0.55),(0.24,-0.095,0.54),(0.17,-0.05,0.54)],[(0.15,-0.09,0.63),(0.17,-0.130,0.66),(0.19,-0.09,0.63),(0.17,-0.06,0.63)]]),loft([[(0.12,-0.075,0.14),(0.18,-0.105,0.13),(0.24,-0.075,0.14),(0.18,-0.03,0.14)],[(0.10,-0.080,0.38),(0.175,-0.130,0.40),(0.25,-0.080,0.38),(0.175,-0.03,0.38)]])])),["thigh_l","shin_l","thigh_r","shin_r"]))
+_ap = [(0.26,0,1.46),(0.35,0,1.32),(0.42,0,1.16),(0.455,-0.012,1.05),(0.50,-0.03,0.91)]
+_ab = ["arm_l","forearm_l","arm_r","forearm_r"]
+arms = plate(bd(both(tube(_ap,[0.105,0.105,0.078,0.105,0.082],segs=8) | cut(slab((0.415,0,1.17),0,-24,0.014)) | cut(slab((0.345,0,1.33),20,-10,0.012))),_ab))
+arm_core = glow(bd(both(tube(_ap,[0.09,0.090,0.066,0.088,0.05],segs=8)),_ab))
+fists = plate(bd(both(join([bk(0.150,0.150,0.150,0.035) | move(0.512,-0.045,0.845),[bk(0.036,0.07,0.07,0.012) | move(0.455+0.038*k,-0.125,0.840) for k in range(4)]])),["hand_l","hand_r"]))
+# shoulders like the towers of a gate
+def pau(k) = bk(0.300-0.030*k,0.330-0.030*k,0.085,0.022) | rot(0,16+15*k,0) | move(0.330+0.058*k,0.0,1.565-0.080*k)
+def tooth(a,b) = bk(0.062,0.070,0.095,0.014) | move(a,b,0.075)
+pauld = plate(bd(both(join([pau(0),pau(1),pau(2)])),["shoulder_l","arm_l","shoulder_r","arm_r"]))
+teeth = pale(bd(both(join([join([tooth(a,b) for (a,b) in ((-0.10,-0.125),(0.0,-0.125),(0.10,-0.125),(-0.10,0.125),(0.0,0.125),(0.10,0.125),(0.105,0))]) | rot(0,16,0) | move(0.330,0,1.565)])),["shoulder_l","arm_l","shoulder_r","arm_r"]))
+# --- the helm: no face, one slit of ember light
+def hd(m) = bd(m,"head")
+_h = [(1.555,0.090,0.100,-0.01),(1.64,0.120,0.135,-0.012),(1.74,0.125,0.140,-0.010),(1.81,0.100,0.115,0),(1.865,0.040,0.050,0.01)]
+helm = plate(hd(loft([oct_(q[0],q[1],q[2],q[3],10) for q in _h]) | cut(box(0.200,0.20,0.024) | move(0,-0.14,1.722)) | cut(box(0.018,0.20,0.120) | move(0,-0.16,1.660))))
+ember = glow(hd(loft([oct_(q[0]+(0.01 if q[0]<1.6 else -0.01),q[1]*0.88,q[2]*0.88,q[3],10) for q in _h])),4)
+crest = pale(hd(join([both(tube(spline([(0.10,-0.01,1.765),(0.21,-0.01,1.785),(0.315,-0.04,1.86),(0.345,-0.10,1.99),(0.290,-0.16,2.09)],2),[0.054,0.052,0.050,0.046,0.040,0.034,0.026,0.016,0.003],segs=7)),loft([[(0,-0.150,1.755),(0.022,-0.10,1.80),(0,0.12,1.80),(-0.022,-0.10,1.80)],[(0,-0.150,1.80),(0.012,-0.08,1.90),(0,0.16,1.88),(-0.012,-0.08,1.90)]])])))
+# --- the great axe, held at right angles to the forearm
+def wp(m) = bd(m | move(-0.51,-0.045,0.845),"hand_r")
+def prof(q,k) = extrude2d(q,k) | rot(90,0,0) | rot(0,0,90) | move(-k/2,0,0)
+_bl = [(-0.05,-0.02),(0.05,-0.02),(0.075,-0.13),(0.235,-0.265),(0.130,-0.345),(0,-0.375),(-0.130,-0.345),(-0.235,-0.265),(-0.075,-0.13)]
+shaft = pale(wp(join([cyl(0.026,1.42,axis=y,segs=7) | move(0,-0.36,0),cyl(0.040,0.05,axis=y,segs=7,at=[(0,0.34,0),(0,-0.62,0),(0,-0.98,0)]),cone(0.034,0.003,0.16,segs=5) | rot(90,0,0) | move(0,-1.13,0)])))
+axe = plate(wp(join([prof(_bl,0.040) | move(0,-0.82,0),prof([(q[0]*0.72,-q[1]*0.72) for q in _bl],0.040) | move(0,-0.82,0),bk(0.085,0.20,0.10,0.02) | move(0,-0.82,0)])))
+_ed = [_bl[k] for k in range(3,8)]
+edge = glow(wp(join([tube([(0,-0.82+q[0],q[1]) for q in _ed],0.012,segs=4),tube([(0,-0.82+0.72*q[0],-0.72*q[1]) for q in _ed],0.010,segs=4)])),2.4)
+# --- the tower shield, cracked
+_so = [(-0.21,0.44),(0,0.52),(0.21,0.44),(0.235,0.05),(0.19,-0.34),(0,-0.52),(-0.19,-0.34),(-0.235,0.05)]
+def shd(k,y) = [(q[0]*k,y+0.9*q[0]*q[0],q[1]*k) for q in _so]
+def ar(m) = bd(m | rot(0,0,16) | move(0.505,-0.175,0.98),["forearm_l"])
+shield_ = plate(ar(loft([shd(1,0.02),shd(1,-0.02),shd(0.86,-0.045)]) | cut(box(0.9,0.5,0.018) | rot(0,34,0) | move(0,0,0.18)) | cut(box(0.9,0.5,0.016) | rot(0,-28,0) | move(0,0,-0.16)) | cut(box(0.9,0.5,0.014) | rot(0,82,0) | move(0.03,0,0))))
+shield_core = glow(ar(loft([shd(0.93,0.012),shd(0.90,-0.026)])),2)
+boss = pale(ar(join([cone(0.075,0.010,0.12,segs=6) | rot(90,0,0) | move(0,-0.095,0.02),loft([shd(1.03,0.012),shd(1.05,-0.012),shd(0.97,-0.034),shd(0.90,-0.036),shd(0.90,0.012)]) if False else torus(0.105,0.014,segs=12,rings=5) | rot(90,0,0) | move(0,-0.045,0.02)])))
+# --- a cape of smoke
+cape = smoke(bd(sheet(rows=[[((0.24+0.16*v)*u*(1+0.04*cos(9*u)),0.150+0.10*(1-u*u)*(1-v)+0.27*v+0.030*cos(11*u)*v,1.50-1.28*v-(0.16*rand(int(u*50+70)) if v>0.95 else 0)-0.03*abs(u)) for u in [k/8 for k in range(-8,9)]] for v in (0,0.12,0.28,0.45,0.62,0.80,1.0)],t=0.016),["chest","cape","cape2","cape3"]))
+def wisp(P,r) = tube(spline(P,2),[r*(1-(i/(2*(len(P)-1)))**1.6)+0.003 for i in range(2*(len(P)-1)+1)],segs=6)
+wisps = smoke(bd(both(join([wisp([(0.20+0.10*k,0.14,1.52),(0.24+0.11*k,0.24,1.62),(0.24+0.13*k,0.30,1.76),(0.30+0.12*k,0.30,1.92-0.05*k)],0.045) for k in (0,1)])),["shoulder_l","shoulder_r","chest"]))

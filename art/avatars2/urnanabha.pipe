@@ -1,0 +1,81 @@
+# Urnanabha, Who Spins the World: a gentle golden spider like a jewel, 1.2 m high, the legs 3 m across. The abdomen is an amber gem in a net of gold; a thread of light runs from it.
+#include sc
+clips(idle=4, run=0.6, attack=0.8, cast=1.2, bless=4, once=["attack","cast"])
+_AZ = [32,68,108,148]
+_RF = [1.50,1.42,1.42,1.55]
+def az_(i,r,z) = (r*sin(radians(_AZ[i])),-0.08-r*cos(radians(_AZ[i])),z)
+def H_(i) = az_(i,0.18,0.62)
+def K_(i) = az_(i,0.68,1.13)
+def A_(i) = az_(i,_RF[i]*0.84,0.40)
+def T_(i) = az_(i,_RF[i],0.02)
+rig = skeleton([("root",(0,0,0.64),(0,0,0.90),0),("head",(0,-0.16,0.66),(0,-0.50,0.68),"root"),("abd",(0,0.12,0.70),(0,0.62,0.86),"root"),("thr1",(0,0.97,0.86),(0,1.22,0.70),"abd"),("thr2",(0,1.22,0.70),(0,1.42,0.40),"thr1"),("palp_l",(0.07,-0.46,0.58),(0.10,-0.64,0.48),"head")]
+ +[e for i in range(4) for e in (("a"+str(i)+"_l",H_(i),K_(i),"root"),("b"+str(i)+"_l",K_(i),A_(i),"a"+str(i)+"_l"),("c"+str(i)+"_l",A_(i),T_(i),"b"+str(i)+"_l"))])
+_w = 2*pi*t/4
+_r = 2*pi*t/0.6
+# D = for every leg of one side the shift (outward, back, up) of its ankle, and the turn of its last part
+def lg(q,i,s,d) = reach(q,"c"+str(i)+("_l" if s>0 else "_r"),(s*(A_(i)[0]+d[0]),A_(i)[1]+d[1],A_(i)[2]+d[2]),bend=(s*0.35*A_(i)[0],0.35*A_(i)[1],1),turn=(d[3],s*d[4],s*d[5]))
+def legs_(q,s,D) = lg(lg(lg(lg(q,0,s,D[0]),1,s,D[1]),2,s,D[2]),3,s,D[3])
+def all_(q,L,R) = legs_(legs_(q,1,L),-1,R)
+_0 = (0,0,0,0,0,0)
+_N = [_0,_0,_0,_0]
+def lift(k) = (-0.05*k,-0.10*k,0.22*k,-12*k,0,0)
+_idle = all_(pose(rig,[("abd",(3*sin(_w-0.6),0,2.5*sin(_w))),("head",(2.5*sin(_w),0,8*sin(_w-0.4))),("palp_l",(9*sin(3*_w),0,0)),("palp_r",(9*sin(3*_w+2),0,0)),("thr1",(6*sin(_w-1),0,7*sin(_w))),("thr2",(8*sin(_w-1.6),0,10*sin(_w-0.8)))],move=(0,0,0.022*sin(_w))),
+ [lift(max(0,sin(_w))**2),_0,_0,_0],[lift(max(0,-sin(_w))**2),_0,_0,_0])
+# four feet on the ground while the other four step: 1 and 3 of one side with 2 and 4 of the other
+def sp(k,s=0.62) = (0,stp(t/0.6+k,s,0.24)[0],stp(t/0.6+k,s,0.24)[1],-40*stp(t/0.6+k,s,0.24)[1],0,0)
+_run = all_(pose(rig,[("root",(2,1.5*sin(_r),3*sin(_r))),("head",(-3,0,-3*sin(_r))),("abd",(3+3*sin(2*_r),0,-5*sin(_r-0.4))),("palp_l",(14*sin(2*_r),0,0)),("palp_r",(-14*sin(2*_r),0,0)),("thr1",(24+6*sin(2*_r),0,8*sin(_r))),("thr2",(20+8*sin(2*_r-1),0,12*sin(_r-1)))],move=(0,0,0.02*sin(2*_r))),
+ [sp(0.02),sp(0.52),sp(0.0),sp(0.50)],[sp(0.52),sp(0.02),sp(0.50),sp(0.0)])
+# no blow: the two front legs draw a thread through the air and lay it down before him
+_up = all_(pose(rig,[("root",(-17,0,0)),("abd",(12,0,0)),("head",(4,0,0)),("thr1",(-10,0,0))],move=(0,0.12,0.06)),[(-0.05,0.25,1.20,-100,0,0),(0.02,0.05,0.10,0,0,0),_0,_0],[(-0.05,0.25,1.20,-100,0,0),(0.02,0.05,0.10,0,0,0),_0,_0])
+_dn = all_(pose(rig,[("root",(9,0,0)),("abd",(-8,0,0)),("head",(-4,0,0)),("thr1",(20,0,0))],move=(0,-0.20,-0.03)),[(-0.28,-0.34,0.06,-20,0,0),_0,_0,_0],[(-0.28,-0.34,0.06,-20,0,0),_0,_0,_0])
+_att = keys(t,[(0,_idle),(0.20,_up,"out"),(0.32,_dn,"in"),(0.46,_dn),(0.8,_idle)])
+# the great power: he stands up high and opens four legs like the spokes of a wheel, then draws the thread in
+def op(k) = [(0.02,0.16,1.48,-150,0,0),(0.05,0.10,1.10,-80,40,0),(0.05,0.02,0.02,0,0,0),_0]
+_hi = all_(pose(rig,[("root",(-30,0,0)),("head",(14,0,0)),("abd",(20,0,0)),("thr1",(-14,0,0)),("palp_l",(-30,0,0)),("palp_r",(-30,0,0))],move=(0,0.16,0.20)),op(1),op(1))
+_in = all_(pose(rig,[("root",(6,0,0)),("head",(-4,0,0)),("abd",(-10,0,0)),("thr1",(30,0,0))],move=(0,-0.04,-0.10)),[(-0.48,0.02,0.42,-60,0,0),(-0.30,-0.30,0.22,-20,0,0),_0,_0],[(-0.48,0.02,0.42,-60,0,0),(-0.30,-0.30,0.22,-20,0,0),_0,_0])
+_cast = keys(t,[(0,_idle),(0.36,_hi,"out"),(0.50,_hi),(0.64,_in,"in"),(0.84,_in),(1.2,_idle)])
+# he bows with the two front feet put together
+def fold_(k) = [(-0.545,0.10,0.50+0.02*k,-128,0,-26),(0.02,-0.05,0,0,0,0),_0,_0]
+_bl = all_(pose(rig,[("root",(9+1.5*sin(_w),0,0)),("head",(6+4*sin(_w-0.5),0,0)),("abd",(-6+2*sin(_w-0.8),0,0)),("palp_l",(6*sin(2*_w),0,0)),("palp_r",(6*sin(2*_w),0,0)),("thr1",(6*sin(_w-1),0,8*sin(_w))),("thr2",(8*sin(_w-1.6),0,10*sin(_w-0.8)))],move=(0,0.02,-0.05+0.015*sin(_w))),fold_(sin(_w)),fold_(sin(_w)))
+p = _cast if clip=="cast" else (_att if clip=="attack" else (_run if clip=="run" else (_bl if clip=="bless" else _idle)))
+
+def both(m) = m | mirror(x)
+def bright(m,a=60) = m | smooth(a) | mat("ug_bright",color=(1.0,0.83,0.42),metallic=0.12,roughness=0.32,emissive=(1.0,0.62,0.20),emission=0.12)
+def deep(m,a=60) = m | smooth(a) | mat("ug_deep",color=(0.84,0.52,0.16),metallic=0.45,roughness=0.38)
+def amber(m) = m | smooth(8) | mat("ug_amber",color=(0.98,0.52,0.10),roughness=0.10,emissive=(1.0,0.42,0.06),emission=0.55)
+def light_(m,e=1.6) = m | smooth(180) | mat("ug_light",color=(1.0,0.95,0.78),emissive=(1.0,0.88,0.60),emission=e)
+# --- the gem in its net: q from the front pole (0) to the spinnerets (180), a round the long axis from the top
+def ab(q,a,o=0) = ((0.375+o)*sin(radians(q))*sin(radians(a)),0.55-(0.46+o)*cos(radians(q)),0.835-0.075*cos(radians(q))+(0.335+o)*sin(radians(q))*cos(radians(a)))
+abdomen = amber(loft([[ab(q,a+(11.25 if j%2 else 0),0) for a in [22.5*i for i in range(16)]] for (j,q) in zip(range(11),(6,22,40,58,75,91,107,123,140,157,174))])) | bind(p,"abd")
+_me = [45*k for k in range(8)]
+net = gold(join([tube([ab(q,a,0.012) for q in range(8,173,12)],[0.011+0.011*sin(radians(q)) for q in range(8,173,12)],segs=6) for a in _me]+[tube([ab(q-(8 if j%2 else 0),22.5*j,0.014) for j in range(17)],0.0125,segs=5) for q in (38,64,92,120,146)]
+ +[tube([ab(14,30*j,0.016) for j in range(13)],0.024,segs=6),revolve([(0,0),(0.075,0),(0.068,0.05),(0.035,0.09),(0,0.10)],segs=10) | rot(-80,0,0) | move(0,0.985,0.905)])) | bind(p,"abd")
+nodes = indigo(join([icosphere(0.030 if a==0 else 0.024,1) | move(ab(q,a,0.020)[0],ab(q,a,0.020)[1],ab(q,a,0.020)[2]) for q in (64,92,120) for a in (0,45,90,270,315)]),30) | bind(p,"abd")
+mark = dawnm(dawn(0.20) | rot(-52,0,0) | move(0,0.205,1.085)) | bind(p,"abd")
+# --- the front body: a smooth round shield with a ruff of petals, and a kind face with great dark eyes
+shield_ = bright(join([sphere(1,segs=20,rings=12) | scale(0.265,0.30,0.175) | move(0,-0.10,0.66),sphere(1,segs=20,rings=12) | scale(0.245,0.225,0.185) | move(0,-0.30,0.68)]),80) | bind(p,["root","head"])
+def petal(a,l,w) = loft([[(0,0,-0.012),(0,0,0.012)]+[(0,0,0.012)]*0,[(0,0,0)]]) if l<0 else loft([[(w*k*x,-l*u,0.05*sin(pi*u*0.8)+z) for (x,z) in ((-1,0),(0,0.016),(1,0),(0,-0.008))] for (u,k) in ((0,0.35),(0.3,0.9),(0.55,1),(0.8,0.62),(1,0.05))])
+ruff = deep(join([petal(0,0.22,0.062) | rot(-62,0,0) | rot(0,q,0) | move(0.15*sin(radians(q)),0.10,0.70+0.12*cos(radians(q))) for q in range(-120,121,30)])) | bind(p,"root")
+def orb(x,y,z,r) = sphere(r,segs=16,rings=11) | move(x,y,z)
+eyes = eye(both(join([orb(0.092,-0.455,0.715,0.088),orb(0.205,-0.375,0.745,0.050),orb(0.070,-0.395,0.838,0.026),orb(0.165,-0.290,0.830,0.030)]))) | bind(p,"head")
+rims = deep(both(join([torus(0.080,0.015,segs=18,rings=6) | rot(90,0,0) | rot(0,0,12) | move(0.095,-0.478,0.715),torus(0.045,0.010,segs=14,rings=5) | rot(90,0,0) | rot(0,0,48) | move(0.214,-0.386,0.746)]))) | bind(p,"head")
+glints = spark(both(join([icosphere(0.022,1) | move(0.072,-0.527,0.752),icosphere(0.010,1) | move(0.118,-0.532,0.688),icosphere(0.011,1) | move(0.215,-0.418,0.765)]))) | bind(p,"head")
+smile = deep(join([tube([(0.075*sin(radians(q)),-0.505+0.012*(q/50)**2,0.640-0.040*cos(radians(q))) for q in range(-60,61,20)],[0.003,0.007,0.009,0.009,0.009,0.007,0.003],segs=5)])) | bind(p,"head")
+palps = bright(both(join([tube([(0.075,-0.44,0.59),(0.105,-0.56,0.565),(0.100,-0.635,0.490)],[0.034,0.032,0.036],segs=8),sphere(0.050,segs=10,rings=7) | scale(1,1,1.15) | move(0.098,-0.645,0.470)]))) | bind(p,["palp_l","palp_r"])
+# --- eight legs: ivory gold, dark gold cuffs, an indigo bead at every knee
+def mx(a,b,u) = (a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u)
+def bow(a,b,u,h) = (mx(a,b,u)[0]*(1+h*sin(pi*u)),mx(a,b,u)[1]*(1+h*sin(pi*u)),mx(a,b,u)[2]+0.5*h*sin(pi*u))
+# the thighs, the shins and the feet are bound apart, each lot only to its own bones, so that no joint is smeared
+def lb(n) = [n+str(i)+q for i in range(4) for q in ("_l","_r")]
+def four(L,n) = both(join(L)) | bind(p,lb(n))
+legs_a = bright(four([tube([H_(i),bow(H_(i),K_(i),0.3,0.06),bow(H_(i),K_(i),0.65,0.06),K_(i)],[0.052,0.066,0.058,0.040],segs=9) for i in range(4)],"a"))
+legs_b = bright(four([tube([K_(i),bow(K_(i),A_(i),0.3,0.05),bow(K_(i),A_(i),0.7,0.05),A_(i)],[0.040,0.048,0.038,0.026],segs=9) for i in range(4)],"b"))
+legs_c = bright(four([tube([A_(i),mx(A_(i),T_(i),0.5),mx(A_(i),T_(i),0.93),T_(i)],[0.026,0.026,0.022,0.006],segs=8) for i in range(4)],"c"))
+def ringon(a,b,u,r,k,h=0) = tube([bow(a,b,u-k,h),bow(a,b,u,h),bow(a,b,u+k,h)],[r*0.80,r,r*0.80],segs=9)
+cuffs_a = deep(four([join([ringon(H_(i),K_(i),0.22,0.077,0.05,0.06),ringon(H_(i),K_(i),0.80,0.066,0.05,0.06)]) for i in range(4)],"a"))
+cuffs_b = deep(four([join([ringon(K_(i),A_(i),0.16,0.060,0.035,0.05),ringon(K_(i),A_(i),0.52,0.056,0.035,0.05),ringon(K_(i),A_(i),0.86,0.043,0.035,0.05)]) for i in range(4)],"b"))
+cuffs_c = deep(four([ringon(A_(i),T_(i),0.35,0.037,0.05) for i in range(4)],"c"))
+beads_b = indigo(four([icosphere(0.062,2) | move(K_(i)[0],K_(i)[1],K_(i)[2]) for i in range(4)],"b"),40)
+beads_c = indigo(four([icosphere(0.038,1) | move(A_(i)[0],A_(i)[1],A_(i)[2]) for i in range(4)],"c"),40)
+# --- the thread
+thread = light_(join([tube(spline([(0,1.05,0.91),(0,1.17,0.80),(0,1.28,0.60),(0,1.42,0.40),(0,1.62,0.34)],4),[0.011-0.0005*k for k in range(17)],segs=5)])) | bind(p,["thr1","thr2"])

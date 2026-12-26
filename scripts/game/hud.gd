@@ -268,7 +268,7 @@ func _process(_dt: float) -> void:
 			_weapons[i].add_theme_stylebox_override("panel", panel(Color(0.25, 0.18, 0.4, 0.9) if on else INK, GOLD if on else Color(GOLD, 0.3), 2 if on else 1, 8, 4))
 	if b:
 		_boss.value = b.hp / b.max_hp
-		_boss_label.text = "Kshudhasura, the Hunger" if b.kind == "kshudhasura" else "Tamoraja, the Lightless King"
+		_boss_label.text = "%s\n%s" % [b.title, (world as AgeStage).state] if world is AgeStage else "Kshudhasura, the Hunger" if b.kind == "kshudhasura" else "Tamoraja, the Lightless King"
 
 # ---- menus
 
@@ -346,6 +346,9 @@ func _key_help() -> void:
 		_keys.text = move + "F interact · Q/E change form\nTab forms · Esc pause"
 		return
 	var own: Dictionary = world.player.arms.arm
+	if not world.player.beast.is_empty():
+		_keys.text = move + "Click %s\nRight-click or R: %s\nEsc pause" % [(own.name as String).to_lower(), world.player.form.power]
+		return
 	_keys.text = move + ("Hold click to draw, let go to shoot" if own.get("act", "") == "bow" else ("Click throw" if own.get("act", "") == "throw" else "Click attack")) \
 		+ "\nRight-click or R power\n" + ("1-8 or wheel: weapons · " if own.is_empty() else "") + "Esc pause"
 
@@ -374,6 +377,7 @@ func stage_menu() -> void:
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			g.add_child(b)
 	v.add_child(g)
+	v.add_child(_button("The Fourteen Ages, when he came as an animal   ·   %d of 14" % Game.ages.size(), "ages", true, 19))
 	v.add_child(_button("Stay in Vaikuntha", "back"))
 	_focus_first(g if Game.cleared == 0 else v)
 
@@ -457,6 +461,8 @@ func forms_menu() -> void:
 			b.tooltip_text = "%s\n%s" % [f.meaning, f.line]
 		g.add_child(b)
 	v.add_child(g)
+	if not Game.ages.is_empty():
+		v.add_child(_button("The animals of the ages   ·   %d of 14" % Game.ages.size(), "animals", true, 18))
 	v.add_child(_button("Close", "back"))
 	_focus_first(g)
 

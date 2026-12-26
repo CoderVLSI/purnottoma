@@ -1,0 +1,7 @@
+# A lantern kite of the Night of Letters, 0.6 m: a body of glowing paper between two small wings, below it hangs a letter. Origin: the middle of the light
+#include st
+glow_ = glow(lathe([(0,-0.20),(0.11,-0.20),(0.17,-0.08),(0.18,0.06),(0.11,0.19),(0,0.19)],8),60)
+cream_ = cream(twin(sheet(rows=[[(0.14,0,0.12),(0.24,0.03,0.17),(0.32,0.08,0.22)],[(0.17,0,0.0),(0.24,0.03,0.06),(0.32,0.08,0.18)],[(0.14,0,-0.12),(0.20,0.03,-0.06),(0.32,0.08,0.14)]],t=0.008)))
+birch_ = birch(join([wire([(0.115*cos(a),0.115*sin(a),-0.20),(0.178*cos(a),0.178*sin(a),-0.08),(0.188*cos(a),0.188*sin(a),0.06),(0.115*cos(a),0.115*sin(a),0.19)],0.008) for a in (0,pi/2,pi,3*pi/2)]+[torus(0.112,0.010,segs=8,rings=3) | move(0,0,z) for z in (-0.20,0.19)]+[wire([(0,0,-0.2),(0,0,-0.34)],0.004)]),180)
+paper_ = paper(letter(0.17,0.012) | rot(0,6,0) | move(0,0,-0.48))
+seal_ = coral(cyl(0.018,0.02,segs=6,axis="y") | move(0,-0.012,-0.43))

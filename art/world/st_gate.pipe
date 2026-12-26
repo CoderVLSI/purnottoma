@@ -1,0 +1,20 @@
+# The Gate of the Way: two wings of cloud-stone, 12 m wide, 11 m high, that lean together over the way (opening 6 x 6) and hold a wind-wheel between their feathers. Hub for the wheel (scale 1) at (0,-1.05,8.75)
+#include st
+def bd(P,W,T) = blade(cur(P,3),W,T)
+_F = [([(4.0,-1),(3.75,2.5),(3.85,5.0),(3.2,6.45),(1.6,6.85),(0.0,6.78)],0.95,1.9),([(4.4,-1),(4.25,3),(4.2,5.6),(3.3,7.4),(2.35,8.3),(1.75,9.6)],0.95,1.7),([(4.8,-1),(4.7,3.2),(4.65,6.2),(3.9,8.2),(3.0,9.5),(2.3,10.95)],0.95,1.5),([(5.1,-1),(5.05,3.2),(5.05,6.2),(4.65,8.1),(4.1,9.4),(3.7,10.5)],0.85,1.3),([(5.4,-1),(5.35,3.0),(5.4,5.8),(5.25,7.3),(5.0,8.5),(4.9,9.5)],0.75,1.1),([(5.65,-1),(5.6,2.6),(5.7,4.8),(5.75,6.0),(5.7,7.1),(5.75,8.0)],0.6,0.9)]
+def fe(i) = bd(_F[i][0],[_F[i][1]*q for q in (0.8,0.9,1.0,1.05,0.9,(0.6 if i==0 else 0.06))],[_F[i][2]*q for q in (1.0,1.0,0.95,0.8,0.55,(0.5 if i==0 else 0.12))])
+stone_ = stone(join([twin(join([fe(i) for i in (0,2,4)])),twin(body([(-1,2.9,2.7,0.5),(0.35,2.9,2.7,0.5),(0.36,2.6,2.3,0.5),(0.9,2.45,1.9,0.5)]) | move(4.5,0,0))]),45)
+pale_ = pale(twin(join([fe(i) for i in (1,3,5)])),45)
+# dark quills in front and behind, bands that bind the feathers
+storm_ = storm(join([twin(join([put(bd([(p[0],p[1]) for p in _F[i][0]],[0.05,0.10,0.13,0.13,0.10,0.03],[0.16,0.16,0.16,0.14,0.12,0.06]),[(0,s*(_F[i][2]*0.46-0.03),0) for s in (-1,1)]) for i in (0,)]))]
+ +[twin(body([(z,w,d,0.35),(z+0.28,w,d,0.35)]) | move(x,0,0)) for (z,x,w,d) in ((1.0,4.60,2.55,2.05),(4.55,4.75,2.35,2.0))]
+ # the yard that holds the wheel
+ +[tube([(-3.0,0,8.6),(0,0.1,8.75),(3.0,0,8.6)],[0.12,0.16,0.12],segs=6),cyl(0.15,0.95,segs=8,axis="y") | move(0,-0.45,8.75),cyl(0.30,0.12,segs=10,axis="y") | move(0,0.2,8.75)]))
+copper_ = copper(join([twin(join([torus(0.62,0.05,segs=18,rings=4) | rot(90,0,0) | move(4.65,s*1.02,3.0) for s in (-1,1)])),spiral(0.24,0.03,1.8,12) | move(0,0.30,8.75)]))
+ice_ = ice(twin(join([cyl(0.60,0.12,segs=14,axis="y") | move(4.65,s*0.98,3.0) for s in (-1,1)])))
+sign_ = coral(join([twin(join([spiral(0.46,0.045,2.0,18) | move(4.65,-1.06,3.0),spiral(0.46,0.045,2.0,18) | rot(0,0,180) | move(4.65,1.06,3.0)]))]+[folds(1.3,0.10,0.03) | rot(0,0,a) | move(0,y,6.12) for (y,a) in ((-0.62,0),(0.62,180))]+[seal(1.3,0.10) | rot(0,0,a) | move(0,y,6.12) for (y,a) in ((-0.62,0),(0.62,180))]))
+paper_ = paper(join([letter(1.3,0.10) | rot(0,0,a) | move(0,y,6.12) for (y,a) in ((-0.62,0),(0.62,180))]))
+glow_ = glow(twin(join([lan(0.32) | move(3.15,s*1.15,4.75) for s in (-1,1)])))
+cap_ = storm(twin(join([join([lanc(0.32),tube([(0,0,0.34),(0.1,-s*0.1,0.7),(0.6,-s*0.5,0.85)],0.035,segs=4)]) | move(3.15,s*1.15,4.75) for s in (-1,1)])))
+rose_ = rose(join([streamer(2.6,0.22,0.05,8,k) | move(x,y,z) for (k,x,y,z) in ((1,5.75,-0.5,7.4),(2,-5.75,-0.4,7.5),(3,3.75,-0.7,9.4))]))
+st_ribbon = saffron(join([ribbon(2.6,0.24,0.06,0.12,9,k) | move(x,0,z) for (k,x,z) in ((1,2.35,10.7),(4,4.95,9.3))]+[streamer(2.2,0.2,0.06,7,6) | move(-3.75,-0.7,9.3),streamer(1.8,0.2,0.06,6,3) | move(-2.4,-0.3,10.4)]))

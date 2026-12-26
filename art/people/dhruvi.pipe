@@ -1,0 +1,72 @@
+# Dhruvi, a kite-maker of ten in Setupura. The game shows her at two thirds of a grown height: loops of braid with ribbons, a wide grin with a gap in it, a dab of blue paint on her cheek, an apron with pockets, rolls of paper and sticks on her back.
+skin_c = "#8d5a3a"
+blush_c = "#93593c"
+cloth_c = "#2f8f96"
+sash_c = "#f0a030"
+gold_c = "#dca640"
+hair_c = "#1c1210"
+lip_c = "#9c463c"
+eye_c = "#5a3516"
+crown_n = 0
+hair_len = 0
+_w = 2
+_fem = 1
+_eye = 1.20
+_round = 1.1
+_jaw = 1.0
+_nw = 0.95
+bulk = 0.86
+#--- parts
+def hd(m) = bind(m | move(0,0.004,-1.605) | scale(1.27) | move(0,0,1.560), p, "head")
+#include se
+_f2 = join([sphere(0.108,segs=36,rings=24) | scale(0.86,0.95,1.07) | move(0,0,1.738), sphere(0.076,segs=28,rings=18) | scale(1.05,0.95,0.94) | move(0,-0.024,1.680), sphere(0.022,segs=16,rings=10) | scale(1.15,0.8,0.75) | move(0,-0.074,1.624),
+  both(sphere(0.040,segs=18,rings=12) | scale(1.04,0.76,0.95) | move(0.046,-0.052,1.689)), tube([(0,-0.0990,1.735),(0,-0.1090,1.7135),(0,-0.1060,1.7065)],[0.0060,0.0102,0.0082],segs=12), both(sphere(0.026,segs=14,rings=10) | scale(0.42,0.80,1.25) | move(0.092,0.006,1.714))])
+face = _f2 | remesh(0.0130) | subsurf(1) | hd() | _glow()
+_f3 = _f2 | remesh(0.0090)
+cheeks = both(burnt(_f3,(0.058,-0.078,1.6960),0.0170,1.2,0.85,-14,0.005)) | hd() | mat("skin_red", color="#93593d", roughness=0.6)
+paint = join(burnt(_f3,(0.049,-0.085,1.6990),0.0085,1.5,0.55,28,0.010), burnt(_f3,(0.061,-0.080,1.7040),0.0060,1.4,0.6,20,0.010)) | hd() | mat("paint", color="#4fb4dc", roughness=0.5)
+brows = hairy(_brw(0.0075,1.05,0.0040))
+lids = _lash(0.85,0.002) | hd() | mat("lash", color="#1c1210", roughness=0.5)
+# the grin: a dark crescent, teeth above with a gap, lips round it
+mouth_ = sheet(rows=[[(0.0250*i/6,-0.1020+12*(0.0250*i/6)**2-0.0010*sin(pi*v),1.6805+8.0*(0.0250*i/6)**2-v*0.0150*(1-(0.0250*i/6/0.0255)**2)) for i in range(-6,7)] for v in (0,0.35,0.7,1)],t=0.004) | hd() | mat("mouth", color="#5a1f1c", roughness=0.6)
+teeth = join([sheet(rows=[[(x,-0.1048+12*x*x,1.6796+8.0*x*x-v*h) for x in xs] for v in (0,1)],t=0.0022) for xs,h in (((-0.0178,-0.0130,-0.0085),0.0048),((-0.0078,-0.0040,-0.0006),0.0062),((0.0052,0.0085,0.0118),0.0056),((0.0125,0.0155,0.0180),0.0044))]) | hd() | mat("eye_white", color="#fbf6ea", roughness=0.3)
+lips = join(tube([(0.0262*i/6,-0.1035+12*(0.0262*i/6)**2,1.6816+8.0*(0.0262*i/6)**2) for i in range(-6,7)],[0.0010,0.0018,0.0023,0.0026,0.0028,0.0028,0.0026,0.0028,0.0028,0.0026,0.0023,0.0018,0.0010],segs=8), tube([(0.0246*i/6,-0.1035+12*(0.0246*i/6)**2,1.6650+30.0*(0.0246*i/6)**2) for i in range(-6,7)],[0.0008,0.0018,0.0026,0.0032,0.0036,0.0038,0.0038,0.0038,0.0036,0.0032,0.0026,0.0018,0.0008],segs=8)) | hd() | mat("lips", color=lip_c, roughness=0.4)
+# hair parted, two braids looped up behind the ears, ribbons
+_lp = spline([(0.090,0.022,1.735),(0.112,0.022,1.690),(0.128,0.018,1.630),(0.142,0.014,1.600),(0.158,0.014,1.625),(0.150,0.020,1.690),(0.122,0.026,1.745)],3)
+hair = join([cap(0.1135,1.05), both(join([tube(spline([(0.004,-0.082+0.020*k,1.832+0.010*k),(0.048,-0.082+0.022*k,1.826+0.008*k),(0.090,-0.040+0.020*k,1.784+0.007*k),(0.100,0.014+0.008*k,1.735)],3),[0.010,0.014,0.016,0.0165,0.0165,0.016,0.015,0.013,0.010,0.006],segs=8) for k in range(5)])), both(join([sphere(0.0200,segs=10,rings=7) | scale(1,0.9,0.9) | move(q[0],q[1]+0.005*(1-2*(i%2)),q[2]) for i,q in zip(range(len(_lp)),_lp)]))]+[tube(spline(q,3),[0.0042,0.0054,0.0052,0.0045,0.0036,0.0024,0.0008],segs=6) for q in ([(0.030,-0.086,1.846),(0.020,-0.116,1.846),(0.002,-0.128,1.822)],[(-0.020,-0.086,1.848),(-0.034,-0.114,1.844),(-0.054,-0.118,1.816)],[(0.010,0.010,1.872),(0.022,-0.010,1.892),(0.040,-0.016,1.896)])]) | hairy()
+ribbon = both(join([sphere(0.0135,segs=12,rings=8) | move(0.126,0.012,1.752)]+[sheet(rows=[[(0.126+0.048*v*c,0.006-0.016*sin(pi*v),1.752+0.048*v*e+x*0.018*sin(pi*(0.10+0.80*v))) for x in (-1,-0.5,0,0.5,1)] for v in (0,0.25,0.5,0.75,1)],t=0.006) for c,e in ((0.9,0.42),(-0.5,0.85))]+[fly([(0.128,0.010,1.746),(0.150,0.020,1.700),(0.158,0.046,1.640),(0.178,0.066,1.580)],0.008,0.013,(0.8,0.5,0.1))])) | hd() | wool("#e8545a")
+# clothes: a jacket, an apron, short wide trousers, two different socks
+_G = [(0.640,0.246,0.194,0.002),(0.72,0.236,0.182,0.001),(0.85,0.216,0.158,0),(0.95,0.196,0.142,0),(1.05,0.170,0.127,0),(1.16,0.166,0.125,-0.002),(1.30,0.176,0.132,-0.006),(1.40,0.174,0.124,0),(1.470,0.126,0.096,0.006),(1.512,0.080,0.074,0.010)]
+skin_body = join(_torso | scale(0.93,0.90,1) | cut(box(1,1,1.4,at=(0,0,0.72))), both(tube([(0.440,0.003,1.220),(0.480,-0.004,1.166),(0.530,-0.011,1.100),(0.578,-0.0185,1.036)],[0.036,0.036,0.029,0.0225],segs=14))) | bind(p) | _glow()
+coat = pleated(_G,0.0060,9,48,2.2) | bind(p, _all) | cloth(cloth_c)
+sleeve = longs([0.028,0.061,0.073,0.076,0.074,0.072,0.070,0.069,0.068]) | cloth(cloth_c)
+cuff_ = both(tube([(0.420,0.0065,1.246),(0.476,-0.003,1.172)],[0.0740,0.0730],segs=16)) | bind(p, ["arm_l","arm_r","forearm_l","forearm_r"]) | wool("#f6e6c8")
+hem = band(_G,0.640,0.682,0.010) | bind(p, _low) | wool("#f6e6c8")
+hem_b = peaks(_G,0.722,0.022,0.012) | bind(p, _low) | cloth(sash_c)
+_Z = [1.345,1.30,1.22,1.16,1.10,1.05,0.95,0.85,0.74]
+apron = apron_(_G,_Z,0.48,0.82) | bind(p, _all) | wool("#f3e3c8")
+apron_e = join([tube([on(_G,z,s*lerp(0.48,0.82,(1.345-z)/0.605),0.021) for z in _Z],0.0070,segs=6) for s in (-1,1)]+[tube([on(_G,z,w*x/4,0.021) for x in range(-4,5)],0.0070,segs=6) for z,w in ((1.345,0.48),(0.74,0.82))]) | bind(p, _all) | wool("#e8545a")
+apron_s = both(tube([on(_G,1.345,0.44,0.018),(0.092,-0.116,1.430),(0.088,-0.020,1.534),(0.046,0.074,1.536)],0.0090,segs=7)) | bind(p, "chest") | wool("#e8545a")
+dabs = join([sphere(1,segs=10,rings=6) | scale(r*1.3,0.004,r) | move(on(_G,z,a,0.0215)) for z,a,r in ((1.27,0.22,0.013),(0.80,-0.55,0.012),(1.18,-0.16,0.008))]) | bind(p, _all) | mat("paint", color="#4fb4dc", roughness=0.5)
+dabs_b = join([sphere(1,segs=10,rings=6) | scale(r*1.3,0.004,r) | move(on(_G,z,a,0.0215)) for z,a,r in ((1.225,0.05,0.010),(0.79,0.48,0.014),(1.30,-0.24,0.009))]) | bind(p, _all) | mat("paint2", color="#e8545a", roughness=0.5)
+pocket = pocket_(_G,0.895,0,0.50,0.048) | bind(p, _low) | wool("#f0b83a")
+_bq = [(-0.36,0.085,-6),(-0.22,0.105,3)]
+irons = join([chisel(on(_G,0.915,a,0.026),l,r) for a,l,r in _bq]) | bind(p, _low) | timber("#c08a50")
+brush = join([cone(0.0125,0.003,0.040,segs=10) | move(0,0,l+0.018) | rot(-6,r,0) | move(on(_G,0.915,a,0.026)) for a,l,r in _bq]) | bind(p, _low) | mat("paint", color="#4fb4dc", roughness=0.5)
+ball = join([sphere(0.030,segs=16,rings=12) | move(on(_G,0.952,0.24,0.034))]+[torus(0.0300,0.0032,segs=20,rings=6) | rot(40*k,50-35*k,0) | move(on(_G,0.952,0.24,0.034)) for k in range(4)]) | bind(p, _low) | wool("#e8545a")
+girdle = band([(0.96,0.200,0.147,0),(1.04,0.176,0.132,0),(1.10,0.172,0.129,0)],0.998,1.055,0.022) | bind(p, ["hips","spine"]) | cloth(sash_c)
+tail_ = join([rib(_G,1.02,0.74-0.05*k,2.80+0.42*k,0.13,0.030,0.03) for k in (0,1)]) | bind(p, _low) | cloth(sash_c)
+garment = both(tube([(0.088,0,0.86),(0.108,-0.004,0.70),(0.112,-0.006,0.56),(0.110,-0.002,0.46),(0.106,0.000,0.405)],[0.095,0.110,0.118,0.114,0.082],segs=18)) | bind(p, _low) | wool("#7a5aa8")
+socks = tube([(0.107,-0.002,0.46),(0.103,0.006,0.30),(0.100,0.007,0.15)],[0.066,0.062,0.055],segs=14) | bind(p, _low) | wool("#f0b83a")
+socks_2 = tube([(-0.107,-0.002,0.46),(-0.103,0.006,0.30),(-0.100,0.007,0.15)],[0.066,0.062,0.055],segs=14) | bind(p, _low) | wool("#f6e6c8")
+socks_b = join([torus(r,0.0085,segs=18,rings=6,at=(-x,0.004,z)) for x,z,r in ((0.1045,0.36,0.062),(0.103,0.30,0.060),(0.102,0.24,0.058))]) | bind(p, _low) | wool("#e8545a")
+skin_feet = shoes("#6b4030",0.17,0.012)
+# on her back: rolls of coloured paper and split bamboo in a sling
+def _bn(m) = m | rot(0,24,0) | move(0.010,0.205,1.200) | bind(p, "chest")
+def _roll(x, y, l, r, z=0) = join(tube([(x,y,z-l/2),(x,y,z+l/2)],r,segs=16), torus(r*0.72,r*0.24,segs=16,rings=6,at=(x,y,z+l/2)), torus(r*0.72,r*0.24,segs=16,rings=6,at=(x,y,z-l/2)))
+rolls = _roll(-0.046,0.010,0.44,0.034,0.02) | _bn() | paper("#e8545a")
+rolls_b = _roll(0.026,0.000,0.50,0.036,0.05) | _bn() | paper("#fbf3e0")
+rolls_c = _roll(-0.008,0.062,0.40,0.032,0.00) | _bn() | paper("#58a8c8")
+sticks = join([cyl(0.0068,0.56+0.03*k,segs=7) | rot(2*k-3,3-2*k,0) | move(0.072+0.010*k,0.024+0.014*(k%2),0.05) for k in range(4)]) | _bn() | timber("#d2a45e")
+sling = join([tube([(0.112*cos(2*pi*i/20)-0.002,0.026+0.074*sin(2*pi*i/20),z) for i in range(21)],0.0115,segs=7) for z in (-0.13,0.14)]) | _bn() | leather("#7a4a2b")
+strap = strap_(_G,0.014,0.025,-1) | bind(p, _top) | leather("#7a4a2b")

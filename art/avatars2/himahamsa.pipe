@@ -1,0 +1,73 @@
+# Himahamsa, Who Crosses the Summits: a bar-headed goose, the bird that flies over the highest mountains. Flies at 1.5 m, span 3 m; in "bless" it stands on the ground, folds its wings and bows.
+clips(idle=2.4,run=0.9,attack=0.8,cast=1.2,bless=5,once=["attack","cast"])
+#include wg
+Z = 1.5
+_S = (0.105,-0.170,Z+0.075)
+_E = (0.420,-0.060,Z+0.090)
+_W = (0.800,-0.190,Z+0.090)
+_H = (1.040,-0.110,Z+0.085)
+_fe = [(mx(_S,_E,0.35+0.30*k),96-3*k,0.36+0.02*k,0) for k in range(3)]+[(mx(_E,_W,0.04+0.155*k),91-3*k,0.42+0.004*k,1) for k in range(7)]+[(mx(_W,_H,0.04+0.135*k),69-8*k,0.45+0.022*k-0.006*max(0,k-4)**2,2) for k in range(8)]
+_ad = [([0.24,0.95,-0.12],[0.8,0,0.6]),([-0.02,-0.97,-0.22],[0.95,0,0.3]),([-0.10,0.98,0.02],[1,0,0.2])]
+def ff(i) = fr([-0.17-0.012*i,1,0.02-0.008*i],[1,0.12,0.95-0.09*i]) if i<10 else fr([-0.27+0.010*(i-10),1,0.05-0.006*(i-10)],[1,0.15,0.15])
+_st = [(0.50,Z+0.035,0.028,0.014),(0.41,Z+0.020,0.080,0.050),(0.27,Z-0.015,0.130,0.112),(0.09,Z-0.040,0.166,0.156),(-0.10,Z-0.040,0.170,0.162),(-0.25,Z-0.010,0.146,0.146),(-0.36,Z+0.045,0.102,0.108),(-0.44,Z+0.115,0.070,0.075),(-0.510,Z+0.195,0.053,0.056),(-0.580,Z+0.275,0.046,0.048),(-0.645,Z+0.340,0.046,0.048),(-0.705,Z+0.372,0.053,0.055),(-0.765,Z+0.373,0.050,0.050),(-0.815,Z+0.358,0.038,0.036),(-0.845,Z+0.348,0.030,0.026)]
+#include bird
+rig = skeleton([("body",(0,0.05,Z),(0,-0.20,Z),0),("n1",(0,-0.26,Z+0.01),(0,-0.42,Z+0.10),"body"),("n2",(0,-0.42,Z+0.10),(0,-0.53,Z+0.22),"n1"),("n3",(0,-0.53,Z+0.22),(0,-0.65,Z+0.345),"n2"),("head",(0,-0.65,Z+0.345),(0,-0.90,Z+0.345),"n3"),("tail",(0,0.36,Z+0.02),(0,0.75,Z+0.03),"body"),
+ ("shin_l",(0.075,0.12,Z-0.10),(0.080,0.13,Z-0.27),"body"),("tars_l",(0.080,0.13,Z-0.27),(0.080,0.10,Z-0.41),"shin_l"),("toe_l",(0.080,0.10,Z-0.41),(0.080,-0.04,Z-0.425),"tars_l")]+_wingbones)
+def neck(a,b,c,h) = [("n1",a),("n2",b),("n3",c),("head",h)]
+# in the air: the neck stretched out, the feet laid back under the tail
+_tuck = lr("shin",(62,0,0))+lr("tars",(24,0,0))+lr("toe",(68,0,0))
+def air(w,A,up,k=1) = pose(rig,beat(w,A,up)+_tuck+neck((14+2*A*sin(w-2.6),0,0),(20+2*A*sin(w-2.9),0,0),(16,0,0),(-46-3*A*sin(w-2.6),0,0)),tail=(-4+5*A*sin(w-1),0,0),move=(0,0,-0.035*A*sin(w-0.5)))
+_w1 = 2*pi*t/2.4
+_w2 = 2*pi*t/0.9
+_w5 = 2*pi*t/5
+def p_idle(k) = pose(air(_w1,0.75,4),n2=(0,0,5*sin(_w1)),head=(0,0,8*sin(_w1-0.5)))
+def p_run(k) = air(_w2,1.25,3)
+# attack: the wings go up and back, then the whole bird is an arrow, the neck strikes out
+_h = keys(t,[(0,0),(0.16,-1),(0.32,1),(0.48,0.8),(0.8,0)])
+def p_att(k) = pose(keys(max(0,_h),[(0,air(0,0.75,4+26*max(0,-_h))),(1,pose(rig,beat(pi,0.3,20,-38)+_tuck+neck((26,0,0),(26,0,0),(16,0,0),(-60,0,0))))]),neck((-26*max(0,-_h),0,0),(-12*max(0,-_h),0,0),(6*max(0,-_h),0,0),(20*max(0,-_h),0,0)),body=(16*_h,0,0),move=(0,-0.42*max(0,_h)+0.12*max(0,-_h),0.12*max(0,-_h)-0.22*max(0,_h)))
+# cast: three great beats, up and once round
+_up2 = keys(t,[(0,0),(0.2,-0.12),(0.9,0.85),(1.2,0.9)])
+def p_cast(k) = pose(air(2*pi*t/0.4,1.5,8),body=(keys(t,[(0,0),(0.25,-34),(0.85,-30),(1.2,0)]),0,keys(t,[(0,0),(0.15,0),(1.05,360),(1.2,360)])),move=(0,0,_up2))
+# bless: it stands, wings folded, looks up and bows deeply
+_bow = keys(t,[(0,0),(1.4,0),(2.3,1),(3.3,1),(4.3,0),(5,0)])
+def p_bless(k) = reach(reach(pose(pose(rig,_fold),neck((-26+62*_bow,0,3*sin(_w5)),(-30+44*_bow,0,3*sin(_w5)),(-26+20*_bow,0,4*sin(_w5)),(72-96*_bow,0,8*sin(_w5)*(1-_bow))),body=(-6+9*_bow+0.8*sin(2*_w5),0,0),tail=(8+2*sin(2*_w5),0,0),move=(0,-0.02,0.425-Z+0.004*sin(2*_w5))),"toe_l",(0.085,0.03,0.022),bend=(0,1,0),turn=(0,0,0)),"toe_r",(-0.085,0.03,0.022),bend=(0,1,0),turn=(0,0,0))
+p = p_run(1) if clip=="run" else (p_att(1) if clip=="attack" else (p_cast(1) if clip=="cast" else (p_bless(1) if clip=="bless" else p_idle(1))))
+# ---- the body
+_spine = ["body","n1","n2","n3","head","tail"]
+def sp(m) = join(m) | bind(p,_spine)
+_k = 1/84
+body = col(sp([skin_(30,0,34*_k+0.02)]),"hh_silver","#c9d2de") 
+neck_w = col(sp([skin_(20,33*_k,1)]),"hh_white","#f3f3ee")
+nape = col(sp([spot(38,61,38,142,0.004,7)]),"hh_dusk","#2c2f45")
+throat = col(sp([spot(39,57,-140,-40,0.004,7)]),"hh_slate","#5e6880")
+bars = col(join([spot(66.5,70.5,18,162,0.0035,9),spot(61.5,64.5,22,158,0.0035,9)]) | bind(p,["head","n3"]),"hh_dusk","#2c2f45")
+_rw = [(34-2.6*k,-84+24*j+12*(k%2),k) for k in range(12) for j in range(15)]
+s1 = col(sp([scl(x,a,5.2,14.5,0.002,0.005) for (x,a,k) in _rw if k%2==0 and (a>-20 and a<200)]),"hh_silver","#c9d2de")
+s2 = col(sp([scl(x,a,5.2,14.5,0.002,0.005) for (x,a,k) in _rw if k%2 and (a>-20 and a<200)]),"hh_mist","#a3b0c4")
+s3 = col(sp([scl(x,a,5.2,14.5,0.002,0.005) for (x,a,k) in _rw if not (a>-20 and a<200)]),"hh_white","#f3f3ee")
+def bk(y,z,w,h) = [(w*cos(2*pi*j/10),y,Z+z+h*sin(2*pi*j/10)) for j in range(10)]
+beak = col(join([loft([bk(-0.835,0.352,0.030,0.026),bk(-0.868,0.345,0.025,0.019),bk(-0.905,0.334,0.020,0.011),bk(-0.932,0.327,0.012,0.006),bk(-0.940,0.325,0.003,0.002)]),loft([bk(-0.835,0.330,0.021,0.010),bk(-0.885,0.324,0.016,0.006),bk(-0.922,0.321,0.006,0.003)])]) | bind(p,"head"),"hh_bill","#f29a2e",0.45)
+nail = col(join([sphere(0.008,segs=8,rings=5) | scale(1,1,0.6) | move(0,-0.932,Z+0.330)]) | bind(p,"head"),"hh_dusk","#2c2f45")
+_ey = on(73.5,12)
+eye = col(sphere(0.0125,segs=12,rings=8) | scale(0.55,1,1) | move(_ey[0]-0.001,_ey[1],_ey[2]) | mirror(x) | bind(p,"head"),"hh_eye","#140d0a",0.08)
+glint = sphere(0.003,segs=6,rings=4) | move(_ey[0]+0.005,_ey[1]-0.004,_ey[2]+0.005) | mirror(x) | bind(p,"head") | mat("hh_glint",color="#ffffff",emissive="#ffffff",emission=0.8)
+torc = gold(join([tube([on(36.5+1.2*sin(radians(a)),a,0.007) for a in range(0,361,15)],0.0055,segs=6),crescent(32.5,50,360,0.045)]) | bind(p,["body","n1"]))
+flame = dawn(flame_(32.5,50,360,0.045) | bind(p,["body","n1"]))
+# ---- the wings: indigo-black fingers, slate secondaries, silver and white coverts
+w_pri = col(wb([fset(plume(_fe[i][2],0.120),i,-0.0015*i,0.02) for i in range(10,_nf)]),"hh_dusk","#2c2f45")
+w_sec = col(wb([fset(plume(_fe[i][2],0.135),i,-0.0015*i,0.02) for i in range(10)]),"hh_slate","#5e6880")
+w_c1 = col(wb([fset(cov(_fe[i][2]*0.62,0.125),i,0.012,0.02) for i in range(_nf)]),"hh_mist","#a3b0c4")
+w_c2 = col(wb([fset(cov(_fe[i][2]*0.42,0.115),i,0.022,0.035) for i in range(_nf)]),"hh_silver","#c9d2de")
+w_c3 = col(wb([fset(cov(_fe[i][2]*0.26,0.105),i,0.031,0.055) for i in range(_nf)]),"hh_white","#f3f3ee")
+arm1 = col(limb(_S,_E,0.050,0.034) | bind(p,["wing_l","wing_r"]),"hh_white","#f3f3ee")
+arm2 = col(limb(_E,_W,0.034,0.026) | bind(p,["fore_l","fore_r"]),"hh_white","#f3f3ee")
+arm3 = col(limb(_W,_H,0.026,0.012) | bind(p,["hand_l","hand_r"]),"hh_white","#f3f3ee")
+def lay(L,W,x,y,z,az,el) = plume(L,W) | rot(0,-el,0) | rot(0,0,az) | move(x,y,z)
+tail1 = col(join([lay(0.30-0.008*abs(k)**1.5,0.085,0.016*k,0.39,Z+0.035-0.004*abs(k),90-7*k,1) for k in range(-4,5)]) | bind(p,"tail"),"hh_slate","#5e6880")
+tail2 = col(join([lay(0.21,0.095,0.026*k,0.33,Z+0.062-0.006*k*k,90-8*k,-3) for k in range(-2,3)]) | bind(p,["tail","body"]),"hh_white","#f3f3ee")
+# ---- the legs, warm orange, with webs
+def lg(m,b) = col(m | mirror(x) | bind(p,[b+"_l",b+"_r"]),"hh_bill","#f29a2e",0.45)
+thigh = col(tube([(0.070,0.11,Z-0.08),(0.078,0.125,Z-0.17),(0.080,0.13,Z-0.225)],[0.055,0.046,0.018],segs=9) | mirror(x) | bind(p,["shin_l","shin_r"]),"hh_white","#f3f3ee")
+leg1 = lg(tube([(0.079,0.127,Z-0.20),(0.080,0.13,Z-0.27)],[0.015,0.016],segs=7),"shin")
+leg2 = lg(join([sphere(0.017,segs=8,rings=6) | move(0.080,0.13,Z-0.27),tube([(0.080,0.13,Z-0.27),(0.080,0.10,Z-0.41)],[0.014,0.013],segs=7)]),"tars")
+leg3 = lg(join([sphere(0.015,segs=7,rings=5) | move(0.080,0.10,Z-0.412)]+[tube([(0.080,0.10,Z-0.412),(0.080+L*sin(radians(a)),0.10-L*cos(radians(a)),Z-0.426)],[0.012,0.006],segs=5) for (a,L) in ((0,0.13),(28,0.12),(-28,0.12),(180,0.035))]+[sheet(rows=[[(0.080+0.112*k*sin(radians(a)),0.10-0.112*k*cos(radians(a))*(0.93 if abs(a)==14 else 1),Z-0.424) for a in (-28,-14,0,14,28)] for k in (0.1,0.55,1)],t=0.006)]),"toe")

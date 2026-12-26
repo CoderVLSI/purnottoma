@@ -10,7 +10,8 @@ var _first := true              ## this battle was not won before
 var _turns := true              ## the form of this battle comes forth in it: always the first time, and later if he goes as himself
 var _chosen_form := ""
 var _from_kingdom := false     ## the battle was begun in the streets of a kingdom, and ends there
-var _life_at := Vector3.INF     ## where he stood in Vaikuntha when he sat down to listen
+var _age := {}                  ## the one of the Fourteen Ages that is being played
+var _life_at := Vector3.INF    ## where he stood in Vaikuntha when he sat down to listen
 const LIFE_AFTER := {1: "dipadhara", 3: "halayogi", 5: "nadatanu"}      ## he is born a mortal once these places are at peace
 var _mode := "title"
 var _busy := false
@@ -81,6 +82,10 @@ func hub(at := Vector3.INF) -> void:
 		_mouse(false)
 		hud.teachings_menu())
 	h.teller_used.connect(_listen)
+	h.pool_used.connect(func() -> void:
+		h.player.control = false
+		_mouse(false)
+		AgeBook.menu(hud))
 	h.consort_used.connect(func() -> void:
 		if _busy:
 			return
@@ -393,6 +398,58 @@ func _wave_cleared(wave: int) -> void:
 	else:
 		hub()
 
+## One of the Fourteen Ages: first it is told, over a slow picture of the place.
+func start_age(n: int) -> void:
+	if not Game.age_open(n):
+		return
+	_age = Game.age_data[n - 1]
+	battle = 0
+	chapter = {}
+	_from_kingdom = false
+	_chosen_form = Game.form_id
+	_mode = "age"
+	Game.music("")
+	if world and world.player:
+		world.player.control = false
+	await hud.fade(1.0, 0.5)
+	var s := _age_stage(0)
+	s.tell()
+	hud._play_ui.hide()
+	Game.music(_age.realm, _age.theme.amb)
+	_mouse(false)
+	AgeBook.telling(hud, _age)
+	await hud.fade(0.0, 1.4)
+
+func _age_stage(wave: int) -> AgeStage:
+	Game.form_id = _age.id if wave == 2 else ""
+	var s := AgeStage.new()
+	s.age = _age
+	s.lost.connect(_lost)
+	s.won.connect(_age_won)
+	_set_world(s)
+	return s
+
+func _enter_age(wave: int) -> void:
+	_mode = "age"
+	var s := world as AgeStage
+	if s == null or s.wave != 0 or s._over or s.playing() or not hud.visible or wave > 0 or s._live:
+		s = _age_stage(wave)
+	hud._play_ui.show()
+	Game.music("battle" if wave == 0 else "boss", _age.theme.amb)
+	_mouse(true)
+	s.begin(wave)
+	await hud.fade(0.0, 0.6)
+
+## What stayed in the world, and the words it was heard in.
+func _age_won() -> void:
+	hud._play_ui.hide()
+	if not Game.ages.has(_age.id):
+		Game.ages.append(_age.id)
+		_chosen_form = _age.id          # he goes home as he is
+	Game.save_game()
+	_mouse(false)
+	AgeBook.after(hud, _age)
+
 func _lost(why: String) -> void:
 	_mouse(false)
 	await get_tree().create_timer(0.8).timeout
@@ -479,9 +536,25 @@ func _chosen(id: String) -> void:
 		chapter = {}
 		_from_kingdom = false
 		hub()
+	elif id == "ages" or id == "vibhuti" or id == "animals":
+		world.player.control = false
+		_mouse(false)
+		{"ages": AgeBook.menu, "vibhuti": AgeBook.vibhuti, "animals": AgeBook.animals}[id].call(hud)
+	elif id == "age_go":
+		await hud.fade(1.0, 0.4)
+		_enter_age(0)
+	elif id == "age_home":
+		Game.form_id = _chosen_form
+		Game.save_game()
+		hub(Hub.POOL + Vector3(3.2, 0, 3.6))
+	elif id.begins_with("age_"):
+		start_age(int(id.trim_prefix("age_")))
 	elif id == "retry":
 		var wave := (world as Stage).wave
 		await hud.fade(1.0, 0.3)
+		if world is AgeStage:
+			_enter_age(wave)
+			return
 		_enter_stage(wave)
 	elif id == "new" and Game.has_progress():
 		hud.confirm_new()

@@ -1,0 +1,26 @@
+# Shared pieces of the scaled and many-legged ones among the Ages (pangolin, gharial, spider).
+# --- a body along y: C = dense list of (y, middle z, half width, half height), i a place in it (parts allowed), a degrees from the top
+def _li(C,i) = _lj(C,clamp(i,0,len(C)-1.001))
+def _lj(C,i) = _lk(C[int(i)],C[int(i)+1],i-int(i))
+def _lk(a,b,f) = [a[k]+(b[k]-a[k])*f for k in range(4)]
+def _tn(C,i) = _tm(C,clamp(i,0.6,len(C)-1.7))
+def _tm(C,i) = _un(_li(C,i+0.6)[0]-_li(C,i-0.6)[0],_li(C,i+0.6)[1]-_li(C,i-0.6)[1])
+def _un(a,b) = (a/sqrt(a*a+b*b),b/sqrt(a*a+b*b))
+def srf(C,i,a,o=0) = _sr(_li(C,i),_tn(C,i),radians(a),o)
+def _sr(q,n,a,o) = ((q[2]+o)*sin(a),q[0]-n[1]*(q[3]+o)*cos(a),q[1]+n[0]*(q[3]+o)*cos(a))
+def ringat(C,i,n=16,o=0) = [srf(C,i,360*j/n,o) for j in range(n)]
+def gap(C,i) = _gp(C,clamp(i,0.5,len(C)-1.6))
+def _gp(C,i) = sqrt((_li(C,i+0.5)[0]-_li(C,i-0.5)[0])**2+(_li(C,i+0.5)[1]-_li(C,i-0.5)[1])**2)
+# one scale that points to the tail: rooted at i, a; long L, half an angle da wide, its tip lifted by h
+def kite(C,i,a,L,da,h=0.03) = _kt(C,i,a,L/gap(C,i),da,h)
+def _kt(C,i,a,d,da,h) = loft([[srf(C,i,a,-0.02),srf(C,i+0.30*d,a+da,-0.004),srf(C,i+0.72*d,a+da*0.72,h*0.55),srf(C,i+d,a,h*0.9),srf(C,i+0.72*d,a-da*0.72,h*0.55),srf(C,i+0.30*d,a-da,-0.004)],[srf(C,i+0.52*d,a,h*1.25)]])
+# --- a step: share u of the circle, s long, lifted by h; the first half on the ground, front to back (front is -y)
+def stp(u,s,h) = _st(u-floor(u),s,h)
+def _st(u,s,h) = (s*(2*u-0.5),0) if u<0.5 else (s*(0.5-(1-cos(2*pi*(u-0.5)))/2),h*sin(2*pi*(u-0.5)))
+# --- the sign of the dawn as the other great beasts of the Ages wear it (see beast.pipe), r high, in the plane y = 0
+def dawn(r) = join([loft([[(0.15*k*cos(2*pi*j/8),0.05*sin(2*pi*j/8)*k,z) for j in range(8)] for (z,k) in ((-0.18,0.1),(-0.05,0.85),(0.06,1),(0.25,0.62),(0.5,0.05))]),tube([(0.42*sin(radians(a)),0,0.10-0.42*cos(radians(a))) for a in range(-80,81,20)],[0.01+0.055*cos(radians(a*1.1)) for a in range(-80,81,20)],segs=6)]) | scale(r)
+def dawnm(m) = m | smooth(180) | mat("dawn",color=(1.0,0.76,0.30),emissive=(1.0,0.62,0.20),emission=1.1,roughness=0.35)
+def gold(m,a=60) = m | smooth(a) | mat("sc_gold",color=(1.0,0.76,0.32),metallic=0.5,roughness=0.32,emissive=(1.0,0.62,0.20),emission=0.35)
+def indigo(m,a=60) = m | smooth(a) | mat("sc_indigo",color=(0.20,0.21,0.52),roughness=0.5)
+def eye(m) = m | smooth(80) | mat("sc_eye",color=(0.045,0.035,0.05),roughness=0.08)
+def spark(m) = m | mat("sc_spark",color=(1,1,1),emissive=(1,1,1),emission=0.8)

@@ -1,0 +1,43 @@
+# The House of Letters: 18 x 10 m, 13 m high: an open front of pigeon-holes full of letters under two spread wings. Front toward -y; the way in, 3.3 m wide, at the middle. Lanterns at (+-2.35,-5.35,3.3)
+#include st
+_y = -3.6
+def hx(x,z,r) = [(x+r*cos(pi/3*i),z+r*sin(pi/3*i)) for i in range(6)]
+# the comb: columns 0.93 apart
+_K = [(q[0],q[1]) for q in [(i*0.93,1.45+j*1.075+(0.5375 if i%2 else 0)) for i in range(-8,9) for j in range(0,8)] if not (abs(q[0])<2.0 and q[1]<5.3) and q[1]<8.2-0.20*abs(q[0]) and not (abs(q[0])<1.6 and q[1]<7.4)]
+comb_ = pale(extrude2d([(-8.1,0.75),(-1.75,0.75),(-1.75,4.6),(1.75,4.6),(1.75,0.75),(8.1,0.75),(8.1,6.75),(6.6,7.5),(4.0,8.4),(0,9.6),(-4.0,8.4),(-6.6,7.5),(-8.1,6.75)],0.55,holes=[hx(q[0],q[1],0.46) for q in _K]) | rot(90,0,0) | move(0,_y,0),20)
+back_ = storm(flat([(-8.0,0.7),(-1.7,0.7),(-1.7,4.7),(1.7,4.7),(1.7,0.7),(8.0,0.7),(8.0,6.7),(4.0,8.3),(0,9.5),(-4.0,8.3),(-8.0,6.7)],0.12) | move(0,_y+0.12,0))
+def lit(k) = 1 if rand(k,5)<0.20 else 0
+_B = [(9.52*s,q,1.6,1.5,2.4,s,90*s) for s in (-1,1) for q in (-1.4,1.8)]+[(x,4.07,1.4,1.5,2.6,1,180) for x in (-6,-3,0,3,6)]
+_BW = [(8.52*s,q,1.6,1.5,2.4,s,90*s) for s in (-1,1) for q in (-1.4,1.8)]+[(x,4.07,1.4,1.5,2.6,1,180) for x in (-6,-3,0,3,6)]
+glow_ = glow(join([extrude2d(hx(_K[k][0],_K[k][1],0.47),0.04) | rot(90,0,0) | move(0,_y,0) for k in range(len(_K)) if lit(k)]+[flat([(-1.65,0.6),(1.65,0.6),(1.65,4.6),(-1.65,4.6)],0.05) | move(0,_y+0.72,0)]+[lan(0.42) | move(s*2.35,-5.35,3.3) for s in (-1,1)]+[pn(_BW),ung(12,3.9)]))
+# letters stand and lean in the holes
+def lt(k,m) = box(0.055,0.36,rr(k*7+m,0.42,0.62)) | rot(0,rr(k*5+m,-16,16),0) | move(_K[k][0]-0.20+0.20*m,_y-0.24,_K[k][1]-0.06)
+def ls(a,b) = join([lt(k,m) for k in range(len(_K)) for m in range(3) if not lit(k) and rand(k*11+m,3)>=a and rand(k*11+m,3)<b])
+let1_ = paper(ls(0,0.34),180)
+let2_ = rose(ls(0.34,0.44),180)
+let3_ = saffron(ls(0.44,0.54),180)
+let4_ = sea(ls(0.54,0.62),180)
+stone_ = stone(join([body([(-1,18.0,9.0,0.6),(0.2,18.0,9.0,0.6),(0.22,17.6,8.6,0.6),(0.62,17.6,8.6,0.6)]) | move(0,0.1,0),steps(5.2,3,0.62,0.36) | move(0,-4.15,0),
+ body([(0.6,17.0,6.9,0.5),(6.5,17.0,6.9,0.5)]) | move(0,0.62,0)]))
+# the wings: long feathers from the ridge out to the sides, tips lifted
+def zz(u) = 10.9-4.1*u**0.85+6.4*max(0,u-0.55)**2
+def wing_(s,q,l,w) = feather([(s*(0.15+l*u),q,zz(u*l/9.6)+0.02) for u in (0,0.15,0.32,0.5,0.7,0.88,1.0)],(0,s,0),[w*0.8,w,w,w,w*0.95,w*0.7,0.08],0.26)
+def wn(k) = join([wing_(s,-4.85+0.98*i,10.2-0.13*abs(i-5)**1.5-(0.35 if i%2 else 0),1.06) for s in (-1,1) for i in range(11) if i%2==k])
+roof1_ = stone(wn(0),25)
+roof2_ = pale(wn(1),25)
+def slab(x) = [(x,-5.0,zz(abs(x)/9.6)-0.42),(x,4.9,zz(abs(x)/9.6)-0.42),(x,4.9,zz(abs(x)/9.6)-0.06),(x,-5.0,zz(abs(x)/9.6)-0.06)]
+under_ = storm(join([loft([slab(x) for x in (-9.2,-7.8,-6.2,-4.5,-2.8,-1.2,0,1.2,2.8,4.5,6.2,7.8,9.2)]),
+ # keel with a crest at the front
+ prof(rev([(5.1,10.7),(-4.6,10.7),(-5.6,11.0),(-6.3,11.8),(-6.6,13.0),(-6.2,12.3),(-5.4,11.6),(-4.4,11.35),(5.1,11.35)],1),0.42)]
+ # columns: feathers that spread below the eaves
+ +[twin(join([blade(cur([(x,0.4),(x,3.4),(x+0.12,5.6),(x+0.8,z)],2),[0.46,0.42,0.46,0.12],[0.46,0.42,0.40,0.16]),blade(cur([(x,3.0),(x-0.05,5.2),(x-0.7,z+0.5)],2),[0.1,0.34,0.08],[0.2,0.3,0.1])]) | move(0,-4.75,0)) for (x,z) in ((2.35,8.9),(5.4,7.6),(8.3,6.8))]
+ +[fr(_BW),unb(15,3.6),unr(12,3.9),lanc(0.30) | move(2.4,2.808,-2.2)]
+ +[join([lanc(0.42),tube([(0,0,0.45),(0,0.1,0.75),(0,0.6,0.85)],0.04,segs=4)]) | move(s*2.35,-5.35,3.3) for s in (-1,1)]))
+gab_ = pale(flat([(-8.0,6.4),(8.0,6.4),(6.4,7.3),(4.4,8.1),(2.6,9.1),(1.2,10.0),(0,10.5),(-1.2,10.0),(-2.6,9.1),(-4.4,8.1),(-6.4,7.3)],0.4) | move(0,3.9,0))
+# the sign: a great open letter over the way in
+paper_ = paper(letter(2.5,0.16) | move(0,-4.20,5.0))
+sign_ = coral(join([folds(2.5,0.16,0.045) | move(0,-4.20,5.0),seal(2.5,0.16) | move(0,-4.22,5.0),spiral(0.62,0.06,2.0,18) | move(0,-4.24,8.45)]))
+basket_ = birch(unw(12,3.9))
+leaf_ = leaf(unl(12,3.9))
+st_ribbon = saffron(join([streamer(2.8,0.24,0.05,8,k) | move(x,-5.1,z) for (k,x,z) in ((1,5.5,6.9),(3,-5.3,6.9),(4,8.6,6.0))]))
+st_ribbon2 = rose(join([streamer(2.4,0.24,0.05,8,k) | move(x,-5.1,z) for (k,x,z) in ((2,5.2,6.9),(5,-8.5,6.0),(6,-5.6,6.9))]))

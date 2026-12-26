@@ -1,0 +1,58 @@
+# A messenger woman of Setupura: a short saffron coat with a rose lining, a slate cap with white wings, one long braid, a satchel on the hip and a roll case on the back.
+skin_c = "#4f3325"
+blush_c = "#523426"
+cloth_c = "#d9912e"
+sash_c = "#b8475a"
+hair_c = "#14100f"
+lip_c = "#8c4440"
+eye_c = "#3a2210"
+crown_n = 0
+hair_len = 0
+_w = 2
+_fem = 1
+_eye = 1.06
+_round = 0.98
+_jaw = 0.98
+_nw = 1.18
+bulk = 0.86
+#--- parts
+#include se
+skin_body = mbody()
+_G = [(0.600,0.238,0.196,0.006),(0.70,0.224,0.180,0.004),(0.82,0.208,0.156,0),(0.93,0.190,0.134,0),(1.05,0.146,0.110,0),(1.16,0.142,0.109,-0.002),(1.30,0.166,0.128,-0.010),(1.40,0.170,0.122,-0.002),(1.470,0.124,0.096,0.006),(1.518,0.074,0.070,0.010)]
+coat = pleated(_G,0.0080,9,48,3) | bind(p, _all) | cloth(cloth_c)
+sleeve = longs([0.026,0.057,0.068,0.069,0.066,0.063,0.060,0.056,0.052,0.049,0.047]) | cloth(cloth_c)
+cuff_ = turnup(0.0560,0.492) | wool(_dawn)
+hem = band(_G,0.600,0.650,0.010) | bind(p, _low) | wool(_dawn)
+hem_b = few(peaks(_G,0.690,0.022,0.012), nil()) | bind(p, _low) | wool(_slate)
+# two broad lapels, open at the neck over a white shirt
+shirt = sheet(rows=[[on(_G,z,x*k,0.007) for x in (-1,0,1)] for z,k in ((1.505,0.75),(1.43,0.52),(1.34,0.28),(1.25,0.06))], t=0.010) | bind(p, "chest") | wool(_snow)
+lapel = both(sheet(rows=[[on(_G,z,lerp(a0,a1,v),0.013+0.005*v) for v in (0,0.5,1)] for z,a0,a1 in ((1.512,0.62,1.35),(1.45,0.50,1.20),(1.39,0.36,1.02),(1.32,0.20,0.66),(1.24,0.03,0.10))], t=0.012)) | bind(p, "chest") | wool(_dawn)
+buttons = few(both(join([sphere(0.0095,segs=10,rings=8,at=on(_G,z,0.27,0.008)) for z in (1.20,1.13,0.93,0.84)])), nil()) | bind(p, _all) | brass()
+front = few(tube([on(_G,z,0.0,0.009) for z in (1.24,1.15,1.05,0.95,0.80,0.66)],0.0042,segs=5), nil()) | bind(p, _all) | wool(_slate)
+garment = trews(0.86) | wool("#5b4a5e")
+wraps = legwraps(0.44) | wool("#cfd8e0")
+wraps_b = few(both(torus(0.0845,0.0105,segs=20,rings=7,at=(0.1045,0,0.438))), nil()) | bind(p, ["thigh_l","shin_l","thigh_r","shin_r"]) | cloth(sash_c)
+skin_feet = low_shoes("#4a3040",0.19)
+girdle = band([(0.96,0.182,0.130,0),(1.04,0.150,0.115,0),(1.11,0.144,0.112,0)],1.004,1.066,0.016) | bind(p, ["hips","spine"]) | cloth(sash_c)
+sash_ends = join([rib(_G,1.02,0.74+0.05*k,-0.95-0.16*k,0.10,0.032,0.03) for k in (0,1)]) | bind(p, _low) | cloth(sash_c)
+def _hs(m) = m | rot(0,0,118) | rot(0,-4,0) | move(0.196,0.166,0.850) | bind(p, "hips")
+strap = strap_(_G,0.016,0.021) | bind(p, _top) | leather("#5f3a2a")
+bag = satchel(0.088,0.082) | _hs() | leather("#6f7f92")
+bag_f = satchel_flap(0.088,0.082) | _hs() | leather("#43566b")
+bag_w = few(join([_pt(0.062,0.013,0.2) | rot(0,s*(30+26*i),0) | move(s*0.004,-0.051,0.018) for s in (-1,1) for i in (0,1)]), nil()) | _hs() | wool(_snow)
+bag_l = few(join([letter_() | rot(0,r,0) | move(x,y,0.094) for x,y,r in ((-0.026,0.014,12),(0.022,0.024,-8))]), letter_() | move(0,0.010,0.100)) | _hs() | paper()
+# the roll case across the back, for messages that must not be folded
+def _rc(m) = m | rot(0,-38,0) | move(0.015,0.196,1.250) | bind(p, "chest")
+case = cyl(0.036,0.40,segs=few(20,8)) | _rc() | leather("#5f3a2a")
+case_b = join([cyl(0.040,0.040,segs=few(20,8)) | move(0,0,z) for z in (-0.19,0.19)]) | _rc() | brass()
+case_r = few(join([rib([(0.0,0.036,0.036,0),(0.5,0.036,0.036,0)],0.10,-0.10,a,0.35,0.006,0) | move(0,0,-0.05) for a in ()]+[torus(0.0375,0.0055,segs=18,rings=6,at=(0,0,z)) for z in (-0.06,0.06)]), nil()) | _rc() | wool(_dawn)
+_br_ = _curve([(0.020,0.120,1.690),(0.030,0.140,1.610),(0.040,0.165,1.500),(0.070,0.220,1.390),(0.110,0.245,1.270),(0.120,0.240,1.150),(0.112,0.226,1.050)],3)
+hair = join(cap(0.112), few(_cb0(3), nil()), plait(_br_,0.0270), few(both(tube(spline([(0.080,-0.056,1.790),(0.097,-0.030,1.740),(0.098,-0.020,1.690)],3),[0.007,0.009,0.009,0.008,0.006,0.004,0.0015],segs=7)), nil())) | bind(p, ["head","neck","chest"]) | mat("hair", color=hair_c, roughness=0.55)
+ties = join(torus(0.0170,0.0070,segs=few(14,6),rings=few(7,3)) | move(0.112,0.226,1.055), tassel((0.112,0.226,1.045),0.060,0.015)) | bind(p, "chest") | cloth(sash_c)
+brows = hairy(_brw(0.0045,0.95,0.001))
+wcap = windcap() | hd() | wool(_slate)
+wcap_b = windband() | hd() | cloth(cloth_c)
+wings_ = both(wing(few([0.170,0.140,0.105],[0.165,0.115]),0.023,58,18)) | hd() | wool(_snow)
+wings_b = few(both(wing([0.100,0.078],0.017,62,20) | move(0.006,-0.006,-0.002)), nil()) | hd() | wool(_dawn)
+badge = few(join(_slab(0.022,0.014,0.006,0.003), tube([(-0.021,-0.005,0.013),(0,-0.006,-0.002),(0.021,-0.005,0.013)],0.0022,segs=5)) | move(0,-0.1175,1.811), nil()) | hd() | brass()
+jewels = few(both(join([sphere(0.0062-0.0008*k,segs=9,rings=7,at=(0.0965,-0.008,1.678-0.012*k)) for k in (0,1,2)])), nil()) | hd() | brass()

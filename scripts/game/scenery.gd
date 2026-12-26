@@ -139,9 +139,12 @@ const SOLID := {"ea_tree2": 0.5, "ea_rock": 1.5, "ea_deadtree": 0.6, "ea_boat": 
 static func arena(root: Node3D, stage: Dictionary, radius: float) -> Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(stage.id)
-	var th: Dictionary = EARTH[stage.id]
+	var th: Dictionary = stage.theme if stage.has("theme") else EARTH[stage.id]     # an age brings its own light
 	var heaven: bool = stage.realm == "svarga"
-	light(root, th, -24.0 if stage.id in ["mountain", "court", "fields", "pass", "field_night"] else -42.0, 1.0 if stage.id in ["mountain", "court", "pass", "field_night"] else 0.0, 0.0045, 0.62 if stage.id == "court" else (0.68 if heaven else 1.0))
+	if stage.has("theme"):
+		light(root, th, th.get("pitch", -42.0), th.get("stars", 0.0), 0.0045, 0.72 if heaven else 1.0)
+	else:
+		light(root, th, -24.0 if stage.id in ["mountain", "court", "fields", "pass", "field_night"] else -42.0, 1.0 if stage.id in ["mountain", "court", "pass", "field_night"] else 0.0, 0.0045, 0.62 if stage.id == "court" else (0.68 if heaven else 1.0))
 	ground(root, th["a"], th["b"], radius + (7.0 if heaven else 90.0), 3.2 if heaven else 0.0)
 	if stage["id"] == "forest":                    # the roofs of Vanapura between the trees
 		for i in 11:
