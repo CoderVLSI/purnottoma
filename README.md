@@ -57,6 +57,10 @@ From Vaikuntha he goes out to protect Earth and the devas, and awakens twenty-fo
   stopping, grow ice across the gaps so that the masons can build on it, and light a fire for every hundred steps. From five towers you
   can **ride a kite** on three roads of wind, over the roofs and under the arches, with fourteen rings; the wind never lets you fall.
   Then comes the Night of Letters. At the unfinished end an old woman sweeps the last step, for someone who comes from the other side
+- **The Fourteen Ages:** beside the twenty-four, a pool in Vaikuntha remembers fourteen other ages in which he came as an animal: owl,
+  elephant, ray, gharial, goose, white horse, pangolin, snow leopard, golden spider, white bull, she-bear, a swarm of bees, the **peacock**
+  who drinks the poison and dances the rain down, and a dog on the road. Each age has a boon that none of his own forms can break, one small
+  being whom he enters for one breath (avesha), and one answer that only that animal has. Whoever has come can be chosen as a form
 - **Anapaya, his consort:** "she who is never apart". She stays beside the throne in Vaikuntha with a light that never went out, has
   other words for him after every place, and once in every battle, when the light goes out, she is holding it
 - **Three places only:** Vaikuntha (the hub), Earth and Svarga (four places each, three battles in each place), with two bosses
@@ -76,6 +80,10 @@ From Vaikuntha he goes out to protect Earth and the devas, and awakens twenty-fo
 ![Animishapura, the city of the devas](docs/animishapura.png)
 
 ![Shikharapura, the city on the mountain](docs/shikharapura.png)
+
+![Setupura, the City Between](docs/setupura.png)
+
+![The Fourteen Ages](docs/ages.png)
 
 ![Anapaya, his consort, in Vaikuntha](docs/anapaya.png)
 

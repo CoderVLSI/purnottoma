@@ -127,7 +127,7 @@ for z in range(96, -105, -8):
 needle += [[*P(-114, -26, 6)], [-10, -6, -138], [6, -14, -139], [*P(-122, 2, -15)]]
 needle += [P(z, 0, -15) for z in range(-108, 109, 12)] + [P(120, 6, -13), P(131, 18, -4), P(126, 32, 10), P(110, 33, 18)]
 high = [[round(62 * math.sin(a), 2), round(40 + 6 * math.sin(2*a), 2), round(128 * math.cos(a), 2)] for a in (math.tau * i / 20 for i in range(20))]
-TRIES = [[(t, q) for t in (1, 4, 30) for q in (1, 2)]] * 2
+TRIES = [[(1, 1)], [(0, 1)]]                            # (turns of pushing, seed): if the city changes, let it try others, (0 to 30, 1 to 3)
 WINDS = [{"name": "The Long Way", "need": 1, "points": loop(long_way), "color": "#35b8a4", "tries": TRIES[0]}, {"name": "The Needle", "need": 1, "points": loop(needle), "color": "#f0784f", "tries": TRIES[1]}, {"name": "The High Road", "need": 2, "points": loop(high), "color": "#6f86ee", "tries": [(30, 1)]}]
 PIERS = [z for z in (112, 72, 40, -40, -112)]
 LANDINGS = [[*out(i, -1.4), 0, PLAT[i][4]] for i in TOWERS] + [[*P(83, -2.6), 1, "the House of Letters"], [*P(12.5, 7.4), 1, "the Great Hearth"], [*P(-66, 0.2), 1, "the northern plaza"], [*P(-116, 0), 1, "the unfinished end"]]

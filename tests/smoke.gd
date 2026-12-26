@@ -2305,8 +2305,8 @@ func _shots(dir: String, which: Array) -> void:
 		await _sleep(1.2)
 		if w is BridgeKingdom and id.count(":") > 4 and id.get_slice(":", 5).contains("v"):      # the film of the festival
 			w.film("festival")
-			for k in 6:
-				await _sleep(4.4)
+			for k in 5:
+				await _sleep(5.4)
 				await _snap("%s/festival_%d.png" % [dir, k])
 		if w is RiverKingdom and id.count(":") > 4 and id.get_slice(":", 5).contains("f"):      # on the water, with a passenger
 			w.player.set_form("naukanatha", true)

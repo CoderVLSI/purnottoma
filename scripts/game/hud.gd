@@ -248,6 +248,8 @@ func _process(_dt: float) -> void:
 	var st := world as Stage
 	_heart.visible = st != null
 	_task.text = (world as Kingdom).task if world is Kingdom and not (world as Kingdom).filming else ""
+	_form.modulate.a = 0.0 if world is Kingdom and (world as Kingdom).filming else 1.0      # nothing but the words over a film
+	_keys.modulate.a = _form.modulate.a
 	_heart_label.visible = st != null
 	_weapon_label.get_parent().visible = st != null
 	var b: Enemy = st.boss if st else null

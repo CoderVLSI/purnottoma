@@ -1566,6 +1566,8 @@ func _count() -> void:
 	super._count()
 	if level > 0 and not night and int((Game.kingdom.get("best", []) as Array).size()) > 0:
 		task += ("\n" if task != "" else "") + "The kite run: %d of 14 rings, best %.1f seconds" % [(Game.kingdom.rings as Array).size(), int(Game.kingdom.best[0]) / 10.0]
+	if Game.touch:                           # two lines at most: the buttons are under them
+		task = "\n".join(task.split("\n").slice(0, 2))
 
 func _unhandled_input(ev: InputEvent) -> void:
 	if not filming and player.control and ev.is_action_pressed("interact"):
