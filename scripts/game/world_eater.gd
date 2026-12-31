@@ -88,9 +88,9 @@ func _hurl(n: int) -> void:
 		if down or not is_inside_tree():
 			return
 		_thrown += 1
-		var part := _model.find_children("world_%d*" % ((_thrown - 1) % 6 + 1), "MeshInstance3D", true, false)
-		for m: MeshInstance3D in part:
-			m.hide()
+		for what: String in ["world_%d*", "chain_%d*"]:
+			for m: MeshInstance3D in _model.find_children(what % ((_thrown - 1) % 6 + 1), "MeshInstance3D", true, false):
+				m.hide()
 		(world as LastStage).dead_world(position + Vector3.UP * float(d.h) * 0.9 * grown, world.player.position)
 		await Fx.wait(self, 0.7)
 

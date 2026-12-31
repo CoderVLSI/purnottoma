@@ -250,7 +250,7 @@ fin_dawn = {"shots": [
     {"set": "field_dawn", "dur": 9, "cam": cam([-1.7, 0.45, 5.4], [-0.9, 1.35, 4.3], [0.3, 0.7, 0], [0.3, 1.5, -1], (44, 38)),
      "actors": MOONS + [{"model": "bhumi", "at": [0.6, 0, 1.2], "yaw": -28, "clip": "bless", "speed": 0.7, "rim": 0.45, "rim_color": "#fff0b0"}, {**HEART, "at": [2.3, 0, -1.6]}],
      "lines": [say("fd_06", 1.0)],
-     "fx": [fx("light", pos=[2.3, 2.6, -1.6], color="#8ff0c0", energy=2.4, range=9, rise=0), fx("petals", count=80, area=[14, 6, 12], color="#ffe0ea", color2="#fff0b8"), fx("motes", count=100, area=[12, 4, 10], color="#fff0a0"), snd("amb_forest", 0, -8), snd("heart_beat", 3.0, -4)]},
+     "fx": [fx("light", pos=[2.3, 2.6, -1.6], color="#8ff0c0", energy=2.4, range=9, rise=0), fx("petals", count=80, area=[14, 6, 12], color="#ffe0ea", color2="#fff0b8"), fx("motes", count=100, area=[12, 4, 10], color="#fff0a0"), snd("amb_forest", 0, -8)]},
     # the city, that slept badly
     {"set": "town_dawn", "dur": 9, "cam": cam([-3, 9, 16], [1.5, 3.4, 9.5], [0, 3.2, -14], [0, 2.0, -12], (54, 48)),
      "actors": [{"model": "raghu", "at": [-4.6, 0, -4.2], "yaw": 60, "clip": "idle", "snap": True}, {"model": "amma", "at": [-3.2, 0, -3.6], "yaw": -60, "clip": "bless", "snap": True}, {"model": "kanu", "at": [5.5, 0, -7], "to": [0.5, 0, -1.5], "move": [1.5, 6.5], "yaw": -42, "clip": "run", "scale": 0.68, "snap": True}] +

@@ -302,6 +302,7 @@ func music(track: String, ambience := "") -> void:
 		var new := _music[1]
 		_music.reverse()
 		var t := create_tween().set_parallel()
+		t.tween_interval(0.01)
 		if old.playing:
 			t.tween_property(old, "volume_db", -50.0, 1.4)
 			t.tween_callback(old.stop).set_delay(1.4)
