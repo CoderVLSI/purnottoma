@@ -1,0 +1,54 @@
+# rk_standard: the night-standard of the host, 6 m. A mast of black iron and bone in a heap of stones, a dark sun with an ember rim, torn banners. No clips.
+def both(m) = m | mirror(x)
+def ry(i,s=0) = rand(i,s)*2-1
+def stone_(m) = m | smooth(20) | mat("stone",color="#55494a",roughness=0.95)
+def iron(m) = m | smooth(25) | mat("iron",color="#2b2a30",metallic=0.55,roughness=0.45)
+def bone_(m) = m | smooth(50) | mat("bone",color="#ddceac",roughness=0.55)
+def copper(m) = m | smooth(35) | mat("copper",color="#b5623a",metallic=0.55,roughness=0.4)
+def cloth(m) = m | smooth(40) | mat("cloth",color="#7a1f1c",roughness=0.95)
+def ember(m,e=3) = m | smooth(60) | mat("ember",color="#ff5a26",emissive="#ff5a26",emission=e,roughness=0.5)
+# a horn: rings along the points P that end in one tip
+def df(a,b) = (a[0]-b[0],a[1]-b[1],a[2]-b[2])
+def crs(a,b) = (a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0])
+def dv(a,l) = (a[0]/l,a[1]/l,a[2]/l)
+def un(a) = dv(a,sqrt(a[0]*a[0]+a[1]*a[1]+a[2]*a[2])+0.0000001)
+def acr(d) = un(crs(d,(0,0,1) if abs(d[2])<0.85 else (1,0,0)))
+def sec(c,u,v,w,s) = [(c[0]+w*(cos(2*pi*j/s)*u[0]+sin(2*pi*j/s)*v[0]),c[1]+w*(cos(2*pi*j/s)*u[1]+sin(2*pi*j/s)*v[1]),c[2]+w*(cos(2*pi*j/s)*u[2]+sin(2*pi*j/s)*v[2])) for j in range(s)]
+def spike(P,W,s,u) = loft([sec(P[i],u,un(crs(df(P[i+1],P[max(i-1,0)]),u)),W[i],s) for i in range(len(P)-1)]+[[P[len(P)-1]]])
+def lock2(P,w,s,e) = spike(P,[w*(1-(i/(len(P)-1))**e) for i in range(len(P))],s,acr(un(df(P[len(P)-1],P[0]))))
+def horn(P,w,s=5) = lock2(P,w,s,1.15)
+# ---- the heap: big stones below, smaller ones on them
+def rk(x,y,z,s,k) = box(2*s,1.6*s,1.35*s) | bevel(vertical,0.45*s) | rot(28*ry(k),28*ry(k+50),180*ry(k+90)) | move(x,y,z)
+stones = stone_(join([rk((0.80+0.14*ry(k+7))*cos(2*pi*k/8),(0.74+0.14*ry(k+17))*sin(2*pi*k/8),0.20,0.29+0.06*rand(k),k) for k in range(8)]+[rk(0.42*cos(2*pi*k/5+0.4),0.40*sin(2*pi*k/5+0.4),0.52,0.25+0.05*rand(k+30),k+30) for k in range(5)]+[rk(0.20*cos(2*pi*k/3+0.9),0.20*sin(2*pi*k/3+0.9),0.82,0.18,k+60) for k in range(3)]))
+def ell_(x,y,z) = icosphere(0.22,0) | move(x,y,z)
+glow_ = ember(join([ell_(0.30*cos(2.1*k),0.30*sin(2.1*k),0.42) for k in range(3)]),1.6)
+# ---- the mast: a twisted iron shaft, ribs of bone bound to it like a spine
+def oc(z,r,a) = [(r*cos(2*pi*i/6+a),r*sin(2*pi*i/6+a),z) for i in range(6)]
+mast = iron(loft([oc(0.3,0.105,0),oc(1.4,0.095,0.4),oc(2.6,0.085,0.8),oc(3.8,0.075,1.2),oc(4.60,0.065,1.6)]))
+collars = copper(join([cyl(0.125-0.012*k,0.09,segs=8) | move(0,0,1.15+0.88*k) for k in range(4)]))
+ribs = bone_(both(join([horn([(0.05,-0.02,1.42+0.42*k),(0.24-0.016*k,-0.08,1.50+0.42*k),(0.30-0.020*k,-0.17,1.66+0.42*k),(0.24-0.016*k,-0.27,1.82+0.42*k)],0.052-0.003*k,5) for k in range(5)])))
+vert = bone_(join([box(0.15,0.12,0.15) | bevel(vertical,0.035) | move(0,-0.085,1.42+0.42*k) for k in range(5)]))
+# ---- the crossbar and what hangs from it
+bar = iron(join([tube(spline([(-1.32,0,4.10),(-0.66,0,3.84),(0,0,3.78),(0.66,0,3.84),(1.32,0,4.10)],1),[0.030,0.050,0.060,0.050,0.030],segs=6),both(cone(0.055,0.003,0.34,segs=5) | rot(0,48,0) | move(1.43,0,4.20))]))
+def bz(x) = 3.78+0.185*x*x
+def bn(x0,w,l,k,u,v) = (x0+w*u*(1-0.22*v)+0.05*sin(4*v+k),-0.015+0.11*sin(3.2*v+1.6*u+k)*v,bz(x0+w*u)-0.02-l*v-(0.42*rand(int(u*4+40),k) if v>0.95 else 0))
+def ban(x0,w,l,k) = sheet(rows=[[bn(x0,w,l,k,u,v) for u in (-1,-0.5,0,0.5,1)] for v in (0,0.2,0.4,0.6,0.8,1.0)],t=0.016)
+banners = cloth(join([ban(0.74,0.40,2.05,1),ban(-0.74,0.40,1.80,2)]))
+ragged = cloth(join([sheet(rows=[[(0.02+0.10*u*(1-v*0.6)+0.10*sin(3*v+k)*k,0.09+0.05*k+0.10*v,4.55-1.9*v+0.2*k) for u in (-1,0,1)] for v in (0,0.33,0.66,1)],t=0.014) for k in (-1,1)]))
+# a dark sun on each banner, burnt into the cloth
+def dsk(x0,w,l,k,r,d) = [(bn(x0,w,l,k,0,0.40)[0]+r*cos(2*pi*i/10),bn(x0,w,l,k,0.8*cos(2*pi*i/10)*r/w,0.40-r*sin(2*pi*i/10)/l)[1]+d,bn(x0,w,l,k,0,0.40)[2]+r*sin(2*pi*i/10)) for i in range(10)]
+suns = iron(join([loft([dsk(q[0],0.40,q[1],q[2],0.21,-0.030),dsk(q[0],0.40,q[1],q[2],0.21,0.030)]) for q in ((0.74,2.05,1),(-0.74,1.80,2))]))
+rims = ember(join([tube(dsk(q[0],0.40,q[1],q[2],0.235,s)+[dsk(q[0],0.40,q[1],q[2],0.235,s)[0]],0.026,segs=3) for q in ((0.74,2.05,1),(-0.74,1.80,2)) for s in (0,)]),2)
+# ---- the dark sun at the top: a black disc, a ring, an ember rim, rays of horn and iron
+def top_(m) = m | rot(90,0,0) | scale(1.2) | move(0,0,5.16)
+disc = iron(top_(cyl(0.40,0.07,segs=20)))
+halo = ember(top_(torus(0.445,0.040,segs=22,rings=4)),4)
+ringo = iron(top_(join([torus(0.545,0.052,segs=20,rings=4)]+[box(0.16,0.06,0.05) | move(0.47,0,0) | rot(0,0,45+90*k) for k in range(4)])))
+rays = bone_(top_(join([horn([(0.55,0,0),(0.72,0.03,0),(0.86,0.10,0.0)],0.050,5) | rot(0,0,a) for a in (-20,25,65,115,155,200)])))
+raysi = iron(top_(join([cone(0.045,0.003,0.30,segs=4) | rot(0,90,0) | move(0.70,0,0) | rot(0,0,a) for a in (2,45,90,135,178)])))
+# one crack right across it, front and back
+crack_ = ember(top_(join([tube([(-0.10,0.36,z),(0.03,0.17,z),(-0.05,0.05,z),(0.07,-0.12,z),(0.0,-0.36,z)],[0.006,0.020,0.024,0.018,0.006],segs=3) for z in (0.036,-0.036)])),2)
+# ---- chains from the bar down to the stones
+def link(x,z,k) = torus(0.058,0.014,segs=6,rings=3) | scale(0.80,1.25,1) | rot(90,0,90*k) | move(x,0,z)
+chains = iron(join([link(1.28,3.99-0.115*k,k%2) for k in range(5)]+[link(-1.28,3.99-0.115*k,k%2) for k in range(4)]))
+bells = copper(join([revolve([(0,0.02),(0.035,0),(0.055,-0.08),(0.085,-0.15),(0,-0.13)],segs=6) | move(x,0,z) for (x,z) in ((1.28,3.46),(-1.28,3.575))]))

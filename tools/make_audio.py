@@ -2946,6 +2946,403 @@ def rain_begin(s):       # one drop, three, and then all of them; far off the sk
     y = filt(imp, bp(1200, 5200, 1)); s.add(np.tanh(.5 * y / y.std()) * e + .35 * white(s.rng, len(x), bp(600, 4000, 1)) * e, 0, .24)
     x = tt(2.6); y = white(s.rng, len(x), bp(35, 180)) * (.5 + .5 * np.abs(white(s.rng, len(x), lp(3)))) * smooth(x / .35) * np.exp(-x / .8); s.add(edges(y, .02, .5), 1.25, .26)
 
+# ------------------------------------------------------------------ the last battle
+def host():             # the host of the Rakshasas: a march of iron out of the dark; against it one form after another raises its voice, they answer each other, and at last they are one song
+    s = Song("host", 146.83, 118, 44, 4, scale="SrRgGmMPdDnN", rt=2.4)
+    H = """S:1.5 S:.5 S:1 r:1 | S:3 -:1 | S:1.5 S:.5 g:1 r:1 | S:3 -:1 | S:1.5 S:.5 S:1 m:1 | ^g:2 r:2 | d,:1.5 n,:.5 r:1 n,:1 | S:3 -:1"""
+    ch = "S5 S5 S5 S5 IVm bIII/bII bII S5"
+    al = "S5 S5 bII S5 " + ch + " I V I iii i IV i bIII S5 S5 bII S5 S5 S5 I S5 IV V II V " + THEME_B_CH + " vi II V S5/bII"
+    names, v = al.split(), s.v
+    s.drone("S, S, P, S,", 1, .055)
+    # the low pulse of the march: even steps, the last one stumbles forward
+    for b, c in enumerate(names):
+        g = .62 if 24 <= b < 28 else .85 if b < 4 or 16 <= b < 20 else 1.0
+        pat = (1, None, 1, None, 1, None, 1, 1, 1, None, 1, None, 1, None, 1.5, None) if b % 2 == 0 else (1, None, 1, None, 1, None, 1, 1, 1, None, 1, None, 1.5, None, 2, 2)
+        for j, x in enumerate(pat):
+            if x is None: continue
+            h = c.split("/")[j // 8 if "/" in c else 0]
+            r = pitch(CH[h].split()[0])
+            while r >= .99: r /= 2
+            t = tt(.19)
+            y = v.bowed(np.full(len(t), x * r * s.sa), edges(np.exp(-t / .10), .004, .05), 4)
+            s.m.add("hair", y, s.at(b, j * .25) + s.hum(.003), (.36 if j % 4 == 0 else .23) * g, .4 * (-1) ** (j // 2))
+    pads(s, 0, al, "low", .085, att=.10, rel=.35, voices=4)
+    pads(s, 0, " ".join(names[:12]), "ooh", .036, oct=-1, att=.4, rel=.6)
+    pads(s, 12, " ".join(names[12:24]), "strings", .022, att=.15, rel=.5)
+    pads(s, 24, " ".join(names[24:32]), "strings", .030, att=.12, rel=.5)
+    pads(s, 24, " ".join(names[24:32]), "ooh", .040, att=.5, rel=.8)
+    pads(s, 32, " ".join(names[32:43]), "strings", .070, att=.12, rel=.5, bass=.09)
+    pads(s, 32, " ".join(names[32:43]), "aah", .080, att=.15, rel=.6)
+    lips = {**LIPS, "attack": .05}
+    k = dict(attack=.05, vib=14, dip=.35)
+    # the host: horns so low that one feels them more than one hears them
+    s.play(0, "S:3 r:1 | S:3.5 -:.5 | r:3 g:1 | ^r:2 S:1.5 -:.5", "horn", "horn", -1, .115, 0, **lips)
+    s.play(0, "S:3 r:1 | S:3.5 -:.5 | r:3 g:1 | ^r:2 S:1.5 -:.5", "horn", "horn", 0, .045, -.3, **lips)
+    s.play(4, H, "horn", "horn", 0, .085, -.2, **lips)
+    s.play(4, H, "horn", "horn", -1, .085, .2, **lips)
+    s.play(8, "|".join(H.split("|")[4:]), "horn", "horn", 1, .040, .5, **lips)
+    s.sing(8, "|".join(H.split("|")[4:]), "aah", 6, 0, .16, .02)
+    # one after another: he who was first, the peacock, the beast
+    a = THEME_A.split("|")
+    tune(s, 12, "|".join(a[:4]), gain=.33, **k)
+    s.melody(12, "|".join(a[:4]), "lead", 1, .15)
+    s.play(13, "-:4 | -:4 | -:1 S:1 ^r:1 S:1", "horn", "far", 0, .34, .6, **lips)
+    pk = "R:.5 m:.5 ^P:2.5 m:.5 | w:.5 D:.5 N:.5 /S':2.25 -:.25 | *R':.5 S':.5 w:.5 P:1.5 m:.5 P:.5 | m:.5 ~g:1.75 m:.25 R:1.25 -:.25"
+    tune(s, 16, pk, gain=.34, pan=.15)
+    tune(s, 16, pk, "vina", 1, .15, -.3)
+    bt = "S:1.5 r:.5 g:1 S:1 | ^P:3 d:.5 P:.5 | m:1.5 g:.5 ^r:2 | S:3 -:1"
+    s.play(20, bt, "horn", "horn", 1, .140, -.25, **lips)
+    tune(s, 20, bt, "hair", 1, .22, .2, "hair", **k)
+    tune(s, 20, bt, "hair", 0, .18, .1, "hair", **k)
+    # they hear each other
+    s.play(24, "S:1.5 r:.5 g:1 S:1", "horn", "horn", 1, .125, -.5, **lips)
+    tune(s, 25, "R:.5 m:.5 ^P:2.5 m:.5", gain=.31, pan=.5)
+    tune(s, 26, "N,:1 R:1 ^G:2", gain=.33, **k); s.melody(26, "N,:1 R:1 ^G:2", "lead", 1, .16)
+    s.play(27, "^P:3 D:.5 P:.5", "horn", "horn", 1, .135, -.5, **lips)
+    tune(s, 28, "P:.5 D:.5 N:.5 /S':2.25 -:.25", gain=.33, pan=.5)
+    tune(s, 29, "G:1 M:.5 G:.5 R:2", gain=.33, **k); s.melody(29, "G:1 M:.5 G:.5 R:2", "lead", 1, .19)
+    s.play(30, "R:1.5 R:.5 M:1 D:1 | ^P:3 -:1", "horn", "horn", 1, .150, -.4, **lips)
+    tune(s, 30, "-:1 D:.5 N:.5 ^R':2 | M':.5 R':.5 N:.5 D:.5 N:1 R':.5 M':.5", gain=.31, pan=.4)
+    s.melody(30, "D:1 N:1 R':2 | N:2 R':1 M':1", "lead", 1, .20)
+    # and are one: the tune of the first, over it the peacock, under it the beast
+    over = """S':.5 R':.5 ^G':2.5 R':.5 | D:.5 S':.5 ^G':2.5 R':.5 | P:.5 N:.5 ^G':2.5 R':.5 | G:.5 P:.5 ^S':2.5 N:.5 |
+              N:.5 R':.5 ^P':2.5 M':.5 | D:.5 S':.5 ^D':2.5 P':.5 | *P':.5 M':.5 G':1 /R':2 | ^S':3 -:1"""
+    under = """S:1.5 R:.5 G:1 S:1 | ^D,:3 S:.5 D,:.5 | G:1.5 P:.5 G:1 N,:1 | ^P:3 M:.5 G:.5 | P,:1.5 N,:.5 R:1 P,:1 | ^D:3 P:.5 G:.5 | R:1.5 M:.5 P:1 R:1 | S:3 -:1"""
+    s.melody(32, THEME_B, "lead", 1, .34)
+    s.melody(32, THEME_B, "lead", 2, .10)
+    s.sing(32, THEME_B, "aah", 8, 1, .42, .02)
+    s.melody(32, THEME_B, "flute", 1, .22, .1, glide=.05, attack=.04)
+    tune(s, 32, over, gain=.24, pan=.45)
+    tune(s, 32, over, "vina", 1, .13, .5)
+    s.play(32, under, "horn", "horn", 1, .125, -.45, **lips)
+    s.play(32, under, "horn", "horn", 0, .100, -.2, **lips)
+    broken(s, 32, THEME_B_CH, (0, 2, 3, 4, 3, 5, 4, 2, 3, 5, 6, 5, 4, 3, 2, 3), .25, "santoor", .040, 0, .8)
+    end = "|".join(a[4:7]) + "| S:2 -:2"
+    s.melody(40, end, "lead", 2, .13); s.melody(40, end, "lead", 1, .36)
+    s.sing(40, end, "aah", 8, 1, .44, .02)
+    s.play(40, end, "horn", "horn", 1, .150, -.3, **lips)
+    s.play(43, "-:2 S:1 r:1", "horn", "horn", 0, .10, 0, **lips)
+    # war drums
+    lib = {"G": (lambda: v.dhol(44, 2.2, .7), 1.9, 0), "D": (lambda: v.dhol(52, 1.6, .9), 1.6, 0), "d": (lambda: v.dhol(76, 1.0, .9), 1.15, -.35), "e": (lambda: v.dhol(88, .9, .8), 1.0, .3),
+           "t": (lambda: v.dhol(120, .5, .8), .85, .5), "k": (v.rim, .7, .5), "K": (v.rim, .7, -.5), "F": (lambda: v.frame("dum"), 1.0, .1), "s": (v.shells, .5, -.5), "j": (v.jingle, .35, .5)}
+    march = "G . . . d . e . D . . d e . d ."
+    march2 = "G . . . d . e . D . D . d e d+t e"
+    fill = "G . d d e . d d D t d e D+t d D+t d"
+    big = "G . . d D . e . D . d e D . d t"
+    s.knock(0, 4, "G . . . . . . . D . . . . . . . | G . . . . . . . D . . . d . e .", lib, .25, .26)
+    s.knock(4, 7, march + " | " + march2, lib, .25, .24); s.knock(11, 1, fill, lib, .25, .27)
+    s.knock(12, 3, "G . . . d . . e . . d . D . e .", lib, .25, .22); s.knock(15, 1, march2, lib, .25, .24)
+    s.knock(16, 3, "G . F . . F . . D . F . . F F .", lib, .25, .23); s.knock(19, 1, "G . F . d . e . D . d e d e t t", lib, .25, .25)
+    s.knock(20, 3, "G . d d D . d d D . d d D d d d", lib, .25, .23); s.knock(23, 1, fill, lib, .25, .26)
+    s.knock(24, 4, "G . . . F . F . . . F . F . . .", lib, .25, .24)
+    s.knock(28, 2, "G . . . d . e . D . . . d . e .", lib, .25, .22); s.knock(30, 1, march2, lib, .25, .23)
+    s.knock(31, 1, "D . d . D . d . D d e d D+t d+e D+t d+e", lib, .25, .27)
+    s.knock(32, 7, big + " | G . . d D . e . D . d D . d D t", lib, .25, .25); s.knock(39, 1, fill, lib, .25, .28)
+    s.knock(40, 3, big, lib, .25, .26); s.knock(43, 1, "G . . . . . . . D . D . D d D+d D+d", lib, .25, .29)
+    s.knock(4, 8, ". . k . . . K . . . k . . k K .", lib, .25, .14)
+    s.knock(20, 4, ". . k . . . K . . . k . . k K .", lib, .25, .15)
+    s.knock(28, 15, "s . k s s . K s s . k s s k K s", lib, .25, .16)
+    s.knock(12, 12, "s . . s . . s .", lib, .25, .14)
+    s.knock(32, 11, "j . . . j . j .", lib, .25, .16)
+    for b, g in ((4, .10), (12, .07), (20, .10), (32, .16), (40, .12), (0, .12)):
+        s.swell(b, 1.9, g)
+    for b, n in ((0, "S,"), (4, "S,"), (8, "S,"), (12, "S"), (20, "S,"), (32, "S"), (32.02, "P"), (36, "P"), (40, "D")):
+        s.bell(b, 0, n, .085, 0 if "," in n else 1, .3, 6)
+    s.gliss(31, 2, "P N R' M' P' N' R'' P''", .95, "santoor", .09, 0)
+    return s.done(-17.0, .66, .8)
+
+CH.update({"rM": "r M d"})                             # the chord on the lowered second of Todi
+
+def worldeater():       # Jagadantaka: two steps to the bar, each as wide as a valley; a motif in Todi. The title theme needs only three of its notes made whole again, and takes sixteen bars to do it
+    s = Song("worldeater", 130.81, 62, 24, 4, scale="SrRgGMPdDN", rt=5.0)
+    v = s.v
+    W = """S:3 r:1 | g:2 r:1.5 -:.5 | S:2 d,:1 N,:1 | S:3.5 -:.5 | S:2 M:2 | ^g:2.5 r:1.5 | d:1 M:1 g:1 r:1 | S:3.5 -:.5"""
+    slow = " ".join("|" if w == "|" else w.split(":")[0].replace("^", "") + ":" + str(2 * float(w.split(":")[1])) for w in THEME_A.split())
+    dark = "S5 S5 rM S5 S5 i/rM rM S5"
+    war = "V I V V V I S5 S5"
+    light = "vi vi II II V V I I"
+    al = dark + " " + war + " " + light
+    s.drone("S, S, P, S,", 2, .10)
+    pads(s, 0, al, "low", .060, oct=-1, att=.5, rel=1.0, voices=4)
+    pads(s, 0, dark, "ooh", .060, oct=-1, att=1.0, rel=1.5)
+    pads(s, 0, dark, "ooh", .026, oct=0, att=1.4, rel=1.6)
+    pads(s, 4, " ".join(dark.split()[4:]), "aah", .040, oct=-1, att=.8, rel=1.2)
+    pads(s, 8, war, "ooh", .055, att=.9, rel=1.5, bass=.05)
+    pads(s, 16, light, "aah", .095, att=.5, rel=1.4, bass=.15)
+    pads(s, 16, light, "ooh", .040, att=.9, rel=1.5)
+    pads(s, 16, light, "strings", .070, att=.6, rel=1.4)
+    pads(s, 18, "II II V V I", "aah", .024, oct=1, att=.9, rel=1.6)
+    lips = {**LIPS, "attack": .12, "glide": .12}
+    # the eater of worlds
+    s.play(0, W, "horn", "horn", -1, .105, -.1, **lips)
+    s.play(4, "|".join(W.split("|")[4:]), "horn", "horn", 0, .055, .3, **lips)
+    s.sing(0, W, "ooh", 6, 0, .20, .05, attack=.3, glide=.25)
+    s.melody(0, W, "low", 0, .16)
+    # the theme in long notes: first a few voices, almost lost under him
+    lw = slow.split("|")
+    s.sing(8, "|".join(lw[:4]), "ooh", 5, 1, .24, .04, attack=.35, glide=.18)
+    s.melody(8, "|".join(lw[:4]), "flute", 1, .22, attack=.2, glide=.16)
+    for b, m in ((9, "-:2 S:1 r:1"), (11, "-:1 N,:1 d,:1 N,:1"), (13, "-:2 d,:1 N,:1"), (14, "S:2 g:2"), (15, "g:1.5 r:1.5 S:.5 -:.5")):
+        s.play(b, m, "horn", "horn", -1, .115 if b > 13 else .085, -.2, **lips)
+        s.play(b, m, "horn", "horn", 0, .05 if b > 13 else .035, .3, **lips)
+    rest = "|".join(lw[4:])
+    s.sing(16, rest, "aah", 9, 1, .52, .04, attack=.18, glide=.15)
+    s.sing(16, rest, "aah", 5, 0, .20, .04, attack=.18, glide=.15)
+    s.melody(16, rest, "lead", 1, .27, attack=.2)
+    s.melody(16, rest, "lead", 2, .08, attack=.25)
+    s.melody(16, rest, "flute", 1, .24, .1, attack=.15)
+    s.play(16, rest, "horn", "horn", 1, .110, -.3, **lips)
+    broken(s, 16, light, (0, 2, 3, 4, 5, 4, 3, 2), .5, "harp", .15, 0, grow=(.7, 1.3))
+    s.play(23, "-:2 S:1 r:1", "horn", "horn", -1, .11, 0, **lips)
+    # the steps
+    def foot(b, q, g):
+        s.m.add("big", v.dhol(38, 2.4, .35), s.at(b, q), g, 0)
+        s.m.add("big", v.dhol(56, 1.8, .7), s.at(b, q) + .012, g * .80, .15 if q else -.15)
+        t = tt(1.4)
+        s.m.add("big", edges(white(s.rng, len(t), bp(45, 260)) * np.exp(-t / .38), .004, .3).astype(F), s.at(b, q) + .03, g * .40, 0)
+    for b in range(24):
+        k = 1.0 if b < 8 else .8 if b < 16 else 1.05
+        foot(b, 0, .74 * k); foot(b, 2, .54 * k)
+        if b % 4 == 3:
+            for j, q in enumerate((2.75, 3, 3.25, 3.5, 3.75)): s.m.add("big", v.dhol(66, 1.2, .8), s.at(b, q) + s.hum(.006), (.16 + .05 * j) * k, .4 * (-1) ** j)
+        elif b >= 4:
+            s.m.add("big", v.dhol(66, 1.2, .8), s.at(b, 3.5) + s.hum(.006), .22 * k, .35)
+    for b in range(16, 23):
+        for q in (1, 1.5, 3): s.m.add("drum", v.dhol(96, .8, .7), s.at(b, q) + s.hum(.006), .16, (-.4, .4)[q == 1.5])
+    for b, n, g in ((0, "S", .17), (2, "r", .13), (4, "S", .17), (6, "r", .13), (8, "S", .14), (10, "P", .11), (12, "S", .13), (14, "S", .16), (16, "D,", .16), (18, "R", .15), (20, "P,", .16), (22, "S", .19)):
+        s.m.add("bell", v.bell(pitch(n) * s.sa, 9), s.at(b), g, (-.25, .25)[b // 2 % 2])
+        s.m.add("bell", v.bell(pitch(n) * s.sa / 2, 9), s.at(b), g * .6, 0)
+        if b >= 16: s.m.add("bell", v.bell(pitch(n) * s.sa * 4, 6), s.at(b, 0), g * .30, .4)
+    s.swell(4, 3.4, .07); s.swell(16, 3.8, .15); s.swell(22, 3.6, .11)
+    x = np.arange(s.m.N) / s.m.N * TAU
+    loop_noise(s.m, bp(50, 240, 1), (.6 + .4 * np.cos(x), .6 + .4 * np.cos(x + .4)), gain=.028)
+    return s.done(-17.0, .75, .8)
+
+def allforms():         # all his forms become one: a single voice, then another, then all; at 34 seconds they are one chord, and after it there is only width
+    s = Song("allforms", 146.83, 60, 30, 2, scale="SRGmMPDN", rt=5.0)
+    v = s.v
+    s.drone("P, S S S,", 2, .045)
+    k = dict(attack=.14, vib=14, dip=.25, rel=.4)
+    # one thin voice after another, each with the first notes of its own tune
+    tune(s, 0, "N,:1 R:1 ^G:2", gain=.26, pan=-.1, **k)
+    tune(s, 2, "S:1.5 R:.5 G:1 S:1 | ^P:3 D:.5 P:.5", "hair", 1, .15, .5, "vox", **k)
+    tune(s, 4, "R:.5 M:.5 ^P:2.5 M:.5 | M:1 ^D:3", gain=.24, pan=-.5, **k)
+    s.play(6, "R:1 M:3 | D:1 N:1 R':2", "clay", "flute", 1, .24, .35, **{**LIPS, "attack": .2})
+    s.play(8, "P:1 N:1 ^G':2", "reed", "flute", 1, .085, -.6, attack=.12)
+    s.play(9, "G:2 | D:2 S':2", "horn", "far", 1, .28, .7, **LIPS)
+    s.sing(10, "G:2 D:2 | S':4 | N:2 R':4", "ooh", 6, 1, .20, .05, attack=.4)
+    tune(s, 10, "D:1 S':1 ^G':2 | m':2 D:1 S':1", "hair", 1, .14, -.35, "vox", **k)
+    tune(s, 12, "D:.5 S':.5 ^m':3 | R':.5 M':.5 ^P':2.5 M':.5 | D':1 P':1", gain=.22, pan=.45, **k)
+    last = "P:1 D:1 N:1 R':1"
+    s.melody(15, last, "lead", 1, .16); s.melody(15, last, "flute", 1, .24); s.sing(15, last, "aah", 8, 1, .26, .03)
+    s.play(15, last, "horn", "horn", 1, .085, -.3, **LIPS)
+    # the ground under them rises
+    for b, c, n, g in ((4, "I", 2, .012), (6, "II", 2, .018), (8, "iii", 2, .024), (10, "vi", 2, .032), (12, "IVq", 2, .040), (14, "V", 3, .052)):
+        s.chords(b, c, "ooh", g * 1.1, 0, n, g * .9, att=1.2, rel=1.5)
+        if b >= 8: s.chords(b, c, "strings", g * .55, 0, n, att=1.0, rel=1.4)
+        if b >= 12: s.chords(b, c, "aah", g * .8, 0, n, att=1.0, rel=1.2)
+    for b, inst, g, o, pat in ((6, "lute", .050, 0, (0, None, 2, None)), (8, "kora", .045, 0, (3, 1, None, 2)), (10, "santoor", .035, 1, (0, 2, 1, 3)), (11, "lyre", .040, 0, (None, 4, 3, 5)),
+                              (12, "balafon", .035, 1, (0, None, 1, 2)), (13, "harp", .070, 1, (0, 2, 3, 4, 5, 4, 3, 2)), (14, "bell", .012, 1, (3, None, 4, None))):
+        names = "II II iii iii vi vi IVq IVq V V V".split()[b - 6:]
+        broken(s, b, " ".join(names), pat, .25 if inst in ("santoor", "harp") else .5, inst, g, o, .9, grow=(.5, 1.5))
+    for i in range(30):                                 # a roll out of the depth
+        s.m.add("big", v.dhol(54, 1.5, .5), s.at(17) - 5.5 * (1 - (i / 30) ** 1.12), .03 + .0115 * i, .3 * (-1) ** i)
+    s.m.add("big", v.swell(5.5).astype(F), s.at(17) - 5.5, .20, .2)
+    s.gliss(16, 0, "P N R' P' N' R'' P''", 1.9, "harp", .10, 0)
+    # one
+    s.m.add("big", v.dhol(44, 2.4, .5), s.at(17), .95, 0); s.m.add("big", v.dhol(60, 1.8, .6), s.at(17), .5, 0)
+    s.m.add("big", v.swell(4.0, False).astype(F), s.at(17), .17, 0)
+    for b, c, n, g in ((17, "I", 2, 1.25), (19, "I", 2, 1.15), (21, "vi", 2, 1.1), (23, "iii", 2, 1.0), (25, "I", 5, .72)):
+        a = .06 if b == 17 else .7
+        s.chords(b, c, "aah", .080 * g, 0, n, att=a, rel=1.8); s.chords(b, c, "aah", .060 * g, 1, n, att=a, rel=1.8)
+        s.chords(b, c, "strings", .050 * g, 0, n, .17 * g, att=a, rel=1.8); s.chords(b, c, "strings", .040 * g, 1, n, att=a, rel=1.8)
+        s.chords(b, c, "ooh", .050 * g, 0, n, att=a, rel=2.4)
+        if b == 17: s.chords(b, c, "low", .055, -1, n, att=.05, rel=1.5)
+    s.sing(17, "^S':3.5 -:.5", "aah", 8, 1, .34, .02); s.sing(17, "^G':3.5 -:.5", "aah", 6, 1, .24, .02)
+    s.melody(17, "^S':3.5 -:.5", "lead", 1, .20); s.play(17, "^S':3.5 -:.5", "horn", "horn", 1, .12, -.3, **LIPS)
+    B = "|".join(THEME_B.split("|")[:3]) + "| M:.5 P:.5 M:.5 G:.5 ^G:4"
+    s.sing(19, B, "aah", 8, 1, .26, .04, attack=.16); s.melody(19, B, "lead", 1, .16)
+    tune(s, 19, B, gain=.26, **k); s.melody(19, B, "lead", 2, .07)
+    broken(s, 17, "I I I I vi vi iii iii I I I", (0, 2, 3, 4, 5, 6, 5, 4), .25, "harp", .085, 1, .9, grow=(1.3, .3))
+    s.gliss(17, 0, "S G P S' G' P' S'' G'' P''", 1.5, "santoor", .09, 1)
+    for b, q, n, g in ((0, 0, "S'", .035), (4, 0, "P", .035), (8, 0, "N", .04), (12, 0, "D", .05), (14, 0, "P", .06), (17, 0, "S", .20), (17, 0, "S'", .14), (17, .5, "G'", .10), (18, 0, "P'", .08), (19, 0, "S''", .06), (21, 0, "D", .08), (23, 0, "N", .06), (25, 0, "S'", .07), (27, 0, "P'", .035)):
+        s.bell(b, q, n, g, 1, .5 * np.sin(b * 2.3 + q), 8)
+    for i, (b, n) in enumerate(((1, "P"), (3, "S'"), (5, "R'"), (25, "G'"), (26, "S'"), (27, "R'"), (28, "P"), (29, "S'"))):
+        s.m.add("glass", glassy(v, pitch(n) * s.sa * 2), s.at(b, .5), .045, .8 * np.sin(2.1 * i))
+    rubbed(s, 25, "S'", 8, .025, 1, -.4); rubbed(s, 27, "P", 7, .025, 2, .4)
+    return s.done(-17.5, .7, .8)
+
+def bird(v, kind, f):
+    """A small bird: thrush (a few round whistles), wren (a rattle that falls), tit (two notes, over and over), lark (runs on and on)."""
+    r, out = v.rng, []
+    def note(d, a, b, g=1.0, bow=0.0):
+        t = tt(d); u = t / d
+        hz = f * (a + (b - a) * smooth(u) + bow * np.sin(np.pi * u))
+        ph = TAU * np.cumsum(hz) / SR
+        return (np.sin(ph) + .06 * np.sin(2 * ph)) * smooth(t / .012) * smooth((d - t) / (d * .5)) * g
+    gap = lambda d: np.zeros(int(d * SR))
+    if kind == "thrush":
+        for i in range(int(r.integers(3, 6))):
+            a = r.choice([.75, .84, 1, 1.12, 1.26]); out += [note(r.uniform(.10, .24), a, a * r.uniform(.88, 1.16), r.uniform(.6, 1), r.uniform(-.06, .10)), gap(r.uniform(.05, .16))]
+    elif kind == "wren":
+        for i in range(14): out += [note(.045, 1.3 - .03 * i, 1.05 - .03 * i, .4 + .6 * np.sin(np.pi * (i + 1) / 15)), gap(.022)]
+    elif kind == "tit":
+        for i in range(3): out += [note(.13, 1.2, 1.17, 1), gap(.04), note(.17, .93, .91, .85), gap(.12)]
+    else:
+        for i in range(26):
+            a = r.uniform(.85, 1.35); out += [note(r.uniform(.03, .08), a, a * r.uniform(.8, 1.25), .3 + .7 * np.sin(np.pi * (i + 1) / 27)), gap(r.uniform(.005, .03))]
+    return np.concatenate(out).astype(F)
+
+def worldsaved():       # the morning after: the birds begin, one flute, the title theme at rest
+    s = Song("worldsaved", 146.83, 62, 20, 4, rt=4.4)
+    v = s.v
+    ca, cc = THEME_A_CH, "V vi II V V I IVq I"
+    s.drone("P, S S S,", 1.5, .060)
+    k = dict(attack=.12, vib=14, dip=.25, rel=.4)
+    pads(s, 0, "I IVq I V", "ooh", .040, att=1.5, rel=2.0, bass=.030)
+    pads(s, 4, ca, "ooh", .040, att=.9, rel=1.5, bass=.045)
+    pads(s, 4, ca, "strings", .012, att=1.0, rel=1.5)
+    pads(s, 12, cc, "ooh", .040, att=.9, rel=1.6, bass=.045)
+    pads(s, 12, cc, "strings", .018, att=.9, rel=1.6)
+    pads(s, 12, "V vi II V", "aah", .024, att=1.0, rel=1.6)
+    tune(s, 1, "-:2 P:1 ^D:1 | /P:3 -:1 | -:1 G:1 M:.5 /R:1.5", gain=.21, pan=-.1, **k)
+    tune(s, 4, THEME_A, gain=.28, **k)
+    C = "P:1 D:1 N:1 R':1 | ^S':3 -:1 | D:1 P:1 M:1 G:1 | ^R:3 -:1"
+    tune(s, 12, C, gain=.26, **k)
+    tune(s, 12, C, "hair", 0, .130, .3, "vox", **k)
+    tune(s, 16, "G:1.5 M:.5 R:1 N,:1 | S:3.5 -:.5 | D:1.5 S':.5 /D:2 | ~P:3 -:1", gain=.24, **k)
+    s.play(17, "-:1 P:1 D:1 N:1 | S':3 -:1", "clay", "far", 1, .30, .6, attack=.2)
+    broken(s, 4, ca, (0, 2, 3, 4, 5, 4, 3, 2), .5, "harp", .085, 0)
+    broken(s, 12, cc, (0, 2, 3, 5, 6, 5, 3, 2), .5, "harp", .090, 0, grow=(1.1, .7))
+    broken(s, 0, "I IVq I V", (0, None, 2, None, 4, None, 3, None), .5, "harp", .060, 0)
+    s.knock(8, 8, "F . . . . f . .", {"F": (lambda: v.frame("dum"), 1, 0), "f": (lambda: v.frame("dum"), .55, .2)}, .5, .10)
+    # first one bird, then its neighbours; under the tune they sit further off
+    for b, kind, f, g, p in ((.1, "thrush", 2300, 1.0, -.5), (.9, "thrush", 2450, .9, -.5), (1.35, "tit", 3500, .5, .7), (2.1, "thrush", 2300, .9, -.5), (2.6, "wren", 4100, .45, .3), (3.1, "tit", 3500, .6, .7), (3.5, "lark", 3300, .5, .0),
+                             (5.8, "thrush", 2450, .5, -.6), (7.75, "tit", 3500, .4, .7), (9.8, "wren", 4100, .3, .4), (11.7, "thrush", 2300, .6, -.6), (13.7, "lark", 3300, .4, .1), (15.7, "tit", 3500, .45, .7), (16.9, "thrush", 2450, .6, -.6),
+                             (17.8, "wren", 4100, .4, .4), (18.6, "thrush", 2300, .8, -.5), (19.2, "lark", 3300, .5, .1), (19.6, "tit", 3500, .5, .7)):
+        s.m.add("glass", bird(v, kind, f), s.at(b), .036 * g, p)
+    x = np.arange(s.m.N) / s.m.N * TAU
+    loop_noise(s.m, bp(400, 2200, 1), (.6 + .4 * np.sin(5 * x), .6 + .4 * np.sin(5 * x + 1)), gain=.0045)
+    for b, n in ((0, "S'"), (4, "P"), (8, "D"), (12, "R'"), (16, "P"), (17, "S'"), (19, "G'")):
+        s.bell(b, 0, n, .045, 1, .35 * (-1) ** b, 7)
+    return s.done(-18.5, .85)
+
+MUSIC.update(host=host, worldeater=worldeater, allforms=allforms, worldsaved=worldsaved)
+
+@fx(3.3, wet=.45, rt=2.2, drive=1.6)
+def rk_horn(s):          # three horns that do not agree, bent up out of a groan and let fall again
+    d = 2.9; x = tt(d)
+    f = env(x, [(0, .74), (.35, 1), (2.1, 1.0), (d, .80)]); a = env(x, [(0, 0), (.22, .8), (.8, 1.08), (2.0, 1.1), (d, 0)])
+    rattle = 1 + .28 * np.sin(TAU * 31 * x) * smooth((x - .5) / .8)
+    for hz, g in ((73.4, 1), (77.8, .75), (110, .55), (146.8, .35)): s.add(s.v.horn(hz * f * (1 + s.rng.normal(0, .003)), a) * rattle, 0, g)
+    s.boom(.02, 46, 1.4, 1.2); s.whoosh(0, 2.6, 180, 700, .5, peak=.6)
+@fx(3.3, wet=.5, rt=2.2)
+def rk_roar(s):          # near ones that can be told apart, and behind them thousands
+    for i in range(26):
+        t0 = abs(s.rng.normal(0, .16)); d = s.rng.uniform(1.5, 2.9 - t0); x = tt(d); m = s.rng.uniform(.75, 1.9)
+        f = m * env(x, [(0, 88), (.25 * d, 150), (.65 * d, 132), (d, 78)]); o = s.rng.uniform(.85, 1.2)
+        s.add(throat(s, f, env(x, [(0, 0), (.14, .8), (.35 * d, 1), (.7 * d, .7), (d, 0)]), [(o * 560, 300, 1), (o * 1050, 380, .7), (2500, 900, .22)], .7, .55, 45, .6, .3), t0, .30 * s.rng.uniform(.5, 1))
+    x = tt(3.2); e = env(x, [(0, .1), (.5, 1), (1.7, .9), (3.2, 0)])
+    for lo, hi, g in ((160, 420, .8), (450, 1100, 1), (1100, 2600, .35)): s.add(edges(white(s.rng, len(x), bp(lo, hi)) * (1 + .25 * white(s.rng, len(x), lp(9))) * e, .02, .2), 0, .20 * g)
+    s.boom(.05, 48, 1.6, .7)
+@fx(2.6, wet=.4, rt=2.2, drive=1.4)
+def rk_drum(s):
+    s.boom(0, 44, 2.2, 1.2); s.boom(.004, 72, 1.6, 1.3); s.boom(.004, 113, .9, .6); s.burst(0, .12, 160, 2200, 1.8, .02); s.burst(.02, 1.4, 80, 420, 1.0, .30)
+@fx(1.0, wet=.4, rt=1.3)
+def rk_down(s):          # iron lets go, and what was held in it goes up
+    s.burst(0, .12, 350, 3000, .9, .02); s.tone(0, .4, 150, 62, .55, .12, (1, .6, .4)); s.tone(0, .3, 610, 590, .16, .06, (1, 0, .5, 0, .4))
+    s.whoosh(.03, .75, 420, 3400, .75, peak=.25); s.spark(.06, .65, 22, "S G P S' R' G' P' S''", SA * 2, .8, .9, True); s.choir(.06, .35, (SA, SA * 1.5, SA * 2), .30, .12, .4)
+@fx(.75, wet=.18, rt=.9)
+def rk_arrow(s):         # string of horn, then something black that hums as it goes by
+    s.tone(0, .18, 118, 92, .7, .05, (1, .7, .5, .3)); s.burst(0, .06, 300, 2200, .8, .012)
+    s.whoosh(.02, .62, 1500, 500, 1.1, peak=.28, f2=320); s.tone(.02, .6, 196, 147, .28, None, (1, .8, .3, .4), att=.05, vib=.05, vr=33)
+@fx(3.0, wet=.35, rt=1.8, drive=1.3)
+def standard_fall(s):    # it breaks low down, leans, and is a long time falling
+    iron = (1, 1.52, 2.31, 2.98, 4.17, 5.43)
+    def clang(t, f, g, d): s.add(s.v.partials(f, 1.6, np.array([.7, .6, .5, .35, .25, .15]), np.array([.55, .4, .32, .2, .14, .08]) * d, np.array(iron)), t, g)
+    s.burst(0, .16, 250, 4500, 1.5, .025); clang(0, 233, .75, 1); s.boom(0, 74, .6, .9)
+    x = tt(1.15); s.add(throat(s, env(x, [(0, 62), (.5, 95), (1.15, 148)]), env(x, [(0, .2), (.4, .7), (1.05, 1), (1.15, 0)]), [(420, 200, 1), (1150, 300, .7), (2300, 500, .4)], .5, 1.0, 35, .3), .18, .55)
+    s.whoosh(.55, .85, 220, 1100, .9, peak=.85)
+    s.boom(1.38, 44, 1.5, 1.6); s.burst(1.38, .5, 90, 2400, 1.4, .08); clang(1.38, 175, .9, 1.2); clang(1.56, 262, .45, .8); clang(1.80, 311, .30, .7); clang(1.95, 294, .16, .5)
+    s.crackle(1.42, 1.0, 70, .8); s.whoosh(1.45, 1.1, 300, 900, .4, peak=.2, f2=250)
+def maw():               # a loop of three seconds: everything goes in and nothing comes out; bands of wind that climb without end, one fading in below as another is lost above
+    rng = np.random.default_rng(seed_of("maw"))
+    n = sf.next_fast_len(3 * SR)
+    u = np.arange(6 * n) / (6 * n)                      # each band climbs for six rounds and is laid over itself, so there is no seam
+    w = np.sin(np.pi * u) ** 1.5
+    fc = 75 * 2 ** (5.2 * u)
+    y = .9 * w * (noise_band(rng, 6 * n, fc, 45) * (1 - u) + noise_band(rng, 6 * n, fc, 420) * u)
+    ph = TAU * np.cumsum(fc * .75) / SR
+    y += .55 * w * (1 - u) ** 1.5 * sum(k ** -1.1 * np.sin(k * ph + k * k) for k in range(1, 6))
+    for _ in range(90):                                 # splinters flying in: each one shrinks and rises
+        i, m = int(rng.integers(0, 5 * n)), int(rng.uniform(.05, .16) * SR)
+        v = np.arange(m) / m
+        y[i:i + m] += rng.uniform(.1, .5) * np.sin(TAU * np.cumsum(rng.uniform(300, 900) * 2 ** (1.6 * v)) / SR) * v ** 2 * smooth((1 - v) / .15)
+    y = y.reshape(6, n).sum(0)
+    x = np.arange(n) / n * TAU
+    y = y * (1 + .22 * np.sin(2 * x) + .16 * np.sin(23 * x)) + .55 * np.sin(round(41 * n / SR) * x) * (1 + .4 * np.sin(2 * x))
+    y = filt(y, mul(lp(4200, 1), hp(38, 2)))
+    return master(np.atleast_2d(y / np.abs(y).max()), -17, True, .6)
+SFX["maw"] = maw
+@fx(2.0, wet=.3, rt=1.6, drive=1.3)
+def world_throw(s):      # something the size of a hill leaves a hand
+    s.boom(0, 52, 1.0, .9); s.burst(0, .3, 70, 700, .8, .08); s.whoosh(0, 1.7, 130, 520, 1.6, peak=.38, f2=95); s.whoosh(.1, 1.5, 420, 1300, .7, peak=.35, f2=300)
+    x = tt(1.7); s.add(edges(white(s.rng, len(x), bp(40, 190)) * (.55 + .45 * np.sin(TAU * np.cumsum(env(x, [(0, 5), (.7, 8), (1.7, 4)])) / SR)) * env(x, [(0, .3), (.6, 1), (1.7, 0)]), .01, .2), 0, .55)
+    s.tone(0, 1.6, 78, 47, .35, None, (1, .5, .3), att=.1)
+@fx(2.5, wet=.4, rt=2.0, drive=1.5)
+def world_break(s):      # a dead world: crust, stones, dust; and in the dust a little of the light that was in it
+    s.boom(0, 40, 1.9, 1.5); s.boom(.01, 70, .9, .9); s.burst(0, .5, 120, 4200, 1.9, .06); s.burst(.09, .35, 200, 2800, 1.2, .05); s.burst(.05, 1.6, 50, 420, 1.0, .4)
+    def stone(r, u):
+        x = tt(r.uniform(.04, .14)); f = r.uniform(170, 900) * (1 - .4 * u)
+        return edges((np.sin(TAU * f * x) + .5 * np.sin(TAU * 1.73 * f * x) + .5 * white(r, len(x), bp(300, 2600))) * np.exp(-x / .022), .001, .02) * .6
+    s.grains(.08, 1.5, 60, stone, .75, 1.7); s.crackle(.03, 1.5, 120, .9); s.spark(.35, 1.2, 14, "S P S' G' P'", SA * 2, .30)
+@fx(.72, wet=.5, rt=1.2)
+def step_into(s):        # one breath: he goes out of one form as he comes into the other
+    s.whoosh(0, .34, 700, 2600, .75, peak=.85); s.whoosh(.26, .42, 2800, 600, .75, peak=.12)
+    s.spark(0, .32, 13, "S G P S' G' P' S''", SA * 2, .7, 1, True); s.bell(.28, SA * 3, .50, 1.4); s.bell(.28, SA * 2, .35, 1.2); s.choir(.06, .25, (SA, SA * 1.5, SA * 2), .38, .18, .28); s.boom(.28, 88, .3, .35)
+@fx(3.6, wet=.55, rt=2.6)
+def all_forms(s):        # thirty-nine lights: a wave of them runs across the field, and the chord stands
+    ns = "S, P, S G P D S' G' P' S'' G'' P'' S'''".split()
+    for i in range(39):
+        t = .75 * (i / 38) ** .8; f = pitch(ns[i // 3]) * SA * (1, 1.002, 1.5 if i // 3 in (0, 2, 6) else .998)[i % 3]
+        s.bell(t, f, .32 * (1 - .012 * i), 3.2)
+    s.whoosh(0, .95, 350, 3600, .8, peak=.8); s.boom(0, 58, 1.0, .6)
+    s.boom(.78, 46, 1.8, 1.3); s.boom(.78, 69, 1.0, .6)
+    s.choir(.35, 2.0, (SA / 2, SA * .75, SA, SA * 1.25, SA * 1.5, SA * 2, SA * 2.5, SA * 3), .85, .45, 1.1)
+    x = tt(2.2)
+    for hz in (SA / 2, SA * .75, SA): s.add(s.v.horn(np.full(len(x), hz), env(x, [(0, 0), (.10, .95), (1.0, .8), (2.2, 0)])), .76, .22)
+    s.spark(.7, 2.0, 40, "S' G' P' S'' G'' P''", SA * 2, .40)
+@fx(4.8, wet=.4, rt=2.4)
+def merge(s):            # they run together: thirty-nine sparks, closer and closer, up and up; the hit is at 3.4 s
+    T = 3.4
+    ns = "S, G, P, S G P D S' R' G' P' S'' G'' P''".split()
+    for i in range(39):
+        t = T * (1 - (1 - i / 39) ** 1.7) - .02 * (i > 0) ; f = pitch(ns[int(i / 39 * len(ns))]) * SA
+        s.bell(t, f, .26 + .14 * i / 39, 1.2); s.whoosh(max(0, t - .12), .16, 500 + 40 * i, 1800 + 60 * i, .28, peak=.8)
+    x = tt(T); e = .85 * (x / T) ** 1.5 + .15
+    for r, g in ((.25, .9), (.375, .7), (.5, .7), (.75, .45), (1, .4)):
+        f = SA * r * 2 ** env(x, [(0, 0), (T, 1)])
+        s.add(edges(filt(sum(osc_saw(f * c, len(x), s.rng.uniform()) for c in (.996, 1, 1.004)), AAH) * e, .05, .03), 0, .9 * g)
+    s.add(edges(noise_band(s.rng, len(x), 250 * 14 ** (x / T), 500) * e, .02, .03), 0, .35)
+    for i in range(20): s.boom(T * (1 - (1 - i / 20) ** 1.5), 62 + i, .4, .10 + .03 * i)
+    s.boom(T, 42, 1.4, 2.2); s.boom(T, 66, .9, 1.1); s.burst(T, .35, 150, 4000, 1.6, .05)
+    s.choir(T, .7, (SA / 2, SA, SA * 1.25, SA * 1.5, SA * 2, SA * 3), 1.3, .015, .65); s.bell(T, SA * 2, .8, 2.5); s.bell(T, SA * 3, .5, 2.5)
+@fx(6.2, wet=.40, rt=4.2, drive=2.6)
+def last_blow(s):        # for a second the world breathes in, then nothing; at 1.1 s every hand there has ever been
+    x = tt(1.0); e = .30 + .70 * (x / 1.0) ** 2.6
+    s.add(edges(noise_band(s.rng, len(x), 300 * 9 ** x, 420) * e, .001, .008), 0, .50); s.add(edges(white(s.rng, len(x), bp(60, 400)) * e, .001, .008), 0, .28)
+    T = 1.1
+    for f, d, g in ((38, 2.4, 4.6), (55, 2.0, 3.4), (82, 1.4, 2.6), (124, .8, 1.6)): s.boom(T, f, d, g)
+    s.burst(T, .5, 90, 6500, 7.5, .07); s.burst(T + .05, .6, 250, 3500, 1.6, .12); s.burst(T, 3.2, 38, 240, 2.6, .8)
+    for dt, g in ((.14, .55), (.33, .36), (.61, .25), (1.05, .16)): s.boom(T + dt, 48, 1.8, g * 1.6); s.burst(T + dt, .3, 90, 1200, g, .06)
+    s.choir(T + .03, 2.3, (SA / 4, SA / 2, SA * .75, SA, SA * 1.25, SA * 1.5, SA * 2, SA * 2.5), .62, .5, 2.4)
+    s.add(s.v.bell(SA / 2, 9), T, 1.2); s.add(s.v.bell(SA, 8), T, .7); s.add(s.v.bell(SA * 1.5, 7), T, .4); s.add(s.v.bell(SA / 4, 9), T, .8)
+    s.crackle(T + .1, 1.6, 90, .8); s.spark(T + .7, 3.4, 46, "S P S' G' P' S'' G''", SA * 2, .40, 1.3)
+@fx(1.9, wet=.3, rt=1.7, drive=1.4)
+def giant_step(s):
+    s.boom(0, 44, 1.6, 1.2); s.boom(.02, 78, .8, 1.2); s.burst(0, .3, 90, 900, 2.0, .06); s.burst(.04, 1.2, 80, 420, 1.4, .30); s.crackle(.10, .9, 34, .55); s.whoosh(.05, .9, 160, 500, .35, peak=.2, f2=140)
+
+
 # ------------------------------------------------------------------ files
 def encode(x, path, q=4.0, limit_bytes=1_200_000):
     x = np.atleast_2d(x)

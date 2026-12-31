@@ -37,8 +37,67 @@ static func ease_t(kind: String, t: float) -> float:
 		"linear": return x
 		"in": return x * x
 		"out": return 1.0 - (1.0 - x) * (1.0 - x)
+		"glide":      # an even speed, with a soft start and a soft end
+			if x < 0.2:
+				return x * x / 0.32
+			return 1.0 - (1.0 - x) * (1.0 - x) / 0.32 if x > 0.8 else (x - 0.1) / 0.8
 		"outsoft": return 1.0 - pow(1.0 - x, 3.0)
 	return x * x * (3.0 - 2.0 * x)
+
+## A number, or a value that changes: [[time, value], ...]
+static func keys(v: Variant, t: float, def: float) -> float:
+	if v is float or v is int:
+		return float(v)
+	if not v is Array or (v as Array).is_empty():
+		return def
+	var l: Array = v
+	if t <= float((l[0] as Array)[0]):
+		return float((l[0] as Array)[1])
+	for i: int in range(1, l.size()):
+		var a: Array = l[i - 1]
+		var b: Array = l[i]
+		if t < float(b[0]):
+			return lerpf(float(a[1]), float(b[1]), smoothstep(0.0, 1.0, (t - float(a[0])) / maxf(float(b[0]) - float(a[0]), 0.001)))
+	return float((l[-1] as Array)[1])
+
+## The thirty-nine: the twenty-four, the uncounted one, and the fourteen of the ages.
+static func all_forms() -> Array:
+	var out: Array = forms().map(func(f: Dictionary) -> String: return str(f["id"]))
+	out.append("lavanyamayi")
+	var v: Variant = read_json("res://data/ages.json")
+	if v is Dictionary:
+		for a: Dictionary in (v as Dictionary).get("ages", []) as Array:
+			out.append(str(a["id"]))
+	return out
+
+## Where n figures stand: [places, yaws in degrees]. See cutscene_host.gd.
+static func arrange(d: Dictionary, n: int) -> Array:
+	var at := PackedVector3Array()
+	var yaw := PackedFloat32Array()
+	var rows: int = maxi(1, int(num(d, "rows", 1)))
+	var gap: float = num(d, "gap", 3.0)
+	var per: float = maxf(1.0, ceilf(float(n) / float(rows)) - 1.0)
+	for i: int in n:
+		var row: int = i % rows
+		var k: float = (float(i / rows) + 0.5 * float(row % 2)) / (per + (0.5 if rows > 1 else 0.0))
+		if d.has("arc"):
+			var a: Array = d["arc"]
+			var deg: float = lerpf(float(a[1]), float(a[2]), k)
+			var r: float = float(a[0]) + gap * float(row)
+			at.append(v3(d.get("center")) + Vector3(sin(deg_to_rad(deg)), 0, -cos(deg_to_rad(deg))) * r)
+			yaw.append(180.0 - deg)
+		elif d.has("line"):
+			var l: Array = d["line"]
+			var a: Vector3 = v3(l[0])
+			var b: Vector3 = v3(l[1])
+			var side: Vector3 = (b - a).normalized().cross(Vector3.UP)
+			at.append(a.lerp(b, k) - side * gap * float(row))
+			yaw.append(rad_to_deg(atan2(side.x, side.z)))
+		else:
+			var s: Array = d.get("spots", [[0, 0, 0]])
+			at.append(v3(s[i % s.size()]))
+			yaw.append(0.0)
+	return [at, yaw]
 
 static func read_json(path: String) -> Variant:
 	if not FileAccess.file_exists(path):
@@ -72,7 +131,7 @@ static func model_scene(model: String) -> PackedScene:
 	return load(p) as PackedScene
 
 static func is_being(model: String) -> bool:
-	return model in BEINGS or model.begins_with("asura_") or not form(model).is_empty()
+	return model in BEINGS or model == "jagadantaka" or model.begins_with("rk_") or model.begins_with("asura_") or not form(model).is_empty()
 
 static func spawn(model: String) -> Node3D:
 	var ps: PackedScene = model_scene(model)
@@ -94,6 +153,11 @@ static func _fallback(model: String) -> Node3D:
 		c.height = 1.9
 		mi.mesh = c
 		mi.position.y = 0.95
+	elif model.begins_with("world_"):
+		var w := SphereMesh.new()
+		w.radius = 0.5
+		w.height = 1.0
+		mi.mesh = w
 	else:
 		var b := BoxMesh.new()
 		b.size = Vector3(1.0, 1.6, 1.0)

@@ -13,6 +13,7 @@ const U := preload("res://scripts/cutscene/cutscene_util.gd")
 const SetScript := preload("res://scripts/cutscene/cutscene_set.gd")
 const ActorScript := preload("res://scripts/cutscene/cutscene_actor.gd")
 const FxScript := preload("res://scripts/cutscene/cutscene_fx.gd")
+const HostScript := preload("res://scripts/cutscene/cutscene_host.gd")
 const UiScript := preload("res://scripts/cutscene/cutscene_ui.gd")
 
 const DATA := "res://data/cutscenes.json"
@@ -165,10 +166,16 @@ func _prepare(id: String, args: Dictionary) -> bool:
 	for sh: Dictionary in script.get("shots", []) as Array:
 		_shots.append(_time_shot(sh))
 		_wanted(sh, want)
+		_wanted_figures(sh, want)
 		_wanted(_sets.get(str(sh.get("set", "")), {}) as Dictionary, want)
 	for m: String in want:
 		var p: String = U.model_path(m)
-		if ResourceLoader.exists(p) and not ResourceLoader.has_cached(p):
+		if not m.contains("/") and ResourceLoader.exists(p) and not ResourceLoader.has_cached(p):
+			ResourceLoader.load_threaded_request(p)
+			_requested.append(p)
+	for m: String in want:
+		var p: String = "res://assets/%s.res" % m
+		if m.begins_with("host/") and ResourceLoader.exists(p) and not ResourceLoader.has_cached(p):
 			ResourceLoader.load_threaded_request(p)
 			_requested.append(p)
 	return not _shots.is_empty()
@@ -206,6 +213,12 @@ func _wanted(d: Dictionary, out: Dictionary) -> void:
 				for f: Dictionary in U.forms():
 					out[str(f["id"])] = true
 
+func _wanted_figures(d: Dictionary, out: Dictionary) -> void:
+	for f: Dictionary in d.get("fx", []) as Array:
+		if f.get("type", "") == "host":
+			for k: Variant in (U.all_forms() if bool(f.get("forms", false)) else f.get("kinds", []) as Array):
+				out["host/" + str(k)] = true
+
 func _time_shot(sh: Dictionary) -> Dictionary:
 	var lines: Array = []
 	var end: float = 0.0
@@ -224,7 +237,18 @@ func _time_shot(sh: Dictionary) -> Dictionary:
 	var fx: Array = []
 	for f: Dictionary in sh.get("fx", []) as Array:
 		var at: float = _when(f.get("at", 0.0), lines, dur)
-		fx.append({"spec": f, "t0": at, "dur": U.num(f, "dur", dur - at)})
+		for k: String in ["light", "stretch", "turn", "clips", "open"]:      # times inside may follow the lines too
+			if f.get(k) is Array:
+				f = f.duplicate()
+				f[k] = (f[k] as Array).map(func(q: Array) -> Array: return [_when(q[0], lines, dur)] + q.slice(1))
+		for k: String in ["appear", "vanish"]:
+			if f.has(k):
+				f = f.duplicate()
+				f[k] = _when(f[k], lines, dur)
+		if f.get("move") is Array:
+			f = f.duplicate()
+			f["move"] = (f["move"] as Array).map(func(q: Variant) -> float: return _when(q, lines, dur))
+		fx.append({"spec": f, "t0": at, "dur": _when(f["till"], lines, dur) - at if f.has("till") else U.num(f, "dur", dur - at)})
 	var out: Dictionary = {"spec": sh, "start": _total, "dur": dur, "lines": lines, "fx": fx}
 	_total += dur
 	return out
@@ -313,7 +337,10 @@ func _enter(i: int) -> void:
 		_spawn(d)
 	for f: Dictionary in _shots[i]["fx"] as Array:
 		var spec: Dictionary = f["spec"]
-		var n: FxScript = FxScript.new()
+		var many: bool = str(spec.get("type", "")) in ["host", "horde", "comets", "rift"]
+		var n: FxScript = HostScript.new() if many else FxScript.new()
+		if many:
+			(n as HostScript).set_height = _set.height_at
 		_stage_root.add_child(n)
 		if bool(spec.get("snap", false)):
 			var p: Vector3 = U.v3(spec.get("pos"))

@@ -44,6 +44,10 @@ func _ready() -> void:
 				Game.touch = a.size() > 2 and a[2] == "touch"
 				await _age(int(a[1]))
 				Game.touch = false
+		"last":                                 # the last battle: "last", "last 3" from a later part, "last touch"
+			Game.touch = a.has("touch")
+			await _last(int(a[1]) if a.size() > 1 else 0)
+			Game.touch = false
 		"stage":
 			await _stage(int(a[1]), int(a[2]) - 1 if a.size() > 2 else 0)
 		"again":                                # one battle, many times: "again 23 10"
@@ -1892,6 +1896,134 @@ func _age(n: int) -> void:
 	main.queue_free()
 	await _sleep(0.3)
 
+func _last(from: int) -> void:
+	Game.battles = 24
+	Game.met = false
+	Game.dawn = false
+	Game.form_id = ""
+	for id: String in LastStage.ids() + ["rk_foot", "rk_blade", "rk_archer", "rk_giant", "rk_captain", "rk_foot_far", "rk_blade_far", "rk_archer_far", "rk_giant_far"]:
+		_check(Host.has_kind(id), "figure of " + id)
+	for id: String in ["jagadantaka", "rk_standard", "world_stone"]:
+		_check(ResourceLoader.exists("res://assets/models/%s.glb" % id), "model of " + id)
+	_check(LastStage.ids().size() == 39, "thirty-nine forms")
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	await _sleep(0.2)
+	main.title()
+	await _until("the title", 10.0, func() -> bool: return main.hud.menu_open() and main.hud._fade.color.a < 0.1)
+	_check(main.hud._menu.find_children("*", "Button", true, false).any(func(b: Button) -> bool: return b.text.begins_with("The Last Battle")), "the last battle stands on the title")
+	main._chosen("last")
+	if not await _until("the choice", 60.0, func() -> bool:
+		_skip(main)
+		return main.world is LastStage and main.hud.menu_open() and main.hud._fade.color.a < 0.1):
+		return
+	_check(main.told.has("fin_host"), "the coming of the host is told")
+	main._chosen("last_animals")
+	await _sleep(0.3)
+	_check(main.hud.menu_open(), "the animals can be chosen too")
+	if from > 0:
+		Game.form_id = "indrachapa"
+		main.hud.close_menu()
+		main._enter_last(from)
+	else:
+		main._chosen("last_be_nilakalapa")
+	if not await _until("the battle", 10.0, func() -> bool: return main.world is LastStage and main.world._live):
+		return
+	var s: LastStage = main.world
+	if from == 0:
+		_check(s.player.form.id == "nilakalapa", "the peacock stands on the field")
+		_check(s.allies.filter(func(a: LastStage.Ally) -> bool: return not a.away).size() == 38, "and thirty-eight others")
+		await _sleep(1.0)
+		for step: int in [1, 1, -1]:
+			var was := Game.form_id
+			s._step_t = 0.0
+			s.player._unhandled_input(_action("form_next" if step > 0 else "form_prev"))
+			_check(Game.form_id != was and s.player.form.id == Game.form_id, "he steps into another")
+			_check(s.allies.filter(func(a: LastStage.Ally) -> bool: return a.away).size() == 1, "and stands on the field only once")
+			await _sleep(0.3)
+		s._step_t = 0.0
+		main._chosen("last_be_harinaksha")
+		_check(s.player.form.id == "harinaksha", "chosen in the middle of the battle")
+		s.player.invulnerable = 0.0
+		s.player.hurt(9999.0)
+		_check(s.player.hp > 0.0 and s.player.form.id != "harinaksha" and s.passes == 2, "when one is pressed back, another stands up")
+	var clock := [0.0]
+	var falls := [0]
+	var part := [-1]
+	var fps := [0.0, 0]
+	var won := await _until("the world is saved", 1100.0, func() -> bool:
+		clock[0] += 0.25
+		_skip(main)
+		if main.hud.menu_open() and get_tree().paused:
+			falls[0] += 1
+			main._chosen("retry")
+		elif main.world is LastStage:
+			var w: LastStage = main.world
+			if w.player:
+				w.player.autopilot = true
+			if w.wave != part[0] or fmod(clock[0], 30.0) == 0.0:
+				part[0] = w.wave
+				print("    %4.0f s: part %d, %.2f left, hp %.0f, heart %.0f, %d foes, %d falls, %s" % [clock[0], w.wave + 1, w.bar()[1], w.player.hp, w.heart_hp, w.enemies.size(), falls[0], Game.form_id])
+		fps[0] += Performance.get_monitor(Performance.TIME_PROCESS)
+		fps[1] += 1
+		return Game.dawn)
+	print("  LAST: %s after %.0f s with %d falls; %.1f ms a frame" % ["won" if won else "NOT won", clock[0], falls[0], 1000.0 * fps[0] / maxi(fps[1], 1)])
+	if not won:
+		return
+	await _until("home", 60.0, func() -> bool:
+		_skip(main)
+		return main._mode == "title" and main.hud.menu_open() and main.hud._fade.color.a < 0.1)
+	_check((from == 3 or main.told.has("fin_merge")) and main.told.has("fin_dawn"), "all films were shown")
+	var kept: Variant = JSON.parse_string(JSON.stringify({"dawn": true, "battles": 24}))
+	Game.restore(kept)
+	_check(Game.dawn, "the save file knows it")
+	Game.restore({"battles": 24})
+	_check(not Game.dawn, "and an older one does not")
+	main.queue_free()
+	await _sleep(0.3)
+
+func _action(name: String) -> InputEventAction:
+	var e := InputEventAction.new()
+	e.action = name
+	e.pressed = true
+	return e
+
+func _shoot_last(dir: String, name: String, q: PackedStringArray, hud: Hud) -> void:
+	Game.battles = 24
+	Game.touch = q[1].ends_with("t")
+	q[1] = q[1].trim_suffix("t")
+	Game.form_id = "vishvarupa" if q[1] == "3" else (q[2] if q.size() > 2 else "")
+	var s := LastStage.new()
+	add_child(s)
+	hud.watch(s)
+	if q[1] in ["menu", "animals"]:
+		s.tell()
+		hud._play_ui.hide()
+		LastBook.choose(hud, q[1] == "animals")
+		await _sleep(1.5)
+	else:
+		s.begin(int(q[1]))
+		if q.size() > 4:
+			s.player.cam_yaw = deg_to_rad(float(q[4]))
+		s.player.autopilot = q.size() > 3 and float(q[3]) > 3.0
+		if q.size() > 5 and s.eater:
+			s.eater._specials = int(q[5])
+			s.eater._special_t = 0.5
+			s.player.autopilot = false
+		var t := float(q[3]) if q.size() > 3 else 2.0
+		RenderingServer.render_loop_enabled = false       # only what the picture shows is drawn
+		while t > 0.0:
+			await _sleep(0.2)
+			t -= 0.2
+			s.player.hp = 100.0
+			if t < 0.5:
+				RenderingServer.render_loop_enabled = true
+	await _snap(dir.path_join(name.replace(":", "_") + ".png"))
+	s.queue_free()
+	hud.queue_free()
+	Game.touch = false
+	await _sleep(0.2)
+
 ## The pool, its menus, the save file, and the animals among the forms and in the street.
 func _ages_menu() -> void:
 	_check(Game.age_data.size() == 14, "fourteen ages")
@@ -2062,7 +2194,7 @@ func _cuts(dir: String, what: String, times: Array) -> void:
 func _snap(path: String) -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(path)
-	print("  ", path)
+	print("  %s: %d draws, %d thousand triangles" % [path, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000])
 
 func _shoot_age(dir: String, name: String, n: int, step: int, hud: Hud) -> void:
 	var a: Dictionary = Game.age_data[n - 1]
@@ -2236,6 +2368,9 @@ func _shots(dir: String, which: Array) -> void:
 			elif what not in ["", "none", "bare"]:
 				hud.watch(w)
 				{"menu": AgeBook.menu, "vibhuti": AgeBook.vibhuti, "animals": AgeBook.animals}[what].call_deferred(hud)
+		elif id.begins_with("last:"):             # "last:0:indrachapa:6[:yaw]": the last battle, part, form, seconds; "last:menu", "last:animals"
+			await _shoot_last(dir, name, id.split(":"), hud)
+			continue
 		elif id.begins_with("age:"):              # "age:13:2": age, step (0 the telling, 1 the boon, 2 the avesha, 3 the change, 4 the animal, 5 half answered, 6 the end, 7 after)
 			await _shoot_age(dir, name, int(id.get_slice(":", 1)), int(id.get_slice(":", 2)), hud)
 			continue

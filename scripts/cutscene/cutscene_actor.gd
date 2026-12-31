@@ -43,6 +43,11 @@ func setup(d: Dictionary, height: Callable) -> void:
 	for m: MeshInstance3D in U.meshes(body):
 		m.material_overlay = _overlay
 		m.extra_cull_margin = 2.0
+		var part: String = str(m.name)
+		if part in (d.get("without", []) as Array) or d.has("only") and not part in (d["only"] as Array):
+			m.visible = false        # what he has laid down; an actor with "only" is that thing
+		if bool(d.get("no_shadow", false)):
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if str(m.name).begins_with("w_"):
 			_weapon_nodes.append(m)
 		elif str(m.name).begins_with("xarm") or str(m.name).begins_with("xhand") or str(m.name).begins_with("xband"):
@@ -78,7 +83,7 @@ func play_clip(clip: String, offset: float = 0.0) -> void:
 			_clip = ""
 			play_clip("idle", offset)
 		return
-	_anim.get_animation(found).loop_mode = Animation.LOOP_NONE if clip == "cast" else Animation.LOOP_LINEAR
+	_anim.get_animation(found).loop_mode = Animation.LOOP_NONE if clip in ["cast", "fall"] or clip in (spec.get("hold", []) as Array) else Animation.LOOP_LINEAR
 	_anim.play(found, 0.0 if first else 0.35, U.num(spec, "speed", 1.0))
 	if offset > 0.0:
 		_anim.advance(offset)
@@ -93,12 +98,15 @@ func update_at(t: float, delta: float) -> void:
 	var p: Vector3 = _from.lerp(_to, k)
 	if bool(spec.get("snap", false)):
 		p.y += float(set_height.call(p.x, p.z))
+	p.y += sin(k * PI) * U.num(spec, "arc", 0.0)      # it flies there in a curve
 	var bob: float = U.num(spec, "bob", 0.0)
 	if bob != 0.0:
 		p.y += sin(t * 0.9 + p.x) * bob
 	position = p
 	var yaw: Vector2 = U.pair(spec.get("yaw"), Vector2.ZERO)
 	rotation.y = deg_to_rad(lerpf(yaw.x, yaw.y, U.ease_t("inout", (t - _t0) / maxf(_t1 - _t0, 0.01))))
+	rotation.x = deg_to_rad(U.num(spec, "pitch", 0.0))
+	rotation.y += deg_to_rad(U.num(spec, "spin", 0.0)) * t
 	var sc: Vector2 = U.pair(spec.get("scale"), Vector2.ONE)
 	scale = Vector3.ONE * lerpf(sc.x, sc.y, U.ease_t("inout", (t - _t0) / maxf(_t1 - _t0, 0.01)))
 	visible = not gone

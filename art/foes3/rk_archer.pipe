@@ -1,0 +1,145 @@
+# rk_archer: the archer of the host. Tall and thin, night-blue hide, a long ash-coloured mane; a great bow made of two horns, a quiver on the back. 2.0 m.
+clips(idle=3, run=0.75, attack=1.6, roar=2.0, once=["attack","roar"])
+hide_c = "#3b4763"
+pale_c = "#8494a8"
+mane_c = "#c9c2b4"
+bone_c = "#eadcbc"
+cloth_c = "#6d2030"
+S = 1
+HD = (0,-0.06,1.735)
+HS = (0.86,0.98,1.08)
+EAR = 1.5
+TUSKS = [([(0.050,-0.132,0.004),(0.070,-0.158,0.034),(0.066,-0.162,0.088)],0.013)]
+_QV = (-0.13,0.20,1.28)
+_AR = (-0.215,0.215,1.72)
+rig = skeleton("biped",2.0,names="humanoid",root=true,hips=(0,0.04,1.04),spine=(0,0.05,1.16),chest=(0,0.04,1.34),neck=(0,0.0,1.64),head=HD,
+  shoulder_l=(0.05,0.02,1.60),arm_l=(0.215,0.01,1.575),forearm_l=(0.33,0.03,1.24),hand_l=(0.40,-0.04,0.93),fingers_l=(0.41,-0.06,0.83),
+  thigh_l=(0.10,0.03,1.04),shin_l=(0.125,-0.03,0.57),foot_l=(0.13,0.05,0.10),toes_l=(0.145,-0.12,0.03),
+  add=[("jaw",(0,-0.05,1.78),(0,-0.21,1.74),"head"),("mane",(0,0.09,1.84),(0,0.17,1.56),"head"),("mane2",0,(0,0.20,1.24),"mane"),
+   ("weapon_l",(0.408,-0.058,0.862),(0.408,-0.40,0.862),"hand_l","socket"),("btop",(0.408,0.18,1.66),(0.408,0.18,1.76),"hand_l"),("bbot",(0.408,0.18,0.06),(0.408,0.18,-0.04),"hand_l"),
+   ("sa",(0.408,-0.058,0.862),(0.408,0.10,1.50),"hand_l"),("sb",0,(0.408,0.18,0.862),"sa"),("sc",(0.408,0.18,0.862),(0.408,0.26,0.862),"sb"),
+   ("aa",(-0.13,0.20,1.40),(-0.5,1.7,1.5),"chest"),("ab",0,_AR,"aa"),("arrow",_AR,(-0.18,0.21,1.60),"ab")])
+_w = sin(2*pi*t/3)
+_w2 = sin(2*pi*t/3-1)
+_r = sin(4*pi*t/0.75)
+def arms_(q,R,Rt,L,Lt) = reach(reach(q,"hand_r",R,bend=(-1,0.6,0.1),turn=Rt),"hand_l",L,bend=(1,0.4,-0.5),turn=Lt)
+def feet_(q,a,b,w=0.18,g=12) = reach(reach(q,"foot_l",(w,0.03+a,0.10),bend=(0.2,-1,0),turn=(0,0,g)),"foot_r",(-w,0.06+b,0.10),bend=(-0.2,-1,0),turn=(0,0,-g))
+_idle = arms_(feet_(pose(rig,spine=(4,0,0),chest=(4+1.5*_w,0,0),head=(-6-1.5*_w,0,-10*_w2),jaw=(3,0,0),mane=(3*_w,0,2*_w2),mane2=(4*_w2,0,0),move=(0,0,-0.03+0.006*_w)),-0.05,0.07),(-0.36,-0.14,1.02),(-12,0,10),(0.44,-0.30,1.07+0.01*_w),(0,-5,-62))
+_run = arms_(pose(cycle(rig,"run",t/0.75,style=0.9),spine=(10,0,0),chest=(8,0,0),head=(-16,0,0),jaw=(8,0,0),mane=(24+8*_r,0,0),mane2=(18-8*_r,0,0),move=(0,0,0.025)),(-0.30,-0.10-0.16*sin(2*pi*t/0.75),1.18),(-60,0,10),(0.46,-0.10,1.06+0.02*_r),(62,0,10))
+# the shot: the body stands side on, the left arm points the bow, the right draws the string to the cheek
+def side_(z,h,j,m) = feet_(pose(rig,hips=(0,0,-z),spine=(0,0,-0.3*z),chest=(-3,0,-0.3*z),head=(0,0,h),jaw=(j,0,0),mane=(m,0,0),move=(0,0.02,-0.06)),-0.26,0.26,0.13,10)
+_BP = (0.06,-0.72,1.62)
+_tk = arms_(side_(14,14,4,0),(-0.20,0.10,1.86),(-168,0,-20),(0.30,-0.46,1.24),(0,0,16))
+_nk = arms_(side_(34,54,6,4),(-0.02,-0.44,1.60),(-88,0,0),_BP,(0,0,0))
+_dr = arms_(side_(44,68,8,8),(-0.075,0.03,1.655),(-88,0,0),_BP,(0,0,0))
+_rl = arms_(side_(46,70,26,-10),(-0.17,0.20,1.66),(-88,0,0),_BP,(0,0,0))
+_ab = keys(t,[(0,_idle),(0.32,_tk),(0.60,_nk),(0.92,_dr,"out"),(1.06,_dr),(1.10,_rl,"out"),(1.24,_rl),(1.6,_idle)])
+# the string follows the hand, the arrow goes from the quiver to the string and flies
+_g = (0.0,-0.018,-0.068)
+def gr(q) = bone(q,"fingers_r",0.25)
+def st(q) = bone(q,"weapon_l",0)
+_on = keys(t,[(0,0),(0.56,0),(0.62,1),(1.06,1),(1.09,0,"linear"),(1.6,0)])
+_sr = (st(_ab)[0],st(_ab)[1]+0.238,st(_ab)[2])
+_sg = (gr(_ab)[0],gr(_ab)[1]-0.01,gr(_ab)[2])
+_s1 = reach(_ab,"sc",lerp(_sr,_sg,_on),bend=(0,0.3,1),turn=(0,0,0))
+_qa = bone(_ab,"arrow",0)
+_AT = (-83,0,0)
+_hit = (_BP[0]+0.02,_BP[1]-1.6,_BP[2]-0.06)
+_a1 = reach(_s1,"arrow",_sg,bend=(-0.3,1,0.6),turn=_AT)
+_a2 = reach(_s1,"arrow",keys(t,[(1.06,_sg),(1.16,_hit,"linear")]),bend=(-0.3,1,0.6),turn=_AT)
+_att = _s1 if t<0.34 or t>1.17 else (_a2 if t>1.06 else _a1)
+_ra = arms_(feet_(pose(rig,spine=(14,0,0),chest=(14,0,0),head=(0,0,0),move=(0,0.02,-0.12)),-0.08,0.12,0.2),(-0.24,-0.34,1.12),(-40,0,30),(0.38,-0.34,1.06),(0,0,20))
+def _rr(s) = arms_(feet_(pose(rig,spine=(-8,0,0),chest=(-14,0,2*s),head=(-32,0,5*s),jaw=(34+3*s,0,0),mane=(10*s,0,0),mane2=(10*s,0,0),move=(0,-0.02,-0.02)),-0.08,0.12,0.2),(-0.56,-0.10,1.52+0.03*s),(-70,-30,0),(0.44,-0.14,2.02+0.03*s),(-6,0,-62))
+_roar = keys(t,[(0,_idle),(0.35,_ra),(0.65,_rr(0),"out"),(0.85,_rr(1)),(1.05,_rr(-1)),(1.25,_rr(1)),(1.45,_rr(0)),(2.0,_idle)])
+p = _att if clip=="attack" else (_run if clip=="run" else (_roar if clip=="roar" else _idle))
+_BB = ["hips","spine","chest","neck","shoulder_l","shoulder_r","arm_l","arm_r","forearm_l","forearm_r","thigh_l","thigh_r","shin_l","shin_r"]
+_FF = ["foot_l","foot_r"]
+_TT = ["toes_l","toes_r"]
+# ---- the host's common way of building: one body grown together from muscles, then plain hard things on top
+def both(m) = m | mirror(x)
+def bd(m,b) = m | scale(S) | bind(p,b)
+def hide(m) = m | smooth(50) | mat("hide",color=hide_c,roughness=0.72)
+def pale(m) = m | smooth(50) | mat("hide_pale",color=pale_c,roughness=0.75)
+def hair(m) = m | smooth(60) | mat("mane",color=mane_c,roughness=0.85)
+def bone_(m) = m | smooth(50) | mat("bone",color=bone_c,roughness=0.5)
+def iron(m) = m | smooth(25) | mat("iron",color="#2b2a30",metallic=0.55,roughness=0.45)
+def copper(m) = m | smooth(35) | mat("copper",color="#b5623a",metallic=0.55,roughness=0.4)
+def cloth(m) = m | smooth(40) | mat("cloth",color=cloth_c,roughness=0.95)
+def ember(m,e=3) = m | smooth(60) | mat("ember",color="#ff5a26",emissive="#ff5a26",emission=e,roughness=0.5)
+def ring(z,rx,ry,y=0,n=14) = [(rx*cos(2*pi*(i+0.5)/n),y+ry*sin(2*pi*(i+0.5)/n),z) for i in range(n)]
+def ell(c,s,r=(0,0,0),a=16,b=10) = sphere(1,segs=a,rings=b) | scale(s[0],s[1],s[2]) | rot(r[0],r[1],r[2]) | move(c[0],c[1],c[2])
+def bx(sx,sy,sz,b=0.015) = box(sx,sy,sz) | bevel(all,b)
+# a lock of hair, a horn, a claw: rings along the points P that end in one tip, few triangles
+def df(a,b) = (a[0]-b[0],a[1]-b[1],a[2]-b[2])
+def crs(a,b) = (a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0])
+def dv(a,l) = (a[0]/l,a[1]/l,a[2]/l)
+def un(a) = dv(a,sqrt(a[0]*a[0]+a[1]*a[1]+a[2]*a[2])+0.0000001)
+def acr(d) = un(crs(d,(0,0,1) if abs(d[2])<0.85 else (1,0,0)))
+def sec(c,u,v,w,s) = [(c[0]+w*(cos(2*pi*j/s)*u[0]+sin(2*pi*j/s)*v[0]),c[1]+w*(cos(2*pi*j/s)*u[1]+sin(2*pi*j/s)*v[1]),c[2]+w*(cos(2*pi*j/s)*u[2]+sin(2*pi*j/s)*v[2])) for j in range(s)]
+def spike(P,W,s,u) = loft([sec(P[i],u,un(crs(df(P[i+1],P[max(i-1,0)]),u)),W[i],s) for i in range(len(P)-1)]+[[P[len(P)-1]]])
+def lock2(P,w,s,e) = spike(P,[w*(1-(i/(len(P)-1))**e) for i in range(len(P))],s,acr(un(df(P[len(P)-1],P[0]))))
+def lock(P,w,s=4,n=1) = lock2(P if n==1 else spline(P,n),w,s,1.7)
+def horn(P,w,s=5,n=1) = lock2(P if n==1 else spline(P,n),w,s,1.15)
+# a fist round a grip that runs along y through g; a foot of three clawed toes under the ankle a
+def fist(g,k=1) = join([bx(0.105,0.108,0.112,0.028),[box(0.030,0.050,0.060) | move(-0.042+0.028*j,-0.056,-0.004) for j in range(4)],box(0.034,0.072,0.036) | rot(0,0,-34) | move(-0.054,-0.036,0.024)]) | scale(k) | move(g[0],g[1],g[2])
+def toe(j,k) = (0.022+0.052*j)*k
+def foot(a,k=1,l=1) = join([ell(a,(0.056*k,0.060*k,0.062*k),(0,0,0),8,5),tube([(a[0],a[1]+0.040*k,0.060*k),(a[0]+0.003,a[1]-0.04*k,0.076*k),(a[0]+0.016*k,a[1]-0.14*l*k,0.054*k),(a[0]+0.02*k,a[1]-0.20*l*k,0.040*k)],[0.044*k,0.060*k,0.056*k,0.036*k],segs=6)])
+def toes(a,k=1,l=1) = join([tube([(a[0]+0.018*k+0.040*j*k,a[1]-0.16*l*k,0.036*k),(a[0]+toe(j,k),a[1]-0.245*l*k,0.030*k)],[0.031*k,0.023*k],segs=4) for j in (-1,0,1)])
+def claws3(a,k=1,l=1) = join([horn([(a[0]+toe(j,k),a[1]-0.235*l*k,0.038*k),(a[0]+toe(j*1.1,k),a[1]-0.312*l*k,0.008*k)],0.021*k,4) for j in (-1,0,1)])
+# a strip of torn cloth or hide hanging from the girdle at the angle a
+def flap(a,w,l,r0,r1,z=0.93,y=0.03) = sheet(rows=[[(w*(1-0.25*v)*u,-(r0+(r1-r0)*v)-0.014*(1-u*u),z-l*v-((0.02+0.10*rand(int(a+u*7+90))) if v>0.9 else 0)) for u in (-1,0,1)] for v in (0,0.5,1.0)],t=0.012) | scale(1,0.88,1) | rot(0,0,a) | move(0,y,0)
+_ap = [(0.20,0.01,1.575),(0.265,0.02,1.42),(0.33,0.03,1.24),(0.357,0.0,1.11),(0.40,-0.04,0.93)]
+_lp = [(0.095,0.03,1.05),(0.110,0.0,0.82),(0.125,-0.03,0.57),(0.128,0.01,0.38),(0.13,0.05,0.10)]
+_mus = join([loft([ring(q[0],q[1],q[2],q[3]) for q in [(0.96,0.115,0.10,0.04),(1.06,0.140,0.110,0.04),(1.20,0.115,0.090,0.03),(1.36,0.165,0.130,0.02),(1.52,0.180,0.115,0.03),(1.62,0.095,0.080,0.02)]]),
+  both(ell((0.076,-0.070,1.465),(0.092,0.050,0.072),(0,0,14))),both(tube([(0.04,0.0,1.72),(0.12,0.03,1.635),(0.205,0.02,1.59)],[0.052,0.058,0.052],segs=9)),both(ell((0.220,0.01,1.560),(0.072,0.074,0.085))),
+  both(tube(_ap,[0.062,0.056,0.039,0.052,0.035],segs=9)),both(ell((0.268,-0.014,1.41),(0.040,0.042,0.080),(0,-12,0))),both(tube(_lp,[0.102,0.090,0.055,0.066,0.038],segs=9)),both(ell((0.128,0.04,0.42),(0.044,0.048,0.100))),
+  tube([(0,0.03,1.58),(0,0.0,1.70),(0,-0.03,1.82)],[0.075,0.062,0.056],segs=10)])
+body = hide(bd(_mus | remesh(0.026) | decimate(faces=920),_BB))
+belly = pale(bd(join([ell((0,-0.040-0.007*k*k,1.115+0.062*k),(0.072+0.008*k,0.046,0.043),(0,0,0),8,3) for k in range(4)]),["hips","spine","chest"]))
+fists = hide(bd(both(fist((0.408,-0.058,0.862),0.80)),["hand_l","hand_r"]))
+_AN = (0.13,0.05,0.10)
+feet = hide(bd(both(foot(_AN,0.84,1.1)),_FF))
+toes_ = hide(bd(both(toes(_AN,0.84,1.1)),_TT))
+claws = bone_(bd(both(claws3(_AN,0.84,1.1)),["toes_l","toes_r"]))
+# ---- head, made round the joint of the head and moved there: heavy brow, flat nose, a jaw of its own over an ember throat
+def hd(m,b="head") = m | scale(HS[0],HS[1],HS[2]) | move(HD[0],HD[1],HD[2]) | scale(S) | bind(p,b)
+_sk = join([ell((0,0.0,0.135),(0.102,0.125,0.105)),both(ell((0.070,-0.085,0.072),(0.042,0.050,0.036),(0,20,0))),ell((0,-0.100,0.050),(0.074,0.078,0.040)),both(tube([(0.004,-0.142,0.118),(0.050,-0.134,0.138),(0.096,-0.085,0.150)],[0.026,0.028,0.022],segs=8)),
+  tube([(0,-0.128,0.125),(0,-0.168,0.080)],[0.022,0.026],segs=8),ell((0,-0.172,0.070),(0.026,0.024,0.020)),both(ell((0.026,-0.160,0.064),(0.020,0.022,0.017))),both(ell((0.088,-0.01,0.055),(0.030,0.055,0.050)))])
+skull = hide(hd(_sk | remesh(0.0125) | decimate(faces=460)))
+_jw = join([both(tube([(0.080,0.005,0.045),(0.078,-0.050,0.004),(0.050,-0.125,-0.006),(0,-0.148,-0.008)],[0.030,0.032,0.030,0.032],segs=8)),ell((0,-0.075,-0.012),(0.066,0.080,0.022)),ell((0,-0.150,-0.022),(0.030,0.022,0.024))])
+jaw = hide(hd(_jw | remesh(0.0135) | decimate(faces=180),"jaw"))
+throat = ember(hd(bx(0.105,0.120,0.040,0.012) | move(0,-0.075,0.018)),2.2)
+def tooth(x,y,z,l,d=1) = cone(0.0095,0.001,l,segs=4) | rot(180 if d<0 else 0,0,0) | move(x,y,z+d*l/2)
+teeth = bone_(hd(both(join([tooth(0.012,-0.170,0.030,0.030,-1),tooth(0.036,-0.158,0.032,0.026,-1),tooth(0.056,-0.130,0.032,0.024,-1)]))))
+fangs = bone_(hd(both(join([horn(q[0],q[1]) for q in TUSKS]+[tooth(0.016,-0.166,0.012,0.022)])),"jaw"))
+eyes = ember(hd(both(ell((0.046,-0.133,0.107),(0.021,0.014,0.0105),(0,-16,18),8,4))),6)
+ears = hide(hd(both(loft([[(0.088,-0.022,0.085),(0.100,0.010,0.075),(0.092,0.022,0.115),(0.090,-0.012,0.130)],[(0.140+0.03*EAR,0.000,0.100),(0.140+0.03*EAR,0.028,0.095),(0.135+0.03*EAR,0.034,0.140),(0.135+0.03*EAR,0.008,0.160)],[(0.160+0.10*EAR,0.050,0.150+0.06*EAR)]]))))
+# ---- a long mane combed straight back and bound with copper
+def mn(a,z,l) = lock([(0.070*sin(radians(a)),0.0+0.080*cos(radians(a)),z),(0.105*sin(radians(a)),0.055+0.10*cos(radians(a)),z-0.02),(0.100*sin(radians(a)),0.10+0.09*cos(radians(a)),z-0.24),(0.11*sin(radians(a)),0.13+0.10*cos(radians(a)),z-0.24-l)],0.050)
+mane = hair(hd(join([mn(-96+24*i,0.18,0.30+0.12*rand(i)) for i in range(9)]+[mn(-60+30*i,0.08,0.34+0.10*rand(i+20)) for i in range(5)]+[lock([(0.0,0.035,0.21),(0.0,0.055,0.335),(0.0,0.155,0.39),(0.0,0.25,0.26),(0.0,0.30,0.02)],0.052),both(lock([(0.030,-0.085,0.195),(0.040,0.0,0.258),(0.045,0.11,0.225)],0.050)),lock([(0.0,-0.10,0.20),(0.0,-0.01,0.268),(0.0,0.11,0.235)],0.050)]),["head","mane","mane2"]))
+mband = copper(hd(cyl(0.045,0.05,segs=8) | rot(-9,0,0) | move(0,0.05,0.30)))
+# ---- clothes: girdle, long apron, a strap, copper rings
+belt = copper(bd(loft([ring(1.095,0.142,0.116,0.04),ring(1.030,0.154,0.128,0.04)]),["hips"]))
+skirt = cloth(bd(join([flap(a,0.075,l,0.150,0.20,1.05,0.04) for (a,l) in ((0,0.62),(58,0.30),(120,0.36),(180,0.62),(240,0.36),(302,0.30))]),["hips","thigh_l","thigh_r"]))
+strap = iron(bd(tube([(0.135,0.01,1.655),(0.115,-0.105,1.52),(0.03,-0.128,1.40),(-0.075,-0.095,1.27),(-0.130,0.01,1.19),(-0.085,0.120,1.24),(0.03,0.165,1.42),(0.125,0.105,1.58),(0.135,0.01,1.655)],0.021,segs=4),["chest","spine"]))
+guards = copper(bd(both(join([tube([(0.362,-0.006,1.08),(0.388,-0.028,0.98)],[0.060,0.048],segs=8),tube([(0.1265,0.0,0.44),(0.1285,0.03,0.22)],[0.092,0.058],segs=8)])),["forearm_l","forearm_r","shin_l","shin_r"]))
+pauld = bone_(bd(join([horn([(0.17+0.045*k,0.01,1.635-0.02*k),(0.22+0.07*k,0.01,1.72-0.035*k),(0.30+0.08*k,0.02,1.76-0.06*k)],0.042,5) for k in range(3)]),["shoulder_l","arm_l"]))
+# ---- the quiver on the back
+def qu(m) = bd(m | rot(0,-11,0) | move(_QV[0],_QV[1],_QV[2]),"chest")
+quiver = mat(qu(join([cyl(0.066,0.62,segs=8) | move(0,0,-0.08),cone(0.066,0.03,0.08,segs=8) | rot(180,0,0) | move(0,0,-0.43)])),"rawhide",color="#8c5136",roughness=0.9)
+qrim = copper(qu(cyl(0.074,0.035,segs=8,at=[(0,0,0.22),(0,0,-0.20)])))
+def fletch(z) = join([box(0.050,0.004,0.13) | rot(0,0,60*k) | move(0,0,z) for k in range(3)])
+qarrows = cloth(qu(join([fletch(0.40+0.03*rand(k)) | rot(8*cos(k*2.1),8*sin(k*2.1),0) | move(0.025*cos(k*2.1),0.025*sin(k*2.1),0) for k in range(4)])))
+# the arrow that is shot: at rest it stands in the quiver with the others, the nock up
+def ar(m) = bd(m | move(_AR[0],_AR[1],_AR[2]),"arrow")
+ashaft = mat(ar(cyl(0.009,0.80,segs=4) | rot(0,-11,0) | move(0.076,0,-0.39)),"wood",color="#5a3d2a",roughness=0.8)
+afl = cloth(ar(fletch(-0.09) | rot(0,-11,0)))
+ahead = ember(ar(cone(0.002,0.022,0.10,segs=4) | rot(0,-11,0) | move(0.160,0,-0.825)),2.5)
+# ---- the bow: two great horns on an iron grip
+def bw(m) = bd(m | move(0.408,-0.058,0.862),"hand_l")
+def lim(s) = tube([(0,0.0,0.07*s),(0,-0.075,0.24*s),(0,-0.055,0.42*s),(0,0.055,0.60*s),(0,0.200,0.73*s),(0,0.245,0.80*s),(0,0.225,0.88*s)],[0.032,0.040,0.037,0.031,0.022,0.016,0.003],segs=6)
+bow = bone_(bw(join([lim(1),lim(-1)])))
+bgrip = iron(bw(join([cyl(0.030,0.20,segs=7),cyl(0.044,0.03,segs=7,at=[(0,-0.055,0.21),(0,-0.055,-0.21)])])))
+bmark = copper(bw(cyl(0.040,0.04,segs=7,at=[(0,-0.035,0.45),(0,-0.035,-0.45)])))
+_st = [(0.408,0.18,1.662),(0.408,0.18,0.862),(0.408,0.18,0.062)]
+string = mat(bd(tube(_st,0.005,segs=3),["btop","sc","bbot"]),"string",color="#efe6d2",roughness=0.7)

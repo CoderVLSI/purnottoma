@@ -18,6 +18,7 @@ var foe_speed := 1.0            ## lowered by the time-walker's power
 var combat := false
 var archery := false            ## there is something to shoot at although no one fights
 var marks: Array = []           ## what a bow may be aimed at then: {at, r}
+var many := false               ## all his forms are here at once, and he may step from one into another in the middle of the battle
 var veiled := false             ## people are about: his eight-armed form is sudurlabha, so they see only a traveller
 
 func spawn_player(at: Vector3) -> void:
@@ -77,6 +78,10 @@ func beast_blow() -> bool:
 
 func beast_power() -> bool:
 	return false
+
+## The next or the last of his forms, where all of them stand on one field.
+func step_form(_by: int) -> void:
+	pass
 
 func auto() -> Variant:
 	return null

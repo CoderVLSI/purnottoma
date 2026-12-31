@@ -61,7 +61,7 @@ func _sky(k: Dictionary, d: Dictionary) -> void:
 		"cloud_dark": U.col(k.get("cloud_dark"), Color("#6a5a80")), "sun_dir": dir,
 		"sun_size": U.num(k, "sun_size", 0.03), "sun_glow": U.num(k, "glow", 0.6), "rays": U.num(k, "rays", 0.4),
 		"stars": U.num(k, "stars", 0.0), "clouds": U.num(k, "clouds", 0.5), "cloud_scale": U.num(k, "cloud_scale", 1.0),
-		"dark": U.num(k, "dark", 0.0)})
+		"dark": U.num(k, "dark", 0.0), "bite": U.num(k, "bite", 0.0), "away": U.col(k.get("away"), Color.BLACK), "turned": 1.0 if k.has("away") else 0.0})
 	dome = MeshInstance3D.new()
 	var sm := SphereMesh.new()
 	sm.radius = 900.0
@@ -193,7 +193,8 @@ func _ground(g: Dictionary) -> void:
 	mi.material_override = S.material("ground", {
 		"col_a": U.col(g.get("a"), Color("#4a5a30")), "col_b": U.col(g.get("b"), Color("#6a5a38")),
 		"col_c": U.col(g.get("c"), Color("#5a5250")), "cracks": U.num(g, "cracks", 0.0),
-		"furrows": U.num(g, "furrows", 0.0), "wet_z": U.num(g, "wet_z", 9999.0)})
+		"furrows": U.num(g, "furrows", 0.0), "wet_z": U.num(g, "wet_z", 9999.0),
+		"roads": U.num(g, "roads", 0.0), "road_col": U.col(g.get("road"), Color("#8a7a5c"))})
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 

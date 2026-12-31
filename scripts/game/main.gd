@@ -104,6 +104,11 @@ func hub(at := Vector3.INF) -> void:
 	if at.is_finite():
 		return
 	hud.say("Vaikuntha", 2.5)
+	if Game.battles >= 24 and not Game.dawn:
+		await get_tree().create_timer(3.2).timeout
+		if world == h and not _busy and not hud.menu_open():
+			hud.say("The ground shakes. At the Gate the last battle waits", 4.0)
+		return
 	if not Game.met and Game.battles > 0:
 		await get_tree().create_timer(3.2).timeout
 		if world == h and not _busy and not hud.menu_open():
@@ -450,6 +455,75 @@ func _age_won() -> void:
 	_mouse(false)
 	AgeBook.after(hud, _age)
 
+## The last battle: the host of the Rakshasas, all his forms on one field, and Jagadantaka, whom only the whole can meet.
+func start_last() -> void:
+	battle = 0
+	chapter = {}
+	_from_kingdom = false
+	_chosen_form = Game.form_id
+	_mode = "last"
+	Game.music("")
+	if world and world.player:
+		world.player.control = false
+	await hud.fade(1.0, 0.5)
+	_set_world(null)
+	await cutscene("fin_host")
+	Game.form_id = ""
+	var s := _last_stage()
+	s.tell()
+	hud._play_ui.hide()
+	Game.music("allforms", "amb_wind")
+	_mouse(false)
+	LastBook.choose(hud)
+	await hud.fade(0.0, 1.0)
+
+func _last_stage() -> LastStage:
+	var s := LastStage.new()
+	s.lost.connect(_lost)
+	s.lord_comes.connect(_lord_comes)
+	s.won.connect(_last_won)
+	_set_world(s)
+	return s
+
+func _enter_last(wave: int, form := "") -> void:
+	_mode = "last"
+	var s := world as LastStage
+	if form != "" and s and s.player and not s._live:       # he has chosen
+		await hud.fade(1.0, 0.4)
+		if form == "any":
+			form = LastStage.ids().pick_random()
+		s.player.set_form(form, true)
+		s._away(form)
+	else:
+		Game.form_id = "vishvarupa" if wave == 3 else Game.form_id
+		s = _last_stage()
+	hud._play_ui.show()
+	Game.music("worldeater" if wave == 3 else "host", "amb_wind")
+	_mouse(true)
+	s.begin(wave)
+	if wave < 3:
+		s.voice(Game.form_id)
+	await hud.fade(0.0, 0.6)
+
+func _lord_comes() -> void:
+	var s := world as LastStage
+	s.player.control = false
+	Game.music("")
+	await cutscene("fin_merge")
+	Game.music("worldeater", "amb_wind")
+	s._start(3)
+	await hud.fade(0.0, 0.6)
+
+func _last_won() -> void:
+	Game.dawn = true
+	Game.form_id = _chosen_form
+	Game.save_game()
+	Game.music("")
+	await hud.fade(1.0, 0.25)
+	_set_world(null)
+	await cutscene("fin_dawn")
+	title()
+
 func _lost(why: String) -> void:
 	_mouse(false)
 	await get_tree().create_timer(0.8).timeout
@@ -465,14 +539,19 @@ func _unhandled_input(ev: InputEvent) -> void:
 		return
 	if ev.is_action_pressed("pause"):
 		if hud.menu_open():
+			if _mode == "last" and not get_tree().paused:       # nobody is chosen yet
+				return
 			if world.player.hp > 0.0 and get_tree().paused:
 				_chosen("back")
 		else:
 			hud.pause_menu(not world is Hub)
 			get_tree().paused = true
 			_mouse(false)
-	elif ev.is_action_pressed("forms_menu") and not hud.menu_open() and world.player.control and not world.combat:
-		hud.forms_menu()
+	elif ev.is_action_pressed("forms_menu") and not hud.menu_open() and world.player.control and (world.many or not world.combat):
+		if world.many:
+			LastBook.choose(hud, false, true)
+		else:
+			hud.forms_menu()
 		get_tree().paused = true
 		_mouse(false)
 
@@ -526,6 +605,20 @@ func _chosen(id: String) -> void:
 		Game.music("vaikuntha", "amb_vaikuntha")
 		await hud.fade(0.0, 0.5)
 		hud.teachings_menu()
+	elif id == "last":
+		start_last()
+	elif id == "last_animals" or id == "last_people":
+		var midway: bool = (world as LastStage)._live
+		get_tree().paused = midway
+		LastBook.choose(hud, id == "last_animals", midway)
+	elif id.begins_with("last_be_"):
+		var form := id.trim_prefix("last_be_")
+		if (world as LastStage)._live:
+			_mouse(true)
+			(world as LastStage)._step_t = 0.0
+			(world as LastStage).become(form)
+		else:
+			_enter_last(0, form)
 	elif id == "quit":
 		get_tree().quit()
 	elif id == "title":
@@ -554,6 +647,9 @@ func _chosen(id: String) -> void:
 		await hud.fade(1.0, 0.3)
 		if world is AgeStage:
 			_enter_age(wave)
+			return
+		if world is LastStage:
+			_enter_last(wave)
 			return
 		_enter_stage(wave)
 	elif id == "new" and Game.has_progress():

@@ -43,6 +43,7 @@ var veil := false               ## it was told why people see only a traveller
 var met := false                ## he has sat with Anapaya, and she holds the light for him
 var beheld := false             ## the form of all forms was seen
 var seen_opening := false
+var dawn := false               ## the last battle was won, and the world is still here
 var form_id := ""               ## "" is Purushottama himself
 var weapon_index := 0
 var sensitivity := 1.0
@@ -205,7 +206,7 @@ func save_game() -> void:
 		return
 	var f := FileAccess.open(SAVE, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"unlocked": unlocked, "ages": ages, "freed": freed, "heard": heard, "battles": battles, "beheld": beheld, "veil": veil, "met": met, "kingdom": deeds[0], "river": deeds[1], "fields": deeds[2], "heaven": deeds[3], "mountain": deeds[4], "bridge": deeds[5], "opening": seen_opening, "sens": sensitivity}))
+		f.store_string(JSON.stringify({"unlocked": unlocked, "ages": ages, "freed": freed, "heard": heard, "battles": battles, "beheld": beheld, "dawn": dawn, "veil": veil, "met": met, "kingdom": deeds[0], "river": deeds[1], "fields": deeds[2], "heaven": deeds[3], "mountain": deeds[4], "bridge": deeds[5], "opening": seen_opening, "sens": sensitivity}))
 
 func load_game() -> void:
 	if not FileAccess.file_exists(SAVE):
@@ -223,6 +224,7 @@ func restore(d: Dictionary) -> void:
 	battles = clampi(int(d.get("battles", int(d.get("cleared", 0)) * 3)), 0, legends.size())      # older saves counted places
 	beheld = bool(d.get("beheld", false))
 	seen_opening = bool(d.get("opening", false))
+	dawn = bool(d.get("dawn", false))
 	veil = bool(d.get("veil", false))
 	met = bool(d.get("met", false))
 	for w in towns.size():
@@ -273,6 +275,7 @@ func reset() -> void:
 	heard = []
 	battles = 0
 	beheld = false
+	dawn = false
 	veil = false
 	met = false
 	town = 0

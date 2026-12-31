@@ -1,0 +1,118 @@
+# rk_giant: the giant of the host. A mountain of a belly on short legs, arms like trees, a small head with four tusks, a club made of a whole trunk shod with iron. 3.4 m.
+# Modelled 1.95 m high and scaled by S.
+clips(idle=4, run=1.0, attack=1.5, roar=2.4, once=["attack","roar"])
+S = 1.74
+hide_c = "#4d5668"
+pale_c = "#a39a8a"
+mane_c = "#5a1d1a"
+bone_c = "#e2d3b0"
+cloth_c = "#6a3a24"
+HD = (0,-0.205,1.605)
+HS = (1.12,1.10,1.0)
+EAR = 0.3
+TUSKS = [([(0.056,-0.130,0.0),(0.092,-0.185,0.025),(0.100,-0.205,0.125)],0.024),([(0.078,-0.085,0.005),(0.135,-0.120,0.020),(0.160,-0.140,0.095)],0.019)]
+def P3(q) = (q[0]*S,q[1]*S,q[2]*S)
+rig = skeleton("biped",1.95*S,names="humanoid",root=true,hips=P3((0,0.06,0.80)),spine=P3((0,0.07,0.94)),chest=P3((0,0.06,1.20)),neck=P3((0,-0.07,1.54)),head=P3(HD),
+  shoulder_l=P3((0.10,0.03,1.52)),arm_l=P3((0.43,0.03,1.48)),forearm_l=P3((0.60,0.04,1.10)),hand_l=P3((0.67,-0.06,0.76)),fingers_l=P3((0.685,-0.09,0.62)),
+  thigh_l=P3((0.19,0.05,0.80)),shin_l=P3((0.25,-0.02,0.44)),foot_l=P3((0.26,0.05,0.12)),toes_l=P3((0.28,-0.16,0.04)),
+  add=[("jaw",P3((0,-0.20,1.64)),P3((0,-0.36,1.59)),"head"),("belly",P3((0,0.0,1.04)),P3((0,-0.42,1.00)),"spine"),("weapon_r",P3((-0.68,-0.085,0.665)),P3((-0.68,-0.60,0.665)),"hand_r","socket")])
+_w = sin(pi*t/2)
+_w2 = sin(pi*t/2-1)
+_r = sin(4*pi*t/1.0)
+def arm1(q,j,R,Rt,b) = reach(q,j,P3(R),bend=b,turn=Rt)
+def arms_(q,R,Rt,L,Lt) = arm1(arm1(q,"hand_r",R,Rt,(-1,0.6,-0.1)),"hand_l",L,Lt,(1,0.6,-0.1))
+def feet_(q,a,b,w=0.32,c=0,d=0) = reach(reach(q,"foot_l",P3((w,0.03+a,0.12+c)),bend=(0.35,-1,0),turn=(0,0,18)),"foot_r",P3((-w,0.07+b,0.12+d)),bend=(-0.35,-1,0),turn=(0,0,-18))
+_idle = arms_(feet_(pose(rig,spine=(2,0,0),chest=(5+1.5*_w,0,0),head=(-4-1.5*_w,0,8*_w2),jaw=(5+3*_w,0,0),belly=(-2.5*_w,0,0),move=P3((0.012*_w2,0,-0.05+0.006*_w))),-0.06,0.08),(-0.66,-0.26,0.93+0.01*_w),(38,0,-14),(0.68,-0.22,0.86+0.012*_w),(-14,0,-10))
+_run = arms_(pose(cycle(rig,"run",t/1.0,style=0.6),spine=(6,0,0),chest=(12,0,0),head=(-16,0,0),jaw=(14,0,0),belly=(5*_r,0,0),move=(0,0,0.025*S)),(-0.62,-0.16+0.05*sin(2*pi*t/1.0),1.30+0.02*_r),(-118,0,-14),(0.66,-0.16-0.24*sin(2*pi*t/1.0),1.02),(-40,0,-10))
+_up = arms_(feet_(pose(rig,hips=(0,0,-14),spine=(-10,0,-8),chest=(-16,0,-8),head=(6,0,24),jaw=(14,0,0),belly=(-6,0,0),move=P3((0,0.06,-0.04))),-0.06,0.12),(-0.40,0.02,2.03),(-196,0,14),(0.62,-0.42,1.50),(-90,0,-10))
+_dn = arms_(feet_(pose(rig,hips=(0,0,10),spine=(20,0,8),chest=(26,0,10),head=(-34,0,-14),jaw=(32,0,0),belly=(8,0,0),move=P3((0,-0.20,-0.17))),-0.40,0.24),(-0.22,-0.90,0.86),(14,0,8),(0.72,0.02,0.98),(20,0,-10))
+# the feet step and stay on the ground while the body moves over them
+_att = feet_(keys(t,[(0,_idle),(0.62,_up,"out"),(0.88,_dn,"in"),(1.10,_dn),(1.5,_idle)]),keys(t,[(0,-0.06),(0.62,-0.06),(0.88,-0.4),(1.1,-0.4),(1.5,-0.06)]),keys(t,[(0,0.08),(0.62,0.12),(0.88,0.24),(1.1,0.24),(1.5,0.08)]),keys(t,[(0,0.32),(1.5,0.32)]),keys(t,[(0,0),(0.62,0),(0.76,0.14),(0.88,0),(1.1,0),(1.3,0.07),(1.5,0)]),keys(t,[(0,0),(1.1,0),(1.35,0.05),(1.5,0)]))
+_ra = arms_(feet_(pose(rig,spine=(10,0,0),chest=(14,0,0),head=(4,0,0),belly=(4,0,0),move=P3((0,0.02,-0.12))),-0.06,0.12,0.34),(-0.62,-0.34,0.98),(10,0,-10),(0.50,-0.50,1.10),(-60,0,-40))
+def _rr(s) = arms_(feet_(pose(rig,spine=(-8,0,0),chest=(-14,0,2*s),head=(-26,0,5*s),jaw=(38+3*s,0,0),belly=(-7*s,0,0),move=P3((0,-0.01,-0.04))),-0.06,0.12,0.34),(-0.80,-0.14,1.86+0.03*s),(-120,-16,0),(0.98,-0.24,1.40+0.05*s),(-80,40,0))
+_roar = keys(t,[(0,_idle),(0.45,_ra),(0.80,_rr(0),"out"),(1.0,_rr(1)),(1.2,_rr(-1)),(1.4,_rr(1)),(1.6,_rr(-1)),(1.8,_rr(0)),(2.4,_idle)])
+p = _att if clip=="attack" else (_run if clip=="run" else (_roar if clip=="roar" else _idle))
+_BB = ["hips","spine","chest","neck","shoulder_l","shoulder_r","arm_l","arm_r","forearm_l","forearm_r","thigh_l","thigh_r","shin_l","shin_r"]
+_FF = ["foot_l","foot_r"]
+_TT = ["toes_l","toes_r"]
+# ---- the host's common way of building: one body grown together from muscles, then plain hard things on top
+def both(m) = m | mirror(x)
+def bd(m,b) = m | scale(S) | bind(p,b)
+def hide(m) = m | smooth(50) | mat("hide",color=hide_c,roughness=0.72)
+def pale(m) = m | smooth(50) | mat("hide_pale",color=pale_c,roughness=0.75)
+def hair(m) = m | smooth(60) | mat("mane",color=mane_c,roughness=0.85)
+def bone_(m) = m | smooth(50) | mat("bone",color=bone_c,roughness=0.5)
+def iron(m) = m | smooth(25) | mat("iron",color="#2b2a30",metallic=0.55,roughness=0.45)
+def copper(m) = m | smooth(35) | mat("copper",color="#b5623a",metallic=0.55,roughness=0.4)
+def cloth(m) = m | smooth(40) | mat("cloth",color=cloth_c,roughness=0.95)
+def ember(m,e=3) = m | smooth(60) | mat("ember",color="#ff5a26",emissive="#ff5a26",emission=e,roughness=0.5)
+def ring(z,rx,ry,y=0,n=14) = [(rx*cos(2*pi*(i+0.5)/n),y+ry*sin(2*pi*(i+0.5)/n),z) for i in range(n)]
+def ell(c,s,r=(0,0,0),a=16,b=10) = sphere(1,segs=a,rings=b) | scale(s[0],s[1],s[2]) | rot(r[0],r[1],r[2]) | move(c[0],c[1],c[2])
+def bx(sx,sy,sz,b=0.015) = box(sx,sy,sz) | bevel(all,b)
+# a lock of hair, a horn, a claw: rings along the points P that end in one tip, few triangles
+def df(a,b) = (a[0]-b[0],a[1]-b[1],a[2]-b[2])
+def crs(a,b) = (a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0])
+def dv(a,l) = (a[0]/l,a[1]/l,a[2]/l)
+def un(a) = dv(a,sqrt(a[0]*a[0]+a[1]*a[1]+a[2]*a[2])+0.0000001)
+def acr(d) = un(crs(d,(0,0,1) if abs(d[2])<0.85 else (1,0,0)))
+def sec(c,u,v,w,s) = [(c[0]+w*(cos(2*pi*j/s)*u[0]+sin(2*pi*j/s)*v[0]),c[1]+w*(cos(2*pi*j/s)*u[1]+sin(2*pi*j/s)*v[1]),c[2]+w*(cos(2*pi*j/s)*u[2]+sin(2*pi*j/s)*v[2])) for j in range(s)]
+def spike(P,W,s,u) = loft([sec(P[i],u,un(crs(df(P[i+1],P[max(i-1,0)]),u)),W[i],s) for i in range(len(P)-1)]+[[P[len(P)-1]]])
+def lock2(P,w,s,e) = spike(P,[w*(1-(i/(len(P)-1))**e) for i in range(len(P))],s,acr(un(df(P[len(P)-1],P[0]))))
+def lock(P,w,s=4,n=1) = lock2(P if n==1 else spline(P,n),w,s,1.7)
+def horn(P,w,s=5,n=1) = lock2(P if n==1 else spline(P,n),w,s,1.15)
+# a fist round a grip that runs along y through g; a foot of three clawed toes under the ankle a
+def fist(g,k=1) = join([bx(0.105,0.108,0.112,0.028),[box(0.030,0.050,0.060) | move(-0.042+0.028*j,-0.056,-0.004) for j in range(4)],box(0.034,0.072,0.036) | rot(0,0,-34) | move(-0.054,-0.036,0.024)]) | scale(k) | move(g[0],g[1],g[2])
+def toe(j,k) = (0.022+0.052*j)*k
+def foot(a,k=1,l=1) = join([ell(a,(0.056*k,0.060*k,0.062*k),(0,0,0),8,5),tube([(a[0],a[1]+0.040*k,0.060*k),(a[0]+0.003,a[1]-0.04*k,0.076*k),(a[0]+0.016*k,a[1]-0.14*l*k,0.054*k),(a[0]+0.02*k,a[1]-0.20*l*k,0.040*k)],[0.044*k,0.060*k,0.056*k,0.036*k],segs=6)])
+def toes(a,k=1,l=1) = join([tube([(a[0]+0.018*k+0.040*j*k,a[1]-0.16*l*k,0.036*k),(a[0]+toe(j,k),a[1]-0.245*l*k,0.030*k)],[0.031*k,0.023*k],segs=4) for j in (-1,0,1)])
+def claws3(a,k=1,l=1) = join([horn([(a[0]+toe(j,k),a[1]-0.235*l*k,0.038*k),(a[0]+toe(j*1.1,k),a[1]-0.312*l*k,0.008*k)],0.021*k,4) for j in (-1,0,1)])
+# a strip of torn cloth or hide hanging from the girdle at the angle a
+def flap(a,w,l,r0,r1,z=0.93,y=0.03) = sheet(rows=[[(w*(1-0.25*v)*u,-(r0+(r1-r0)*v)-0.014*(1-u*u),z-l*v-((0.02+0.10*rand(int(a+u*7+90))) if v>0.9 else 0)) for u in (-1,0,1)] for v in (0,0.5,1.0)],t=0.012) | scale(1,0.88,1) | rot(0,0,a) | move(0,y,0)
+_ap = [(0.40,0.03,1.48),(0.50,0.035,1.30),(0.60,0.04,1.10),(0.635,0.0,0.96),(0.67,-0.06,0.76)]
+_lp = [(0.18,0.05,0.82),(0.22,0.015,0.62),(0.25,-0.02,0.44),(0.255,0.02,0.28),(0.26,0.05,0.10)]
+_mus = join([loft([ring(q[0],q[1],q[2],q[3]) for q in [(0.68,0.24,0.20,0.05),(0.84,0.34,0.28,0.03),(1.04,0.37,0.30,0.02),(1.26,0.37,0.27,0.03),(1.44,0.38,0.23,0.05),(1.58,0.24,0.17,0.03)]]),
+  ell((0,-0.170,1.02),(0.315,0.330,0.295)),both(ell((0.165,-0.165,1.40),(0.190,0.125,0.125),(0,0,16))),both(tube([(0.07,-0.02,1.66),(0.25,0.05,1.63),(0.42,0.04,1.52)],[0.125,0.145,0.125],segs=10)),ell((0,0.13,1.53),(0.26,0.15,0.17)),both(ell((0.440,0.03,1.46),(0.165,0.170,0.180))),
+  both(tube(_ap,[0.145,0.145,0.100,0.140,0.090],segs=10)),both(ell((0.500,-0.025,1.29),(0.105,0.105,0.150),(0,-16,0))),both(tube(_lp,[0.195,0.185,0.125,0.140,0.100],segs=10)),both(ell((0.255,0.055,0.32),(0.095,0.098,0.120))),
+  tube([(0,-0.02,1.52),(0,-0.10,1.62),(0,-0.17,1.70)],[0.19,0.165,0.13],segs=12)])
+body = hide(bd(_mus | remesh(0.040) | decimate(faces=1500),_BB+["belly"]))
+# the belly, paler than the rest, with a navel; two folds below the breast
+paunch = pale(bd(join([ell((0,-0.300,0.995),(0.235,0.245,0.225),(6,0,0),16,9)]),["belly"]))
+navel = hide(bd(ell((0,-0.541,0.975),(0.030,0.014,0.022),(0,0,0),8,4),["belly"]))
+scars = hide(bd(join([tube([(-0.145+0.045*k,-0.455-0.020*k,1.12-0.004*k),(-0.115+0.045*k,-0.503-0.014*k,1.06),(-0.100+0.045*k,-0.520-0.011*k,0.99)],[0.006,0.017,0.005],segs=4) for k in range(3)]),["belly"]))
+def paw(g,k) = join([bx(0.115,0.120,0.115,0.030),[tube([(-0.044+0.030*j,-0.040,-0.030),(-0.050+0.034*j,-0.085,-0.085),(-0.050+0.034*j,-0.070,-0.140)],[0.020,0.019,0.013],segs=5) for j in range(4)],tube([(-0.050,-0.030,0.010),(-0.085,-0.075,-0.040),(-0.070,-0.085,-0.090)],[0.022,0.020,0.013],segs=5)]) | scale(k) | move(g[0],g[1],g[2])
+fists = hide(bd(join([fist((0.68,-0.085,0.665),1.55) | scale(-1,1,1),paw((0.68,-0.085,0.665),1.55)]),["hand_l","hand_r"]))
+nails = bone_(bd(join([horn([(-0.050+0.034*j,-0.070,-0.130),(-0.050+0.034*j,-0.055,-0.175)],0.013,4) for j in range(4)]) | scale(1.55) | move(0.68,-0.085,0.665),["hand_l"]))
+_AN = (0.26,0.05,0.12)
+feet = hide(bd(both(foot(_AN,1.55,0.80)),_FF))
+toes_ = hide(bd(both(toes(_AN,1.55,0.80)),_TT))
+claws = bone_(bd(both(claws3(_AN,1.55,0.80)),["toes_l","toes_r"]))
+# ---- head, made round the joint of the head and moved there: heavy brow, flat nose, a jaw of its own over an ember throat
+def hd(m,b="head") = m | scale(HS[0],HS[1],HS[2]) | move(HD[0],HD[1],HD[2]) | scale(S) | bind(p,b)
+_sk = join([ell((0,0.0,0.135),(0.102,0.125,0.105)),both(ell((0.070,-0.085,0.072),(0.042,0.050,0.036),(0,20,0))),ell((0,-0.100,0.050),(0.074,0.078,0.040)),both(tube([(0.004,-0.142,0.118),(0.050,-0.134,0.138),(0.096,-0.085,0.150)],[0.026,0.028,0.022],segs=8)),
+  tube([(0,-0.128,0.125),(0,-0.168,0.080)],[0.022,0.026],segs=8),ell((0,-0.172,0.070),(0.026,0.024,0.020)),both(ell((0.026,-0.160,0.064),(0.020,0.022,0.017))),both(ell((0.088,-0.01,0.055),(0.030,0.055,0.050)))])
+skull = hide(hd(_sk | remesh(0.0125) | decimate(faces=460)))
+_jw = join([both(tube([(0.080,0.005,0.045),(0.078,-0.050,0.004),(0.050,-0.125,-0.006),(0,-0.148,-0.008)],[0.030,0.032,0.030,0.032],segs=8)),ell((0,-0.075,-0.012),(0.066,0.080,0.022)),ell((0,-0.150,-0.022),(0.030,0.022,0.024))])
+jaw = hide(hd(_jw | remesh(0.0135) | decimate(faces=180),"jaw"))
+throat = ember(hd(bx(0.105,0.120,0.040,0.012) | move(0,-0.075,0.018)),2.2)
+def tooth(x,y,z,l,d=1) = cone(0.0095,0.001,l,segs=4) | rot(180 if d<0 else 0,0,0) | move(x,y,z+d*l/2)
+teeth = bone_(hd(both(join([tooth(0.012,-0.170,0.030,0.030,-1),tooth(0.036,-0.158,0.032,0.026,-1),tooth(0.056,-0.130,0.032,0.024,-1)]))))
+fangs = bone_(hd(both(join([horn(q[0],q[1]) for q in TUSKS]+[tooth(0.016,-0.166,0.012,0.022)])),"jaw"))
+eyes = ember(hd(both(ell((0.046,-0.133,0.107),(0.021,0.014,0.0105),(0,-16,18),8,4))),6)
+ears = hide(hd(both(loft([[(0.088,-0.022,0.085),(0.100,0.010,0.075),(0.092,0.022,0.115),(0.090,-0.012,0.130)],[(0.140+0.03*EAR,0.000,0.100),(0.140+0.03*EAR,0.028,0.095),(0.135+0.03*EAR,0.034,0.140),(0.135+0.03*EAR,0.008,0.160)],[(0.160+0.10*EAR,0.050,0.150+0.06*EAR)]]))))
+# ---- a short crest of mane over the skull and down the neck, a beard in three plaits
+mane = hair(hd(join([lock([(0.03*cos(k*2.4),-0.07+0.055*k,0.225-0.018*k*k*0.35),(0.05*cos(k*2.4),-0.02+0.062*k,0.33-0.016*k),(0.09*cos(k*2.4),0.08+0.075*k,0.36-0.04*k)],0.050) for k in range(6)]+[both(lock([(0.045,-0.02+0.055*k,0.215-0.02*k),(0.105,0.02+0.06*k,0.275-0.02*k),(0.155,0.10+0.06*k,0.265-0.045*k)],0.042)) for k in range(4)]),["head"]))
+beard = hair(hd(join([lock([(0.050*k,-0.140,-0.030),(0.062*k,-0.185,-0.105),(0.066*k,-0.190,-0.20-0.05*(1-abs(k)))],0.036) for k in (-1,0,1)]),"jaw"))
+brings = copper(hd(join([cyl(0.030,0.022,segs=6) | rot(-14,0,0) | move(0.062*k,-0.184,-0.112) for k in (-1,0,1)]),"jaw"))
+# ---- girdle: a chain under the belly, hides hanging from it
+def beltp(a) = (0.385*sin(radians(a)),0.03-(0.36*cos(radians(a)) if abs(a)<90 else 0.29*cos(radians(a))),0.800+0.075*(1-cos(radians(a)))/2)
+belt = iron(bd(tube([beltp(a) for a in range(-180,181,24)],0.032,segs=6) | scale(1,1,1),["hips"]))
+buckle = copper(bd(join([cyl(0.090,0.05,axis=y,segs=10) | move(0,-0.345,0.80)]+[both(cyl(0.045,0.04,axis=y,segs=8) | move(0,-0.35,0) | rot(0,0,a) | move(0,0.02,0.805)) for a in (32,56)]),["hips"]))
+skirt = cloth(bd(join([flap(a,w,l,r,r+0.03,0.80,0.03) for (a,w,l,r) in ((0,0.13,0.44,0.36),(44,0.13,0.28,0.36),(92,0.12,0.26,0.375),(140,0.13,0.32,0.34),(180,0.14,0.42,0.32),(220,0.13,0.32,0.34),(268,0.12,0.26,0.375),(316,0.13,0.28,0.36))]),["hips","thigh_l","thigh_r"]))
+# ---- iron: plates on both shoulders with spikes, cuffs, a ring on each upper arm
+plates = iron(bd(both(join([ell((0.460+0.050*k,0.03,1.545-0.095*k),(0.200-0.012*k,0.205-0.012*k,0.120),(0,26+16*k,0),10,5) for k in range(2)]+[horn([(0.40+0.09*k,0.03-0.06*(k-1)*(k-1),1.63-0.05*k),(0.44+0.13*k,0.03-0.09*(k-1)*(k-1),1.79-0.075*k)],0.046,5) for k in range(3)])),["shoulder_l","shoulder_r","arm_l","arm_r"]))
+cuffs = iron(bd(both(join([tube([(0.640,-0.012,0.935),(0.662,-0.045,0.82)],[0.148,0.118],segs=9),tube([(0.254,0.02,0.30),(0.259,0.04,0.17)],[0.148,0.122],segs=9)])),["forearm_l","forearm_r","shin_l","shin_r"]))
+crings = copper(bd(both(join([tube([(0.645,-0.02,0.905),(0.650,-0.028,0.880)],0.150,segs=9),tube([(0.553,0.04,1.205),(0.566,0.04,1.175)],0.136,segs=9)])),["arm_l","arm_r","forearm_l","forearm_r"]))
+# ---- the club: a trunk with the stumps of its branches, iron bands and iron teeth
+def wp(m) = bd(m | move(-0.68,-0.085,0.665),"weapon_r")
+club = mat(wp(join([tube([(0,0.24,0),(0,-0.14,0),(0.012,-0.42,0.010),(0,-0.72,-0.012),(0.010,-1.00,0),(0,-1.17,0)],[0.040,0.044,0.080,0.125,0.155,0.120],segs=9),[tube([(0.0,q[0],0.0),(q[2]*cos(q[1]),q[0]-0.05,q[2]*sin(q[1])),(1.35*q[2]*cos(q[1]),q[0]-0.10,1.35*q[2]*sin(q[1]))],[0.050,0.038,0.026],segs=5) for q in ((-0.40,0.8,0.13),(-0.62,3.6,0.17))]])),"wood",color="#5c4030",roughness=0.9)
+bands = iron(wp(join([tube([(0,-0.665,0),(0,-0.725,0)],[0.134,0.142],segs=9),tube([(0,-1.05,0),(0,-1.035,0)],[0.170,0.168],segs=9),tube([(0,0.20,0),(0,0.26,0)],0.054,segs=7)]+[cone(0.036,0.003,0.12,segs=5) | rot(0,90,0) | move(0.200,0,0) | rot(0,60*k+(30 if q[0]<-0.9 else 0),0) | move(0,q[0],0) | move(0,0,0) for q in ((-0.84,0),(-0.995,0)) for k in range(6)]+[cone(0.040,0.003,0.12,segs=5) | rot(90,0,0) | move(0,-1.21,0)])))

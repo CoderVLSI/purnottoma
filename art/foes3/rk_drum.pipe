@@ -1,0 +1,49 @@
+# rk_drum: the war drum of the host, taller than a man, on a sledge. Hide over a black barrel, iron bands, tusks for a cradle, a dark sun painted in ember on the skin. Faces -y. No clips.
+def both(m) = m | mirror(x)
+def ends(m) = join(m | move(0,0,0),m | scale(1,-1,1))
+def iron(m) = m | smooth(25) | mat("iron",color="#2b2a30",metallic=0.55,roughness=0.45)
+def bone_(m) = m | smooth(50) | mat("bone",color="#ddceac",roughness=0.55)
+def copper(m) = m | smooth(35) | mat("copper",color="#b5623a",metallic=0.55,roughness=0.4)
+def cloth(m) = m | smooth(40) | mat("cloth",color="#7a1f1c",roughness=0.95)
+def wood(m) = m | smooth(25) | mat("wood",color="#5c4030",roughness=0.9)
+def ember(m,e=3) = m | smooth(60) | mat("ember",color="#ff5a26",emissive="#ff5a26",emission=e,roughness=0.5)
+# a tusk: rings along the points P that end in one tip
+def df(a,b) = (a[0]-b[0],a[1]-b[1],a[2]-b[2])
+def crs(a,b) = (a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0])
+def dv(a,l) = (a[0]/l,a[1]/l,a[2]/l)
+def un(a) = dv(a,sqrt(a[0]*a[0]+a[1]*a[1]+a[2]*a[2])+0.0000001)
+def acr(d) = un(crs(d,(0,0,1) if abs(d[2])<0.85 else (1,0,0)))
+def sec(c,u,v,w,s) = [(c[0]+w*(cos(2*pi*j/s)*u[0]+sin(2*pi*j/s)*v[0]),c[1]+w*(cos(2*pi*j/s)*u[1]+sin(2*pi*j/s)*v[1]),c[2]+w*(cos(2*pi*j/s)*u[2]+sin(2*pi*j/s)*v[2])) for j in range(s)]
+def spike(P,W,s,u) = loft([sec(P[i],u,un(crs(df(P[i+1],P[max(i-1,0)]),u)),W[i],s) for i in range(len(P)-1)]+[[P[len(P)-1]]])
+def lock2(P,w,s,e) = spike(P,[w*(1-(i/(len(P)-1))**e) for i in range(len(P))],s,acr(un(df(P[len(P)-1],P[0]))))
+def horn(P,w,s=5) = lock2(P,w,s,1.15)
+_Z = 1.42
+def dr(m) = m | rot(90,0,0) | move(0,0,_Z)
+# ---- the barrel, bulging in the middle, axis front to back
+barrel = mat(dr(revolve([(0,-0.62),(0.88,-0.62),(0.98,-0.32),(1.02,0),(0.98,0.32),(0.88,0.62),(0,0.62)],segs=18)),"lacquer",color="#4a2023",roughness=0.6) | smooth(40)
+skins = mat(dr(revolve([(0,-0.665),(0.84,-0.665),(0.925,-0.62),(0.950,-0.50),(0,-0.50)],segs=18) | mirror(z)),"rawhide",color="#a98560",roughness=0.85) | smooth(40)
+bands = iron(dr(join([revolve([(0.90,z),(1.012+q,z-0.050),(1.012+q,z+0.050),(0.90,z)],segs=18) for (z,q) in ((-0.40,0.0),(0.40,0.0),(0,0.055))])))
+studs = copper(dr(join([cone(0.050,0,0.06,segs=5) | rot(0,90,0) | move(1.075,0,0) | rot(0,0,36*k+18) for k in range(10)])))
+pegs = bone_(dr(join([cone(0.036,0,0.18,segs=4) | rot(0,s*18,0) | move(0.965,0,0.50*s) | rot(0,0,36*k) for k in range(10) for s in (1,-1)])))
+# lacing between the pegs, zigzag
+lace = mat(dr(tube([((1.03 if k%2 else 1.03)*cos(pi*k/10),1.03*sin(pi*k/10),0.40 if k%2 else -0.40) for k in range(20)]+[(1.03,0,-0.40)],0.012,segs=3)),"rope",color="#d6c29a",roughness=0.9)
+# the dark sun on both skins
+sunring = ember(dr(join([revolve([(0.468,0.655*s),(0.532,0.655*s),(0.500,0.690*s),(0.468,0.655*s)] if s>0 else [(0.500,-0.690),(0.532,-0.655),(0.468,-0.655),(0.500,-0.690)],segs=20) for s in (1,-1)]+[loft([[(0.60,-0.07,0.662*s),(0.60,0.07,0.662*s),(0.60,0,0.682*s)],[(0.80,-0.006,0.655*s),(0.80,0.006,0.655*s),(0.80,0,0.670*s)]]) | rot(0,0,45*k) for k in range(8) for s in (1,)])),2)
+dark = iron(dr(cyl(0.42,1.350,segs=16)))
+# ---- the cradle: four tusks rise from the sledge and hold the drum
+tusks = bone_(both(ends(horn([(0.62,-0.46,0.34),(1.02,-0.50,0.60),(1.24,-0.50,1.10),(1.22,-0.50,1.70),(1.08,-0.50,2.16)],0.125,7))))
+tbands = copper(both(ends(tube([(0.98,-0.496,0.555),(1.08,-0.50,0.71)],[0.128,0.122],segs=8))))
+saddle = wood(join([box(1.50,0.20,0.26) | move(0,y,0.40) for y in (-0.46,0.46)]+[both(box(0.22,1.05,0.20) | rot(0,-38,0) | move(0.56,0,0.585))]))
+# ---- the sledge: two runners curled up in front, cross beams, a chain to pull it
+runners = wood(both(tube([(0.72,1.20,0.10),(0.72,0.5,0.10),(0.72,-0.6,0.10),(0.72,-1.15,0.14),(0.72,-1.48,0.34),(0.72,-1.55,0.62),(0.72,-1.36,0.76)],[0.085,0.10,0.10,0.10,0.090,0.070,0.045],segs=6)))
+beams = wood(join([box(1.62,0.15,0.12) | move(0,y,0.235) for y in (-0.92,-0.30,0.30,0.92)]+[box(0.24,2.0,0.05) | move(x,0,0.310) for x in (-0.45,-0.15,0.15,0.45)]))
+prow = iron(cyl(0.040,1.60,axis=x,segs=6) | move(0,-1.45,0.36))
+def link(x,y,z,k) = torus(0.065,0.018,segs=6,rings=3) | scale(1.25,0.75,1) | rot(90*k,0,90) | move(x,y,z)
+chain = iron(both(join([link(0.30,-1.52-0.13*k,0.30-0.058*k+0.004*k*k,k%2) for k in range(3)])))
+# ---- two mallets in a rest behind, two small torn pennants
+mallets = wood(both(tube([(0.30,0.98,0.36),(0.42,1.02,1.62)],[0.030,0.026],segs=5)))
+mheads = mat(both(cyl(0.135,0.24,axis=x,segs=9) | rot(0,-6,0) | move(0.435,1.025,1.72)),"rawhide_dark",color="#8c5136",roughness=0.9) | smooth(30)
+rest = iron(join([cyl(0.030,1.10,axis=x,segs=5) | move(0,0.96,0.98),both(cyl(0.030,0.75,segs=5) | move(0.54,0.94,0.64))]))
+poles = iron(both(join([tube([(0.76,0.92,0.25),(0.98,0.98,1.60),(1.16,1.00,2.62)],[0.035,0.030,0.022],segs=5),cone(0.045,0.003,0.24,segs=4) | rot(0,9,0) | move(1.18,1.00,2.72)])))
+def pn(u,v) = (1.125+0.02*u-0.05*(1-u)+0.62*v,1.00+0.10*sin(5*v)*v,2.50-0.46*u*(1-0.55*v)-0.16*v-(0.10*rand(int(u*4+9)) if v>0.9 else 0))
+flags = cloth(both(sheet(rows=[[pn(u,v) for u in (0,0.5,1)] for v in (0,0.35,0.7,1.0)],t=0.014)))

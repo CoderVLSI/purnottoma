@@ -280,7 +280,14 @@ func _process(_dt: float) -> void:
 		_keys.visible = true
 	if b:
 		_boss.value = b.hp / b.max_hp
-		_boss_label.text = "%s\n%s" % [b.title, (world as AgeStage).state] if world is AgeStage else "Kshudhasura, the Hunger" if b.kind == "kshudhasura" else "Tamoraja, the Lightless King"
+		_boss_label.text = b.title if world is LastStage else "%s\n%s" % [b.title, (world as AgeStage).state] if world is AgeStage else "Kshudhasura, the Hunger" if b.kind == "kshudhasura" else "Tamoraja, the Lightless King"
+
+	elif st is LastStage and st._live:              # not one foe: the whole host
+		var q := (st as LastStage).bar()
+		_boss.visible = true
+		_boss_label.visible = true
+		_boss_label.text = q[0]
+		_boss.value = q[1]
 
 # ---- menus
 
@@ -348,12 +355,19 @@ func title_menu() -> void:
 	v.add_child(gap)
 	if Game.has_progress():
 		v.add_child(_button("Continue", "continue"))
+	if Game.battles >= 24:
+		v.add_child(_last_button())
 	v.add_child(_button("New Journey", "new"))
 	v.add_child(_button("Leave", "quit"))
 	_focus_first(v)
 
+func _last_button() -> Button:
+	var b := _button("The Last Battle   ·   %s" % ("every form at once" if not Game.dawn else "the world is still here"), "last", true, 21)
+	b.add_theme_stylebox_override("normal", panel(Color(0.42, 0.09, 0.05, 0.94), GOLD, 2))
+	return b
+
 func _key_help() -> void:
-	var move := "WASD move · Mouse look\nSpace jump · Shift dodge\n"
+	var move := "WASD move · Mouse look\nSpace jump · Shift dodge\n" + ("Q/E another form · Tab all forms\n" if world.many else "")
 	if not world.combat:
 		_keys.text = move + "F interact · Q/E change form\nTab forms · Esc pause"
 		return
@@ -366,6 +380,8 @@ func _key_help() -> void:
 
 func stage_menu() -> void:
 	var v := _open("The Gate", "Where are you needed?")
+	if Game.battles >= 24:
+		v.add_child(_last_button())
 	for l: Dictionary in Game.lives:        # a life that has begun waits at the very top
 		var n := Game.next_chapter(l)
 		if n >= 0 and Game.unlocked.has(l.form):

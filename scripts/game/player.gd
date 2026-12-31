@@ -118,7 +118,8 @@ func set_form(id: String, quiet := false) -> void:
 		world.message.emit("The Wayfarer. So people see him" if hidden else "%s, %s" % [form.name, form.meaning], 2.2)
 
 func cycle_form(step: int) -> void:
-	if world.combat:                # one battle, one form
+	if world.combat:                # one battle, one form; only on the last field are all of them there
+		world.step_form(step)
 		return
 	var ids: Array = [""] + Game.unlocked + (Game.ages if not aboard else [])
 	if ids.size() > 1:

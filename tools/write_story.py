@@ -469,6 +469,7 @@ for sh in grace["shots"][:2]:        # further up the beach, away from the Earth
     for v in [sh["cam"][k] for k in ("from", "to", "look_from", "look_to")] + [a["at"] for a in sh["actors"]]: v[0] += 3.4; v[2] += 4.5
     for f in sh["fx"]:
         if "pos" in f or "area" in f: q = f.get("pos", [0, 0, 0]); f["pos"] = [q[0] + 3.4, q[1], q[2] + 4.5]; f["snap"] = True
+kept = json.load(open(f"{R}/story.json")); from_finale = lambda k: k.startswith("fin_") or k in ("last_field", "last_wheel", "field_dawn", "town_dawn")      # the last battle: tools/write_finale.py
 story = {"_about": "Written by tools/write_story.py. Same format as cutscenes.json, which it adds to.", "teachings": index, "lives": lives, "cutscenes": {"creation": creation, "grace": grace, **teach, **tales}, "sets": sets}
 def dump(o, d=0):
     if isinstance(o, dict) and d < 3: return "{\n" + ",\n".join(" " * (d + 1) + json.dumps(k) + ": " + dump(v, d + 1) for k, v in o.items()) + "\n" + " " * d + "}"
@@ -569,6 +570,7 @@ extra["vishvarupa"] = {"shots": [
      "fx": [fx("motes", count=200, area=[20, 10, 14], pos=[0, 0, -4], color="#ffe0a0"), fx("light", pos=[0, 6, -2], color="#ffe0a0", energy=8, range=26, rise=1), fx("halo", pos=[1.6, 5.2, -11], size=13, amount=0.7, rise=1)]},
 ]}
 story["cutscenes"].update(extra)
+story["cutscenes"].update({k: v for k, v in kept["cutscenes"].items() if from_finale(k)}); story["sets"].update({k: v for k, v in kept["sets"].items() if from_finale(k)})
 open(f"{R}/story.json", "w").write(dump(story) + "\n")
 json.dump([{"form": f, "title": t, "person": p, "need": n, "after": a, "farewell": b} for f, t, p, n, a, b in LEGENDS], open(f"{R}/legends.json", "w"), indent=1, ensure_ascii=False)
 json.dump({"arms": ARMS, "mortals": MORTALS}, open(f"{R}/arms.json", "w"), indent=1, ensure_ascii=False)

@@ -14,6 +14,15 @@ const KINDS := {
 	"ag_titan": {"hit": 0.76, "hp": 1000.0, "speed": 3.0, "damage": 13.0, "reach": 3.8, "wind": 1.0, "rest": 1.7, "body": 1.4, "h": 3.6, "color": "#c06a3a", "boss": true},
 	"ag_shade": {"hit": 0.62, "hp": 1000.0, "speed": 3.6, "damage": 11.0, "reach": 3.2, "wind": 0.9, "rest": 1.6, "body": 0.9, "h": 3.2, "color": "#6a6fd0", "boss": true},
 	"ag_digger": {"hit": 0.68, "hp": 1000.0, "speed": 3.4, "damage": 12.0, "reach": 3.4, "wind": 0.95, "rest": 1.6, "body": 1.4, "h": 2.4, "color": "#c08a2a", "boss": true},
+	# the host of the Rakshasas and their lord, in the last battle; see rk_foe.gd and world_eater.gd
+	"rk_foot": {"hit": 0.56, "hp": 46.0, "speed": 3.6, "damage": 7.0, "reach": 2.3, "wind": 0.6, "rest": 1.7, "body": 0.7, "h": 1.9, "color": "#ff5a26"},
+	"rk_blade": {"hit": 0.5, "hp": 30.0, "speed": 6.4, "damage": 6.0, "reach": 1.9, "wind": 0.4, "rest": 1.3, "body": 0.6, "h": 1.75, "color": "#ff7a3a"},
+	"rk_archer": {"hit": 1.08, "hp": 32.0, "speed": 3.0, "damage": 7.0, "reach": 17.0, "wind": 0.9, "rest": 3.0, "body": 0.6, "h": 2.0, "color": "#ff8a40", "ranged": true},
+	"rk_giant": {"hit": 0.88, "hp": 230.0, "speed": 2.6, "damage": 17.0, "reach": 3.6, "wind": 1.0, "rest": 2.0, "body": 1.5, "h": 3.4, "color": "#ff4a20"},
+	"rk_captain": {"hit": 0.72, "hp": 620.0, "speed": 4.4, "damage": 14.0, "reach": 3.6, "wind": 0.75, "rest": 1.5, "body": 1.2, "h": 3.2, "color": "#ff3a18"},
+	"rk_standard": {"hit": 0.5, "hp": 340.0, "speed": 0.0, "damage": 0.0, "reach": 0.0, "wind": 1.0, "rest": 9.0, "body": 1.3, "h": 6.0, "color": "#ff5a26"},
+	"world_stone": {"hit": 0.5, "hp": 36.0, "speed": 0.0, "damage": 20.0, "reach": 0.0, "wind": 1.0, "rest": 9.0, "body": 1.6, "h": 3.0, "color": "#ff8a50"},
+	"jagadantaka": {"hit": 0.96, "hp": 4200.0, "speed": 3.6, "damage": 17.0, "reach": 8.5, "wind": 1.0, "rest": 1.5, "body": 3.8, "h": 15.0, "color": "#ff4a20", "boss": true},
 }
 
 var world: World

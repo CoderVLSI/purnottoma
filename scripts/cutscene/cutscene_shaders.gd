@@ -29,13 +29,17 @@ uniform float stars = 0.0;
 uniform float clouds = 0.5;
 uniform float cloud_scale = 1.0;
 uniform float dark = 0.0;
+uniform vec3 away : source_color = vec3(0.0);	// the horizon with the sun at your back
+uniform float turned = 0.0;		// how much that differs from the side of the sun
+uniform float bite = 0.0;		// how much of the sun has been eaten, 0 to 1
 varying vec3 dir;
 //NOISE
 void vertex(){ dir = VERTEX; }
 void fragment(){
 	vec3 d = normalize(dir);
 	float y = d.y;
-	vec3 c = mix(horizon, mid, smoothstep(0.0,0.22,y));
+	float back = turned*smoothstep(0.55,-0.75,dot(normalize(d.xz+vec2(0.0001)),normalize(sun_dir.xz+vec2(0.0001))));
+	vec3 c = mix(mix(horizon,away,back), mix(mid,mix(away,top,0.35),back), smoothstep(0.0,0.22,y));
 	c = mix(c, top, smoothstep(0.15,0.75,y));
 	c = mix(c, below, smoothstep(0.0,-0.12,y));
 	vec3 s = normalize(sun_dir);
@@ -64,6 +68,16 @@ void fragment(){
 	c += sun_color*(pow(sd,5.0)*0.35 + pow(sd,40.0)*0.55)*sun_glow*(1.0-cl*0.4);
 	c += sun_color*r*pow(sd,3.0)*rays*1.3;
 	float disc = smoothstep(cos(sun_size*1.15),cos(sun_size*0.85),dot(d,s));
+	if(bite > 0.0){
+		vec2 q = vec2(dot(d,u),dot(d,v))/max(sun_size,0.001);
+		vec2 from = vec2(0.62,0.78)*(2.1-2.0*bite);
+		float ba = atan(q.y-from.y,q.x-from.x);
+		float eaten = smoothstep(0.07,-0.07,length(q-from)-(1.02+0.05*abs(sin(ba*7.0))))*step(0.0,dot(d,s));
+		float body = smoothstep(1.06,0.98,length(q))*step(0.0,dot(d,s));
+		c = mix(c, sun_color*vec3(0.05,0.02,0.03), body*eaten*(1.0-cl*0.6));
+		c += sun_color*vec3(1.0,0.45,0.25)*smoothstep(0.09,0.0,abs(length(q)-1.02))*eaten*0.5*(1.0-cl*0.7);
+		disc *= 1.0-eaten;
+	}
 	c = mix(c, sun_color*1.6, disc*(1.0-cl*0.6)*step(0.0001,sun_size));
 	ALBEDO = max(c*(1.0-dark),vec3(0.0));
 }
@@ -156,6 +170,8 @@ uniform vec3 col_c : source_color = vec3(0.35,0.3,0.28);
 uniform float cracks = 0.0;
 uniform float furrows = 0.0;
 uniform float wet_z = 9999.0;
+uniform float roads = 0.0;		// so many roads meet in the middle
+uniform vec3 road_col : source_color = vec3(0.5,0.45,0.35);
 varying vec3 wp; varying vec3 wn;
 //NOISE
 float cell(vec2 p){ vec2 i=floor(p), f=fract(p); float a=8.0, b=8.0;
@@ -171,6 +187,12 @@ void fragment(){
 	if(furrows>0.0) c *= 1.0-furrows*0.45*smoothstep(0.2,0.9,abs(sin(wp.x*1.6+(n-0.5)*0.8)));
 	if(cracks>0.0) c *= 1.0-cracks*0.75*smoothstep(0.09,0.0,cell(wp.xz*0.55+vec2(m*0.25)));
 	c *= 1.0-0.45*smoothstep(3.0,-1.0,wp.z-wet_z+(n-0.5)*3.0)*step(wet_z,9000.0);
+	if(roads>0.0){
+		float rr = length(wp.xz); float ra = atan(wp.x,-wp.z);
+		float side = abs(sin(ra*roads*0.5))*rr/(roads*0.5)+(n-0.5)*2.2;
+		float way = smoothstep(2.6,1.7,side)*(0.75+0.25*m); way = max(way, smoothstep(9.0,7.5,rr+(m-0.5)*2.0));
+		c = mix(c, road_col*(0.7+0.5*m), way*0.8);
+	}
 	ALBEDO = c; ROUGHNESS = 0.95;
 }
 """
@@ -306,6 +328,100 @@ void fragment(){
 }
 """
 
+## Painted warriors for the far part of a host: horns, shoulders, a spear, now and then a torn banner. Two triangles each.
+const HORDE := """
+shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled;
+uniform vec3 color : source_color = vec3(0.1,0.05,0.06);
+uniform vec3 edge : source_color = vec3(0.75,0.22,0.1);
+uniform vec3 eyes : source_color = vec3(1.0,0.35,0.15);
+uniform float light = 0.0;
+varying vec4 sd;
+void vertex(){
+	sd = INSTANCE_CUSTOM;
+	vec3 o = (MODEL_MATRIX*vec4(0.0,0.0,0.0,1.0)).xyz; float s = length(MODEL_MATRIX[0].xyz);
+	vec3 f = CAMERA_POSITION_WORLD-o; f.y = 0.0; f = normalize(f); vec3 r = vec3(f.z,0.0,-f.x);
+	float b = abs(sin(TIME*(1.6+sd.y)+sd.x*40.0))*0.12;
+	vec3 w = o+r*VERTEX.x*s*(sd.z>0.5?1.0:-1.0)+vec3(0.0,(VERTEX.y-0.15+b)*s,0.0);
+	VERTEX = (inverse(MODEL_MATRIX)*vec4(w,1.0)).xyz;
+}
+void fragment(){
+	vec2 p = vec2((UV.x-0.5)*2.4,(1.0-UV.y)*5.0);
+	float a = 0.0; float x = abs(p.x);
+	float w = mix(0.3,0.62,smoothstep(0.0,1.35,p.y))*smoothstep(1.72,1.4,p.y);		// legs and shoulders
+	a = max(a, step(x,w)*step(p.y,1.72));
+	a *= 1.0-step(p.y,0.6)*step(x,0.07);
+	vec2 h = p-vec2(0.0,1.85); a = max(a, step(length(h*vec2(1.0,0.85)),0.25));	// head
+	float hy = 1.95+pow(x*1.7,1.4)*(0.55+0.5*sd.y); a = max(a, step(abs(p.y-hy),0.09*(1.0-x*1.3))*step(x,0.62)*step(0.12,x));	// horns
+	float sx = p.x-0.82+(p.y-1.5)*(sd.x-0.5)*0.16; float top = 2.7+sd.y*1.0;
+	a = max(a, step(abs(sx),0.035)*step(p.y,top));			// spear
+	a = max(a, step(abs(sx),0.13*(1.0-(p.y-top)*2.0))*step(top,p.y)*step(p.y,top+0.5));
+	float fl = 0.0;
+	if(sd.w>0.5){
+		float fx = 0.82-p.x; float wave = sin(p.x*3.0+TIME*3.0+sd.x*20.0)*0.1;
+		a = max(a, step(abs(sx),0.05)*step(p.y,4.9));
+		fl = step(0.0,fx)*step(fx,1.75-0.35*sin(p.y*9.0+sd.x*9.0)-0.2*sin(p.y*23.0))*step(3.3+wave,p.y)*step(p.y,4.75+wave); a = max(a,fl);
+	}
+	if(a<0.5) discard;
+	float up = smoothstep(1.3,2.2,p.y)*(0.25+0.5*sd.y);
+	vec3 c = mix(color*(0.7+0.6*sd.y),edge,up*0.45);
+	c = mix(c, edge*0.55, fl*0.7);
+	float e = smoothstep(0.075,0.03,length(vec2(x-0.1,p.y-1.88)));
+	c = mix(c, eyes*2.0, e);
+	ALBEDO = mix(c, vec3(1.5,1.25,0.8), light);
+}
+"""
+
+## A flying light: the colour of each is in its custom data. The first of each is round; the others are pieces of its tail, from here to there
+## (first column of the matrix), as wide as the second column says at either end.
+const COMET := """
+shader_type spatial;
+render_mode unshaded, blend_add, skip_vertex_transform, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+uniform float ring = 0.0;
+varying vec4 cl;
+varying float tail;
+void vertex(){ vec4 c = VIEW_MATRIX*MODEL_MATRIX*vec4(0.0,0.0,0.0,1.0); float s = MODEL_MATRIX[1].x;
+	cl = INSTANCE_CUSTOM; cl.a *= smoothstep(0.5,2.5,-c.z); tail = step(0.5,MODEL_MATRIX[1].z);
+	if(tail<0.5) VERTEX = c.xyz+vec3(VERTEX.xy*s,0.0);
+	else {
+		vec3 way = mat3(VIEW_MATRIX)*MODEL_MATRIX[0].xyz; float k = VERTEX.x*0.5+0.5;
+		vec3 p = c.xyz+way*k; vec3 side = cross(way,p); side = side/max(length(side),0.0001);
+		VERTEX = p+side*VERTEX.y*mix(s,MODEL_MATRIX[1].y,k);
+	}
+	NORMAL = vec3(0.0,0.0,1.0); }
+void fragment(){
+	vec2 u = UV*2.0-1.0; if(tail>0.5) u.x = 0.0; float r = length(u);
+	float g = pow(max(1.0-r,0.0),2.4)*0.8+smoothstep(0.32,0.1,r);
+	if(tail>0.5) g = pow(max(1.0-r,0.0),1.6)*0.75;
+	if(ring>0.5) g = smoothstep(0.16,0.0,abs(r-0.72));
+	ALBEDO = mix(cl.rgb,vec3(1.0,0.97,0.9),smoothstep(0.3,0.05,r)*0.8*(1.0-ring)); ALPHA = clamp(g*cl.a,0.0,1.0);
+}
+"""
+
+## A torn hole in the sky, dark inside, the edge still glowing.
+const RIFT := """
+shader_type spatial;
+render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+uniform vec3 color : source_color = vec3(1.0,0.35,0.15);
+uniform vec3 inside : source_color = vec3(0.01,0.0,0.02);
+uniform float open = 1.0;
+//NOISE
+void fragment(){
+	vec2 u = UV*2.0-1.0; u.y = -u.y;
+	float tear = (fbm(vec2(u.x*5.0,TIME*0.05))-0.5)*0.55+(vnoise(vec2(u.x*22.0,3.0))-0.5)*0.22;
+	float w = max(0.0,1.0-u.x*u.x*1.15)*0.62*open;
+	float d = w*(1.0+0.6*(vnoise(vec2(u.x*11.0,9.0))-0.5))-abs(u.y-tear*0.55);
+	float in_a = smoothstep(0.0,0.03,d)*step(0.002,open);
+	float rim = exp(-abs(d)*(in_a>0.5?16.0:34.0))*smoothstep(0.0,0.12,w);
+	float far = exp(-max(-d,0.0)*7.0)*0.18*smoothstep(0.0,0.2,w);
+	vec2 sq = UV*vec2(150.0,38.0); vec2 si = floor(sq); float sh = hash21(si);
+	float st = smoothstep(0.16,0.02,length(fract(sq)-0.25-0.5*vec2(fract(sh*37.0),fract(sh*91.0))))*step(0.8,sh)*(0.1+0.4*fract(sh*13.0));
+	vec3 c = mix(color*1.2, inside+vec3(st)*vec3(0.7,0.6,1.0)+color*0.10*fbm(u*vec2(5.0,3.0)+TIME*0.03), in_a*(1.0-rim*0.8));
+	float edge = smoothstep(1.0,0.85,abs(u.x))*smoothstep(1.0,0.8,abs(u.y));
+	ALBEDO = c; ALPHA = clamp(max(in_a, rim*0.9+far),0.0,1.0)*edge;
+}
+"""
+
 ## A tall gate of light: "open" goes from a hair-line to the full width.
 const PORTAL := """
 shader_type spatial;
@@ -357,6 +473,9 @@ static func shader(id: String) -> Shader:
 		"shaft": src = SHAFT
 		"portal": src = PORTAL
 		"overlay": src = OVERLAY
+		"horde": src = HORDE
+		"comet": src = COMET
+		"rift": src = RIFT
 	var s := Shader.new()
 	s.code = src.replace("//NOISE", NOISE)
 	_cache[id] = s

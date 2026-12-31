@@ -61,6 +61,10 @@ From Vaikuntha he goes out to protect Earth and the devas, and awakens twenty-fo
   elephant, ray, gharial, goose, white horse, pangolin, snow leopard, golden spider, white bull, she-bear, a swarm of bees, the **peacock**
   who drinks the poison and dances the rain down, and a dog on the road. Each age has a boon that none of his own forms can break, one small
   being whom he enters for one breath (avesha), and one answer that only that animal has. Whoever has come can be chosen as a form
+- **The Last Battle:** when all 24 battles are won, the Rakshasas come to eat the whole Earth, more than there are numbers for, and for the
+  only time **all thirty-nine forms stand on one field**: the twenty-four, the uncounted one and the fourteen animals. Choose any of them,
+  and step into another in the middle of the fight. Then comes their lord, Jagadantaka, the End of the World, who swallows every single
+  blow. All forms turn round and go home into one, and the player meets him as **Vishvarupa**
 - **Anapaya, his consort:** "she who is never apart". She stays beside the throne in Vaikuntha with a light that never went out, has
   other words for him after every place, and once in every battle, when the light goes out, she is holding it
 - **Three places only:** Vaikuntha (the hub), Earth and Svarga (four places each, three battles in each place), with two bosses
@@ -84,6 +88,8 @@ From Vaikuntha he goes out to protect Earth and the devas, and awakens twenty-fo
 ![Setupura, the City Between](docs/setupura.png)
 
 ![The Fourteen Ages](docs/ages.png)
+
+![The Last Battle](docs/last.png)
 
 ![Anapaya, his consort, in Vaikuntha](docs/anapaya.png)
 

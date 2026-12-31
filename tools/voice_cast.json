@@ -446,6 +446,12 @@
    "voice": "Sudha-Devarakonda",
    "tag": "[elderly voice]",
    "pitch": 0.92
+  },
+  "jagadantaka": {
+   "voice_id": "NxGA8X3YhTrnf3TRQf6Q",
+   "voice": "Jerry B., Dark Villain",
+   "tag": "[ancient, very deep, slow]",
+   "pitch": 0.84
   }
  },
  "lines": {
@@ -2520,6 +2526,114 @@
   "ag_14_after": {
    "speaker": "narrator_b",
    "text": "A dog does not ask who you are, or what you have done. He gets up, and goes with you."
+  },
+  "fh_01": {
+   "speaker": "narrator",
+   "text": "Long after the last lamp was lit again, the ground began to shake, and did not stop."
+  },
+  "fh_02": {
+   "speaker": "narrator",
+   "text": "They came out of the dark between the worlds: the Rakshasas, more than there are numbers for."
+  },
+  "fh_03": {
+   "speaker": "jagadantaka",
+   "text": "Six worlds I have eaten. This one is the last. Leave no stone, no seed, no name."
+  },
+  "fh_04": {
+   "speaker": "bhumi",
+   "text": "There are too many. Not even you can stand in every place."
+  },
+  "fh_05": {
+   "speaker": "purushottama",
+   "text": "Then I will be in every place."
+  },
+  "fh_06": {
+   "speaker": "narrator",
+   "text": "And all of them came. Not one after another, as before. All of them, in the same breath."
+  },
+  "fh_07": {
+   "speaker": "purushottama",
+   "text": "Choose any of my faces. It is I who look out of it."
+  },
+  "fm_01": {
+   "speaker": "narrator",
+   "text": "Then the host parted, and the one they were all afraid of came himself."
+  },
+  "fm_02": {
+   "speaker": "jagadantaka",
+   "text": "Strike me, little gods. Every blow you have, I will eat."
+  },
+  "fm_03": {
+   "speaker": "narrator",
+   "text": "The arrow, the wave, the thunder, the horn: he swallowed them, and grew."
+  },
+  "fm_04": {
+   "speaker": "purushottama",
+   "text": "He can eat a part. He has never met the whole."
+  },
+  "fm_05": {
+   "speaker": "narrator",
+   "text": "Twenty-four, and the one uncounted, and fourteen from the ages before names. They turned round, and went home into one."
+  },
+  "fm_06": {
+   "speaker": "narrator",
+   "text": "And the one who stood there had no end."
+  },
+  "fm_07": {
+   "speaker": "vishvarupa",
+   "text": "You have eaten worlds, Jagadantaka. Look closely. Here they all are."
+  },
+  "fd_01": {
+   "speaker": "jagadantaka",
+   "text": "I am the end! After me there is nothing!"
+  },
+  "fd_02": {
+   "speaker": "vishvarupa",
+   "text": "After you there is morning."
+  },
+  "fd_03": {
+   "speaker": "narrator",
+   "text": "He struck once, with every hand there has ever been."
+  },
+  "fd_04": {
+   "speaker": "narrator",
+   "text": "And six worlds flew out of the dark, lit again, and found their old places in the sky."
+  },
+  "fd_05": {
+   "speaker": "narrator",
+   "text": "The drums fell silent. Those who had only followed out of fear sat down in the grass, and were forgiven."
+  },
+  "fd_06": {
+   "speaker": "bhumi",
+   "text": "It is still here. All of it. Listen, it is breathing."
+  },
+  "fd_07": {
+   "speaker": "narrator",
+   "text": "In the cities they remembered a long night, and thunder, and how early the birds began."
+  },
+  "fd_08": {
+   "speaker": "charu",
+   "text": "You there! You were out all night. What was it?"
+  },
+  "fd_09": {
+   "speaker": "purushottama",
+   "text": "Morning, Charu. Come, or you will miss it."
+  },
+  "fb_01": {
+   "speaker": "jagadantaka",
+   "text": "Still standing? Plant the standards of the night!"
+  },
+  "fb_02": {
+   "speaker": "jagadantaka",
+   "text": "Captains! Break them!"
+  },
+  "fb_03": {
+   "speaker": "jagadantaka",
+   "text": "So many faces. I will eat them one by one."
+  },
+  "fb_04": {
+   "speaker": "jagadantaka",
+   "text": "No. It does not end. You do not end!"
   }
  }
 }

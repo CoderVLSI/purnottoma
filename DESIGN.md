@@ -104,6 +104,25 @@ An animal that has come may be walked about as, everywhere he may walk; where no
 
 Checks: `ages N`, `ages menu`; pictures: `age:N:step` (0 to 7; 8 his power, 12 a blow, 13 a walk; 13:9, 13:10, 13:11 the end of the peacock), `pool`, `pool:menu`, `pool:none` and `pool:bare` (to count its draws), `pool:<animal>`.
 
+## The Last Battle
+The one exception to "one battle, one form". It opens after battle 24 (title page and top of the Gate) and changes nothing that came before: ordinary
+people sleep through it and remember a long night, so the form of forms stays sudurlabha. Film `fin_host`, choice of any of 39 forms, three parts
+(hold the line; break the four standards of the night; three captains), film `fin_merge`, Jagadantaka as Vishvarupa, film `fin_dawn`; then `Game.dawn` is saved.
+"He can eat a part. He has never met the whole." Beaten Rakshasas come apart into light, and those who only followed out of fear are forgiven.
+- Stepping into another form (Q/E, the arrows on a phone, or Tab) swaps places with that form; the one left behind fights on. Three times in every part
+  another form stands up when the player falls. His other forms are pressed back but never fall.
+- Jagadantaka: throws dead worlds (break them in the air), sends rings along the ground (jump), opens the mouth in his breast (it draws you in; enough
+  blows into it and he cannot swallow you: he is dazed), calls soldiers, and grows at two thirds and one third. At the end he kneels, and one blow is left.
+
+| Path | What |
+|---|---|
+| `last_stage.gd`, `last_book.gd` | the field, its parts, the other forms; the menus |
+| `rk_foe.gd`, `world_eater.gd` | the soldiers (figures, no model of their own); Jagadantaka |
+| `host.gd`, `shaders/host.gdshader`, `tools/bake_host.gd` | hundreds of moving figures, one draw for each kind; bake again after a model changes |
+| `art/foes3/*.pipe`, `tools/write_finale.py` | the models; the three films |
+
+Checks: `last`, `last 1` to `last 3` (from a later part), `last 0 touch`; pictures: `last:menu`, `last:animals`, `last:PART:FORM:SECONDS[:turn[:move]]`, with `t` after the part for a phone.
+
 ## Files and owners
 | Path | What |
 |---|---|

@@ -3,7 +3,7 @@ extends CanvasLayer
 
 const SPEAKERS: Dictionary = {
 	"narrator": ["", "#efe6d2"], "purushottama": ["Purushottama", "#ffd27a"], "bhumi": ["Bhumi", "#b9e08a"],
-	"deva_king": ["King of the Devas", "#a8d4ff"], "kshudhasura": ["Kshudhasura", "#ff9a5a"], "tamoraja": ["Tamoraja", "#c79bff"],
+	"deva_king": ["King of the Devas", "#a8d4ff"], "kshudhasura": ["Kshudhasura", "#ff9a5a"], "tamoraja": ["Tamoraja", "#c79bff"], "jagadantaka": ["Jagadantaka, the End of the World", "#ff7a4a"],
 	"meera": ["Meera", "#f0b878"], "devan": ["Devan", "#9ad0d8"], "raghu": ["Raghu", "#e0c890"], "amma": ["Old Amma", "#d8c0e8"],
 	"kanu": ["Kanu", "#f0d080"], "gardener": ["Vanika, a gardener", "#a8d4ff"], "gatekeeper": ["Dvara, a gatekeeper", "#a8d4ff"],
 	"lavanyamayi": ["Lavanyamayi", "#ffb0d0"],
